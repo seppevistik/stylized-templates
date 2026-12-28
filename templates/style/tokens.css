@@ -1,0 +1,24 @@
+/* Mirror of tokens.json. Every token needs a matching custom property: --<group>-<name>. */
+:root {
+  --color-background: #ffffff;
+  --color-surface: #f5f5f5;
+  --color-text: #111111;
+  --color-muted: #666666;
+  --color-border: #dddddd;
+  --color-primary: #2255ff;
+  --color-on-primary: #ffffff;
+
+  --font-body: system-ui, sans-serif;
+  --font-heading: system-ui, sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-8: 32px;
+
+  --radius-md: 8px;
+
+  --shadow-md: 0 2px 8px #00000026;
+
+  --motion-duration-fast: 150ms;
+}
