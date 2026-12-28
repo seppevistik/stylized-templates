@@ -16,8 +16,8 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
 | 5. Catalog builder CLI | done (6/6 tests pass, 40 total; build + check OK) |
 | 6. Style template | done (1/1 test pass, 41 total) |
 | 7. Static file server | done (4/4 tests pass, 45 total; CLI smoke test OK on 8021) |
-| 8. Screenshot script | **NEXT** |
-| 9. Gallery | todo |
+| 8. Screenshot script | done (manual check OK; 45 tests pass without Playwright) |
+| 9. Gallery | **NEXT** |
 | 10. Agent guide, README, `/add-style` skill | todo |
 | 11. CI workflow | todo |
 | 12. Publish to GitHub | todo |
@@ -103,3 +103,13 @@ Test steps:
 1. Write `tests/frontmatter.test.mjs` (6 tests), run `npm test` and expect FAIL (`Cannot find module`).
 2. Write `scripts/lib/frontmatter.mjs`, run `npm test` and expect PASS: 6 tests, 0 failures.
 3. Commit: `feat: add project scaffold and frontmatter parser` + Co-Authored-By trailer.
+
+## Task 8 notes
+
+- Playwright ^1.66.1 and Chromium headless shell are installed, with no missing system libraries.
+- `npm run screenshot -- style-slug` writes a preview showing three buttons on white (checked by eye).
+  `node scripts/screenshot.mjs does-not-exist` exits 1 with `style "does-not-exist" not found in styles/`.
+- The temporary `styles/style-slug/` (copied from the template, with a preview) is kept **uncommitted** for Task 9's check.
+  It must be deleted at the end of Task 9. `npm run check` fails while it exists because the catalog is stale. That is expected.
+- To review in verify: `preview.png` is 1280x800 even though the content is about 100px tall. The 800px viewport sets the
+  minimum height of a full-page shot, so the rest is blank. This matches the plan as written.
