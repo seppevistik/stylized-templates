@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+component: footer
+purpose: Product and marketing footer with link columns, a language select and a legal row.
+variants: marketing-footer, link-columns, language-select, legal-row, compact-app-footer
+notes: 1px --color-border top rule. Links are 14px --color-text-subtle and underline on hover (text-decoration-color, listitem 50ms out-practical). The select follows the input recipe (background-color, border-color, box-shadow 150ms out-practical). Legal text is 12px --color-text-subtlest. Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>footer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-400) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  svg { flex: none; width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+
+  .footer { border-top: var(--border-width-default) solid var(--color-border); background: var(--color-surface); }
+  .inner { max-width: 1200px; margin: 0 auto; padding: var(--space-500) 0 var(--space-300); }
+  .top { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: var(--space-400); }
+  .brand { display: flex; flex-direction: column; gap: var(--space-200); align-items: flex-start; }
+  .brand-row { display: flex; align-items: center; gap: var(--space-100); font-size: var(--font-size-heading-small); line-height: var(--line-height-heading-small); font-weight: var(--font-weight-bold); }
+  .mark { display: inline-grid; place-items: center; width: var(--size-icon-medium); height: var(--size-icon-medium); border-radius: var(--radius-medium); background: var(--color-bg-brand-bold); color: var(--color-text-inverse); font-size: var(--font-size-body-small); font-weight: var(--font-weight-bold); line-height: 1; }
+  .brand p { margin: 0; max-width: 260px; color: var(--color-text-subtle); }
+  .col h3 { margin: 0 0 var(--space-150); font-size: var(--font-size-heading-xsmall); line-height: var(--line-height-heading-xsmall); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-100); }
+  .link { color: var(--color-text-subtle); text-decoration: underline; text-decoration-color: transparent; border-radius: var(--radius-xsmall); transition: text-decoration-color var(--motion-duration-xxshort) var(--motion-easing-out-practical), color var(--motion-duration-xxshort) var(--motion-easing-out-practical); }
+  .link:hover { text-decoration-color: currentColor; }
+  .link:active { color: var(--color-text); }
+  .link:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .new { display: inline-flex; align-items: center; height: var(--space-250); margin-left: var(--space-050); padding: 0 var(--space-050); border-radius: var(--radius-small); background: var(--color-bg-discovery); color: var(--color-text-discovery); font-size: var(--font-size-lozenge); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); letter-spacing: .165px; text-transform: uppercase; vertical-align: 1px; }
+
+  .social { display: flex; gap: var(--space-050); }
+  .icon-btn { display: inline-grid; place-items: center; width: var(--size-control); height: var(--size-control); border-radius: var(--radius-small); color: var(--color-icon-subtle); background: transparent; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .icon-btn:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .icon-btn:active { background: var(--color-bg-neutral-subtle-pressed); }
+  .icon-btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+
+  .bottom { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); margin-top: var(--space-500); padding-top: var(--space-200); border-top: var(--border-width-default) solid var(--color-border); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .legal { display: flex; flex-wrap: wrap; gap: var(--space-200); list-style: none; margin: 0; padding: 0; }
+  .legal .link { color: var(--color-text-subtlest); }
+  .bottom .spacer { flex: 1; }
+
+  .select { position: relative; display: inline-flex; align-items: center; }
+  .select svg { position: absolute; left: var(--space-100); color: var(--color-icon-subtle); pointer-events: none; }
+  .select svg.chev { left: auto; right: var(--space-100); }
+  .select select { appearance: none; -webkit-appearance: none; height: var(--size-control); padding: 0 var(--space-400); font: inherit; font-size: var(--font-size-body); color: var(--color-text); background: var(--color-bg-input); border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-small); cursor: pointer; outline: none; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical), box-shadow var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .select select:hover { background: var(--color-bg-input-hovered); }
+  .select select:focus { background: var(--color-bg-input); border-color: var(--color-border-focused); box-shadow: inset 0 0 0 1px var(--color-border-focused); }
+
+  /* Compact in-app footer */
+  .app-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); max-width: 1200px; padding: var(--space-150) 0; border-top: var(--border-width-default) solid var(--color-border); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .app-footer .link { color: var(--color-text-subtle); }
+  .app-footer .spacer { flex: 1; }
+  .status-dot { display: inline-block; width: var(--space-100); height: var(--space-100); margin-right: var(--space-050); border-radius: var(--radius-full); background: var(--color-icon-success); vertical-align: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .link, .icon-btn, .select select { transition: none; } }
+</style>
+</head>
+<body>
+<h2>Product footer</h2>
+<footer class="footer">
+  <div class="inner">
+    <div class="top">
+      <div class="brand">
+        <span class="brand-row"><span class="mark" aria-hidden="true">R</span>Rocket</span>
+        <p>Plan, track and ship work with your whole team, from first idea to launch day.</p>
+        <div class="social">
+          <a class="icon-btn" href="#" aria-label="Blog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2h11A1.5 1.5 0 0 1 15 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5v-9A1.5 1.5 0 0 1 2.5 2Zm0 1.5v9h11v-9ZM4 5h8v1.5H4Zm0 3h5v1.5H4Z"/></svg></a>
+          <a class="icon-btn" href="#" aria-label="Community"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5Zm5.5.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM5.5 8.5c2.5 0 4.5 1.3 4.5 3V13H1v-1.5c0-1.7 2-3 4.5-3Zm5.5.5c2 0 4 1 4 2.5V13h-3.5v-1.5c0-.9-.4-1.8-1.1-2.4.2-.1.4-.1.6-.1Z"/></svg></a>
+          <a class="icon-btn" href="#" aria-label="Video tutorials"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11A1.5 1.5 0 0 1 15 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 11.5v-7A1.5 1.5 0 0 1 2.5 3Zm4 2.5v5l4-2.5Z"/></svg></a>
+        </div>
+      </div>
+      <nav class="col" aria-label="Product"><h3>Product</h3><ul>
+        <li><a class="link" href="#">Boards</a></li>
+        <li><a class="link" href="#">Timelines</a></li>
+        <li><a class="link" href="#">Automation</a><span class="new">New</span></li>
+        <li><a class="link" href="#">Integrations</a></li>
+        <li><a class="link" href="#">Pricing</a></li>
+      </ul></nav>
+      <nav class="col" aria-label="Solutions"><h3>Solutions</h3><ul>
+        <li><a class="link" href="#">Software teams</a></li>
+        <li><a class="link" href="#">IT service</a></li>
+        <li><a class="link" href="#">Marketing</a></li>
+        <li><a class="link" href="#">Enterprise</a></li>
+      </ul></nav>
+      <nav class="col" aria-label="Resources"><h3>Resources</h3><ul>
+        <li><a class="link" href="#">Documentation</a></li>
+        <li><a class="link" href="#">Templates</a></li>
+        <li><a class="link" href="#">Community</a></li>
+        <li><a class="link" href="#">System status</a></li>
+      </ul></nav>
+      <nav class="col" aria-label="Company"><h3>Company</h3><ul>
+        <li><a class="link" href="#">About</a></li>
+        <li><a class="link" href="#">Careers</a></li>
+        <li><a class="link" href="#">Press</a></li>
+        <li><a class="link" href="#">Contact</a></li>
+      </ul></nav>
+    </div>
+    <div class="bottom">
+      <label class="select">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm-1.4 1.65A5.5 5.5 0 0 0 2.55 7.25h2.2c.1-1.7.7-3.3 1.85-4.6Zm2.8 0c1.15 1.3 1.75 2.9 1.85 4.6h2.2A5.5 5.5 0 0 0 9.4 2.65ZM8 2.9C7 4 6.35 5.5 6.25 7.25h3.5C9.65 5.5 9 4 8 2.9ZM2.55 8.75a5.5 5.5 0 0 0 4.05 4.6c-1.15-1.3-1.75-2.9-1.85-4.6Zm3.7 0C6.35 10.5 7 12 8 13.1c1-1.1 1.65-2.6 1.75-4.35Zm5 0c-.1 1.7-.7 3.3-1.85 4.6a5.5 5.5 0 0 0 4.05-4.6Z"/></svg>
+        <select aria-label="Language">
+          <option>English (US)</option><option>Deutsch</option><option>Español</option><option>Français</option><option>日本語</option><option>Português (Brasil)</option>
+        </select>
+        <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.97 6.22a.75.75 0 0 1 1.06 0L8 9.19l2.97-2.97a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06Z"/></svg>
+      </label>
+      <ul class="legal">
+        <li><a class="link" href="#">Privacy policy</a></li>
+        <li><a class="link" href="#">Terms</a></li>
+        <li><a class="link" href="#">Cookie preferences</a></li>
+        <li><a class="link" href="#">Accessibility</a></li>
+      </ul>
+      <span class="spacer"></span>
+      <span>© 2026 Rocket Inc. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<h2>Compact in-app footer</h2>
+<footer class="app-footer">
+  <span><span class="status-dot" aria-hidden="true"></span>All systems operational</span>
+  <span class="spacer"></span>
+  <a class="link" href="#">Give feedback</a>
+  <a class="link" href="#">Keyboard shortcuts</a>
+  <a class="link" href="#">Help</a>
+  <span>Rocket v2.4.1</span>
+</footer>
+<script>document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));</script>
+</body>
+</html>

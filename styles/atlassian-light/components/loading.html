@@ -1,0 +1,167 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Atlassian spinner in five sizes and two appearances, plus pulsing skeleton placeholders for text, avatars, issue cards, tables and page headers.
+variants: spinner-xsmall, spinner-small, spinner-medium, spinner-large, spinner-xlarge, spinner-inherit, spinner-invert, skeleton-text, skeleton-avatar, skeleton-issue-card, skeleton-table, skeleton-page-header
+notes: Spinners on this page start with the load-in already finished so the static state reads correctly; "Replay load-in" restarts it. Spinner (@atlaskit/spinner): svg viewBox 16 with a circle r=7, stroke-width 1.5, stroke-dasharray 60; the svg rotates with kztt5h0 (to rotate(1turn)) 0.86s cubic-bezier(.4,.15,.6,.85) infinite, and the circle runs a one-off load-in k1v8un7d 1s ease-in-out both (rotate(50deg) dashoffset 60 to rotate(230deg) dashoffset 50). Inherit appearance uses --color-icon-subtle, invert uses --color-icon-inverse. Skeleton (@atlaskit/skeleton): --color-skeleton pulsing to --color-skeleton-subtle with k4nwfqi 1.5s linear infinite alternate. Reduced motion: skeletons are static, spinners keep rotating.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-300); }
+  .caption { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .size { display: flex; flex-direction: column; align-items: center; gap: var(--space-100); }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050);
+    height: var(--size-control); padding: var(--space-075) var(--space-150);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-medium); line-height: var(--line-height-body); white-space: nowrap;
+    color: var(--color-text-subtle); background: var(--color-bg-neutral);
+    border: 0; border-radius: var(--radius-small); cursor: pointer; user-select: none;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+
+  /* Spinner */
+  .spinner { display: inline-flex; vertical-align: middle; color: var(--color-icon-subtle); }
+  .spinner svg { width: 100%; height: 100%; animation: kztt5h0 var(--motion-duration-spinner) var(--motion-easing-spinner) infinite; }
+  .spinner circle { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 60; transform-origin: center; animation: k1v8un7d var(--motion-duration-spinner-load) ease-in-out both; }
+  /* Settled: load-in already finished on page load (negative delay keeps the final frame); Replay removes it. */
+  .spinner.settled circle { animation-delay: calc(var(--motion-duration-spinner-load) * -1); }
+  .spinner.xsmall { width: 12px; height: 12px; }
+  .spinner.small { width: 16px; height: 16px; }
+  .spinner.medium { width: 24px; height: 24px; }
+  .spinner.large { width: 48px; height: 48px; }
+  .spinner.xlarge { width: 96px; height: 96px; }
+  .spinner.invert { color: var(--color-icon-inverse); }
+  .dark { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-200) var(--space-300); border-radius: var(--radius-large); background: var(--color-bg-neutral-bold); color: var(--color-text-inverse); }
+  .inline-loading { display: inline-flex; align-items: center; gap: var(--space-100); color: var(--color-text-subtle); }
+  @keyframes kztt5h0 { to { transform: rotate(1turn); } }
+  @keyframes k1v8un7d { 0% { transform: rotate(50deg); stroke-dashoffset: 60; } to { transform: rotate(230deg); stroke-dashoffset: 50; } }
+
+  /* Skeleton */
+  .sk { display: block; background-color: var(--color-skeleton); border-radius: var(--radius-small); animation: k4nwfqi var(--motion-duration-skeleton) linear infinite alternate; }
+  @keyframes k4nwfqi { 0% { background-color: var(--color-skeleton); } to { background-color: var(--color-skeleton-subtle); } }
+  .sk.line { height: 8px; }
+  .sk.line-lg { height: 12px; }
+  .sk.circle { border-radius: var(--radius-full); flex: none; }
+  .sk.sq { border-radius: var(--radius-small); flex: none; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-150); }
+  .hstack { display: flex; align-items: center; gap: var(--space-100); }
+
+  .grid { display: grid; grid-template-columns: 320px 272px 1fr; gap: var(--space-400); align-items: start; }
+  .panel { padding: var(--space-200); border: var(--border-width-default) solid var(--color-border); border-radius: var(--radius-large); }
+
+  /* Issue card skeleton inside a board column */
+  .column { width: 272px; padding: var(--space-100); border-radius: var(--radius-large); background: var(--color-surface-sunken); display: flex; flex-direction: column; gap: var(--space-100); }
+  .card { display: flex; flex-direction: column; gap: var(--space-100); padding: var(--space-150); border-radius: var(--radius-large); background: var(--color-surface); box-shadow: var(--shadow-raised); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-050); }
+
+  /* Table skeleton */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: var(--space-100); border-bottom: var(--border-width-selected) solid var(--color-border); font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); }
+  td { padding: var(--space-100); border-bottom: var(--border-width-default) solid var(--color-border); height: 40px; }
+
+  /* Page header skeleton */
+  .page-header { display: flex; flex-direction: column; gap: var(--space-200); padding-bottom: var(--space-300); border-bottom: var(--border-width-default) solid var(--color-border); }
+  .page-header .top { display: flex; align-items: center; justify-content: space-between; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .sk { animation: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Spinner sizes</h2>
+<div class="row">
+  <div class="size"><span class="spinner settled xsmall" role="img" aria-label="Loading"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span><span class="caption">xsmall 12</span></div>
+  <div class="size"><span class="spinner settled small" role="img" aria-label="Loading"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span><span class="caption">small 16</span></div>
+  <div class="size"><span class="spinner settled medium" role="img" aria-label="Loading"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span><span class="caption">medium 24</span></div>
+  <div class="size"><span class="spinner settled large" role="img" aria-label="Loading"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span><span class="caption">large 48</span></div>
+  <div class="size"><span class="spinner settled xlarge" role="img" aria-label="Loading"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span><span class="caption">xlarge 96</span></div>
+  <span class="inline-loading"><span class="spinner settled small" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span>Loading issues…</span>
+  <button class="btn" type="button" id="replay">Replay load-in</button>
+</div>
+
+<h2>Invert appearance (on bold neutral)</h2>
+<div class="row">
+  <div class="dark">
+    <span class="spinner settled small invert" role="img" aria-label="Loading"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span>
+    <span class="spinner settled medium invert" role="img" aria-label="Loading"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span>
+    <span class="spinner settled large invert" role="img" aria-label="Loading"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span>
+    <span>Syncing with repository</span>
+  </div>
+</div>
+
+<h2>Skeletons</h2>
+<div class="grid" aria-busy="true" aria-label="Loading content">
+  <div class="stack">
+    <div class="panel stack">
+      <span class="sk line-lg" style="width:60%"></span>
+      <span class="sk line" style="width:100%"></span>
+      <span class="sk line" style="width:92%"></span>
+      <span class="sk line" style="width:70%"></span>
+    </div>
+    <div class="panel stack">
+      <div class="hstack"><span class="sk circle" style="width:24px;height:24px"></span><span class="sk line" style="width:120px"></span></div>
+      <div class="hstack"><span class="sk circle" style="width:32px;height:32px"></span><div class="stack" style="gap:8px;flex:1"><span class="sk line" style="width:70%"></span><span class="sk line" style="width:40%"></span></div></div>
+      <div class="hstack"><span class="sk circle" style="width:24px;height:24px"></span><span class="sk circle" style="width:24px;height:24px;margin-left:-6px"></span><span class="sk circle" style="width:24px;height:24px;margin-left:-6px"></span><span class="sk line" style="width:64px;margin-left:8px"></span></div>
+    </div>
+  </div>
+
+  <div class="column">
+    <span class="sk line" style="width:40%;margin:4px 4px 8px"></span>
+    <div class="card">
+      <span class="sk line" style="width:100%"></span>
+      <span class="sk line" style="width:65%"></span>
+      <div class="card-foot"><div class="hstack"><span class="sk sq" style="width:16px;height:16px"></span><span class="sk line" style="width:56px"></span></div><span class="sk circle" style="width:24px;height:24px"></span></div>
+    </div>
+    <div class="card">
+      <span class="sk line" style="width:85%"></span>
+      <div class="hstack"><span class="sk" style="width:64px;height:16px"></span></div>
+      <div class="card-foot"><div class="hstack"><span class="sk sq" style="width:16px;height:16px"></span><span class="sk line" style="width:48px"></span></div><span class="sk circle" style="width:24px;height:24px"></span></div>
+    </div>
+  </div>
+
+  <div class="stack" style="gap:24px">
+    <div class="page-header">
+      <span class="sk line" style="width:180px"></span>
+      <div class="top"><span class="sk" style="width:260px;height:24px"></span><div class="hstack"><span class="sk" style="width:72px;height:32px"></span><span class="sk" style="width:32px;height:32px"></span></div></div>
+      <div class="hstack"><span class="sk" style="width:200px;height:32px"></span><span class="sk circle" style="width:32px;height:32px"></span><span class="sk circle" style="width:32px;height:32px"></span></div>
+    </div>
+    <table aria-hidden="true">
+      <thead><tr><th style="width:40%">Summary</th><th>Status</th><th>Assignee</th><th>Updated</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sk line" style="width:85%"></span></td><td><span class="sk" style="width:72px;height:16px"></span></td><td><div class="hstack"><span class="sk circle" style="width:24px;height:24px"></span><span class="sk line" style="width:60px"></span></div></td><td><span class="sk line" style="width:56px"></span></td></tr>
+        <tr><td><span class="sk line" style="width:65%"></span></td><td><span class="sk" style="width:56px;height:16px"></span></td><td><div class="hstack"><span class="sk circle" style="width:24px;height:24px"></span><span class="sk line" style="width:48px"></span></div></td><td><span class="sk line" style="width:56px"></span></td></tr>
+        <tr><td><span class="sk line" style="width:75%"></span></td><td><span class="sk" style="width:80px;height:16px"></span></td><td><div class="hstack"><span class="sk circle" style="width:24px;height:24px"></span><span class="sk line" style="width:64px"></span></div></td><td><span class="sk line" style="width:56px"></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  document.getElementById('replay').addEventListener('click', () => {
+    document.querySelectorAll('.spinner').forEach((s) => {
+      s.classList.remove('settled');
+      const svg = s.querySelector('svg');
+      svg.replaceWith(svg.cloneNode(true));
+    });
+  });
+</script>
+</body>
+</html>

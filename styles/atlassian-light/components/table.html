@@ -1,0 +1,223 @@
+<!doctype html>
+<!--
+component: table
+purpose: Atlassian dynamic table of issues with sortable headers, row selection with a bulk-actions bar, lozenges, avatars and pagination.
+variants: default, sortable-header, sorted-ascending, sorted-descending, row-hover, row-selected, bulk-actions, pagination
+notes: Values come from @atlaskit/dynamic-table: header 12px/16px weight 653 --color-text-subtle, a 2px --color-border under the head and under the table, 1px row borders, 8px vertical cell padding (STYLE.md), first cell flush left. Row hover uses listitem motion (background-color 50ms out-practical, --color-bg-neutral-subtle-hovered); selected rows use --color-bg-selected. The sort arrow flips with transform 150ms out-practical. Pagination is 32px subtle buttons with the current page in --color-bg-selected / --color-text-selected. Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  svg { flex: none; width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); height: var(--size-control); padding: var(--space-075) var(--space-150); font: inherit; font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text-subtle); background: var(--color-bg-neutral); border: 0; border-radius: var(--radius-small); cursor: pointer; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .btn-subtle { background: transparent; }
+  .btn-subtle:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .btn-subtle:active { background: var(--color-bg-neutral-subtle-pressed); }
+  .btn-danger { color: var(--color-text-inverse); background: var(--color-bg-danger-bold); }
+  .btn-danger:hover { background: var(--color-bg-danger-bold-hovered); }
+  .btn-danger:active { background: var(--color-bg-danger-bold-pressed); }
+  .btn-compact { height: var(--size-control-compact); padding: var(--space-025) var(--space-075); }
+  .btn:disabled { color: var(--color-text-disabled); background: transparent; cursor: not-allowed; }
+
+  .bulk { display: flex; align-items: center; gap: var(--space-100); min-height: 40px; padding: var(--space-050) var(--space-100); margin-bottom: var(--space-100); border-radius: var(--radius-large); background: var(--color-bg-selected); }
+  .bulk.is-empty { background: var(--color-surface-sunken); }
+  .bulk-count { font-weight: var(--font-weight-medium); color: var(--color-text-selected); margin-right: var(--space-100); }
+  .bulk.is-empty .bulk-count { color: var(--color-text-subtlest); font-weight: var(--font-weight-regular); }
+  .bulk .spacer { flex: 1; }
+
+  table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border-bottom: var(--border-width-selected) solid var(--color-border); }
+  th, td { padding: var(--space-050) var(--space-100); text-align: left; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  th:first-child, td:first-child { padding-left: 0; }
+  th:last-child, td:last-child { padding-right: 0; }
+  thead th { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); border-bottom: var(--border-width-selected) solid var(--color-border); }
+  tbody td { padding-top: var(--space-100); padding-bottom: var(--space-100); border-bottom: var(--border-width-default) solid var(--color-border); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background-color var(--motion-duration-xxshort) var(--motion-easing-out-practical); }
+  tbody tr:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  tbody tr.is-selected { background: var(--color-bg-selected); }
+  tbody tr.is-selected:hover { background: var(--color-bg-selected-hovered); }
+
+  .sort { display: inline-flex; align-items: center; gap: var(--space-025); max-width: 100%; margin: 0 calc(-1 * var(--space-050)); padding: var(--space-050); border: 0; border-radius: var(--radius-small); background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color var(--motion-duration-xxshort) var(--motion-easing-out-practical); }
+  .sort:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .sort:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: 0; }
+  .sort .arrow { width: 12px; height: 12px; opacity: 0; color: var(--color-icon-subtle); transition: transform var(--motion-duration-short) var(--motion-easing-out-practical), opacity var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .sort:hover .arrow { opacity: .5; }
+  th[aria-sort="ascending"] .arrow, th[aria-sort="descending"] .arrow { opacity: 1; color: var(--color-icon); }
+  th[aria-sort="descending"] .arrow { transform: rotate(180deg); }
+  th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--color-text); }
+
+  .cb { appearance: none; -webkit-appearance: none; display: block; width: var(--size-icon); height: var(--size-icon); margin: 0; border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-xsmall); background: var(--color-bg-input) center / 12px no-repeat; cursor: pointer; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .cb:hover { background-color: var(--color-bg-input-hovered); }
+  .cb:checked, .cb:indeterminate { border-color: var(--color-bg-selected-bold); background-color: var(--color-bg-selected-bold); }
+  .cb:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.5l4.5-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .cb:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6h6' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .cb:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+
+  .key { color: var(--color-link); text-decoration: none; font-weight: var(--font-weight-medium); }
+  .key:hover { text-decoration: underline; }
+  .key:active { color: var(--color-link-pressed); }
+  .key:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); border-radius: var(--radius-xsmall); }
+  .summary { display: inline-flex; align-items: center; gap: var(--space-100); max-width: 100%; }
+  .summary span { overflow: hidden; text-overflow: ellipsis; }
+  .person { display: inline-flex; align-items: center; gap: var(--space-100); max-width: 100%; }
+  .person span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .av { flex: none; display: grid; place-items: center; width: var(--size-icon-medium); height: var(--size-icon-medium); border-radius: var(--radius-full); color: var(--color-text-inverse); font-size: 10px; font-weight: var(--font-weight-medium); line-height: 1; }
+  .h1 { background: #1558bc; } .h2 { background: #803fa5; } .h3 { background: #206a83; } .h4 { background: #4c6b1f; } /* demo hues */
+  .c-sel { width: 32px; } .c-key { width: 96px; } .c-status { width: 132px; } .c-person { width: 170px; } .c-prio { width: 110px; } .c-upd { width: 120px; }
+  .av.none { background: var(--color-bg-neutral); color: var(--color-icon-subtle); }
+  .unassigned { color: var(--color-text-subtlest); }
+  .updated { color: var(--color-text-subtlest); }
+  .prio { display: inline-flex; align-items: center; gap: var(--space-050); }
+
+  .lozenge { display: inline-flex; vertical-align: middle; align-items: center; height: var(--space-250); max-width: 100%; padding: 0 var(--space-050); border-radius: var(--radius-small); background: var(--color-bg-neutral); color: var(--color-text-subtle); font-size: var(--font-size-lozenge); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); letter-spacing: .165px; text-transform: uppercase; }
+  .lozenge.success { background: var(--color-bg-success); color: var(--color-text-success); }
+  .lozenge.inprogress { background: var(--color-bg-information); color: var(--color-text-information); }
+  .lozenge.moved { background: var(--color-bg-warning); color: var(--color-text-warning); }
+  .lozenge.removed { background: var(--color-bg-danger); color: var(--color-text-danger); }
+
+  .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-050); margin-top: var(--space-200); list-style: none; padding: 0; }
+  .page-btn { min-width: var(--size-control); padding: 0 var(--space-075); }
+  .page-btn[aria-current="page"] { background: var(--color-bg-selected); color: var(--color-text-selected); }
+  .page-btn[aria-current="page"]:hover { background: var(--color-bg-selected-hovered); }
+  .btn-icon { width: var(--size-control); padding: 0; }
+  .meta { margin-top: var(--space-100); text-align: center; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+
+  @media (prefers-reduced-motion: reduce) { .btn, tbody tr, .sort, .sort .arrow, .cb { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-story" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="var(--color-icon-success)"/><path d="M5.5 4h5a.5.5 0 0 1 .5.5v7.3l-3-2.1-3 2.1V4.5a.5.5 0 0 1 .5-.5Z" fill="var(--color-icon-inverse)"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--color-icon-danger)"/><circle cx="8" cy="8" r="3" fill="var(--color-icon-inverse)"/></symbol>
+  <symbol id="i-task" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="var(--color-icon-information)"/><path d="M4.5 8.2 7 10.6l4.5-5" fill="none" stroke="var(--color-icon-inverse)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="p-3" viewBox="0 0 16 16"><path d="M3.5 10 8 5.5l4.5 4.5" fill="none" stroke="var(--color-icon-danger)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="p-2" viewBox="0 0 16 16"><path d="M3.5 6.25h9M3.5 9.75h9" fill="none" stroke="var(--color-icon-warning)" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="p-1" viewBox="0 0 16 16"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="var(--color-icon-information)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="arrow" viewBox="0 0 12 12"><path d="M6 2.5a.75.75 0 0 1 .53.22l3 3a.75.75 0 1 1-1.06 1.06L6.75 5.06v4.19a.75.75 0 0 1-1.5 0V5.06L3.53 6.78a.75.75 0 0 1-1.06-1.06l3-3A.75.75 0 0 1 6 2.5Z"/></symbol>
+</svg>
+
+<h2>Dynamic table</h2>
+<div class="bulk" id="bulk" role="region" aria-label="Bulk actions" aria-live="polite">
+  <span class="bulk-count" id="bulk-count"></span>
+  <button class="btn btn-compact btn-subtle" type="button" data-bulk>Edit</button>
+  <button class="btn btn-compact btn-subtle" type="button" data-bulk>Move</button>
+  <button class="btn btn-compact btn-subtle" type="button" data-bulk>Assign</button>
+  <span class="spacer"></span>
+  <button class="btn btn-compact btn-subtle" type="button" id="clear" data-bulk>Clear selection</button>
+  <button class="btn btn-compact btn-danger" type="button" data-bulk>Delete</button>
+</div>
+<table aria-label="Rocket Launch issues">
+  <colgroup><col class="c-sel"><col class="c-key"><col><col class="c-status"><col class="c-person"><col class="c-prio"><col class="c-upd"></colgroup>
+  <thead>
+    <tr>
+      <th scope="col"><input class="cb" type="checkbox" id="all" aria-label="Select all issues on this page"></th>
+      <th scope="col" data-key="key" aria-sort="ascending"><button class="sort" type="button">Key<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button></th>
+      <th scope="col" data-key="summary"><button class="sort" type="button">Summary<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button></th>
+      <th scope="col" data-key="status"><button class="sort" type="button">Status<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button></th>
+      <th scope="col" data-key="assignee"><button class="sort" type="button">Assignee<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button></th>
+      <th scope="col" data-key="priority"><button class="sort" type="button">Priority<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button></th>
+      <th scope="col" data-key="updated"><button class="sort" type="button">Updated<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button></th>
+    </tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+<nav aria-label="Pagination"><ul class="pagination" id="pager"></ul></nav>
+<p class="meta" id="meta"></p>
+
+<script>
+  const summaries = ['Add telemetry dashboard for launch sequence', 'Countdown timer drifts after tab switch', 'Write release notes for beta build', 'Load test the booking API', 'Migrate payload configs to YAML', 'Fix flaky staging deploy', 'Design launch-day status page', 'Audit third-party SDK licenses', 'Add retry to webhook sender', 'Localize onboarding emails', 'Reduce bundle size of mission control', 'Rotate production API keys'];
+  const statuses = [['To do', ''], ['In progress', 'inprogress'], ['In review', 'moved'], ['Done', 'success'], ['Blocked', 'removed']];
+  const people = [['Ana Silva', 'AS', 'h1'], ['Marco Reyes', 'MR', 'h2'], ['Lena Park', 'LP', 'h3'], ['Jon Okafor', 'JO', 'h4'], null];
+  const prios = [[3, 'High'], [2, 'Medium'], [1, 'Low']];
+  const types = ['story', 'bug', 'task'];
+  const data = Array.from({ length: 36 }, (_, i) => ({
+    id: 142 - i, key: 'RKT-' + (142 - i), type: types[(i * 7) % 3], summary: summaries[(i * 5) % summaries.length],
+    status: statuses[(i * 3) % statuses.length], assignee: people[(i * 2 + (i >> 2)) % people.length], priority: prios[(i + (i >> 1)) % 3],
+    updated: (i * 37) % 30 + 1,
+  }));
+  const PAGE = 8;
+  let page = 1, sortKey = 'key', dir = 'ascending';
+  const selected = new Set(['RKT-108', 'RKT-110']);
+  data.sort((a, b) => a.id - b.id);
+
+  const value = (r, k) => ({ key: r.id, summary: r.summary, status: statuses.indexOf(r.status), assignee: r.assignee ? r.assignee[0] : '~', priority: r.priority[0], updated: r.updated }[k]);
+  const sortData = () => data.sort((a, b) => { const x = value(a, sortKey), y = value(b, sortKey); const c = x < y ? -1 : x > y ? 1 : a.id - b.id; return dir === 'ascending' ? c : -c; });
+  sortData();
+
+  const rows = document.getElementById('rows');
+  const render = () => {
+    const pages = Math.ceil(data.length / PAGE);
+    const slice = data.slice((page - 1) * PAGE, page * PAGE);
+    rows.innerHTML = slice.map((r) => `
+      <tr class="${selected.has(r.key) ? 'is-selected' : ''}" data-key="${r.key}">
+        <td><input class="cb" type="checkbox" aria-label="Select ${r.key}" ${selected.has(r.key) ? 'checked' : ''}></td>
+        <td><a class="key" href="#">${r.key}</a></td>
+        <td><span class="summary"><svg aria-label="${r.type}"><use href="#i-${r.type}"/></svg><span>${r.summary}</span></span></td>
+        <td><span class="lozenge ${r.status[1]}">${r.status[0]}</span></td>
+        <td>${r.assignee ? `<span class="person"><span class="av ${r.assignee[2]}">${r.assignee[1]}</span><span>${r.assignee[0]}</span></span>` : `<span class="person unassigned"><span class="av none"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm0 6.5c2.5 0 4.5 1.3 4.5 2.9v.6h-9v-.6C3.5 10.8 5.5 9.5 8 9.5Z"/></svg></span><span>Unassigned</span></span>`}</td>
+        <td><span class="prio"><svg aria-hidden="true"><use href="#p-${r.priority[0]}"/></svg>${r.priority[1]}</span></td>
+        <td class="updated">${r.updated === 1 ? '1 day ago' : r.updated + ' days ago'}</td>
+      </tr>`).join('');
+    document.querySelectorAll('th[data-key]').forEach((th) => {
+      if (th.dataset.key === sortKey) th.setAttribute('aria-sort', dir); else th.removeAttribute('aria-sort');
+    });
+    const onPage = slice.filter((r) => selected.has(r.key)).length;
+    const all = document.getElementById('all');
+    all.checked = onPage === slice.length && onPage > 0;
+    all.indeterminate = onPage > 0 && onPage < slice.length;
+    const bulk = document.getElementById('bulk');
+    bulk.classList.toggle('is-empty', selected.size === 0);
+    document.getElementById('bulk-count').textContent = selected.size ? `${selected.size} selected` : 'Select issues to edit them in bulk';
+    bulk.querySelectorAll('[data-bulk]').forEach((b) => { b.disabled = selected.size === 0; });
+
+    const pager = document.getElementById('pager');
+    const chevL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.03 3.47a.75.75 0 0 1 0 1.06L6.56 8l3.47 3.47a.75.75 0 1 1-1.06 1.06l-4-4a.75.75 0 0 1 0-1.06l4-4a.75.75 0 0 1 1.06 0Z"/></svg>';
+    const chevR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.97 3.47a.75.75 0 0 1 1.06 0l4 4a.75.75 0 0 1 0 1.06l-4 4a.75.75 0 1 1-1.06-1.06L9.44 8 5.97 4.53a.75.75 0 0 1 0-1.06Z"/></svg>';
+    let html = `<li><button class="btn btn-subtle btn-icon" type="button" data-page="${page - 1}" aria-label="Previous page" ${page === 1 ? 'disabled' : ''}>${chevL}</button></li>`;
+    for (let p = 1; p <= pages; p++) html += `<li><button class="btn btn-subtle page-btn" type="button" data-page="${p}" ${p === page ? 'aria-current="page"' : ''} aria-label="Page ${p}">${p}</button></li>`;
+    html += `<li><button class="btn btn-subtle btn-icon" type="button" data-page="${page + 1}" aria-label="Next page" ${page === pages ? 'disabled' : ''}>${chevR}</button></li>`;
+    pager.innerHTML = html;
+    document.getElementById('meta').textContent = `${(page - 1) * PAGE + 1}–${Math.min(page * PAGE, data.length)} of ${data.length} issues`;
+  };
+
+  document.querySelectorAll('th[data-key] .sort').forEach((btn) => btn.addEventListener('click', () => {
+    const k = btn.parentElement.dataset.key;
+    dir = k === sortKey && dir === 'ascending' ? 'descending' : 'ascending';
+    sortKey = k; page = 1; sortData(); render();
+  }));
+  rows.addEventListener('change', (e) => {
+    if (!e.target.classList.contains('cb')) return;
+    const key = e.target.closest('tr').dataset.key;
+    if (e.target.checked) selected.add(key); else selected.delete(key);
+    render();
+  });
+  rows.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); });
+  document.getElementById('all').addEventListener('change', (e) => {
+    data.slice((page - 1) * PAGE, page * PAGE).forEach((r) => (e.target.checked ? selected.add(r.key) : selected.delete(r.key)));
+    render();
+  });
+  document.getElementById('clear').addEventListener('click', () => { selected.clear(); render(); });
+  document.getElementById('pager').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-page]');
+    if (!b || b.disabled) return;
+    page = Number(b.dataset.page); render();
+  });
+  render();
+</script>
+</body>
+</html>

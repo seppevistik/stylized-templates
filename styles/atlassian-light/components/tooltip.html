@@ -1,0 +1,221 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Atlassian tooltip: small dark label on hover or focus, with optional keyboard shortcut keys.
+variants: top, bottom, left, right, multiline, truncated, keyboard-shortcut, live-hover-focus
+notes: Shows after a 300ms delay and hides after a 300ms delay (@atlaskit/tooltip tooltip-manager); moving to another trigger while one is visible swaps it instantly with no animation. Popup recipe from @atlaskit/tokens: enter SlideIn{placement}8px + FadeIn0to100 150ms --motion-easing-out-practical backwards; exit SlideOut{placement}4px + FadeOut100to0 100ms --motion-easing-in-practical forwards. Keyframes are named by placement as in the token theme, so a tooltip above its trigger uses SlideInTop8px (translateY(8px) to 0) and rises away from the trigger. 8px offset from the trigger. Esc hides immediately. Reduced motion: opacity only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050);
+    height: var(--size-control); padding: var(--space-075) var(--space-150);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-medium); line-height: var(--line-height-body); white-space: nowrap;
+    color: var(--color-text-subtle); background: var(--color-bg-neutral);
+    border: 0; border-radius: var(--radius-small); cursor: pointer; text-decoration: none; user-select: none;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .btn svg { flex: none; width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .btn-primary { color: var(--color-text-inverse); background: var(--color-bg-brand-bold); }
+  .btn-primary:hover { background: var(--color-bg-brand-bold-hovered); }
+  .btn-primary:active { background: var(--color-bg-brand-bold-pressed); }
+  .btn-subtle { background: transparent; }
+  .btn-subtle:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .btn-subtle:active { background: var(--color-bg-neutral-subtle-pressed); }
+  .btn-icon { width: var(--size-control); padding: 0; }
+  .link { color: var(--color-link); text-decoration: none; border-radius: var(--radius-small); }
+  .link:hover { text-decoration: underline; }
+  .link:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+
+  /* Tooltip */
+  .tooltip {
+    display: inline-flex; align-items: center; gap: var(--space-100);
+    max-width: 240px; padding: var(--space-050) var(--space-075);
+    background: var(--color-bg-neutral-bold); color: var(--color-text-inverse);
+    border-radius: var(--radius-small);
+    font-family: var(--font-body); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-regular);
+    overflow-wrap: break-word; pointer-events: none;
+  }
+  .tooltip.is-truncated { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 420px; }
+  .tooltip.is-truncated.narrow { max-width: 180px; }
+  .tooltip .kbds { display: flex; gap: var(--space-025); padding: var(--space-025) 0; flex: none; }
+  .tooltip kbd {
+    display: flex; align-items: center; box-sizing: border-box; height: 20px; padding: var(--space-025) var(--space-075);
+    font: inherit; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: inherit; background: none;
+    border: var(--border-width-default) solid var(--color-border-bold); border-radius: var(--radius-xsmall);
+  }
+
+  /* Static placements */
+  .placements { display: grid; grid-template-columns: repeat(4, max-content); gap: var(--space-300) 160px; padding: var(--space-500) var(--space-1000) var(--space-500); }
+  .anchor { position: relative; display: inline-flex; }
+  .anchor .tooltip { position: absolute; white-space: nowrap; }
+  .anchor .tooltip.top { bottom: calc(100% + var(--space-100)); left: 50%; transform: translateX(-50%); }
+  .anchor .tooltip.bottom { top: calc(100% + var(--space-100)); left: 50%; transform: translateX(-50%); }
+  .anchor .tooltip.left { right: calc(100% + var(--space-100)); top: 50%; transform: translateY(-50%); }
+  .anchor .tooltip.right { left: calc(100% + var(--space-100)); top: 50%; transform: translateY(-50%); }
+  .samples { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-300); }
+
+  /* Live tooltip (fixed, adds no page height) */
+  .tooltip.live { position: fixed; top: 0; left: 0; z-index: 9999; }
+  .tooltip.live[hidden] { display: none; }
+  .tooltip.live.enter-top    { animation: SlideInTop8px    var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  .tooltip.live.enter-bottom { animation: SlideInBottom8px var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  .tooltip.live.enter-left   { animation: SlideInLeft8px   var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  .tooltip.live.enter-right  { animation: SlideInRight8px  var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  .tooltip.live.exit-top     { animation: SlideOutTop4px    var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  .tooltip.live.exit-bottom  { animation: SlideOutBottom4px var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  .tooltip.live.exit-left    { animation: SlideOutLeft4px   var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  .tooltip.live.exit-right   { animation: SlideOutRight4px  var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  .live-area { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); padding: var(--space-500) 0; }
+
+  /* @atlaskit/tokens keyframes: named by the side the popup is placed on. */
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes FadeOut100to0 { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes SlideInTop8px { 0% { transform: translateY(8px); } 100% { transform: translateY(0px); } }
+  @keyframes SlideInBottom8px { 0% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+  @keyframes SlideInLeft8px { 0% { transform: translateX(8px); } 100% { transform: translateX(0px); } }
+  @keyframes SlideInRight8px { 0% { transform: translateX(-8px); } 100% { transform: translateX(0px); } }
+  @keyframes SlideOutTop4px { 0% { transform: translateY(0px); } 100% { transform: translateY(4px); } }
+  @keyframes SlideOutBottom4px { 0% { transform: translateY(0px); } 100% { transform: translateY(-4px); } }
+  @keyframes SlideOutLeft4px { 0% { transform: translateX(0px); } 100% { transform: translateX(4px); } }
+  @keyframes SlideOutRight4px { 0% { transform: translateX(0px); } 100% { transform: translateX(-4px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .tooltip.live[class*="enter-"] { animation: FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+    .tooltip.live[class*="exit-"] { animation: FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  }
+</style>
+</head>
+<body>
+<h2>Placements</h2>
+<div class="placements">
+  <span class="anchor"><button class="btn" type="button">Top</button><span class="tooltip top" role="tooltip">Assign to me</span></span>
+  <span class="anchor"><button class="btn" type="button">Bottom</button><span class="tooltip bottom" role="tooltip">Watch this issue</span></span>
+  <span class="anchor"><button class="btn" type="button">Left</button><span class="tooltip left" role="tooltip">Copy link</span></span>
+  <span class="anchor"><button class="btn" type="button">Right</button><span class="tooltip right" role="tooltip">Add flag</span></span>
+</div>
+
+<h2>Content</h2>
+<div class="samples">
+  <span class="tooltip">Create issue <span class="kbds"><kbd>C</kbd></span></span>
+  <span class="tooltip">Search <span class="kbds"><kbd>Ctrl</kbd><kbd>K</kbd></span></span>
+  <span class="tooltip">This issue is blocked by PROJ-97, which is waiting on a design review from the platform team.</span>
+  <span class="tooltip is-truncated narrow">Confluence / Engineering / Architecture decision records / ADR-042</span>
+</div>
+
+<h2>Live: hover or focus (300ms delay)</h2>
+<div class="live-area">
+  <button class="btn btn-primary" type="button" data-tooltip="Create issue" data-shortcut="C">Create</button>
+  <button class="btn btn-subtle btn-icon" type="button" aria-label="Star" data-tooltip="Star this board"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2a.75.75 0 0 1 .67.42l1.7 3.44 3.8.55a.75.75 0 0 1 .41 1.28l-2.75 2.68.65 3.78a.75.75 0 0 1-1.09.79L8 12.36l-3.4 1.79a.75.75 0 0 1-1.08-.8l.65-3.77L1.42 6.9a.75.75 0 0 1 .41-1.28l3.8-.55 1.7-3.44A.75.75 0 0 1 8 1.2Z"/></svg></button>
+  <button class="btn btn-subtle btn-icon" type="button" aria-label="Share" data-tooltip="Share" data-placement="bottom"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 1.5a2.5 2.5 0 1 1-1.94 4.08L6.4 7.2a2.5 2.5 0 0 1 0 1.6l3.16 1.62a2.5 2.5 0 1 1-.68 1.34L5.7 10.13a2.5 2.5 0 1 1 0-4.26l3.18-1.63A2.5 2.5 0 0 1 11.5 1.5Z"/></svg></button>
+  <button class="btn" type="button" data-tooltip="Filters apply to every column on this board" data-placement="right">Filters</button>
+  <button class="btn" type="button" data-tooltip="Group by assignee" data-placement="left">Group</button>
+  <a class="link" href="#" data-tooltip="Opens PROJ-128 in a new tab" onclick="return false">PROJ-128</a>
+</div>
+
+<div class="tooltip live" id="live-tip" role="tooltip" hidden></div>
+
+<script>
+  const tip = document.getElementById('live-tip');
+  const DELAY = 300;
+  const OFFSET = 8;
+  let timer = null;
+  let active = null;      // trigger whose tooltip is shown (or showing)
+  let phase = 'idle';     // idle | waiting-to-show | shown | waiting-to-hide | hide-animating
+  let side = 'top';
+
+  function clearAnim() { tip.className = 'tooltip live'; }
+  function place(trigger) {
+    side = trigger.dataset.placement || 'top';
+    const r = trigger.getBoundingClientRect();
+    const t = tip.getBoundingClientRect();
+    let x, y;
+    if (side === 'top') { x = r.left + r.width / 2 - t.width / 2; y = r.top - t.height - OFFSET; }
+    if (side === 'bottom') { x = r.left + r.width / 2 - t.width / 2; y = r.bottom + OFFSET; }
+    if (side === 'left') { x = r.left - t.width - OFFSET; y = r.top + r.height / 2 - t.height / 2; }
+    if (side === 'right') { x = r.right + OFFSET; y = r.top + r.height / 2 - t.height / 2; }
+    x = Math.max(4, Math.min(x, innerWidth - t.width - 4));
+    tip.style.left = Math.round(x) + 'px';
+    tip.style.top = Math.round(y) + 'px';
+  }
+  function render(trigger, animate) {
+    tip.textContent = trigger.dataset.tooltip;
+    if (trigger.dataset.shortcut) {
+      const k = document.createElement('span');
+      k.className = 'kbds';
+      trigger.dataset.shortcut.split('+').forEach((s) => { const kb = document.createElement('kbd'); kb.textContent = s; k.appendChild(kb); });
+      tip.append(' ', k);
+    }
+    clearAnim();
+    tip.hidden = false;
+    place(trigger);
+    if (animate) tip.classList.add('enter-' + side);
+    trigger.setAttribute('aria-describedby', 'live-tip');
+    phase = 'shown';
+  }
+  function finish() {
+    clearTimeout(timer);
+    tip.hidden = true;
+    clearAnim();
+    if (active) active.removeAttribute('aria-describedby');
+    active = null;
+    phase = 'idle';
+  }
+  function requestShow(trigger) {
+    if (active === trigger) {
+      if (phase === 'waiting-to-hide') { clearTimeout(timer); phase = 'shown'; }
+      else if (phase === 'hide-animating') { clearTimeout(timer); render(trigger, true); }
+      return;
+    }
+    const visible = phase === 'shown' || phase === 'waiting-to-hide' || phase === 'hide-animating';
+    clearTimeout(timer);
+    if (active) active.removeAttribute('aria-describedby');
+    active = trigger;
+    if (visible) { render(trigger, false); return; } // swap instantly
+    phase = 'waiting-to-show';
+    timer = setTimeout(() => render(trigger, true), DELAY);
+  }
+  function requestHide(trigger, immediate) {
+    if (active !== trigger) return;
+    if (phase === 'waiting-to-show' || immediate) { finish(); return; }
+    if (phase !== 'shown') return;
+    phase = 'waiting-to-hide';
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      phase = 'hide-animating';
+      clearAnim();
+      tip.classList.add('exit-' + side);
+      timer = setTimeout(finish, 120); // exit is 100ms; timer removes it even if animationend never fires
+    }, DELAY);
+  }
+
+  document.querySelectorAll('[data-tooltip]').forEach((el) => {
+    el.addEventListener('mouseenter', () => requestShow(el));
+    el.addEventListener('mouseleave', () => requestHide(el));
+    el.addEventListener('focus', () => requestShow(el));
+    el.addEventListener('blur', () => requestHide(el, true));
+    el.addEventListener('mousedown', () => requestHide(el, true));
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && active) requestHide(active, true); });
+  addEventListener('scroll', () => { if (active) requestHide(active, true); }, { passive: true });
+</script>
+</body>
+</html>

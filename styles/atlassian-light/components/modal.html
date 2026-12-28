@@ -1,0 +1,251 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Atlassian modal dialog over a blanket with header, body, footer actions and warning/danger title icons.
+variants: default, warning, danger, small, medium, large, scrolling-body, static-inline
+notes: Open: the layer (blanket + dialog) runs FadeIn0to100 250ms --motion-easing-inout-bold backwards and the dialog runs ScaleIn95to100 250ms inout-bold backwards (@atlaskit/modal-dialog --ds-blanket-enter / --ds-modal-enter). Close: dialog ScaleOut100to95 and layer FadeOut100to0 200ms --motion-easing-in-practical forwards, then the node is removed on animationend with a 260ms timeout fallback. Dialog: surface-overlay, radius xlarge 12px, shadow overlay, 60px from the top, widths 400/600/800. Scrolling body shows 1px border keylines top and bottom while it overflows (modal-dialog scroll-container). Esc, blanket click and the close button dismiss. Reduced motion: no scale, opacity fade only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-100); }
+  p { margin: 0 0 var(--space-150); }
+  p:last-child { margin-bottom: 0; }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050);
+    height: var(--size-control); padding: var(--space-075) var(--space-150);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-medium); line-height: var(--line-height-body); white-space: nowrap;
+    color: var(--color-text-subtle); background: var(--color-bg-neutral);
+    border: 0; border-radius: var(--radius-small); cursor: pointer; text-decoration: none; user-select: none;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .btn svg { flex: none; width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .btn-primary { color: var(--color-text-inverse); background: var(--color-bg-brand-bold); }
+  .btn-primary:hover { background: var(--color-bg-brand-bold-hovered); }
+  .btn-primary:active { background: var(--color-bg-brand-bold-pressed); }
+  .btn-subtle { background: transparent; }
+  .btn-subtle:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .btn-subtle:active { background: var(--color-bg-neutral-subtle-pressed); }
+  .btn-warning { color: var(--color-text-warning-inverse); background: var(--color-bg-warning-bold); }
+  .btn-warning:hover { background: var(--color-bg-warning-bold-hovered); }
+  .btn-warning:active { background: var(--color-bg-warning-bold-pressed); }
+  .btn-danger { color: var(--color-text-inverse); background: var(--color-bg-danger-bold); }
+  .btn-danger:hover { background: var(--color-bg-danger-bold-hovered); }
+  .btn-danger:active { background: var(--color-bg-danger-bold-pressed); }
+  .btn-icon { width: var(--size-control); padding: 0; }
+
+  /* Dialog (shared by the static frames and live modals). */
+  .dialog {
+    --modal-dialog-width: 600px;
+    display: flex; flex-direction: column; width: var(--modal-dialog-width); max-width: 100%;
+    background: var(--color-surface-overlay); color: var(--color-text);
+    border-radius: var(--radius-xlarge); box-shadow: var(--shadow-overlay);
+    outline: none;
+  }
+  .dialog:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--border-width-focused); }
+  .dialog.w-small { --modal-dialog-width: 400px; }
+  .dialog.w-medium { --modal-dialog-width: 600px; }
+  .dialog.w-large { --modal-dialog-width: 800px; }
+  .modal-header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-100); padding: var(--space-300) var(--space-300) var(--space-200); }
+  .modal-title { display: flex; align-items: center; gap: var(--space-100); min-width: 0; margin: 0; font-family: var(--font-heading); font-size: var(--font-size-heading-medium); line-height: var(--line-height-heading-medium); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .modal-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modal-title svg { flex: none; width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+  .modal-title.is-warning svg { color: var(--color-icon-warning); }
+  .modal-title.is-danger svg { color: var(--color-icon-danger); }
+  .modal-header .btn-icon { flex: none; margin: calc(var(--space-050) * -1) calc(var(--space-100) * -1) calc(var(--space-050) * -1) 0; }
+  .modal-body { flex: 1 1 auto; padding: var(--space-025) var(--space-300); font-size: var(--font-size-body); line-height: var(--line-height-body); }
+  .modal-body.is-scroll { overflow-y: auto; min-height: 0; border-block: var(--border-width-default) solid transparent; }
+  .modal-body.is-scroll.has-overflow { border-block-color: var(--color-border); }
+  .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-100); padding: var(--space-200) var(--space-300) var(--space-300); }
+
+  /* Static inline frame: a mock page dimmed by the blanket. */
+  .frame { position: relative; flex: none; overflow: hidden; border: var(--border-width-default) solid var(--color-border); border-radius: var(--radius-large); background: var(--color-surface); }
+  .frame-page { padding: var(--space-300); }
+  .mock-line { height: 8px; margin-bottom: var(--space-150); border-radius: var(--radius-small); background: var(--color-bg-neutral); }
+  .mock-title { width: 40%; height: 16px; margin-bottom: var(--space-300); background: var(--color-bg-neutral-hovered); }
+  .frame-blanket { position: absolute; inset: 0; background: var(--color-blanket); }
+  .frame-positioner { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: var(--space-500) var(--space-300); }
+  .frame-a { width: 680px; height: 360px; }
+  .frame-b { width: 480px; height: 360px; }
+
+  /* Live modal layer (fixed, so it never adds page height). */
+  .modal-layer { position: fixed; inset: 0; z-index: 510; animation: FadeIn0to100 var(--motion-duration-long) var(--motion-easing-inout-bold) backwards; }
+  .modal-layer .blanket { position: absolute; inset: 0; background: var(--color-blanket); }
+  .modal-layer .positioner { position: absolute; inset: 60px 0 auto; display: flex; justify-content: center; pointer-events: none; padding: 0 var(--space-200); }
+  .modal-layer .dialog { pointer-events: auto; max-height: calc(100vh - 119px); animation: ScaleIn95to100 var(--motion-duration-long) var(--motion-easing-inout-bold) backwards; }
+  .modal-layer.is-exiting { animation: FadeOut100to0 var(--motion-duration-medium) var(--motion-easing-in-practical) forwards; pointer-events: none; }
+  .modal-layer.is-exiting .dialog { animation: ScaleOut100to95 var(--motion-duration-medium) var(--motion-easing-in-practical) forwards; }
+
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes FadeOut100to0 { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes ScaleIn95to100 { 0% { transform: scale(0.95); } 100% { transform: scale(1); } }
+  @keyframes ScaleOut100to95 { 0% { transform: scale(1); } 100% { transform: scale(0.95); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .modal-layer .dialog, .modal-layer.is-exiting .dialog { animation: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Static: medium (600) and small danger (400) over the blanket</h2>
+<div class="row">
+  <div class="frame frame-a" aria-hidden="true">
+    <div class="frame-page"><div class="mock-line mock-title"></div><div class="mock-line" style="width:90%"></div><div class="mock-line" style="width:75%"></div><div class="mock-line" style="width:82%"></div><div class="mock-line" style="width:60%"></div></div>
+    <div class="frame-blanket"></div>
+    <div class="frame-positioner">
+      <section class="dialog w-medium" role="dialog" aria-label="Move issue">
+        <div class="modal-header">
+          <h1 class="modal-title"><span>Move issue PROJ-128</span></h1>
+          <button class="btn btn-subtle btn-icon" type="button" aria-label="Close" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06Z"/></svg></button>
+        </div>
+        <div class="modal-body">
+          <p>Moving this issue to the <strong>Platform</strong> space keeps its comments, attachments and history. Links from other issues will update automatically.</p>
+          <p>Fields that don't exist in the new space will be cleared.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-subtle" type="button" tabindex="-1">Cancel</button>
+          <button class="btn btn-primary" type="button" tabindex="-1">Move issue</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="frame frame-b" aria-hidden="true">
+    <div class="frame-page"><div class="mock-line mock-title"></div><div class="mock-line" style="width:85%"></div><div class="mock-line" style="width:70%"></div><div class="mock-line" style="width:78%"></div></div>
+    <div class="frame-blanket"></div>
+    <div class="frame-positioner">
+      <section class="dialog w-small" role="alertdialog" aria-label="Delete issue">
+        <div class="modal-header">
+          <h1 class="modal-title is-danger"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1L5.1 1ZM8 4.25a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0V5A.75.75 0 0 0 8 4.25Zm0 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg><span>Delete PROJ-128?</span></h1>
+        </div>
+        <div class="modal-body">
+          <p>You're about to permanently delete this issue, its comments and attachments, and all of its data. This can't be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-subtle" type="button" tabindex="-1">Cancel</button>
+          <button class="btn btn-danger" type="button" tabindex="-1">Delete</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<h2>Live: open a modal (Esc, blanket click or Cancel closes)</h2>
+<div class="row">
+  <button class="btn btn-primary" type="button" data-open="default">Open modal</button>
+  <button class="btn" type="button" data-open="warning">Warning</button>
+  <button class="btn" type="button" data-open="danger">Danger</button>
+  <button class="btn" type="button" data-open="scroll">Large, scrolling body</button>
+</div>
+
+<template id="tpl-modal">
+  <div class="modal-layer">
+    <div class="blanket" data-close></div>
+    <div class="positioner">
+      <section class="dialog" role="dialog" aria-modal="true" tabindex="-1">
+        <div class="modal-header">
+          <h1 class="modal-title"><span></span></h1>
+          <button class="btn btn-subtle btn-icon" type="button" aria-label="Close" data-close><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06Z"/></svg></button>
+        </div>
+        <div class="modal-body"></div>
+        <div class="modal-footer">
+          <button class="btn btn-subtle" type="button" data-close>Cancel</button>
+          <button class="btn btn-primary" type="button" data-close data-primary></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<script>
+  const ICONS = {
+    warning: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.7 1.75a1.5 1.5 0 0 1 2.6 0l6.06 10.5a1.5 1.5 0 0 1-1.3 2.25H1.94a1.5 1.5 0 0 1-1.3-2.25L6.7 1.75ZM8 5a.75.75 0 0 0-.75.75v3a.75.75 0 0 0 1.5 0v-3A.75.75 0 0 0 8 5Zm0 5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>',
+    danger: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1L5.1 1ZM8 4.25a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0V5A.75.75 0 0 0 8 4.25Zm0 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>'
+  };
+  const lorem = 'Sprint planning sets the goal and scope for the next two weeks. Review the backlog, estimate each issue with the team, and pull in only what you can finish. Unfinished work rolls over to the next sprint automatically.';
+  const CONFIG = {
+    default: { width: 'medium', title: 'Start sprint', body: '<p>3 issues will be included in this sprint. Set a goal and the dates for the team.</p><p>Sprints in this board run for two weeks by default.</p>', action: 'Start', btn: 'btn-primary' },
+    warning: { width: 'small', appearance: 'warning', title: 'Unsaved changes', body: '<p>You have edits on this page that haven\'t been published. If you leave now, your draft is kept but other people won\'t see the changes.</p>', action: 'Leave page', btn: 'btn-warning' },
+    danger: { width: 'small', appearance: 'danger', title: 'Delete this board?', body: '<p>The board and its filters will be removed for everyone. Issues on the board are not deleted.</p>', action: 'Delete', btn: 'btn-danger' },
+    scroll: { width: 'large', title: 'Release notes: version 4.2', body: Array.from({ length: 14 }, (_, i) => `<p><strong>${i + 1}.</strong> ${lorem}</p>`).join(''), action: 'Got it', btn: 'btn-primary', scroll: true }
+  };
+  const stack = [];
+
+  function open(kind, opener) {
+    const c = CONFIG[kind];
+    const layer = document.getElementById('tpl-modal').content.firstElementChild.cloneNode(true);
+    const dialog = layer.querySelector('.dialog');
+    const title = layer.querySelector('.modal-title');
+    const body = layer.querySelector('.modal-body');
+    const primary = layer.querySelector('[data-primary]');
+    dialog.classList.add('w-' + c.width);
+    title.querySelector('span').textContent = c.title;
+    title.id = 'modal-title-' + Date.now();
+    dialog.setAttribute('aria-labelledby', title.id);
+    if (c.appearance) {
+      title.classList.add('is-' + c.appearance);
+      title.insertAdjacentHTML('afterbegin', ICONS[c.appearance]);
+      dialog.setAttribute('role', 'alertdialog');
+    }
+    body.innerHTML = c.body;
+    primary.textContent = c.action;
+    primary.classList.replace('btn-primary', c.btn);
+    if (c.scroll) {
+      body.classList.add('is-scroll');
+      const sync = () => body.classList.toggle('has-overflow', body.scrollHeight > body.clientHeight + 1);
+      requestAnimationFrame(sync);
+      addEventListener('resize', sync);
+      layer._cleanup = () => removeEventListener('resize', sync);
+    }
+    layer.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(layer); });
+    document.body.appendChild(layer);
+    stack.push({ layer, opener });
+    dialog.focus();
+  }
+
+  function close(layer) {
+    if (layer.classList.contains('is-exiting')) return;
+    const i = stack.findIndex((m) => m.layer === layer);
+    const entry = stack.splice(i, 1)[0];
+    layer.classList.add('is-exiting');
+    let done = false;
+    const remove = () => {
+      if (done) return;
+      done = true;
+      layer._cleanup && layer._cleanup();
+      layer.remove();
+      entry && entry.opener && entry.opener.focus();
+    };
+    layer.addEventListener('animationend', (e) => { if (e.target === layer) remove(); });
+    setTimeout(remove, 260);
+  }
+
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open, b)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && stack.length) { e.preventDefault(); close(stack[stack.length - 1].layer); }
+    if (e.key === 'Tab' && stack.length) {
+      const dialog = stack[stack.length - 1].layer.querySelector('.dialog');
+      const f = [...dialog.querySelectorAll('button:not([disabled])')];
+      if (!f.length) return;
+      if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === dialog)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+</script>
+</body>
+</html>

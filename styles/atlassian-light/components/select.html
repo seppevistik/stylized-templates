@@ -1,0 +1,428 @@
+<!doctype html>
+<!--
+component: select
+purpose: Atlassian (react-select based) select with a 32px control, grouped options menu and a multi-select with removable tags.
+variants: single, open-menu, grouped-options, with-icons, placeholder, multi-select, tags, invalid, disabled
+notes: Ported from @atlaskit/select / @atlaskit/react-select. Control transitions background-color, border-color and box-shadow over 150ms out-practical; focus adds an inset 1px --color-border-focused shadow. The menu (surface-overlay, shadow-overlay, 8px below the control) enters with SlideInBottom8px + FadeIn0to100 over 150ms --motion-easing-out-practical (popup-enter-bottom, fill backwards) and exits with SlideOutBottom4px + FadeOut100to0 over 100ms --motion-easing-in-practical (fill forwards). Options use listitem timing: hover 50ms, pressed 100ms. Selected options get --color-bg-selected, --color-text-selected and a 2px inset --color-border-selected left edge. Multi-select tags enter with GridColumnIn80to100 + FadeIn0to100 over 150ms out-practical (label-enter) and exit with GridColumnOut100to0 + FadeOut100to0 over 100ms in-practical. Reduced motion keeps only the fades. Keyboard: Enter/Space/ArrowDown open, arrows move, Enter selects, Escape or outside click closes, Backspace removes the last tag.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .cols { display: grid; grid-template-columns: repeat(2, 300px); gap: var(--space-200) var(--space-400); align-items: start; }
+  .label { display: inline-block; margin: 0 0 var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); }
+  .req { padding-inline-start: var(--space-025); color: var(--color-text-danger); }
+  .msg { display: flex; align-items: center; gap: var(--space-075); margin-top: var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .msg svg { flex: none; width: var(--space-150); height: var(--space-150); fill: currentColor; }
+  .msg-error { color: var(--color-text-danger); }
+
+  /* Container + control */
+  .select { position: relative; width: 300px; }
+  .control {
+    position: relative; display: flex; align-items: center; justify-content: space-between; min-height: var(--size-control);
+    background-color: var(--color-bg-input); color: var(--color-text);
+    border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-small);
+    outline: none; cursor: default; user-select: none;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical), box-shadow var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .control:hover { background-color: var(--color-bg-input-hovered); }
+  .control:focus, .control.is-focused { background-color: var(--color-bg-input); border-color: var(--color-border-focused); box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-focused); }
+  .control[aria-invalid="true"] { border-color: var(--color-border-danger); box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-danger); }
+  .control[aria-invalid="true"]:focus { border-color: var(--color-border-focused); box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-focused); }
+  .control[aria-disabled="true"], .control[aria-disabled="true"]:hover { background-color: var(--color-bg-disabled); border-color: var(--color-bg-disabled); color: var(--color-text-disabled); cursor: not-allowed; }
+
+  .value { display: grid; flex: 1 1 0%; align-items: center; min-width: 0; padding: var(--space-025) var(--space-075); overflow: hidden; }
+  .single, .placeholder { grid-area: 1 / 1 / 2 / 3; margin: 0 var(--space-025); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .single { display: flex; align-items: center; gap: var(--space-100); }
+  .single > span { overflow: hidden; text-overflow: ellipsis; }
+  .placeholder { color: var(--color-text-subtlest); }
+  .control[aria-disabled="true"] .placeholder, .control[aria-disabled="true"] .single { color: var(--color-text-disabled); }
+  .indicators { display: flex; align-self: stretch; align-items: center; flex-shrink: 0; }
+  .chevron { display: flex; padding: var(--space-075); color: var(--color-icon-subtle); transition: color var(--motion-duration-short); }
+  .chevron svg { width: var(--space-150); height: var(--space-150); fill: currentColor; }
+  .control[aria-disabled="true"] .chevron { color: var(--color-text-disabled); }
+
+  /* Menu */
+  .menu {
+    position: absolute; inset-block-start: 100%; z-index: 1; width: 100%; margin: var(--space-100) 0;
+    background-color: var(--color-surface-overlay); border-radius: var(--radius-medium); box-shadow: var(--shadow-overlay);
+    animation: SlideInBottom8px var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards;
+  }
+  .menu[hidden] { display: none; }
+  .menu.is-exiting { animation: SlideOutBottom4px var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; pointer-events: none; }
+  .menu.menu-static { position: relative; inset: auto; animation: none; }
+  .menu-list { position: relative; max-height: 300px; overflow-y: auto; padding: var(--space-100) 0; border-radius: var(--radius-medium); }
+  .group { padding: var(--space-100) 0; }
+  .group:first-child { padding-top: 0; }
+  .group:last-child { padding-bottom: 0; }
+  .group-heading { display: block; margin-bottom: 0.25em; padding: 0 var(--space-150); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); cursor: default; }
+  .opt {
+    display: flex; align-items: center; gap: var(--space-100); width: 100%; padding: var(--space-075) var(--space-150);
+    font-size: inherit; color: var(--color-text); background-color: transparent; cursor: default; user-select: none;
+    transition: background-color var(--motion-duration-xxshort) var(--motion-easing-out-practical), border-color var(--motion-duration-xxshort) var(--motion-easing-out-practical), color var(--motion-duration-xxshort) var(--motion-easing-out-practical);
+  }
+  .opt.is-focused { background-color: var(--color-bg-neutral-subtle-hovered); }
+  .menu-static .opt:hover { background-color: var(--color-bg-neutral-subtle-hovered); }
+  .opt:active { background-color: var(--color-bg-neutral-subtle-pressed); transition-duration: var(--motion-duration-xshort); }
+  .opt[aria-selected="true"] { background-color: var(--color-bg-selected); color: var(--color-text-selected); box-shadow: inset 2px 0 0 var(--color-border-selected); }
+  .opt[aria-selected="true"].is-focused, .menu-static .opt[aria-selected="true"]:hover { background-color: var(--color-bg-selected-hovered); }
+  .opt[aria-selected="true"]:active { background-color: var(--color-bg-selected-pressed); }
+  .opt[aria-disabled="true"] { color: var(--color-text-disabled); cursor: not-allowed; background-color: transparent; }
+  .opt[hidden] { display: none; }
+  .opt-meta { margin-inline-start: auto; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .no-options { padding: var(--space-075) var(--space-150); color: var(--color-text-subtlest); text-align: center; }
+  .no-options[hidden] { display: none; }
+
+  /* Issue-type icons (16px) */
+  .it { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--size-icon); height: var(--size-icon); border-radius: var(--radius-xsmall); color: var(--color-icon-inverse); }
+  .it svg { width: var(--space-150); height: var(--space-150); fill: currentColor; }
+  .it-epic { background: var(--color-bg-discovery-bold); }
+  .it-story { background: var(--color-bg-success-bold); }
+  .it-task { background: var(--color-bg-information-bold); }
+  .it-bug { background: var(--color-bg-danger-bold); }
+  .it-subtask { background: var(--color-icon-information); }
+
+  /* Multi-select */
+  .value-multi { display: flex; flex-wrap: wrap; gap: var(--space-050); }
+  .value-multi .placeholder { margin: 0 var(--space-025); }
+  .tag-motion { display: inline-grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+  .tag-motion.is-entering { animation: GridColumnIn80to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  .tag-motion.is-exiting { animation: GridColumnOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  .tag {
+    display: inline-flex; align-items: center; min-width: 0; max-width: 11.25rem; height: var(--space-250); overflow: hidden;
+    /* #b7b9be = color.border.accent.gray.subtle in @atlaskit/tokens (no token in this library). */
+    border: var(--border-width-default) solid #b7b9be; border-radius: var(--radius-small);
+    background-color: transparent; color: var(--color-text); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small);
+  }
+  .tag-label { padding: 0 var(--space-025) 0 var(--space-050); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-body); line-height: var(--line-height-body); border-radius: var(--radius-xsmall); }
+  .tag-remove {
+    display: flex; align-items: center; justify-content: center; margin-inline-end: var(--space-025); padding: var(--space-025);
+    border: none; border-radius: var(--radius-small); background: transparent; color: var(--color-text); fill: var(--color-text); cursor: pointer; appearance: none;
+    transition: background-color var(--motion-duration-xxshort) var(--motion-easing-out-practical);
+  }
+  .tag-remove svg { width: var(--space-150); height: var(--space-150); fill: inherit; }
+  .tag-remove:hover { background-color: var(--color-bg-neutral-subtle-hovered); fill: var(--color-text-danger); }
+  .tag-remove:active { background-color: var(--color-bg-neutral-subtle-pressed); fill: var(--color-text-danger); }
+  .tag-remove:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: -2px; }
+  .control[aria-disabled="true"] .tag { color: var(--color-text-disabled); background-color: var(--color-bg-neutral); }
+  .control[aria-disabled="true"] .tag-remove { display: none; }
+  .tag-sep { width: 1px; align-self: stretch; margin: var(--space-075) 0; background: var(--color-border); }
+  .clear-all { display: flex; padding: var(--space-075); color: var(--color-icon-subtle); border: 0; background: none; border-radius: var(--radius-small); cursor: pointer; }
+  .clear-all svg { width: var(--space-150); height: var(--space-150); fill: currentColor; }
+  .clear-all:hover { color: var(--color-icon); }
+  .clear-all[hidden], .tag-sep[hidden] { display: none; }
+
+  .spacer { height: 128px; }
+
+  @keyframes SlideInBottom8px { 0% { transform: translateY(-8px); } 100% { transform: translateY(0); } }
+  @keyframes SlideOutBottom4px { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes FadeOut100to0 { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes GridColumnIn80to100 { 0% { grid-template-columns: minmax(0, 0.8fr); } 100% { grid-template-columns: minmax(0, 1fr); } }
+  @keyframes GridColumnOut100to0 { 0% { grid-template-columns: minmax(0, 1fr); } 100% { grid-template-columns: minmax(0, 0fr); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu { animation: FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+    .menu.is-exiting { animation: FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+    .tag-motion.is-entering { animation: FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+    .tag-motion.is-exiting { animation: FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  }
+</style>
+</head>
+<body>
+<h2>Open menu with groups (static)</h2>
+<div class="select">
+  <span class="label" id="static-label">Issue type</span>
+  <div class="control is-focused" aria-labelledby="static-label">
+    <div class="value"><div class="single"><span class="it it-story"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5h6a.5.5 0 0 1 .5.5v8.2L8 10.3l-3.5 1.9V4a.5.5 0 0 1 .5-.5Z"/></svg></span><span>Story</span></div></div>
+    <div class="indicators"><span class="chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m14.53 6.03-6 6a.75.75 0 0 1-1.004.052l-.056-.052-6-6 1.06-1.06L8 10.44l5.47-5.47z"/></svg></span></div>
+  </div>
+  <div class="menu menu-static">
+    <div class="menu-list" role="listbox" aria-labelledby="static-label">
+      <div class="group" role="group" aria-labelledby="g-standard">
+        <span class="group-heading" id="g-standard">Standard issue types</span>
+        <div class="opt" role="option"><span class="it it-epic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.2 2.5 4.5 9h3l-.7 4.5L11.5 7h-3l.7-4.5Z"/></svg></span>Epic</div>
+        <div class="opt" role="option" aria-selected="true"><span class="it it-story"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5h6a.5.5 0 0 1 .5.5v8.2L8 10.3l-3.5 1.9V4a.5.5 0 0 1 .5-.5Z"/></svg></span>Story</div>
+        <div class="opt is-focused" role="option"><span class="it it-task"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m11.8 5.3-4.6 5.5a.6.6 0 0 1-.9 0L4.2 8.4l.9-.8 1.6 1.8 4.2-4.9.9.8Z"/></svg></span>Task</div>
+        <div class="opt" role="option"><span class="it it-bug"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/></svg></span>Bug</div>
+      </div>
+      <div class="group" role="group" aria-labelledby="g-sub">
+        <span class="group-heading" id="g-sub">Subtask issue types</span>
+        <div class="opt" role="option"><span class="it it-subtask"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5h4v3h-4zM7.5 8.5h4v3h-4z"/></svg></span>Subtask</div>
+        <div class="opt" role="option" aria-disabled="true"><span class="it it-subtask"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5h4v3h-4zM7.5 8.5h4v3h-4z"/></svg></span>Bug subtask<span class="opt-meta">Not in this project</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Single select (interactive)</h2>
+<div class="cols">
+  <div class="select" data-live>
+    <label class="label" id="sprint-label">Sprint</label>
+    <div class="control" tabindex="0" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="sprint-menu" aria-labelledby="sprint-label">
+      <div class="value"><div class="placeholder">Select a sprint</div></div>
+      <div class="indicators"><span class="chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m14.53 6.03-6 6a.75.75 0 0 1-1.004.052l-.056-.052-6-6 1.06-1.06L8 10.44l5.47-5.47z"/></svg></span></div>
+    </div>
+    <div class="menu" id="sprint-menu" hidden>
+      <div class="menu-list" role="listbox" aria-labelledby="sprint-label">
+        <div class="group" role="group" aria-labelledby="sg1"><span class="group-heading" id="sg1">Active sprints</span>
+          <div class="opt" role="option" id="sp-14" data-value="MKT Sprint 14">MKT Sprint 14<span class="opt-meta">ends Jan 9</span></div>
+        </div>
+        <div class="group" role="group" aria-labelledby="sg2"><span class="group-heading" id="sg2">Future sprints</span>
+          <div class="opt" role="option" id="sp-15" data-value="MKT Sprint 15">MKT Sprint 15</div>
+          <div class="opt" role="option" id="sp-16" data-value="MKT Sprint 16">MKT Sprint 16</div>
+          <div class="opt" role="option" id="sp-17" data-value="MKT Sprint 17" aria-disabled="true">MKT Sprint 17<span class="opt-meta">not started</span></div>
+        </div>
+        <div class="group" role="group" aria-labelledby="sg3"><span class="group-heading" id="sg3">Other</span>
+          <div class="opt" role="option" id="sp-backlog" data-value="Backlog">Backlog</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="select" data-live>
+    <label class="label" id="type-label">Issue type<span class="req" aria-hidden="true">*</span></label>
+    <div class="control" tabindex="0" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="type-menu" aria-labelledby="type-label">
+      <div class="value"><div class="single"><span class="it it-task"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m11.8 5.3-4.6 5.5a.6.6 0 0 1-.9 0L4.2 8.4l.9-.8 1.6 1.8 4.2-4.9.9.8Z"/></svg></span><span>Task</span></div></div>
+      <div class="indicators"><span class="chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m14.53 6.03-6 6a.75.75 0 0 1-1.004.052l-.056-.052-6-6 1.06-1.06L8 10.44l5.47-5.47z"/></svg></span></div>
+    </div>
+    <div class="menu" id="type-menu" hidden>
+      <div class="menu-list" role="listbox" aria-labelledby="type-label">
+        <div class="opt" role="option" id="ty-epic" data-value="Epic"><span class="it it-epic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.2 2.5 4.5 9h3l-.7 4.5L11.5 7h-3l.7-4.5Z"/></svg></span>Epic</div>
+        <div class="opt" role="option" id="ty-story" data-value="Story"><span class="it it-story"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5h6a.5.5 0 0 1 .5.5v8.2L8 10.3l-3.5 1.9V4a.5.5 0 0 1 .5-.5Z"/></svg></span>Story</div>
+        <div class="opt" role="option" id="ty-task" data-value="Task" aria-selected="true"><span class="it it-task"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m11.8 5.3-4.6 5.5a.6.6 0 0 1-.9 0L4.2 8.4l.9-.8 1.6 1.8 4.2-4.9.9.8Z"/></svg></span>Task</div>
+        <div class="opt" role="option" id="ty-bug" data-value="Bug"><span class="it it-bug"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/></svg></span>Bug</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Multi-select with tags</h2>
+<div class="cols">
+  <div class="select" data-live data-multi>
+    <label class="label" id="labels-label">Labels</label>
+    <div class="control" tabindex="0" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="labels-menu" aria-labelledby="labels-label">
+      <div class="value value-multi"></div>
+      <div class="indicators">
+        <button class="clear-all" type="button" tabindex="-1" aria-label="Clear all"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></button>
+        <span class="tag-sep"></span>
+        <span class="chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m14.53 6.03-6 6a.75.75 0 0 1-1.004.052l-.056-.052-6-6 1.06-1.06L8 10.44l5.47-5.47z"/></svg></span>
+      </div>
+    </div>
+    <div class="menu" id="labels-menu" hidden>
+      <div class="menu-list" role="listbox" aria-multiselectable="true" aria-labelledby="labels-label">
+        <div class="opt" role="option" id="lb-a11y" data-value="accessibility">accessibility</div>
+        <div class="opt" role="option" id="lb-backend" data-value="backend">backend</div>
+        <div class="opt" role="option" id="lb-billing" data-value="billing" data-preselected>billing</div>
+        <div class="opt" role="option" id="lb-design" data-value="design">design</div>
+        <div class="opt" role="option" id="lb-frontend" data-value="frontend" data-preselected>frontend</div>
+        <div class="opt" role="option" id="lb-perf" data-value="performance">performance</div>
+        <div class="opt" role="option" id="lb-debt" data-value="tech-debt">tech-debt</div>
+        <div class="no-options" hidden>No options</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Invalid and disabled</h2>
+<div class="cols">
+  <div class="select" data-live>
+    <label class="label" id="fix-label">Fix version<span class="req" aria-hidden="true">*</span></label>
+    <div class="control" tabindex="0" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="fix-menu" aria-labelledby="fix-label" aria-invalid="true" aria-describedby="fix-msg">
+      <div class="value"><div class="placeholder">Choose a version</div></div>
+      <div class="indicators"><span class="chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m14.53 6.03-6 6a.75.75 0 0 1-1.004.052l-.056-.052-6-6 1.06-1.06L8 10.44l5.47-5.47z"/></svg></span></div>
+    </div>
+    <div class="menu" id="fix-menu" hidden>
+      <div class="menu-list" role="listbox" aria-labelledby="fix-label">
+        <div class="opt" role="option" id="fx-1" data-value="v2.4.0">v2.4.0</div>
+        <div class="opt" role="option" id="fx-2" data-value="v2.5.0">v2.5.0</div>
+        <div class="opt" role="option" id="fx-3" data-value="v3.0.0">v3.0.0</div>
+      </div>
+    </div>
+    <div class="msg msg-error" id="fix-msg"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.586.603a2 2 0 0 1 2.828 0l5.983 5.983a2 2 0 0 1 0 2.828l-5.983 5.982a2 2 0 0 1-2.828 0L.604 9.414a2 2 0 0 1 0-2.828zM8 10.25a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-.75-6.5V9h1.5V3.75z" clip-rule="evenodd"/></svg><span>Select a fix version before releasing.</span></div>
+  </div>
+  <div class="select">
+    <span class="label" id="team-label">Team</span>
+    <div class="control" aria-disabled="true" aria-labelledby="team-label">
+      <div class="value value-multi">
+        <span class="tag-motion"><span class="tag"><span class="tag-label">Platform</span></span></span>
+        <span class="tag-motion"><span class="tag"><span class="tag-label">Growth</span></span></span>
+      </div>
+      <div class="indicators"><span class="chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m14.53 6.03-6 6a.75.75 0 0 1-1.004.052l-.056-.052-6-6 1.06-1.06L8 10.44l5.47-5.47z"/></svg></span></div>
+    </div>
+  </div>
+</div>
+<div class="spacer" aria-hidden="true"></div>
+
+<script>
+  const CROSS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg>';
+  const EXIT_MS = 100;
+  const selects = [];
+
+  function setupSelect(root) {
+    const control = root.querySelector('.control');
+    const menu = root.querySelector('.menu');
+    const valueEl = root.querySelector('.value');
+    const opts = [...menu.querySelectorAll('.opt')];
+    const multi = root.hasAttribute('data-multi');
+    const noOpts = menu.querySelector('.no-options');
+    const placeholderText = multi ? 'Select labels' : null;
+    let active = null;
+    let closeTimer = null;
+
+    const isOpen = () => !menu.hidden && !menu.classList.contains('is-exiting');
+    const visible = () => opts.filter((o) => !o.hidden && o.getAttribute('aria-disabled') !== 'true');
+
+    function setActive(o, scroll) {
+      if (active) active.classList.remove('is-focused');
+      active = o;
+      if (o) {
+        o.classList.add('is-focused');
+        control.setAttribute('aria-activedescendant', o.id);
+        if (scroll) o.scrollIntoView({ block: 'nearest' });
+      } else control.removeAttribute('aria-activedescendant');
+    }
+
+    function open() {
+      if (isOpen()) return;
+      selects.forEach((s) => s !== api && s.close());
+      clearTimeout(closeTimer);
+      menu.classList.remove('is-exiting');
+      menu.hidden = false;
+      control.setAttribute('aria-expanded', 'true');
+      const sel = opts.find((o) => o.getAttribute('aria-selected') === 'true' && !o.hidden);
+      setActive(sel || visible()[0] || null, true);
+    }
+    function close() {
+      if (!isOpen()) return;
+      control.setAttribute('aria-expanded', 'false');
+      setActive(null);
+      menu.classList.add('is-exiting');
+      closeTimer = setTimeout(() => { menu.hidden = true; menu.classList.remove('is-exiting'); }, EXIT_MS);
+    }
+
+    function renderSingle(o) {
+      const icon = o.querySelector('.it');
+      const label = o.dataset.value;
+      valueEl.innerHTML = '<div class="single"></div>';
+      const single = valueEl.firstChild;
+      if (icon) single.appendChild(icon.cloneNode(true));
+      const span = document.createElement('span'); span.textContent = label; single.appendChild(span);
+    }
+
+    function syncMulti() {
+      const anyTags = valueEl.querySelector('.tag-motion:not(.is-exiting)');
+      let ph = valueEl.querySelector('.placeholder');
+      if (!anyTags && !ph) { ph = document.createElement('div'); ph.className = 'placeholder'; ph.textContent = placeholderText; valueEl.appendChild(ph); }
+      if (anyTags && ph) ph.remove();
+      const empty = visible().length === 0;
+      if (noOpts) noOpts.hidden = !empty;
+      root.querySelector('.clear-all').hidden = !anyTags;
+      root.querySelector('.tag-sep').hidden = !anyTags;
+    }
+
+    function addTag(o, animate) {
+      o.hidden = true; o.setAttribute('aria-selected', 'true');
+      const wrap = document.createElement('span');
+      wrap.className = 'tag-motion' + (animate ? ' is-entering' : '');
+      wrap.dataset.value = o.dataset.value;
+      wrap.innerHTML = '<span class="tag"><span class="tag-label"></span><button class="tag-remove" type="button" tabindex="-1">' + CROSS + '</button></span>';
+      wrap.querySelector('.tag-label').textContent = o.dataset.value;
+      wrap.querySelector('.tag-remove').setAttribute('aria-label', 'Remove ' + o.dataset.value);
+      wrap.addEventListener('animationend', () => wrap.classList.remove('is-entering'));
+      wrap.querySelector('.tag-remove').addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation(); });
+      wrap.querySelector('.tag-remove').addEventListener('click', (e) => { e.stopPropagation(); removeTag(wrap); });
+      valueEl.appendChild(wrap);
+      syncMulti();
+    }
+    function removeTag(wrap) {
+      if (wrap.classList.contains('is-exiting')) return;
+      const o = opts.find((x) => x.dataset.value === wrap.dataset.value);
+      o.hidden = false; o.removeAttribute('aria-selected');
+      wrap.classList.remove('is-entering');
+      wrap.classList.add('is-exiting');
+      setTimeout(() => { wrap.remove(); syncMulti(); }, EXIT_MS);
+      syncMulti();
+    }
+
+    function choose(o) {
+      if (!o || o.getAttribute('aria-disabled') === 'true') return;
+      if (multi) {
+        const list = visible(); const i = list.indexOf(o);
+        addTag(o, true);
+        const next = visible();
+        setActive(next[Math.min(i, next.length - 1)] || null, true);
+        control.removeAttribute('aria-invalid');
+        return;
+      }
+      opts.forEach((x) => x.removeAttribute('aria-selected'));
+      o.setAttribute('aria-selected', 'true');
+      renderSingle(o);
+      control.removeAttribute('aria-invalid');
+      const msg = root.querySelector('.msg-error'); if (msg) msg.remove();
+      close();
+    }
+
+    function move(dir) {
+      const list = visible(); if (!list.length) return;
+      let i = list.indexOf(active);
+      i = i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length;
+      setActive(list[i], true);
+    }
+
+    control.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.clear-all')) return;
+      e.preventDefault(); control.focus();
+      isOpen() ? close() : open();
+    });
+    control.addEventListener('keydown', (e) => {
+      switch (e.key) {
+        case 'ArrowDown': e.preventDefault(); isOpen() ? move(1) : open(); break;
+        case 'ArrowUp': e.preventDefault(); isOpen() ? move(-1) : open(); break;
+        case 'Home': if (isOpen()) { e.preventDefault(); setActive(visible()[0], true); } break;
+        case 'End': if (isOpen()) { e.preventDefault(); const l = visible(); setActive(l[l.length - 1], true); } break;
+        case 'Enter': e.preventDefault(); isOpen() ? choose(active) : open(); break;
+        case ' ': if (!isOpen()) { e.preventDefault(); open(); } else { e.preventDefault(); choose(active); } break;
+        case 'Escape': if (isOpen()) { e.preventDefault(); close(); } break;
+        case 'Tab': close(); break;
+        case 'Backspace':
+          if (multi) { const tags = [...valueEl.querySelectorAll('.tag-motion:not(.is-exiting)')]; if (tags.length) { e.preventDefault(); removeTag(tags[tags.length - 1]); } }
+          break;
+      }
+    });
+    control.addEventListener('blur', () => close());
+    opts.forEach((o) => {
+      o.addEventListener('mousemove', () => { if (active !== o && o.getAttribute('aria-disabled') !== 'true') setActive(o, false); });
+      o.addEventListener('mousedown', (e) => e.preventDefault());
+      o.addEventListener('click', () => choose(o));
+    });
+    menu.addEventListener('mousedown', (e) => e.preventDefault());
+
+    if (multi) {
+      opts.filter((o) => o.hasAttribute('data-preselected')).forEach((o) => addTag(o, false));
+      syncMulti();
+      root.querySelector('.clear-all').addEventListener('click', (e) => {
+        e.stopPropagation();
+        valueEl.querySelectorAll('.tag-motion:not(.is-exiting)').forEach(removeTag);
+        control.focus();
+      });
+    }
+
+    const api = { root, close };
+    return api;
+  }
+
+  document.querySelectorAll('.select[data-live]').forEach((root) => selects.push(setupSelect(root)));
+  document.addEventListener('mousedown', (e) => { selects.forEach((s) => { if (!s.root.contains(e.target)) s.close(); }); });
+</script>
+</body>
+</html>

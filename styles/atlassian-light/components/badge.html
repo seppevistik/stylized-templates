@@ -1,0 +1,240 @@
+<!doctype html>
+<!--
+component: badge
+purpose: Status lozenges (subtle and bold, six appearances), count badges and removable tags.
+variants: lozenge-default, lozenge-success, lozenge-removed, lozenge-inprogress, lozenge-new, lozenge-moved, lozenge-bold, lozenge-truncated, lozenge-refresh, badge-default, badge-primary, badge-important, badge-added, badge-removed, badge-max, tag, tag-removable, tag-color, tag-link
+notes: Lozenge metrics come from @atlaskit/lozenge: 11px/16px, weight 653, letter-spacing .165px, uppercase, padding-inline 4px, radius-small, max-width 200px with ellipsis. Tags come from @atlaskit/tag: 20px, 1px border, radius-small, hover bg 150ms out-practical. Hovering the remove button turns the tag danger. Added tags play label-enter (GridColumnIn80to100 + FadeIn0to100, 150ms out-practical, backwards) on an inline-grid wrapper. Removed tags play label-exit (GridColumnOut100to0 + FadeOut100to0, 100ms in-practical, forwards) and are then detached. Reduced motion skips the grid-column part and keeps the fade.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); }
+  .row-gap { margin-top: var(--space-100); }
+  .caption { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); margin: var(--space-050) 0 0; }
+
+  /* Lozenge */
+  .lozenge { display: inline-flex; align-items: center; box-sizing: border-box; height: var(--space-250); max-width: 100%; padding: 0 var(--space-050); border-radius: var(--radius-small); overflow: hidden; vertical-align: middle;
+    background: var(--color-bg-neutral); color: var(--color-text-subtle); }
+  .lozenge > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: calc(200px - var(--space-100));
+    font-family: var(--font-body); font-size: var(--font-size-lozenge); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); font-style: normal; letter-spacing: .165px; text-transform: uppercase; }
+  .lozenge.success { background: var(--color-bg-success); color: var(--color-text-success); }
+  .lozenge.removed { background: var(--color-bg-danger); color: var(--color-text-danger); }
+  .lozenge.inprogress { background: var(--color-bg-information); color: var(--color-text-information); }
+  .lozenge.new { background: var(--color-bg-discovery); color: var(--color-text-discovery); }
+  .lozenge.moved { background: var(--color-bg-warning); color: var(--color-text-warning); }
+  .lozenge.bold { color: var(--color-text-inverse); background: var(--color-bg-neutral-bold); }
+  .lozenge.bold.success { background: var(--color-bg-success-bold); }
+  .lozenge.bold.removed { background: var(--color-bg-danger-bold); }
+  .lozenge.bold.inprogress { background: var(--color-bg-information-bold); }
+  .lozenge.bold.new { background: var(--color-bg-discovery-bold); }
+  .lozenge.bold.moved { background: var(--color-bg-warning-bold); color: var(--color-text-warning-inverse); }
+  .lozenge.narrow > span { max-width: calc(100px - var(--space-100)); }
+
+  /* 2025 visual-refresh lozenge, values verbatim from lozenge.compiled.css (accent hexes have no token here) */
+  .lz-r { --r-bg: #dddee1; --r-line: #b7b9be; }
+  .lz-r.success { --r-bg: #b3df72; --r-line: #94c748; }
+  .lz-r.removed { --r-bg: #fd9891; --r-line: #f87168; }
+  .lz-r.inprogress { --r-bg: #8fb8f6; --r-line: #669df1; }
+  .lz-r.new { --r-bg: #d8a0f7; --r-line: #c97cf4; }
+  .lz-r.moved { --r-bg: #f9c84e; --r-line: #fca700; }
+  .lz-r.lozenge { color: var(--color-text); background: var(--r-bg); }
+  .lz-r.lozenge.outline { background: transparent; outline: var(--border-width-default) solid var(--r-line); outline-offset: calc(-1 * var(--border-width-default)); }
+
+  /* Count badge */
+  .badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: var(--space-300); height: var(--space-200); padding: 0 var(--space-050); border-radius: var(--radius-full);
+    font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-regular); color: var(--color-text); background: var(--color-bg-neutral); }
+  .badge.primary { background: var(--color-bg-brand-bold); color: var(--color-text-inverse); }
+  .badge.important { background: var(--color-bg-danger-bold); color: var(--color-text-inverse); }
+  .badge.added { background: var(--color-bg-success); color: var(--color-text-success); }
+  .badge.removed { background: var(--color-bg-danger); color: var(--color-text-danger); }
+  .badge.inverse { background: var(--color-surface); color: var(--color-text-selected); }
+  .on-brand { display: inline-flex; align-items: center; gap: var(--space-050); height: var(--size-control); padding: 0 var(--space-150); border-radius: var(--radius-small); background: var(--color-bg-brand-bold); color: var(--color-text-inverse); font-weight: var(--font-weight-medium); }
+
+  /* Tags */
+  .tags { display: flex; flex-wrap: wrap; align-items: center; margin: calc(-1 * var(--space-050)); }
+  .tag-motion { display: inline-grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; margin: var(--space-050); }
+  .tag-motion.is-entering { animation: GridColumnIn80to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  .tag-motion.is-exiting { animation: GridColumnOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; pointer-events: none; }
+  @keyframes GridColumnIn80to100 { 0% { grid-template-columns: minmax(0, .8fr); } 100% { grid-template-columns: minmax(0, 1fr); } }
+  @keyframes GridColumnOut100to0 { 0% { grid-template-columns: minmax(0, 1fr); } 100% { grid-template-columns: minmax(0, 0fr); } }
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes FadeOut100to0 { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+  .tag { --tag-border: #b7b9be; /* source: standard tag border */
+    position: relative; display: inline-flex; align-items: center; gap: var(--space-050); min-width: 0; height: var(--space-250); padding: 0 var(--space-050);
+    border: var(--border-width-default) solid var(--tag-border); border-radius: var(--radius-small); background: transparent; color: var(--color-text); cursor: default; white-space: nowrap;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical), color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .tag:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .tag:focus-within { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .tag-text { overflow: hidden; text-overflow: ellipsis; max-width: 180px; font-size: var(--font-size-body); line-height: 18px; color: inherit; text-decoration: none; }
+  a.tag-text:hover { text-decoration: underline; }
+  a.tag-text:focus { outline: none; }
+  .swatch { flex: none; width: 12px; height: 12px; border-radius: var(--radius-xsmall); background: var(--tag-border); }
+  .tag-remove { display: inline-grid; place-items: center; flex: none; width: var(--space-200); height: var(--space-200); margin: 0 calc(-1 * var(--space-025)) 0 0; padding: 0; border: 0; border-radius: var(--radius-xsmall); background: transparent; color: var(--color-icon-subtle); cursor: pointer; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .tag-remove svg { width: 12px; height: 12px; fill: currentColor; }
+  .tag-remove:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: 0; }
+  .tag:has(.tag-remove:hover), .tag:has(.tag-remove:focus-visible) { background: var(--color-bg-danger); border-color: var(--color-border-danger); color: var(--color-text-danger); }
+  .tag:has(.tag-remove:hover) .tag-remove { color: var(--color-icon-danger); }
+
+  .tag.c-blue { --tag-border: #669df1; }
+  .tag.c-green { --tag-border: #4bce97; }
+  .tag.c-purple { --tag-border: #c97cf4; }
+  .tag.c-red { --tag-border: #f87168; }
+  .tag.c-orange { --tag-border: #fca700; }
+  .tag.c-teal { --tag-border: #6cc3e0; }
+
+  .add-row { display: flex; align-items: center; gap: var(--space-100); margin-top: var(--space-150); }
+  .input { width: 200px; height: var(--size-control); padding: 0 var(--space-100); font: inherit; color: var(--color-text); background: var(--color-bg-input); border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-small); outline: none; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical), box-shadow var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .input::placeholder { color: var(--color-text-subtlest); }
+  .input:hover { background: var(--color-bg-input-hovered); }
+  .input:focus { background: var(--color-bg-input); border-color: var(--color-border-focused); box-shadow: inset 0 0 0 1px var(--color-border-focused); }
+  .btn { display: inline-flex; align-items: center; height: var(--size-control); padding: var(--space-075) var(--space-150); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text-subtle); background: var(--color-bg-neutral); border: 0; border-radius: var(--radius-small); cursor: pointer; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tag, .tag-remove, .input, .btn { transition: none; }
+    .tag-motion.is-entering { animation: FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+    .tag-motion.is-exiting { animation: FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  }
+</style>
+</head>
+<body>
+<h2>Lozenges: subtle</h2>
+<div class="row">
+  <span class="lozenge"><span>To do</span></span>
+  <span class="lozenge success"><span>Done</span></span>
+  <span class="lozenge removed"><span>Blocked</span></span>
+  <span class="lozenge inprogress"><span>In progress</span></span>
+  <span class="lozenge new"><span>New</span></span>
+  <span class="lozenge moved"><span>In review</span></span>
+</div>
+
+<h2>Lozenges: bold</h2>
+<div class="row">
+  <span class="lozenge bold"><span>To do</span></span>
+  <span class="lozenge bold success"><span>Done</span></span>
+  <span class="lozenge bold removed"><span>Blocked</span></span>
+  <span class="lozenge bold inprogress"><span>In progress</span></span>
+  <span class="lozenge bold new"><span>New</span></span>
+  <span class="lozenge bold moved"><span>In review</span></span>
+</div>
+
+<h2>Lozenge truncation (max-width 200px, 100px)</h2>
+<div class="row">
+  <span class="lozenge inprogress" title="Waiting for customer response from support"><span>Waiting for customer response from support</span></span>
+  <span class="lozenge narrow moved" title="Awaiting deployment approval"><span>Awaiting deployment approval</span></span>
+</div>
+
+<h2>Lozenges: 2025 visual refresh (from lozenge.compiled.css)</h2>
+<div class="row">
+  <span class="lozenge lz-r"><span>To do</span></span>
+  <span class="lozenge lz-r success"><span>Done</span></span>
+  <span class="lozenge lz-r removed"><span>Blocked</span></span>
+  <span class="lozenge lz-r inprogress"><span>In progress</span></span>
+  <span class="lozenge lz-r new"><span>New</span></span>
+  <span class="lozenge lz-r moved"><span>In review</span></span>
+</div>
+<div class="row row-gap">
+  <span class="lozenge lz-r outline"><span>To do</span></span>
+  <span class="lozenge lz-r outline success"><span>Done</span></span>
+  <span class="lozenge lz-r outline removed"><span>Blocked</span></span>
+  <span class="lozenge lz-r outline inprogress"><span>In progress</span></span>
+  <span class="lozenge lz-r outline new"><span>New</span></span>
+  <span class="lozenge lz-r outline moved"><span>In review</span></span>
+</div>
+<p class="caption">Refresh: "bold" uses accent subtle fills with dark text; "subtle" is transparent with a 1px inset outline.</p>
+
+<h2>Count badges</h2>
+<div class="row">
+  <span class="badge">8</span>
+  <span class="badge primary">12</span>
+  <span class="badge important">3</span>
+  <span class="badge added">+24</span>
+  <span class="badge removed">-7</span>
+  <span class="badge" data-max="99">250</span>
+  <span class="badge important" data-max="99">1200</span>
+  <span class="on-brand">Inbox <span class="badge inverse">5</span></span>
+</div>
+
+<h2>Tags</h2>
+<div class="tags">
+  <span class="tag-motion"><span class="tag"><span class="tag-text">frontend</span></span></span>
+  <span class="tag-motion"><span class="tag"><a class="tag-text" href="#">release-2.4</a></span></span>
+  <span class="tag-motion"><span class="tag"><span class="tag-text" title="customer-reported-regression-in-checkout">customer-reported-regression-in-checkout-flow</span></span></span>
+</div>
+
+<h2>Color tags</h2>
+<div class="tags">
+  <span class="tag-motion"><span class="tag c-blue"><span class="swatch"></span><span class="tag-text">design</span></span></span>
+  <span class="tag-motion"><span class="tag c-green"><span class="swatch"></span><span class="tag-text">ready</span></span></span>
+  <span class="tag-motion"><span class="tag c-purple"><span class="swatch"></span><span class="tag-text">research</span></span></span>
+  <span class="tag-motion"><span class="tag c-red"><span class="swatch"></span><span class="tag-text">urgent</span></span></span>
+  <span class="tag-motion"><span class="tag c-orange"><span class="swatch"></span><span class="tag-text">needs-qa</span></span></span>
+  <span class="tag-motion"><span class="tag c-teal"><span class="swatch"></span><span class="tag-text">infra</span></span></span>
+</div>
+
+<h2>Removable tags (add and remove)</h2>
+<div class="tags" id="labels"></div>
+<form class="add-row" id="add-form">
+  <input class="input" id="add-input" placeholder="Add a label" aria-label="New label" autocomplete="off">
+  <button class="btn" type="submit">Add label</button>
+</form>
+
+<template id="tag-tpl"><span class="tag-motion"><span class="tag"><span class="tag-text"></span><button class="tag-remove" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.03 3.97a.75.75 0 0 0-1.06 1.06L6.94 9l-3.97 3.97a.75.75 0 1 0 1.06 1.06L8 10.06l3.97 3.97a.75.75 0 1 0 1.06-1.06L9.06 9l3.97-3.97a.75.75 0 0 0-1.06-1.06L8 7.94Z" transform="translate(0 -1)"/></svg></button></span></span></template>
+
+<script>
+  document.querySelectorAll('.badge[data-max]').forEach((b) => {
+    const max = Number(b.dataset.max), v = Number(b.textContent);
+    if (v > max) b.textContent = max + '+';
+  });
+
+  const list = document.getElementById('labels');
+  const tpl = document.getElementById('tag-tpl');
+  const makeTag = (text, animate) => {
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    node.querySelector('.tag-text').textContent = text;
+    node.querySelector('.tag-remove').setAttribute('aria-label', 'Remove ' + text);
+    if (animate) {
+      node.classList.add('is-entering');
+      node.addEventListener('animationend', () => node.classList.remove('is-entering'), { once: true });
+    }
+    list.appendChild(node);
+    return node;
+  };
+  ['backend', 'sprint-14', 'telemetry', 'launch'].forEach((t) => makeTag(t, false));
+
+  list.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tag-remove');
+    if (!btn) return;
+    const node = btn.closest('.tag-motion');
+    node.classList.remove('is-entering');
+    node.classList.add('is-exiting');
+    let done = false;
+    const detach = () => { if (!done) { done = true; node.remove(); } };
+    node.addEventListener('animationend', (ev) => { if (ev.animationName === 'FadeOut100to0') detach(); });
+    setTimeout(detach, 300);
+  });
+
+  let n = 1;
+  document.getElementById('add-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('add-input');
+    makeTag(input.value.trim() || 'label-' + n++, true);
+    input.value = '';
+  });
+</script>
+</body>
+</html>

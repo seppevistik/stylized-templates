@@ -1,0 +1,165 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Atlassian multi-line text area for descriptions and comments, with auto-resize and a subtle inline-edit appearance.
+variants: default, auto-resize, resize-vertical, compact, subtle, inline-edit, invalid, disabled, read-only, monospace
+notes: Ported from @atlaskit/textarea. 1px --color-border-input, padding 6px 7px (8px minus the border), min-height of 2 rows (54px). background-color, border-color and box-shadow transition over 150ms --motion-easing-out-practical; focus and invalid add an inset 1px shadow for a 2px edge. "Smart" resize grows the height with the content in JS. The inline-edit actions enter with SlideInBottom8px + FadeIn0to100 over 150ms out-practical and exit with SlideOutBottom4px + FadeOut100to0 over 100ms in-practical. Reduced motion keeps only the fades.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, 360px); gap: var(--space-200) var(--space-400); align-items: start; }
+
+  .label { display: inline-block; margin: 0 0 var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); }
+  .req { padding-inline-start: var(--space-025); color: var(--color-text-danger); }
+  .msg { display: flex; align-items: baseline; gap: var(--space-075); margin-top: var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .msg svg { flex: none; width: var(--space-150); height: var(--space-150); fill: currentColor; align-self: center; }
+  .msg-error { color: var(--color-text-danger); }
+
+  .ta {
+    display: block; width: 100%; max-width: 100%; min-height: 54px; margin: 0;
+    padding: var(--space-075) calc(var(--space-100) - var(--border-width-default));
+    font: inherit; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text);
+    background-color: var(--color-bg-input);
+    border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-small);
+    outline: none; resize: none; overflow: auto; word-wrap: break-word;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical), box-shadow var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .ta::placeholder { color: var(--color-text-subtlest); }
+  .ta:hover:not(:read-only):not(:focus) { background-color: var(--color-bg-input-hovered); }
+  .ta:focus { background-color: var(--color-bg-input); border-color: var(--color-border-focused); box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-focused); }
+  .ta-auto { overflow: hidden; }
+  .ta-vertical { resize: vertical; }
+  .ta-compact { min-height: 46px; padding-block: var(--space-025); }
+  .ta-mono { font-family: var(--font-code); }
+
+  .ta[aria-invalid="true"], .ta[aria-invalid="true"]:hover:not(:read-only):not(:focus) { border-color: var(--color-border-danger); box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-danger); }
+
+  .ta:disabled { background-color: var(--color-bg-disabled); border-color: var(--color-border-disabled); color: var(--color-text-disabled); cursor: not-allowed; }
+  .ta:disabled::placeholder { color: var(--color-text-disabled); }
+
+  /* Subtle: transparent until hover; used for Jira's inline-edit description. */
+  .ta-subtle { background-color: transparent; border-color: transparent; }
+  .ta-subtle:hover:not(:read-only):not(:focus) { border-color: var(--color-border-input); background-color: var(--color-bg-input-hovered); }
+
+  /* Inline edit (Jira issue description) */
+  .issue { width: 600px; padding-bottom: var(--space-500); }
+  .issue-heading { margin: 0 0 var(--space-050); font-size: var(--font-size-heading-xsmall); line-height: var(--line-height-heading-xsmall); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .inline-edit { position: relative; margin-inline: calc(-1 * var(--space-100)); }
+  .inline-edit .ta { min-height: 74px; }
+  .ie-actions {
+    position: absolute; inset-inline-end: 0; top: 100%; z-index: 1; display: flex; gap: var(--space-050); margin-top: var(--space-050);
+    animation: SlideInBottom8px var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards;
+  }
+  .ie-actions[hidden] { display: none; }
+  .ie-actions.is-exiting { animation: SlideOutBottom4px var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  .ie-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: var(--size-control); height: var(--size-control); padding: 0;
+    border: 0; border-radius: var(--radius-small); background: var(--color-surface-overlay); box-shadow: var(--shadow-overlay); color: var(--color-icon); cursor: pointer;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .ie-btn svg { width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+  .ie-btn:hover { background: var(--color-surface-hovered); }
+  .ie-btn:active { background: var(--color-surface-pressed); }
+  .ie-btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .counter { margin-top: var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); text-align: right; }
+
+  @keyframes SlideInBottom8px { 0% { transform: translateY(-8px); } 100% { transform: translateY(0); } }
+  @keyframes SlideOutBottom4px { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes FadeOut100to0 { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ie-actions { animation: FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+    .ie-actions.is-exiting { animation: FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  }
+</style>
+</head>
+<body>
+<h2>Default with auto-resize</h2>
+<div class="grid">
+  <div>
+    <label class="label" for="comment">Comment</label>
+    <textarea class="ta ta-auto" id="comment" data-autosize placeholder="Add a comment…">Type here and the field grows with its content.</textarea>
+    <div class="counter" id="comment-count"></div>
+  </div>
+  <div>
+    <label class="label" for="steps">Steps to reproduce<span class="req" aria-hidden="true">*</span></label>
+    <textarea class="ta ta-vertical" id="steps" placeholder="1. Go to …&#10;2. Click …" required></textarea>
+    <div class="msg">Drag the corner to resize vertically.</div>
+  </div>
+</div>
+
+<h2>Invalid, disabled and read-only</h2>
+<div class="grid">
+  <div>
+    <label class="label" for="reason">Reason for change<span class="req" aria-hidden="true">*</span></label>
+    <textarea class="ta" id="reason" aria-invalid="true" aria-describedby="reason-msg"></textarea>
+    <div class="msg msg-error" id="reason-msg"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.586.603a2 2 0 0 1 2.828 0l5.983 5.983a2 2 0 0 1 0 2.828l-5.983 5.982a2 2 0 0 1-2.828 0L.604 9.414a2 2 0 0 1 0-2.828zM8 10.25a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-.75-6.5V9h1.5V3.75z" clip-rule="evenodd"/></svg>Explain why this change is needed.</div>
+  </div>
+  <div>
+    <label class="label" for="locked">Approval notes</label>
+    <textarea class="ta" id="locked" disabled>Locked while the change request is under review.</textarea>
+  </div>
+  <div>
+    <label class="label" for="log">Build log</label>
+    <textarea class="ta ta-mono" id="log" readonly>&gt; npm run build
+✔ compiled 214 modules in 3.2s</textarea>
+  </div>
+  <div>
+    <label class="label" for="compact">Compact</label>
+    <textarea class="ta ta-compact" id="compact" placeholder="Quick note"></textarea>
+  </div>
+</div>
+
+<h2>Subtle (inline edit, Jira description)</h2>
+<div class="issue">
+  <h3 class="issue-heading" id="desc-label">Description</h3>
+  <div class="inline-edit">
+    <textarea class="ta ta-subtle ta-auto" id="desc" data-autosize aria-labelledby="desc-label">As a project admin I want to archive finished sprints, so that the backlog only shows work that is still in progress.</textarea>
+    <div class="ie-actions" id="desc-actions" hidden>
+      <button class="ie-btn" type="button" id="desc-save" aria-label="Save"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></button>
+      <button class="ie-btn" type="button" id="desc-cancel" aria-label="Cancel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Smart resize: height follows content (border-box, so add the 2px border).
+  function autosize(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
+  document.querySelectorAll('[data-autosize]').forEach((ta) => { autosize(ta); ta.addEventListener('input', () => autosize(ta)); });
+  if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('[data-autosize]').forEach(autosize));
+
+  const comment = document.getElementById('comment');
+  const count = document.getElementById('comment-count');
+  const syncCount = () => { count.textContent = comment.value.length + ' / 500'; };
+  comment.maxLength = 500; syncCount(); comment.addEventListener('input', syncCount);
+
+  // Inline edit: actions appear on focus; Save keeps, Cancel/Escape reverts.
+  const desc = document.getElementById('desc');
+  const actions = document.getElementById('desc-actions');
+  let saved = desc.value;
+  function openActions() { actions.classList.remove('is-exiting'); actions.hidden = false; }
+  function closeActions() {
+    if (actions.hidden) return;
+    actions.classList.add('is-exiting');
+    actions.addEventListener('animationend', function end(e) { if (e.animationName.startsWith('FadeOut')) { actions.hidden = true; actions.classList.remove('is-exiting'); actions.removeEventListener('animationend', end); } });
+  }
+  desc.addEventListener('focus', openActions);
+  desc.addEventListener('keydown', (e) => { if (e.key === 'Escape') { desc.value = saved; autosize(desc); desc.blur(); } });
+  desc.addEventListener('blur', (e) => { if (!actions.contains(e.relatedTarget)) closeActions(); });
+  document.getElementById('desc-save').addEventListener('click', () => { saved = desc.value; closeActions(); });
+  document.getElementById('desc-cancel').addEventListener('click', () => { desc.value = saved; autosize(desc); closeActions(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<!--
+component: progress
+purpose: Atlassian progress bar (determinate, success, inverse, indeterminate) and progress tracker steps.
+variants: progress-bar, success, inverse, indeterminate, indeterminate-inverse, progress-tracker, tracker-with-disabled-step
+notes: Progress bar (@atlaskit/progress-bar): 6px tall, radius full, track bg-neutral, fill bg-neutral-bold (success bg-success-bold; inverse is a surface fill on a #00000029 track); the fill animates width over 0.2s (CSS default ease). Indeterminate draws two segments 2s infinite: kxdgi55 (left -5% width 5% to left 130% width 100%) and k1h7rxld (left -80% width 80% to left 110% width 10%) delayed 0.5s. Progress tracker (@atlaskit/progress-tracker): 8px dot markers 20px above the labels (unvisited bg-neutral-bold, current and visited bg-brand-bold, disabled bg-disabled) joined by an 8px brand bar; labels 14/20, current text-brand 653, visited text 653 as links, unvisited text-subtlest 400. The bar width and marker color transition 300ms cubic-bezier(0.15,1,0.3,1) one stage after another, or 50ms linear per stage when several change at once. Reduced motion: no width or color transitions; the indeterminate bar becomes a full-width opacity pulse.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); }
+  .bars { display: grid; grid-template-columns: repeat(2, minmax(0, 480px)); gap: var(--space-300) var(--space-500); }
+  .field { display: flex; flex-direction: column; gap: var(--space-100); }
+  .field-head { display: flex; justify-content: space-between; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtle); }
+  .field-head strong { font-weight: var(--font-weight-medium); color: var(--color-text); }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050);
+    height: var(--size-control); padding: var(--space-075) var(--space-150);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-medium); line-height: var(--line-height-body); white-space: nowrap;
+    color: var(--color-text-subtle); background: var(--color-bg-neutral);
+    border: 0; border-radius: var(--radius-small); cursor: pointer; user-select: none;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .btn-primary { color: var(--color-text-inverse); background: var(--color-bg-brand-bold); }
+  .btn-primary:hover { background: var(--color-bg-brand-bold-hovered); }
+  .btn-primary:active { background: var(--color-bg-brand-bold-pressed); }
+  .btn:disabled { cursor: not-allowed; color: var(--color-text-disabled); background: var(--color-bg-disabled); }
+
+  /* Progress bar */
+  .pbar { --pbar-track: var(--color-bg-neutral); --pbar-fill: var(--color-bg-neutral-bold); position: relative; width: 100%; height: 6px; overflow: hidden; border-radius: var(--radius-full); background: var(--pbar-track); }
+  .pbar.success { --pbar-fill: var(--color-bg-success-bold); }
+  .pbar.inverse { --pbar-track: #00000029; /* color.background.inverse.subtle */ --pbar-fill: var(--color-surface); }
+  .pbar .fill { position: absolute; top: 0; left: 0; display: block; height: 6px; border-radius: var(--radius-full); background: var(--pbar-fill); transition: width .2s; }
+  .pbar .seg { position: absolute; top: 0; display: block; height: 6px; border-radius: var(--radius-full); background: var(--pbar-fill); animation-duration: 2s; animation-iteration-count: infinite; }
+  .pbar .seg.inc { animation-name: kxdgi55; }
+  .pbar .seg.dec { animation-name: k1h7rxld; animation-delay: .5s; }
+  @keyframes kxdgi55 { 0% { left: -5%; width: 5%; } to { left: 130%; width: 100%; } }
+  @keyframes k1h7rxld { 0% { left: -80%; width: 80%; } to { left: 110%; width: 10%; } }
+  @keyframes PulseOpacity { 0% { opacity: 1; } to { opacity: 0.3; } }
+  .dark { padding: var(--space-200); border-radius: var(--radius-large); background: var(--color-bg-brand-bold); color: var(--color-text-inverse); }
+  .dark .field-head, .dark .field-head strong { color: var(--color-text-inverse); }
+
+  /* Progress tracker */
+  .tracker { --pt-sp: var(--space-200); display: grid; gap: var(--pt-sp); width: 100%; margin: var(--space-500) auto 0; padding: 0; list-style: none; }
+  .stage { position: relative; margin: 0; overflow-wrap: break-word; --pt-ts: 300ms; --pt-td: 0ms; --pt-te: cubic-bezier(0.15, 1, 0.3, 1); }
+  .stage .marker { position: absolute; left: 50%; width: 8px; height: 8px; border-radius: 8px; transform: translate(-50%, calc(var(--space-250) * -1)); background: var(--color-bg-neutral-bold); transition: background-color var(--pt-ts) var(--pt-te) var(--pt-td); z-index: 1; }
+  .stage .bar { position: absolute; left: 50%; height: 8px; width: 0; border-start-end-radius: var(--radius-full); border-end-end-radius: var(--radius-full); transform: translate(0, calc(var(--space-250) * -1)); background: var(--color-bg-brand-bold); transition: width var(--pt-ts) var(--pt-te); transition-delay: var(--pt-td); }
+  .stage .title { margin-top: var(--space-250); text-align: center; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-subtlest); font-weight: var(--font-weight-regular); }
+  .stage[data-status="current"] .marker, .stage[data-status="visited"] .marker, .stage[data-pct="100"] .marker { background: var(--color-bg-brand-bold); }
+  .stage[data-status="disabled"] .marker { background: var(--color-bg-disabled); }
+  .stage[data-status="current"] .title { color: var(--color-text-brand); font-weight: var(--font-weight-bold); }
+  .stage[data-status="visited"] .title { color: var(--color-text); font-weight: var(--font-weight-bold); }
+  .stage[data-status="disabled"] .title { color: var(--color-text-disabled); font-weight: var(--font-weight-bold); }
+  .stage .title a { display: block; color: var(--color-text); text-decoration: none; border-radius: var(--radius-small); font: inherit; }
+  .stage .title a:hover { color: var(--color-link); text-decoration: underline; }
+  .stage .title a:active { color: var(--color-link-pressed); }
+  .stage .title a:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .tracker-demo { display: flex; flex-direction: column; gap: var(--space-300); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .pbar .fill, .stage .marker, .stage .bar { transition: none; }
+    .pbar .seg.dec { display: none; }
+    .pbar .seg.inc { left: 0; width: 100%; animation: PulseOpacity 1s linear infinite alternate; }
+  }
+</style>
+</head>
+<body>
+<h2>Progress bar</h2>
+<div class="bars">
+  <div class="field">
+    <div class="field-head"><strong>Sprint 24 progress</strong><span id="pct-label">40%</span></div>
+    <div class="pbar" role="progressbar" aria-label="Sprint 24 progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.4" id="demo-bar"><span class="fill" style="width:40%"></span></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" type="button" id="dec">−10%</button>
+      <button class="btn" type="button" id="inc">+10%</button>
+    </div>
+  </div>
+  <div class="field">
+    <div class="field-head"><strong>Import complete</strong><span>100%</span></div>
+    <div class="pbar success" role="progressbar" aria-label="Import complete" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1"><span class="fill" style="width:100%"></span></div>
+  </div>
+  <div class="field">
+    <div class="field-head"><strong>Indexing issues</strong><span>Indeterminate</span></div>
+    <div class="pbar" role="progressbar" aria-label="Indexing issues" aria-valuemin="0" aria-valuemax="1"><span class="seg inc"></span><span class="seg dec"></span></div>
+  </div>
+  <div class="field dark">
+    <div class="field-head"><strong>Uploading attachments (inverse)</strong><span>65%</span></div>
+    <div class="pbar inverse" role="progressbar" aria-label="Uploading attachments" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.65"><span class="fill" style="width:65%"></span></div>
+    <div class="pbar inverse" role="progressbar" aria-label="Preparing" aria-valuemin="0" aria-valuemax="1" style="margin-top:8px"><span class="seg inc"></span><span class="seg dec"></span></div>
+  </div>
+</div>
+
+<h2>Progress tracker</h2>
+<div class="tracker-demo">
+  <ol class="tracker" id="tracker" aria-label="Create project" style="grid-template-columns:repeat(5,1fr);max-width:800px"></ol>
+  <div class="row" style="justify-content:center">
+    <button class="btn" type="button" id="back">Back</button>
+    <button class="btn btn-primary" type="button" id="next">Next</button>
+    <button class="btn" type="button" id="reset">Reset</button>
+  </div>
+</div>
+
+<h2>With a disabled step</h2>
+<ol class="tracker" aria-label="Release" style="grid-template-columns:repeat(4,1fr);max-width:640px">
+  <li class="stage" data-status="visited" data-pct="100"><div class="marker"></div><div class="bar" style="width:calc(100% + var(--pt-sp) + 4px)"></div><div class="title"><a href="#" onclick="return false">Plan</a></div></li>
+  <li class="stage" data-status="current" data-pct="0" aria-current="step"><div class="marker"></div><div class="bar"></div><div class="title">Build</div></li>
+  <li class="stage" data-status="unvisited" data-pct="0"><div class="marker"></div><div class="bar"></div><div class="title">Review</div></li>
+  <li class="stage" data-status="disabled" data-pct="0"><div class="marker"></div><div class="bar"></div><div class="title">Deploy</div></li>
+</ol>
+
+<script>
+  /* Progress bar value demo */
+  const bar = document.getElementById('demo-bar');
+  const fill = bar.querySelector('.fill');
+  const label = document.getElementById('pct-label');
+  let value = 0.4;
+  function setValue(v) {
+    value = Math.round(Math.max(0, Math.min(1, v)) * 10) / 10;
+    fill.style.width = value * 100 + '%';
+    bar.setAttribute('aria-valuenow', String(value));
+    label.textContent = Math.round(value * 100) + '%';
+  }
+  document.getElementById('dec').addEventListener('click', () => setValue(value - 0.1));
+  document.getElementById('inc').addEventListener('click', () => setValue(value + 0.1));
+
+  /* Progress tracker */
+  const STEPS = ['Choose template', 'Project details', 'Add people', 'Connect tools', 'Review'];
+  const tracker = document.getElementById('tracker');
+  let cur = 1;
+  let prevPct = STEPS.map(() => 0);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  STEPS.forEach((s) => {
+    const li = document.createElement('li');
+    li.className = 'stage';
+    li.innerHTML = '<div class="marker"></div><div class="bar"></div><div class="title"></div>';
+    tracker.appendChild(li);
+  });
+
+  function render(animated) {
+    const pct = STEPS.map((_, i) => (i < cur ? 100 : 0));
+    const changed = pct.filter((p, i) => p !== prevPct[i]).length;
+    const forward = pct.filter((p, i) => p > prevPct[i]).length;
+    let stepsForward = forward;
+    let stepsBack = pct.filter((p, i) => p < prevPct[i]).length;
+    const speed = !animated || reduce.matches ? 0 : (changed > 1 ? 50 : 300);
+    const easing = changed > 1 ? 'linear' : 'cubic-bezier(0.15, 1, 0.3, 1)';
+    [...tracker.children].forEach((li, i) => {
+      let delay = 0;
+      if (pct[i] < prevPct[i]) { delay = (stepsBack - 1) * speed; stepsBack -= 1; }
+      else if (pct[i] > prevPct[i]) { delay = (forward - stepsForward) * speed; stepsForward -= 1; }
+      li.style.setProperty('--pt-ts', speed + 'ms');
+      li.style.setProperty('--pt-td', delay + 'ms');
+      li.style.setProperty('--pt-te', easing);
+      const status = i < cur ? 'visited' : i === cur ? 'current' : 'unvisited';
+      li.dataset.status = status;
+      li.dataset.pct = String(pct[i]);
+      if (status === 'current') li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      const p = pct[i];
+      li.querySelector('.bar').style.width = p ? `calc(${p}% + ${p / 100} * (var(--pt-sp) + 4px))` : '0';
+      const title = li.querySelector('.title');
+      if (status === 'visited') {
+        title.innerHTML = '';
+        const a = document.createElement('a');
+        a.href = '#';
+        a.textContent = STEPS[i];
+        a.addEventListener('click', (e) => { e.preventDefault(); cur = i; render(true); });
+        title.appendChild(a);
+      } else {
+        title.textContent = STEPS[i];
+      }
+    });
+    prevPct = pct;
+    document.getElementById('back').disabled = cur === 0;
+    document.getElementById('next').disabled = cur === STEPS.length - 1;
+  }
+  render(false);
+  document.getElementById('next').addEventListener('click', () => { if (cur < STEPS.length - 1) { cur += 1; render(true); } });
+  document.getElementById('back').addEventListener('click', () => { if (cur > 0) { cur -= 1; render(true); } });
+  document.getElementById('reset').addEventListener('click', () => { cur = 0; render(true); });
+</script>
+</body>
+</html>

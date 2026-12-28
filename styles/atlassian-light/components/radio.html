@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+component: radio
+purpose: Atlassian radio buttons for choosing exactly one option from a short list, with descriptions.
+variants: unchecked, checked, invalid, disabled, disabled-checked, radio-group, with-descriptions, horizontal
+notes: Ported from @atlaskit/radio. A 24px native input (appearance none) is scaled to 0.625 (15px) with a 1px border; checked fills --color-bg-selected-bold and shows a white 9.6px (6px scaled) ::after dot. Background, border and dot opacity transition over 150ms --motion-easing-out-practical (input-selection). Hover uses --color-bg-input-hovered (unchecked) or --color-bg-brand-bold-hovered (checked); pressed checked uses --color-bg-brand-bold-pressed. Focus-visible: 2px --color-border-focused outline at 3px offset. Reduced motion: opacity-only, no transforms animate.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-100) var(--space-300); }
+  .cols { display: grid; grid-template-columns: repeat(2, 340px); gap: var(--space-400); align-items: start; }
+
+  .rd { position: relative; display: flex; align-items: flex-start; box-sizing: border-box; color: var(--color-text); }
+  .rd input {
+    --radio-bg: var(--color-bg-input); --radio-border: var(--color-border-input); --radio-dot: var(--color-icon-inverse); --radio-dot-opacity: 0;
+    position: relative; display: flex; flex-shrink: 0; align-items: center; justify-content: center;
+    width: 24px; height: 24px; margin: 0; vertical-align: top;
+    appearance: none; -webkit-appearance: none;
+    background-color: var(--radio-bg); border: var(--border-width-default) solid var(--radio-border); border-radius: var(--radius-full);
+    transform: scale(0.625); outline: none; cursor: pointer;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical), opacity var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .rd input::after {
+    content: ""; position: absolute; width: 0.6pc; height: 0.6pc; border-radius: var(--radius-full);
+    background: var(--radio-dot); opacity: var(--radio-dot-opacity); pointer-events: none;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), opacity var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .rd input:hover { --radio-bg: var(--color-bg-input-hovered); }
+  .rd input:active { --radio-bg: var(--color-bg-input); }
+  .rd input:checked { --radio-bg: var(--color-bg-selected-bold); --radio-border: var(--color-bg-selected-bold); --radio-dot-opacity: 1; }
+  .rd input:checked:hover { --radio-bg: var(--color-bg-brand-bold-hovered); --radio-border: var(--color-bg-brand-bold-hovered); }
+  .rd input:checked:active { --radio-bg: var(--color-bg-brand-bold-pressed); --radio-border: var(--color-border-input); --radio-dot: var(--color-icon-inverse); }
+  .rd input:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: 3px; }
+  .rd input[aria-invalid="true"], .rd input[aria-invalid="true"]:checked { --radio-border: var(--color-icon-danger); }
+  .rd input:disabled, .rd input:disabled:hover { --radio-bg: var(--color-bg-disabled); --radio-border: var(--color-border-disabled); --radio-dot: var(--color-text-disabled); cursor: not-allowed; }
+  .rd input:disabled:checked { --radio-dot-opacity: 1; }
+  .rd:has(input:disabled) { color: var(--color-text-disabled); cursor: not-allowed; }
+
+  .rd-text { padding: var(--space-025) var(--space-050); cursor: pointer; }
+  .rd:has(input:disabled) .rd-text { cursor: not-allowed; }
+  .rd-desc { display: block; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .rd:has(input:disabled) .rd-desc { color: var(--color-text-disabled); }
+
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { display: inline-block; margin: 0 0 var(--space-050); padding: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); }
+  .req { padding-inline-start: var(--space-025); color: var(--color-text-danger); }
+  .group { display: grid; gap: var(--space-050); justify-items: start; }
+  .group.horizontal { display: flex; flex-wrap: wrap; gap: var(--space-200); }
+  .msg { display: flex; align-items: center; gap: var(--space-075); margin-top: var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .msg svg { flex: none; width: var(--space-150); height: var(--space-150); fill: currentColor; }
+  .msg-error { color: var(--color-text-danger); }
+  .msg[hidden] { display: none; }
+  .out { margin-top: var(--space-100); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtle); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rd input { transition: opacity var(--motion-duration-short) var(--motion-easing-out-practical); }
+    .rd input::after { transition: opacity var(--motion-duration-short) var(--motion-easing-out-practical); }
+  }
+</style>
+</head>
+<body>
+<h2>States</h2>
+<div class="row">
+  <label class="rd"><input type="radio" name="s1"><span class="rd-text">Unchecked</span></label>
+  <label class="rd"><input type="radio" name="s2" checked><span class="rd-text">Checked</span></label>
+  <label class="rd"><input type="radio" name="s3" aria-invalid="true"><span class="rd-text">Invalid</span></label>
+  <label class="rd"><input type="radio" name="s4" disabled><span class="rd-text">Disabled</span></label>
+  <label class="rd"><input type="radio" name="s5" disabled checked><span class="rd-text">Disabled checked</span></label>
+</div>
+
+<h2>Radio group with descriptions</h2>
+<div class="cols">
+  <fieldset>
+    <legend>Board type<span class="req" aria-hidden="true">*</span></legend>
+    <div class="group" id="board">
+      <label class="rd"><input type="radio" name="board" value="Scrum" checked><span class="rd-text">Scrum<span class="rd-desc">Plan work in sprints and track velocity.</span></span></label>
+      <label class="rd"><input type="radio" name="board" value="Kanban"><span class="rd-text">Kanban<span class="rd-desc">Visualize a continuous flow of work.</span></span></label>
+      <label class="rd"><input type="radio" name="board" value="Bug tracking"><span class="rd-text">Bug tracking<span class="rd-desc">Capture, triage and fix bugs.</span></span></label>
+      <label class="rd"><input type="radio" name="board" value="Business" disabled><span class="rd-text">Business project<span class="rd-desc">Not available on your current plan.</span></span></label>
+    </div>
+    <div class="out" id="board-out" aria-live="polite">Selected: Scrum</div>
+  </fieldset>
+  <fieldset>
+    <legend>Page access<span class="req" aria-hidden="true">*</span></legend>
+    <div class="group" id="access">
+      <label class="rd"><input type="radio" name="access" value="open" aria-invalid="true" aria-describedby="access-msg"><span class="rd-text">Anyone in the space can view and edit</span></label>
+      <label class="rd"><input type="radio" name="access" value="view" aria-invalid="true" aria-describedby="access-msg"><span class="rd-text">Anyone can view, only some can edit</span></label>
+      <label class="rd"><input type="radio" name="access" value="private" aria-invalid="true" aria-describedby="access-msg"><span class="rd-text">Only specific people can view or edit</span></label>
+    </div>
+    <div class="msg msg-error" id="access-msg"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.586.603a2 2 0 0 1 2.828 0l5.983 5.983a2 2 0 0 1 0 2.828l-5.983 5.982a2 2 0 0 1-2.828 0L.604 9.414a2 2 0 0 1 0-2.828zM8 10.25a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-.75-6.5V9h1.5V3.75z" clip-rule="evenodd"/></svg><span>Choose who can access this page.</span></div>
+  </fieldset>
+</div>
+
+<h2>Horizontal</h2>
+<fieldset>
+  <legend>Priority</legend>
+  <div class="group horizontal">
+    <label class="rd"><input type="radio" name="prio" value="highest"><span class="rd-text">Highest</span></label>
+    <label class="rd"><input type="radio" name="prio" value="high"><span class="rd-text">High</span></label>
+    <label class="rd"><input type="radio" name="prio" value="medium" checked><span class="rd-text">Medium</span></label>
+    <label class="rd"><input type="radio" name="prio" value="low"><span class="rd-text">Low</span></label>
+  </div>
+</fieldset>
+
+<script>
+  // Native radios provide arrow-key roving; this only reflects the value and clears validation.
+  const out = document.getElementById('board-out');
+  document.querySelectorAll('#board input').forEach((r) => r.addEventListener('change', () => { out.textContent = 'Selected: ' + r.value; }));
+  const accessMsg = document.getElementById('access-msg');
+  document.querySelectorAll('#access input').forEach((r) => r.addEventListener('change', () => {
+    document.querySelectorAll('#access input').forEach((x) => x.setAttribute('aria-invalid', 'false'));
+    accessMsg.hidden = true;
+  }));
+</script>
+</body>
+</html>

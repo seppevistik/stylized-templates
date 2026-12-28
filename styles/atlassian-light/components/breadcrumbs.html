@@ -1,0 +1,169 @@
+<!doctype html>
+<!--
+component: breadcrumbs
+purpose: Atlassian breadcrumbs with collapsed overflow and a page header with title, actions and a filter bar.
+variants: breadcrumbs, breadcrumbs-with-icons, breadcrumbs-collapsed, breadcrumbs-expanded, page-header, page-header-bottom-bar
+notes: Values come from @atlaskit/breadcrumbs: 14px/20px --color-text-subtle links 24px tall, and "/" separators in --color-text-subtlest with 8px padding-inline. Link hover underlines (text-decoration-color, listitem 50ms out-practical). The "…" button expands the hidden items, which play FadeIn0to100 over 150ms out-practical (backwards). Header buttons follow button.html (150ms out-practical). Reduced motion keeps only the fade.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadcrumbs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-400) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  svg { flex: none; width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+
+  /* Breadcrumbs */
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0; padding: 0; }
+  .crumbs > li { display: flex; align-items: center; min-width: 0; height: var(--size-control-compact); }
+  .crumbs > li:not(:last-child)::after { content: "/"; flex: none; width: var(--space-100); padding: 0 var(--space-100); box-sizing: content-box; text-align: center; color: var(--color-text-subtlest); }
+  .crumb { display: inline-flex; align-items: center; gap: var(--space-050); max-width: 240px; color: var(--color-text-subtle); text-decoration: underline; text-decoration-color: transparent; border-radius: var(--radius-xsmall); transition: text-decoration-color var(--motion-duration-xxshort) var(--motion-easing-out-practical), color var(--motion-duration-xxshort) var(--motion-easing-out-practical); }
+  .crumb span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crumb:hover { text-decoration-color: currentColor; }
+  .crumb:active { color: var(--color-text); }
+  .crumb:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .crumb[aria-current="page"] { color: var(--color-text-subtle); }
+  .crumb svg { color: var(--color-icon-subtle); }
+  .crumb .proj { display: inline-grid; place-items: center; width: var(--size-icon); height: var(--size-icon); border-radius: var(--radius-xsmall); background: #206a83; /* demo hue */ color: var(--color-text-inverse); font-size: 9px; font-weight: var(--font-weight-bold); line-height: 1; }
+  .ellipsis { display: inline-flex; align-items: center; height: var(--size-control-compact); padding: 0 var(--space-050); border: 0; border-radius: var(--radius-small); background: transparent; color: var(--color-text-subtle); font: inherit; cursor: pointer; transition: background-color var(--motion-duration-xxshort) var(--motion-easing-out-practical); }
+  .ellipsis:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .ellipsis:active { background: var(--color-bg-neutral-subtle-pressed); }
+  .ellipsis:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .crumbs > li[data-hidden] { display: none; }
+  .crumbs > li.is-entering { animation: FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); height: var(--size-control); padding: var(--space-075) var(--space-150); font: inherit; font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text-subtle); background: var(--color-bg-neutral); border: 0; border-radius: var(--radius-small); cursor: pointer; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .btn-primary { color: var(--color-text-inverse); background: var(--color-bg-brand-bold); }
+  .btn-primary:hover { background: var(--color-bg-brand-bold-hovered); }
+  .btn-primary:active { background: var(--color-bg-brand-bold-pressed); }
+  .btn-subtle { background: transparent; }
+  .btn-subtle:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .btn-subtle:active { background: var(--color-bg-neutral-subtle-pressed); }
+  .btn-icon { width: var(--size-control); padding: 0; }
+  .btn[aria-pressed="true"] { color: var(--color-text-selected); background: var(--color-bg-selected); }
+  .btn[aria-pressed="true"]:hover { background: var(--color-bg-selected-hovered); }
+
+  /* Page header */
+  .page-header { max-width: 1200px; padding: var(--space-300) 0 0; }
+  .ph-top { display: flex; align-items: flex-start; gap: var(--space-200); margin-top: var(--space-100); }
+  .ph-title { flex: 1; min-width: 0; margin: 0; padding-top: var(--space-025); font-size: var(--font-size-heading-large); line-height: var(--line-height-heading-large); font-weight: var(--font-weight-bold); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ph-actions { display: flex; align-items: center; gap: var(--space-100); }
+  .ph-bar { display: flex; align-items: center; gap: var(--space-100); margin-top: var(--space-200); }
+  .search { position: relative; width: 200px; }
+  .search svg { position: absolute; right: var(--space-100); top: 50%; transform: translateY(-50%); color: var(--color-icon-subtle); pointer-events: none; }
+  .search input { width: 100%; height: var(--size-control); padding: 0 var(--space-400) 0 var(--space-100); font: inherit; color: var(--color-text); background: var(--color-bg-input); border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-small); outline: none; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical), box-shadow var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .search input::placeholder { color: var(--color-text-subtlest); }
+  .search input:hover { background: var(--color-bg-input-hovered); }
+  .search input:focus { background: var(--color-bg-input); border-color: var(--color-border-focused); box-shadow: inset 0 0 0 1px var(--color-border-focused); }
+  .group { display: flex; list-style: none; margin: 0 var(--space-100) 0 0; padding: 0; isolation: isolate; }
+  .group li { margin-right: calc(-1 * var(--space-050)); }
+  .av { display: grid; place-items: center; width: var(--size-control); height: var(--size-control); border-radius: var(--radius-full); box-shadow: 0 0 0 var(--border-width-selected) var(--color-surface); color: var(--color-text-inverse); font-size: var(--font-size-body-small); font-weight: var(--font-weight-medium); line-height: 1; cursor: pointer; transition: transform var(--motion-duration-long) var(--motion-easing-spring); }
+  .av:hover { transform: translateY(-2px); }
+  .av.more { background: var(--color-bg-neutral); color: var(--color-text-subtle); }
+  .h1 { background: #1558bc; } .h2 { background: #803fa5; } .h3 { background: #206a83; } /* demo hues */
+  .sep { width: var(--border-width-default); height: var(--space-250); background: var(--color-border); margin: 0 var(--space-050); }
+
+  .conf { margin-top: var(--space-100); max-width: 1200px; border-top: var(--border-width-default) solid var(--color-border); padding-top: var(--space-200); color: var(--color-text-subtle); }
+
+  @media (prefers-reduced-motion: reduce) { .crumb, .ellipsis, .btn, .search input, .av { transition: none; } .av:hover { transform: none; } }
+</style>
+</head>
+<body>
+<h2>Breadcrumbs</h2>
+<nav aria-label="Breadcrumbs">
+  <ol class="crumbs">
+    <li><a class="crumb" href="#"><span>Projects</span></a></li>
+    <li><a class="crumb" href="#"><span>Rocket Launch</span></a></li>
+    <li><a class="crumb" href="#" aria-current="page"><span>RKT-142</span></a></li>
+  </ol>
+</nav>
+
+<h2>With icons</h2>
+<nav aria-label="Breadcrumbs with icons">
+  <ol class="crumbs">
+    <li><a class="crumb" href="#"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h3l1.5 1.5h4.5A1.5 1.5 0 0 1 14 5v7.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12.5Z"/></svg><span>Spaces</span></a></li>
+    <li><a class="crumb" href="#"><span class="proj" aria-hidden="true">R</span><span>Rocket Launch</span></a></li>
+    <li><a class="crumb" href="#"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.4L13 5.1v8.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Zm.5 1.5v10h7V6H8.5V3Z"/></svg><span>Planning</span></a></li>
+    <li><a class="crumb" href="#" aria-current="page"><span>Q3 launch runbook</span></a></li>
+  </ol>
+</nav>
+
+<h2>Collapsed (click … to expand)</h2>
+<nav aria-label="Collapsed breadcrumbs">
+  <ol class="crumbs" id="collapsed">
+    <li><a class="crumb" href="#"><span>Spaces</span></a></li>
+    <li class="ell"><button class="ellipsis" type="button" aria-label="Show 3 more breadcrumbs" aria-expanded="false">…</button></li>
+    <li data-hidden><a class="crumb" href="#"><span>Rocket Launch</span></a></li>
+    <li data-hidden><a class="crumb" href="#"><span>Engineering</span></a></li>
+    <li data-hidden><a class="crumb" href="#"><span>Runbooks</span></a></li>
+    <li><a class="crumb" href="#"><span>Launch week</span></a></li>
+    <li><a class="crumb" href="#" aria-current="page"><span>Rollback procedure for mission control services</span></a></li>
+  </ol>
+</nav>
+
+<h2>Page header</h2>
+<header class="page-header">
+  <nav aria-label="Page breadcrumbs">
+    <ol class="crumbs">
+      <li><a class="crumb" href="#"><span>Projects</span></a></li>
+      <li><a class="crumb" href="#"><span class="proj" aria-hidden="true">R</span><span>Rocket Launch</span></a></li>
+      <li><a class="crumb" href="#" aria-current="page"><span>Board</span></a></li>
+    </ol>
+  </nav>
+  <div class="ph-top">
+    <h1 class="ph-title">RKT Sprint 14</h1>
+    <div class="ph-actions">
+      <button class="btn btn-subtle" type="button">Share</button>
+      <button class="btn" type="button">Complete sprint</button>
+      <button class="btn btn-primary" type="button">Create issue</button>
+      <button class="btn btn-subtle btn-icon" type="button" aria-label="More actions"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg></button>
+    </div>
+  </div>
+  <div class="ph-bar">
+    <label class="search"><input type="search" placeholder="Search this board" aria-label="Search this board"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1.75a5.25 5.25 0 0 1 4.17 8.44l2.82 2.83a.75.75 0 1 1-1.06 1.06l-2.83-2.82A5.25 5.25 0 1 1 7 1.75Zm0 1.5a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/></svg></label>
+    <ul class="group" aria-label="Filter by assignee">
+      <li><span class="av h1" title="Ana Silva">AS</span></li>
+      <li><span class="av h2" title="Marco Reyes">MR</span></li>
+      <li><span class="av h3" title="Lena Park">LP</span></li>
+      <li><span class="av more" title="3 more">+3</span></li>
+    </ul>
+    <button class="btn btn-subtle" type="button" aria-pressed="false" data-toggle>Only my issues</button>
+    <button class="btn btn-subtle" type="button" aria-pressed="true" data-toggle>Recently updated</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="btn btn-subtle" type="button">Epic<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.97 6.22a.75.75 0 0 1 1.06 0L8 9.19l2.97-2.97a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06Z"/></svg></button>
+    <button class="btn btn-subtle" type="button">Type<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.97 6.22a.75.75 0 0 1 1.06 0L8 9.19l2.97-2.97a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+</header>
+<p class="conf">Board content starts here.</p>
+
+<script>
+  const list = document.getElementById('collapsed');
+  const ell = list.querySelector('.ellipsis');
+  ell.addEventListener('click', () => {
+    list.querySelectorAll('li[data-hidden]').forEach((li) => {
+      li.removeAttribute('data-hidden');
+      li.classList.add('is-entering');
+      li.addEventListener('animationend', () => li.classList.remove('is-entering'), { once: true });
+    });
+    const first = list.querySelector('li.ell').nextElementSibling.querySelector('a');
+    list.querySelector('li.ell').remove();
+    first.focus();
+  });
+  document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
+  document.querySelectorAll('.crumb').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+</script>
+</body>
+</html>

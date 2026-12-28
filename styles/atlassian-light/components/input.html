@@ -1,0 +1,261 @@
+<!doctype html>
+<!--
+component: input
+purpose: Atlassian text field with label, helper text and animated validation messages for forms and search.
+variants: default, compact, large, subtle, elem-before-after, search, with-shortcut, clearable, required, helper-message, invalid, valid, disabled, read-only, monospace
+notes: Ported from @atlaskit/textfield and @atlaskit/form. The container transitions background-color, border-color and box-shadow over 150ms --motion-easing-out-practical (the "input" recipe). Focus adds an inset 1px --color-border-focused shadow to the 1px border (2px total); invalid does the same in --color-border-danger. Validation messages enter with SlideInBottom2px + FadeIn0to100 over 150ms out-practical (form-message-enter, fill backwards), the message row grows from 0fr to 1fr over the same 150ms, and old messages exit with SlideOutBottom2px + FadeOut100to0 over 100ms in-practical. Reduced motion keeps only the fades.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, 320px); gap: var(--space-200) var(--space-400); align-items: start; }
+  .stack { display: grid; gap: var(--space-100); width: 320px; }
+
+  /* Field: label + control + message */
+  .field { min-width: 0; }
+  .label { display: inline-block; margin: 0 0 var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); }
+  .req { padding-inline-start: var(--space-025); color: var(--color-text-danger); }
+
+  /* Text field container */
+  .tf {
+    display: flex; align-items: center; width: 100%; height: var(--size-control); overflow: hidden;
+    background-color: var(--color-bg-input); color: var(--color-text);
+    border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-small);
+    cursor: text;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical), box-shadow var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .tf:hover { background-color: var(--color-bg-input-hovered); }
+  .tf:has(input:focus) { background-color: var(--color-bg-input); border-color: var(--color-border-focused); box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-focused); }
+  .tf input {
+    flex: 1 1 100%; min-width: 0; width: 100%; height: 100%; margin: 0; padding: 0 var(--space-075);
+    font: inherit; font-size: var(--font-size-body); line-height: var(--line-height-body); color: inherit;
+    background: transparent; border: 0; outline: none; cursor: inherit;
+  }
+  .tf input::placeholder { color: var(--color-text-subtlest); }
+  .tf input:placeholder-shown { text-overflow: ellipsis; }
+
+  .tf-compact { height: var(--size-control-compact); }
+  .tf-large { height: var(--space-500); }
+  .tf-mono input { font-family: var(--font-code); }
+
+  /* Subtle: transparent until hover (inline edit, table cells). */
+  .tf-subtle { background-color: transparent; border-color: transparent; }
+  .tf-subtle:hover { background-color: var(--color-bg-input-hovered); border-color: var(--color-border-input); }
+
+  /* Invalid */
+  .tf[data-invalid], .tf[data-invalid]:hover { border-color: var(--color-border-danger); box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-danger); }
+  .tf[data-invalid]:has(input:focus) { border-color: var(--color-border-focused); box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-focused); }
+
+  /* Disabled */
+  .tf:has(input:disabled), .tf:has(input:disabled):hover { background-color: var(--color-bg-disabled); border-color: var(--color-bg-disabled); color: var(--color-text-disabled); cursor: not-allowed; }
+  .tf input:disabled::placeholder { color: var(--color-text-disabled); }
+
+  /* Read-only: same frame, no hover tint; value stays selectable. */
+  .tf:has(input[readonly]):hover { background-color: var(--color-bg-input); }
+
+  /* Elements before / after */
+  .elem { display: inline-flex; align-items: center; flex: none; color: var(--color-icon-subtle); }
+  .elem-before { padding-inline-start: var(--space-100); }
+  .elem-before + input { padding-inline-start: var(--space-075); }
+  .elem-after { padding-inline-end: var(--space-050); gap: var(--space-050); }
+  .elem svg { width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+  .kbd { display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-250); height: var(--space-250); padding: 0 var(--space-050); border-radius: var(--radius-small); background: var(--color-bg-neutral); color: var(--color-text-subtle); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); }
+  .clear {
+    display: inline-flex; align-items: center; justify-content: center; width: var(--size-control-compact); height: var(--size-control-compact); padding: 0;
+    border: 0; border-radius: var(--radius-small); background: transparent; color: var(--color-icon-subtle); cursor: pointer;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), opacity var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .clear:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .clear:active { background: var(--color-bg-neutral-subtle-pressed); }
+  .clear:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: calc(-1 * var(--space-025)); }
+  .clear[hidden] { display: none; }
+  .tf-compact .elem-after { padding-inline-end: var(--space-025); }
+  .tf-compact .clear { width: var(--space-250); height: var(--space-250); }
+
+  /* Messages (@atlaskit/form). Track grows 0fr -> 1fr when a message appears. */
+  .msg-track { display: grid; grid-template-rows: 1fr; }
+  .msg-track > .msg-row { min-height: 0; overflow: hidden; }
+  .msg-track.is-growing { animation: msg-row-in var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  .msg-track.is-shrinking { animation: msg-row-out var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  .msg { display: flex; align-items: baseline; gap: var(--space-075); margin-top: var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .msg .msg-icon { display: inline-flex; align-items: center; height: var(--line-height-body-small); flex: none; }
+  .msg .msg-icon svg { width: var(--space-150); height: var(--space-150); fill: currentColor; }
+  .msg-error { color: var(--color-text-danger); }
+  .msg-valid { color: var(--color-text-success); }
+  .msg.is-entering { animation: SlideInBottom2px var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  .msg.is-exiting { animation: SlideOutBottom2px var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+
+  @keyframes SlideInBottom2px { 0% { transform: translateY(-2px); } 100% { transform: translateY(0); } }
+  @keyframes SlideOutBottom2px { 0% { transform: translateY(0); } 100% { transform: translateY(-2px); } }
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes FadeOut100to0 { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes msg-row-in { 0% { grid-template-rows: 0fr; } 100% { grid-template-rows: 1fr; } }
+  @keyframes msg-row-out { 0% { grid-template-rows: 1fr; } 100% { grid-template-rows: 0fr; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .msg-track.is-growing, .msg-track.is-shrinking { animation: none; }
+    .msg.is-entering { animation: FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+    .msg.is-exiting { animation: FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+  }
+</style>
+</head>
+<body>
+<h2>Text field with label and helper message</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="summary">Summary<span class="req" aria-hidden="true">*</span></label>
+    <div class="tf"><input id="summary" name="summary" placeholder="What needs to be done?" required aria-describedby="summary-msg"></div>
+    <div class="msg-track"><div class="msg-row" id="summary-msg"><div class="msg">Keep it short. You can add detail in the description.</div></div></div>
+  </div>
+  <div class="field">
+    <label class="label" for="project-key">Project key<span class="req" aria-hidden="true">*</span></label>
+    <div class="tf" id="project-key-tf"><input id="project-key" placeholder="e.g. MKT" autocomplete="off" aria-describedby="project-key-msg"></div>
+    <div class="msg-track" id="project-key-track"><div class="msg-row" id="project-key-msg" aria-live="polite"><div class="msg">2–10 uppercase letters. Try typing “x”.</div></div></div>
+  </div>
+</div>
+
+<h2>Sizes</h2>
+<div class="stack">
+  <div class="tf tf-compact"><input aria-label="Compact" placeholder="Compact 24px"></div>
+  <div class="tf"><input aria-label="Default" placeholder="Default 32px"></div>
+  <div class="tf tf-large"><input aria-label="Large" placeholder="Large 40px"></div>
+</div>
+
+<h2>Elements before and after</h2>
+<div class="grid">
+  <div class="tf" id="search-tf">
+    <span class="elem elem-before"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M1 7a6 6 0 1 1 10.74 3.68l3.29 3.29-1.06 1.06-3.29-3.29A6 6 0 0 1 1 7" clip-rule="evenodd"/></svg></span>
+    <input id="search" type="search" placeholder="Search issues" aria-label="Search issues">
+    <span class="elem elem-after"><span class="kbd" id="search-kbd" aria-hidden="true">/</span></span>
+  </div>
+  <div class="tf">
+    <span class="elem elem-before"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M1 7a6 6 0 1 1 10.74 3.68l3.29 3.29-1.06 1.06-3.29-3.29A6 6 0 0 1 1 7" clip-rule="evenodd"/></svg></span>
+    <input id="filter" value="assignee = currentUser()" aria-label="Filter">
+    <span class="elem elem-after"><button class="clear" type="button" id="filter-clear" aria-label="Clear"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0m0 6.94L5.03 3.97 3.97 5.03 6.94 8l-2.97 2.97 1.06 1.06L8 9.06l2.97 2.97 1.06-1.06L9.06 8l2.97-2.97-1.06-1.06z" clip-rule="evenodd"/></svg></button></span>
+  </div>
+</div>
+
+<h2>Subtle appearance (transparent until hover)</h2>
+<div class="stack">
+  <div class="tf tf-subtle"><input aria-label="Issue title" value="Migrate billing service to new queue"></div>
+</div>
+
+<h2>Validation</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="email">Email<span class="req" aria-hidden="true">*</span></label>
+    <div class="tf" data-invalid><input id="email" type="email" value="alana@" aria-invalid="true" aria-describedby="email-msg"></div>
+    <div class="msg-track"><div class="msg-row" id="email-msg"><div class="msg msg-error"><span class="msg-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.586.603a2 2 0 0 1 2.828 0l5.983 5.983a2 2 0 0 1 0 2.828l-5.983 5.982a2 2 0 0 1-2.828 0L.604 9.414a2 2 0 0 1 0-2.828zM8 10.25a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-.75-6.5V9h1.5V3.75z" clip-rule="evenodd"/></svg></span>Enter a valid email address.</div></div></div>
+  </div>
+  <div class="field">
+    <label class="label" for="space">Space name</label>
+    <div class="tf"><input id="space" value="Marketing" aria-describedby="space-msg"></div>
+    <div class="msg-track"><div class="msg-row" id="space-msg"><div class="msg msg-valid"><span class="msg-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0M6.75 9.828 4.826 7.52l-1.152.96 2.5 3a.75.75 0 0 0 1.152 0l5-6-1.152-.96z" clip-rule="evenodd"/></svg></span>This name is available.</div></div></div>
+  </div>
+</div>
+
+<h2>Disabled and read-only</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="dis">Reporter</label>
+    <div class="tf"><input id="dis" value="Alana Grant" disabled></div>
+  </div>
+  <div class="field">
+    <label class="label" for="ro">Issue key</label>
+    <div class="tf tf-mono"><input id="ro" value="MKT-1042" readonly></div>
+  </div>
+</div>
+
+<script>
+  const ICONS = {
+    error: '<span class="msg-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.586.603a2 2 0 0 1 2.828 0l5.983 5.983a2 2 0 0 1 0 2.828l-5.983 5.982a2 2 0 0 1-2.828 0L.604 9.414a2 2 0 0 1 0-2.828zM8 10.25a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-.75-6.5V9h1.5V3.75z" clip-rule="evenodd"/></svg></span>',
+    valid: '<span class="msg-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0M6.75 9.828 4.826 7.52l-1.152.96 2.5 3a.75.75 0 0 0 1.152 0l5-6-1.152-.96z" clip-rule="evenodd"/></svg></span>',
+    helper: ''
+  };
+  const EXIT_MS = 100;
+
+  // Swap the message in a track: old message exits (100ms in-practical), new one enters (150ms out-practical).
+  function setMessage(track, type, text) {
+    const row = track.querySelector('.msg-row');
+    const key = type + '|' + text;
+    if (track.dataset.key === key) return;
+    track.dataset.key = key;
+    clearTimeout(track._timer);
+    const show = () => {
+      row.querySelectorAll('.msg').forEach((m) => m.remove());
+      if (!text) return;
+      const el = document.createElement('div');
+      el.className = 'msg is-entering' + (type === 'error' ? ' msg-error' : type === 'valid' ? ' msg-valid' : '');
+      el.innerHTML = ICONS[type] + '<span></span>';
+      el.lastChild.textContent = text;
+      el.addEventListener('animationend', () => el.classList.remove('is-entering'), { once: true });
+      if (!track.dataset.hadMessage) {
+        track.classList.remove('is-growing'); void track.offsetWidth; track.classList.add('is-growing');
+      }
+      track.dataset.hadMessage = '1';
+      row.appendChild(el);
+    };
+    const current = row.querySelector('.msg');
+    if (current) {
+      current.classList.remove('is-entering');
+      current.classList.add('is-exiting');
+      track._timer = setTimeout(show, EXIT_MS);
+    } else show();
+  }
+
+  const keyInput = document.getElementById('project-key');
+  const keyTf = document.getElementById('project-key-tf');
+  const keyTrack = document.getElementById('project-key-track');
+  keyTrack.dataset.key = 'helper|2–10 uppercase letters. Try typing “x”.';
+  keyTrack.dataset.hadMessage = '1';
+  keyInput.addEventListener('input', () => {
+    const v = keyInput.value;
+    let state;
+    if (!v) state = ['helper', '2–10 uppercase letters. Try typing “x”.'];
+    else if (!/^[A-Z]+$/.test(v)) state = ['error', 'Project keys can only contain uppercase letters A–Z.'];
+    else if (v.length < 2) state = ['error', 'Project keys need at least 2 letters.'];
+    else if (v.length > 10) state = ['error', 'Project keys can have at most 10 letters.'];
+    else state = ['valid', v + ' is available.'];
+    const invalid = state[0] === 'error';
+    keyTf.toggleAttribute('data-invalid', invalid);
+    keyInput.setAttribute('aria-invalid', String(invalid));
+    setMessage(keyTrack, state[0], state[1]);
+  });
+
+  // Clicking anywhere in the container focuses the input (like @atlaskit/textfield).
+  document.querySelectorAll('.tf').forEach((tf) => {
+    tf.addEventListener('mousedown', (e) => {
+      const input = tf.querySelector('input');
+      if (e.target !== input && !e.target.closest('button') && !input.disabled) { e.preventDefault(); input.focus(); }
+    });
+  });
+
+  // Clearable filter.
+  const filter = document.getElementById('filter');
+  const clearBtn = document.getElementById('filter-clear');
+  const syncClear = () => { clearBtn.hidden = filter.value === ''; };
+  filter.addEventListener('input', syncClear);
+  clearBtn.addEventListener('click', () => { filter.value = ''; syncClear(); filter.focus(); });
+
+  // "/" focuses search; the shortcut hint hides while the field has focus or a value.
+  const search = document.getElementById('search');
+  const kbd = document.getElementById('search-kbd');
+  const syncKbd = () => { kbd.style.visibility = (document.activeElement === search || search.value) ? 'hidden' : ''; };
+  search.addEventListener('focus', syncKbd); search.addEventListener('blur', syncKbd); search.addEventListener('input', syncKbd);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); search.focus(); }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<!--
+component: board
+purpose: Kanban board with 272px sunken columns, issue cards, swimlanes, a dragging card and a drop indicator.
+variants: column, column-header-count, issue-card, swimlane-header, dragging-card, drop-indicator, create-issue, wip-limit-exceeded
+notes: Columns are --color-surface-sunken, radius-large, 8px padding, 8px gap. Cards match card.html (radius-small, 12px padding, --shadow-raised, hover background-color 150ms out-practical). The dragging card lifts to --shadow-overlay and is not rotated. The drop indicator is a 2px --color-border-selected line with an 8px ring terminal. Swimlane toggles rotate their chevron with transform 150ms out-practical. Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  svg { flex: none; width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); height: var(--size-control); padding: var(--space-075) var(--space-150); font: inherit; font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text-subtle); background: var(--color-bg-neutral); border: 0; border-radius: var(--radius-small); cursor: pointer; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .btn-subtle { background: transparent; }
+  .btn-subtle:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .btn-subtle:active { background: var(--color-bg-neutral-subtle-pressed); }
+  .btn-icon { width: var(--size-control); padding: 0; }
+  .btn-compact { height: var(--size-control-compact); padding: var(--space-025) var(--space-075); }
+  .btn-compact.btn-icon { width: var(--size-control-compact); padding: 0; }
+
+  .toolbar { display: flex; align-items: center; gap: var(--space-100); margin-bottom: var(--space-200); }
+  .toolbar h1 { margin: 0 auto 0 0; font-size: var(--font-size-heading-large); line-height: var(--line-height-heading-large); font-weight: var(--font-weight-bold); }
+  .search { position: relative; width: 200px; }
+  .search svg { position: absolute; left: var(--space-100); top: 50%; transform: translateY(-50%); color: var(--color-icon-subtle); pointer-events: none; }
+  .search input { width: 100%; height: var(--size-control); padding: 0 var(--space-100) 0 var(--space-400); font: inherit; color: var(--color-text); background: var(--color-bg-input); border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-small); outline: none; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical), box-shadow var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .search input::placeholder { color: var(--color-text-subtlest); }
+  .search input:hover { background: var(--color-bg-input-hovered); }
+  .search input:focus { background: var(--color-bg-input); border-color: var(--color-border-focused); box-shadow: inset 0 0 0 1px var(--color-border-focused); }
+  .stack { display: flex; margin: 0 var(--space-100) 0 var(--space-050); }
+  .stack .av { box-shadow: 0 0 0 var(--border-width-selected) var(--color-surface); margin-right: calc(-1 * var(--space-050)); }
+
+  .board { overflow-x: auto; padding-bottom: var(--space-100); }
+  .lanes { display: inline-flex; flex-direction: column; gap: var(--space-200); min-width: 100%; }
+  .columns-head { display: flex; gap: var(--space-100); }
+  .col-head { width: 272px; flex: none; display: flex; align-items: center; gap: var(--space-100); height: 40px; padding: 0 var(--space-100) 0 var(--space-150); background: var(--color-surface-sunken); border-radius: var(--radius-large); }
+  .col-title { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); text-transform: uppercase; }
+  .col-count { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtle); }
+  .col-head .btn { margin-left: auto; }
+  .col-head.is-over .col-count { color: var(--color-text-danger); font-weight: var(--font-weight-medium); }
+  .col-head.is-over { background: var(--color-bg-danger); }
+  .done-check { color: var(--color-icon-success); }
+
+  .swimlane-head { display: flex; align-items: center; gap: var(--space-100); padding: 0 var(--space-050); }
+  .lane-toggle { display: inline-flex; align-items: center; gap: var(--space-100); padding: var(--space-050) var(--space-100) var(--space-050) var(--space-050); border: 0; border-radius: var(--radius-small); background: transparent; font: inherit; color: var(--color-text); cursor: pointer; transition: background-color var(--motion-duration-xxshort) var(--motion-easing-out-practical); }
+  .lane-toggle:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .lane-toggle:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: 0; }
+  .lane-toggle .chev { color: var(--color-icon-subtle); transition: transform var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .lane-toggle[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+  .lane-name { font-weight: var(--font-weight-bold); }
+  .lane-meta { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .lane-epic { display: inline-flex; height: var(--space-250); padding: 0 var(--space-050); border-radius: var(--radius-small); font-size: var(--font-size-body-small); line-height: var(--space-250); color: var(--color-text-discovery); background: var(--color-bg-discovery); }
+
+  .columns { display: flex; gap: var(--space-100); align-items: stretch; }
+  .lane-body[hidden] { display: none; }
+  .column { width: 272px; flex: none; display: flex; flex-direction: column; gap: var(--space-100); min-height: 120px; padding: var(--space-100); background: var(--color-surface-sunken); border-radius: var(--radius-large); }
+  .column .create { justify-content: flex-start; width: 100%; margin-top: auto; }
+
+  .issue { position: relative; display: flex; flex-direction: column; gap: var(--space-100); padding: var(--space-150); background: var(--color-surface); color: var(--color-text); border-radius: var(--radius-small); box-shadow: var(--shadow-raised); cursor: grab; text-decoration: none; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .issue:hover { background: var(--color-surface-hovered); }
+  .issue:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .column { position: relative; }
+  .issue.is-dragging { position: absolute; z-index: 2; top: 196px; left: var(--space-500); width: 256px; box-shadow: var(--shadow-overlay); cursor: grabbing; pointer-events: none; }
+  .issue.is-source { opacity: .4; }
+  .summary { margin: 0; }
+  .meta { display: flex; align-items: center; gap: var(--space-050); min-height: var(--size-control-compact); }
+  .meta .spacer { flex: 1; }
+  .key { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-subtle); }
+  .is-done .key { text-decoration: line-through; }
+  .points { display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-300); height: var(--space-200); padding: 0 var(--space-050); border-radius: var(--radius-full); background: var(--color-bg-neutral); color: var(--color-text); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .av { flex: none; display: grid; place-items: center; width: var(--size-icon-medium); height: var(--size-icon-medium); border-radius: var(--radius-full); color: var(--color-text-inverse); font-size: 10px; font-weight: var(--font-weight-medium); line-height: 1; }
+  .h1 { background: #1558bc; } .h2 { background: #803fa5; } .h3 { background: #206a83; } .h4 { background: #4c6b1f; } /* demo hues */
+  .av.none { background: var(--color-bg-neutral); color: var(--color-icon-subtle); }
+  .lozenge { display: inline-flex; align-items: center; height: var(--space-250); padding: 0 var(--space-050); border-radius: var(--radius-small); font-size: var(--font-size-lozenge); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); letter-spacing: .165px; text-transform: uppercase; white-space: nowrap; }
+  .lozenge.removed { background: var(--color-bg-danger); color: var(--color-text-danger); }
+  .flag { color: var(--color-icon-danger); }
+
+  /* Drop indicator: 2px line with ring terminal (border-width-selected / border-selected) */
+  .drop { position: relative; height: 0; margin: calc(-1 * var(--space-050)) 0; }
+  .drop::before { content: ""; position: absolute; left: var(--space-100); right: 0; top: -1px; height: var(--border-width-selected); background: var(--color-border-selected); }
+  .drop::after { content: ""; position: absolute; left: 0; top: -4px; width: var(--space-100); height: var(--space-100); border: var(--border-width-selected) solid var(--color-border-selected); border-radius: var(--radius-full); background: var(--color-surface-sunken); }
+
+  @media (prefers-reduced-motion: reduce) { .btn, .issue, .lane-toggle, .lane-toggle .chev, .search input { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-story" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="var(--color-icon-success)"/><path d="M5.5 4h5a.5.5 0 0 1 .5.5v7.3l-3-2.1-3 2.1V4.5a.5.5 0 0 1 .5-.5Z" fill="var(--color-icon-inverse)"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--color-icon-danger)"/><circle cx="8" cy="8" r="3" fill="var(--color-icon-inverse)"/></symbol>
+  <symbol id="i-task" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="var(--color-icon-information)"/><path d="M4.5 8.2 7 10.6l4.5-5" fill="none" stroke="var(--color-icon-inverse)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="p-high" viewBox="0 0 16 16"><path d="M3.5 10 8 5.5l4.5 4.5" fill="none" stroke="var(--color-icon-danger)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="p-medium" viewBox="0 0 16 16"><path d="M3.5 6.25h9M3.5 9.75h9" fill="none" stroke="var(--color-icon-warning)" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="p-low" viewBox="0 0 16 16"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="var(--color-icon-information)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="plus" viewBox="0 0 16 16"><path d="M8 1.5a.75.75 0 0 1 .75.75v5h5a.75.75 0 0 1 0 1.5h-5v5a.75.75 0 0 1-1.5 0v-5h-5a.75.75 0 0 1 0-1.5h5v-5A.75.75 0 0 1 8 1.5Z"/></symbol>
+  <symbol id="more" viewBox="0 0 16 16"><path d="M3 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></symbol>
+  <symbol id="chev" viewBox="0 0 16 16"><path d="M3.97 6.22a.75.75 0 0 1 1.06 0L8 9.19l2.97-2.97a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06Z"/></symbol>
+  <symbol id="check" viewBox="0 0 16 16"><path d="M13.03 4.22a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06L6 10.19l5.97-5.97a.75.75 0 0 1 1.06 0Z"/></symbol>
+  <symbol id="flag" viewBox="0 0 16 16"><path d="M3 1.75a.75.75 0 0 1 1.5 0V2h8.1a.5.5 0 0 1 .4.8L11 5.5l2 2.7a.5.5 0 0 1-.4.8H4.5v5.25a.75.75 0 0 1-1.5 0Z"/></symbol>
+</svg>
+
+<h2>Kanban board</h2>
+<div class="toolbar">
+  <h1>RKT board</h1>
+  <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1.75a5.25 5.25 0 0 1 4.17 8.44l2.82 2.83a.75.75 0 1 1-1.06 1.06l-2.83-2.82A5.25 5.25 0 1 1 7 1.75Zm0 1.5a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/></svg><input type="search" placeholder="Search board" aria-label="Search board"></label>
+  <span class="stack" aria-label="Filter by assignee"><span class="av h1">AS</span><span class="av h2">MR</span><span class="av h3">LP</span><span class="av h4">JO</span></span>
+  <button class="btn btn-subtle" type="button">Epic<svg aria-hidden="true"><use href="#chev"/></svg></button>
+  <button class="btn btn-subtle" type="button">Type<svg aria-hidden="true"><use href="#chev"/></svg></button>
+  <button class="btn" type="button">Insights</button>
+</div>
+
+<div class="board">
+  <div class="lanes">
+    <div class="columns-head">
+      <div class="col-head"><span class="col-title">To do</span><span class="col-count">4</span><button class="btn btn-subtle btn-compact btn-icon" type="button" aria-label="Column actions"><svg aria-hidden="true"><use href="#more"/></svg></button></div>
+      <div class="col-head is-over" title="WIP limit 3 exceeded"><span class="col-title">In progress</span><span class="col-count">4 / max 3</span><button class="btn btn-subtle btn-compact btn-icon" type="button" aria-label="Column actions"><svg aria-hidden="true"><use href="#more"/></svg></button></div>
+      <div class="col-head"><span class="col-title">In review</span><span class="col-count">1</span><button class="btn btn-subtle btn-compact btn-icon" type="button" aria-label="Column actions"><svg aria-hidden="true"><use href="#more"/></svg></button></div>
+      <div class="col-head"><span class="col-title">Done</span><svg class="done-check" aria-label="Done column"><use href="#check"/></svg><span class="col-count">2</span><button class="btn btn-subtle btn-compact btn-icon" type="button" aria-label="Column actions"><svg aria-hidden="true"><use href="#more"/></svg></button></div>
+    </div>
+
+    <section>
+      <div class="swimlane-head">
+        <button class="lane-toggle" type="button" aria-expanded="true" aria-controls="lane-1"><svg class="chev" aria-hidden="true"><use href="#chev"/></svg><span class="lane-epic">RKT-120</span><span class="lane-name">Launch readiness</span></button>
+        <span class="lane-meta">8 issues</span>
+      </div>
+      <div class="columns lane-body" id="lane-1">
+        <div class="column">
+          <a class="issue" href="#"><p class="summary">Add telemetry dashboard for launch sequence</p><div class="meta"><svg aria-label="Story"><use href="#i-story"/></svg><span class="key">RKT-142</span><span class="spacer"></span><span class="points">5</span><svg aria-label="High priority"><use href="#p-high"/></svg><span class="av h1" title="Ana Silva">AS</span></div></a>
+          <a class="issue" href="#"><p class="summary">Localize onboarding emails</p><div class="meta"><svg aria-label="Task"><use href="#i-task"/></svg><span class="key">RKT-147</span><span class="spacer"></span><span class="points">2</span><svg aria-label="Low priority"><use href="#p-low"/></svg><span class="av none" title="Unassigned"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm0 6.5c2.5 0 4.5 1.3 4.5 2.9v.6h-9v-.6C3.5 10.8 5.5 9.5 8 9.5Z"/></svg></span></div></a>
+          <div class="drop" role="presentation"></div>
+          <a class="issue is-dragging" href="#" tabindex="-1" aria-label="RKT-145, being dragged"><p class="summary">Load test the booking API</p><div class="meta"><svg aria-label="Story"><use href="#i-story"/></svg><span class="key">RKT-145</span><span class="spacer"></span><span class="points">8</span><svg aria-label="High priority"><use href="#p-high"/></svg><span class="av h3" title="Lena Park">LP</span></div></a>
+          <a class="issue" href="#"><p class="summary">Rotate production API keys</p><div class="meta"><svg aria-label="Task"><use href="#i-task"/></svg><span class="key">RKT-150</span><span class="spacer"></span><span class="points">1</span><svg aria-label="Medium priority"><use href="#p-medium"/></svg><span class="av h4" title="Jon Okafor">JO</span></div></a>
+          <button class="btn btn-subtle create" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>Create issue</button>
+        </div>
+        <div class="column">
+          <a class="issue" href="#"><p class="summary">Countdown timer drifts after tab switch</p><div class="meta"><svg aria-label="Bug"><use href="#i-bug"/></svg><span class="key">RKT-138</span><svg class="flag" aria-label="Flagged"><use href="#flag"/></svg><span class="spacer"></span><span class="points">3</span><svg aria-label="High priority"><use href="#p-high"/></svg><span class="av h2" title="Marco Reyes">MR</span></div></a>
+          <a class="issue is-source" href="#" aria-label="RKT-145, source of drag"><p class="summary">Load test the booking API</p><div class="meta"><svg aria-label="Story"><use href="#i-story"/></svg><span class="key">RKT-145</span><span class="spacer"></span><span class="points">8</span><svg aria-label="High priority"><use href="#p-high"/></svg><span class="av h3" title="Lena Park">LP</span></div></a>
+          <a class="issue" href="#"><p class="summary">Fix flaky staging deploy</p><div class="meta"><svg aria-label="Bug"><use href="#i-bug"/></svg><span class="key">RKT-136</span><span class="lozenge removed">Blocked</span><span class="spacer"></span><svg aria-label="Medium priority"><use href="#p-medium"/></svg><span class="av h1" title="Ana Silva">AS</span></div></a>
+          <button class="btn btn-subtle create" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>Create issue</button>
+        </div>
+        <div class="column">
+          <a class="issue" href="#"><p class="summary">Design launch-day status page</p><div class="meta"><svg aria-label="Story"><use href="#i-story"/></svg><span class="key">RKT-133</span><span class="spacer"></span><span class="points">3</span><svg aria-label="Medium priority"><use href="#p-medium"/></svg><span class="av h3" title="Lena Park">LP</span></div></a>
+          <button class="btn btn-subtle create" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>Create issue</button>
+        </div>
+        <div class="column">
+          <a class="issue is-done" href="#"><p class="summary">Write release notes for beta build</p><div class="meta"><svg aria-label="Task"><use href="#i-task"/></svg><span class="key">RKT-131</span><span class="spacer"></span><svg aria-label="Low priority"><use href="#p-low"/></svg><span class="av h4" title="Jon Okafor">JO</span></div></a>
+          <button class="btn btn-subtle create" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>Create issue</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="swimlane-head">
+        <button class="lane-toggle" type="button" aria-expanded="true" aria-controls="lane-2"><svg class="chev" aria-hidden="true"><use href="#chev"/></svg><span class="lane-name">Issues without epic</span></button>
+        <span class="lane-meta">3 issues</span>
+      </div>
+      <div class="columns lane-body" id="lane-2">
+        <div class="column">
+          <a class="issue" href="#"><p class="summary">Audit third-party SDK licenses</p><div class="meta"><svg aria-label="Task"><use href="#i-task"/></svg><span class="key">RKT-128</span><span class="spacer"></span><span class="points">2</span><svg aria-label="Low priority"><use href="#p-low"/></svg><span class="av h2" title="Marco Reyes">MR</span></div></a>
+          <button class="btn btn-subtle create" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>Create issue</button>
+        </div>
+        <div class="column">
+          <a class="issue" href="#"><p class="summary">Add retry to webhook sender</p><div class="meta"><svg aria-label="Story"><use href="#i-story"/></svg><span class="key">RKT-126</span><span class="spacer"></span><span class="points">3</span><svg aria-label="Medium priority"><use href="#p-medium"/></svg><span class="av h1" title="Ana Silva">AS</span></div></a>
+          <button class="btn btn-subtle create" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>Create issue</button>
+        </div>
+        <div class="column"><button class="btn btn-subtle create" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>Create issue</button></div>
+        <div class="column">
+          <a class="issue is-done" href="#"><p class="summary">Reduce bundle size of mission control</p><div class="meta"><svg aria-label="Story"><use href="#i-story"/></svg><span class="key">RKT-119</span><span class="spacer"></span><svg aria-label="Low priority"><use href="#p-low"/></svg><span class="av h3" title="Lena Park">LP</span></div></a>
+          <button class="btn btn-subtle create" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>Create issue</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.lane-toggle').forEach((t) => t.addEventListener('click', () => {
+    const open = t.getAttribute('aria-expanded') !== 'true';
+    t.setAttribute('aria-expanded', String(open));
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !open;
+  }));
+  document.querySelectorAll('a.issue').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+</script>
+</body>
+</html>

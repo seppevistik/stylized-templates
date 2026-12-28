@@ -1,0 +1,348 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Atlassian flags: bottom-left notifications with status icon, title, description, link actions and dismiss, plus bold appearances.
+variants: success, info, warning, error, discovery, with-actions, bold-success, bold-error, bold-info, bold-warning, bold-expanded, auto-dismiss, flag-group
+notes: Flag group is fixed 48px from the left and bottom, 400px wide (@atlaskit/flag). Enter: SlideIn50PercentLeft + FadeIn0to100 250ms --motion-easing-out-bold backwards. Exit: SlideOut15PercentLeft + FadeOut100to0 200ms --motion-easing-in-practical forwards, then removed on animationend with a 220ms timeout fallback. The newest flag sits at the bottom; older flags move down to translateY(100%) + 16px and the third onward is hidden, all repositioning with transform 250ms --motion-easing-inout-bold. Only the top flag is dismissable and auto-dismisses after 8s (paused on hover and focus). Bold flags collapse their description behind a chevron (max-height 250ms). Reduced motion: opacity fades only, no slide or reposition.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); }
+  .cols { display: flex; flex-wrap: wrap; gap: var(--space-300); align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: var(--space-200); }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050);
+    height: var(--size-control); padding: var(--space-075) var(--space-150);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-medium); line-height: var(--line-height-body); white-space: nowrap;
+    color: var(--color-text-subtle); background: var(--color-bg-neutral);
+    border: 0; border-radius: var(--radius-small); cursor: pointer; text-decoration: none; user-select: none;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .btn svg { flex: none; width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .btn-primary { color: var(--color-text-inverse); background: var(--color-bg-brand-bold); }
+  .btn-primary:hover { background: var(--color-bg-brand-bold-hovered); }
+  .btn-primary:active { background: var(--color-bg-brand-bold-pressed); }
+  .btn-subtle { background: transparent; }
+  .btn-subtle:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .btn-subtle:active { background: var(--color-bg-neutral-subtle-pressed); }
+  .btn-compact { height: var(--size-control-compact); padding: var(--space-025) var(--space-075); }
+  .btn-icon { width: var(--size-control); padding: 0; }
+  .btn-icon.btn-compact { width: var(--size-control-compact); }
+
+  /* Flag */
+  .flag {
+    --flag-inverse-subtle: #00000029;          /* color.background.inverse.subtle (not in tokens.css) */
+    --flag-inverse-subtle-hovered: #0000003d;
+    --flag-inverse-subtle-pressed: #00000052;
+    width: 400px; max-width: 100%;
+    padding: var(--space-200);
+    display: flex; align-items: flex-start; gap: var(--space-200);
+    background: var(--color-surface-overlay); color: var(--color-text);
+    border-radius: var(--radius-large); box-shadow: var(--shadow-overlay);
+    transition: background-color var(--motion-duration-medium);
+  }
+  .flag-icon { flex: none; display: flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; color: var(--color-icon-subtle); }
+  .flag-icon svg { width: var(--size-icon); height: var(--size-icon); fill: currentColor; }
+  .flag-icon.is-success { color: var(--color-icon-success); }
+  .flag-icon.is-info { color: var(--color-icon-information); }
+  .flag-icon.is-warning { color: var(--color-icon-warning); }
+  .flag-icon.is-error { color: var(--color-icon-danger); }
+  .flag-icon.is-discovery { color: var(--color-icon-discovery); }
+  .flag-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
+  .flag-head { display: flex; align-items: stretch; justify-content: space-between; gap: var(--space-100); }
+  .flag-title { margin: 0; padding: var(--space-050) 0 var(--space-025); font-size: var(--font-size-heading-xsmall); line-height: var(--line-height-heading-xsmall); font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+  .flag-head .btn-icon { flex: none; color: inherit; }
+  .flag-desc { max-height: 100px; overflow: auto; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text); overflow-wrap: anywhere; }
+  .flag-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); }
+  .flag-actions .sep { color: var(--color-text-subtle); }
+  .flag-action { padding: 0; border: 0; background: none; font: inherit; font-weight: var(--font-weight-medium); color: var(--color-link); cursor: pointer; text-decoration: none; border-radius: var(--radius-small); }
+  .flag-action:hover { text-decoration: underline; }
+  .flag-action:active { color: var(--color-link-pressed); }
+  .flag-action:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+
+  /* Bold appearances: colored background, inverse text, collapsible body. */
+  .flag.bold { color: var(--color-text-inverse); }
+  .flag.bold .flag-icon { color: var(--color-icon-inverse); }
+  .flag.bold .flag-desc { color: var(--color-text-inverse); }
+  .flag.bold-success { background: var(--color-bg-success-bold); }
+  .flag.bold-error { background: var(--color-bg-danger-bold); }
+  .flag.bold-info { background: var(--color-bg-neutral-bold); }
+  .flag.bold-warning { background: var(--color-bg-warning-bold); color: var(--color-text-warning-inverse); }
+  .flag.bold-warning .flag-icon, .flag.bold-warning .flag-desc { color: var(--color-text-warning-inverse); }
+  .flag.bold .flag-head .btn-icon:hover { background: var(--flag-inverse-subtle); }
+  .flag.bold .flag-head .btn-icon:active { background: var(--flag-inverse-subtle-hovered); }
+  .flag.bold .flag-head .btn-icon svg { transition: transform var(--motion-duration-long) var(--motion-easing-inout-bold); }
+  .flag.bold[data-expanded="true"] .flag-head .btn-icon svg { transform: rotate(180deg); }
+  .flag.bold .flag-content { gap: 0; transition: gap var(--motion-duration-long); }
+  .flag.bold[data-expanded="true"] .flag-content { gap: var(--space-100); }
+  .flag-expander { display: flex; flex-direction: column; gap: var(--space-100); overflow: hidden; }
+  .flag.bold .flag-expander { max-height: 0; transition: max-height var(--motion-duration-long); }
+  .flag.bold[data-expanded="true"] .flag-expander { max-height: 160px; }
+  .flag.bold .flag-actions .flag-action {
+    height: var(--size-control-compact); padding: 0 var(--space-100); border-radius: var(--radius-small);
+    color: inherit; background: var(--flag-inverse-subtle); display: inline-flex; align-items: center;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .flag.bold .flag-actions .flag-action:hover { background: var(--flag-inverse-subtle-hovered); text-decoration: underline; }
+  .flag.bold .flag-actions .flag-action:active { background: var(--flag-inverse-subtle-pressed); }
+
+  /* Flag group: fixed bottom-left. position: fixed adds no page height. */
+  .flag-group { position: fixed; left: var(--space-600); bottom: var(--space-600); width: 400px; z-index: 600; }
+  .flag-group .flag {
+    position: absolute; left: 0; bottom: 0;
+    transition: transform var(--motion-duration-long) var(--motion-easing-inout-bold), background-color var(--motion-duration-medium);
+  }
+  .flag-group .flag[data-pos="0"] { transform: translate(0, 0); z-index: 5; }
+  .flag-group .flag[data-pos="1"] { transform: translateY(100%) translateY(var(--space-200)); z-index: 4; }
+  .flag-group .flag[data-pos="2"] { transform: translateY(200%) translateY(var(--space-400)); visibility: hidden; }
+  .flag-group .flag[data-pos="hidden"] { transform: translateY(200%) translateY(var(--space-400)); visibility: hidden; }
+  .flag-group .flag.is-entering {
+    animation: SlideIn50PercentLeft var(--motion-duration-long) var(--motion-easing-out-bold) backwards,
+               FadeIn0to100 var(--motion-duration-long) var(--motion-easing-out-bold) backwards;
+  }
+  .flag-group .flag.is-exiting {
+    pointer-events: none;
+    animation: SlideOut15PercentLeft var(--motion-duration-medium) var(--motion-easing-in-practical) forwards,
+               FadeOut100to0 var(--motion-duration-medium) var(--motion-easing-in-practical) forwards;
+  }
+
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes FadeOut100to0 { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes SlideIn50PercentLeft { 0% { transform: translateX(-50%); transform-origin: left; } 100% { transform: translateX(0px); transform-origin: left; } }
+  @keyframes SlideOut15PercentLeft { 0% { transform: translateX(0px); transform-origin: left; } 100% { transform: translateX(-15%); transform-origin: left; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .flag, .flag-group .flag, .flag-expander, .flag-content, .flag .btn-icon svg { transition: none !important; }
+    .flag-group .flag.is-entering { animation: FadeIn0to100 var(--motion-duration-long) var(--motion-easing-out-bold) backwards; }
+    .flag-group .flag.is-exiting { animation: FadeOut100to0 var(--motion-duration-medium) var(--motion-easing-in-practical) forwards; }
+  }
+</style>
+</head>
+<body>
+<h2>Live flag group (bottom-left, auto-dismiss after 8s)</h2>
+<div class="row">
+  <button class="btn btn-primary" type="button" data-add="success">Add success flag</button>
+  <button class="btn" type="button" data-add="info">Info</button>
+  <button class="btn" type="button" data-add="warning">Warning</button>
+  <button class="btn" type="button" data-add="error">Error</button>
+  <button class="btn" type="button" data-add="bold-error">Bold error</button>
+</div>
+
+<h2>Flags (normal appearance with status icons)</h2>
+<div class="cols">
+  <div class="col">
+    <div class="flag" role="status">
+      <div class="flag-icon is-success"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm2.97 4.47L7 9.44 5.53 7.97a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4.5-4.5a.75.75 0 1 0-1.06-1.06Z"/></svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">Issue PROJ-128 moved to Done</h3><button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+        <div class="flag-expander">
+          <div class="flag-desc">The issue was moved from the sprint board and its reporter was notified.</div>
+          <div class="flag-actions"><button class="flag-action" type="button">Undo</button><span class="sep" aria-hidden="true">·</span><button class="flag-action" type="button">View issue</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="flag" role="status">
+      <div class="flag-icon is-info"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm0 6a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0v-3.5A.75.75 0 0 0 8 7Zm0-2.75a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">Connected to Slack</h3><button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+        <div class="flag-expander"><div class="flag-desc">Updates for this project will post to #platform-team.</div></div>
+      </div>
+    </div>
+    <div class="flag" role="status">
+      <div class="flag-icon is-discovery"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm0 3-.9 3.1L4 8l3.1.9L8 12l.9-3.1L12 8l-3.1-.9L8 4Z"/></svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">New: automation templates</h3><button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+        <div class="flag-expander">
+          <div class="flag-desc">Start from a template to auto-assign issues and close stale tickets.</div>
+          <div class="flag-actions"><button class="flag-action" type="button">Try it</button><span class="sep" aria-hidden="true">·</span><button class="flag-action" type="button">Not now</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="flag" role="status">
+      <div class="flag-icon is-warning"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.7 1.75a1.5 1.5 0 0 1 2.6 0l6.06 10.5a1.5 1.5 0 0 1-1.3 2.25H1.94a1.5 1.5 0 0 1-1.3-2.25L6.7 1.75ZM8 5a.75.75 0 0 0-.75.75v3a.75.75 0 0 0 1.5 0v-3A.75.75 0 0 0 8 5Zm0 5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">Your trial ends in 3 days</h3><button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+        <div class="flag-expander">
+          <div class="flag-desc">Add billing details to keep your boards and automation rules.</div>
+          <div class="flag-actions"><button class="flag-action" type="button">Add billing</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="flag" role="alert">
+      <div class="flag-icon is-error"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1L5.1 1ZM8 4.25a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0V5A.75.75 0 0 0 8 4.25Zm0 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">We couldn't save your changes</h3><button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+        <div class="flag-expander">
+          <div class="flag-desc">Check your connection and try again.</div>
+          <div class="flag-actions"><button class="flag-action" type="button">Try again</button><span class="sep" aria-hidden="true">·</span><button class="flag-action" type="button">Copy draft</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Bold appearances (collapsed; error expanded)</h2>
+<div class="cols">
+  <div class="col">
+    <div class="flag bold bold-success" data-expanded="false" role="status">
+      <div class="flag-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm2.97 4.47L7 9.44 5.53 7.97a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4.5-4.5a.75.75 0 1 0-1.06-1.06Z"/></svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">Version 4.2 released</h3><button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Expand" aria-expanded="false" data-toggle><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.97 6.22a.75.75 0 0 1 1.06 0L8 9.19l2.97-2.97a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+        <div class="flag-expander">
+          <div class="flag-desc">42 issues were marked as fixed in this version.</div>
+          <div class="flag-actions"><button class="flag-action" type="button">View release notes</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="flag bold bold-info" data-expanded="false" role="status">
+      <div class="flag-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm0 6a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0v-3.5A.75.75 0 0 0 8 7Zm0-2.75a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">Scheduled maintenance on Sunday</h3><button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Expand" aria-expanded="false" data-toggle><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.97 6.22a.75.75 0 0 1 1.06 0L8 9.19l2.97-2.97a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+        <div class="flag-expander"><div class="flag-desc">Boards will be read-only from 02:00 to 03:00 UTC.</div></div>
+      </div>
+    </div>
+    <div class="flag bold bold-warning" data-expanded="false" role="status">
+      <div class="flag-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.7 1.75a1.5 1.5 0 0 1 2.6 0l6.06 10.5a1.5 1.5 0 0 1-1.3 2.25H1.94a1.5 1.5 0 0 1-1.3-2.25L6.7 1.75ZM8 5a.75.75 0 0 0-.75.75v3a.75.75 0 0 0 1.5 0v-3A.75.75 0 0 0 8 5Zm0 5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">Storage almost full</h3><button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Expand" aria-expanded="false" data-toggle><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.97 6.22a.75.75 0 0 1 1.06 0L8 9.19l2.97-2.97a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+        <div class="flag-expander"><div class="flag-desc">You've used 92% of your 250 GB.</div><div class="flag-actions"><button class="flag-action" type="button">Manage storage</button></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="flag bold bold-error" data-expanded="true" role="alert">
+      <div class="flag-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1L5.1 1ZM8 4.25a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0V5A.75.75 0 0 0 8 4.25Zm0 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">Deployment failed</h3><button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Collapse" aria-expanded="true" data-toggle><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.97 6.22a.75.75 0 0 1 1.06 0L8 9.19l2.97-2.97a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+        <div class="flag-expander">
+          <div class="flag-desc">The production pipeline stopped at the test stage. 3 checks failed.</div>
+          <div class="flag-actions"><button class="flag-action" type="button">View logs</button><button class="flag-action" type="button">Retry</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flag-group" id="flag-group" aria-label="Flag notifications"></div>
+
+<script>
+  const ICON = {
+    success: '<path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm2.97 4.47L7 9.44 5.53 7.97a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4.5-4.5a.75.75 0 1 0-1.06-1.06Z"/>',
+    info: '<path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm0 6a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0v-3.5A.75.75 0 0 0 8 7Zm0-2.75a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>',
+    warning: '<path fill-rule="evenodd" d="M6.7 1.75a1.5 1.5 0 0 1 2.6 0l6.06 10.5a1.5 1.5 0 0 1-1.3 2.25H1.94a1.5 1.5 0 0 1-1.3-2.25L6.7 1.75ZM8 5a.75.75 0 0 0-.75.75v3a.75.75 0 0 0 1.5 0v-3A.75.75 0 0 0 8 5Zm0 5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>',
+    error: '<path fill-rule="evenodd" d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1L5.1 1ZM8 4.25a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0V5A.75.75 0 0 0 8 4.25Zm0 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>'
+  };
+  const CROSS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06Z"/></svg>';
+  const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.97 6.22a.75.75 0 0 1 1.06 0L8 9.19l2.97-2.97a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06Z"/></svg>';
+  const DATA = {
+    success: { icon: 'success', title: 'Issue created', desc: 'PROJ-{n} was added to the backlog.', actions: ['Undo', 'View'] },
+    info: { icon: 'info', title: 'Sprint board updated', desc: 'Someone else changed this board. Refresh to see the latest.', actions: ['Refresh'] },
+    warning: { icon: 'warning', title: 'Approaching issue limit', desc: 'This project has 4,900 of 5,000 issues.', actions: ['Learn more'] },
+    error: { icon: 'error', title: 'Couldn\'t assign issue', desc: 'You don\'t have permission to assign issues in this project.', actions: ['Request access'] },
+    'bold-error': { icon: 'error', bold: 'bold-error', title: 'Connection lost', desc: 'Changes will sync when you\'re back online.', actions: ['Retry'] }
+  };
+  const group = document.getElementById('flag-group');
+  const AUTO_MS = 8000;
+  let count = 0;
+  let timer = null;
+
+  function build(kind) {
+    const d = DATA[kind];
+    count += 1;
+    const el = document.createElement('div');
+    el.className = 'flag' + (d.bold ? ' bold ' + d.bold : '');
+    el.setAttribute('role', kind.includes('error') ? 'alert' : 'status');
+    if (d.bold) el.dataset.expanded = 'false';
+    const actions = d.actions.map((a) => `<button class="flag-action" type="button" data-dismiss>${a}</button>`)
+      .join(d.bold ? '' : '<span class="sep" aria-hidden="true">·</span>');
+    el.innerHTML = `
+      <div class="flag-icon${d.bold ? '' : ' is-' + d.icon}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICON[d.icon]}</svg></div>
+      <div class="flag-content">
+        <div class="flag-head"><h3 class="flag-title">${d.title}</h3>${d.bold
+          ? `<button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Expand" aria-expanded="false" data-toggle>${CHEVRON}</button>`
+          : `<button class="btn btn-subtle btn-icon btn-compact" type="button" aria-label="Dismiss" data-dismiss>${CROSS}</button>`}</div>
+        <div class="flag-expander"><div class="flag-desc">${d.desc.replace('{n}', 200 + count)}</div><div class="flag-actions">${actions}</div></div>
+      </div>`;
+    el.addEventListener('mouseenter', stopTimer);
+    el.addEventListener('mouseleave', startTimer);
+    el.addEventListener('focusin', stopTimer);
+    el.addEventListener('focusout', startTimer);
+    return el;
+  }
+
+  function live() { return [...group.children].filter((f) => !f.classList.contains('is-exiting')); }
+  function layout() {
+    live().forEach((f, i) => { f.dataset.pos = i < 3 ? String(i) : 'hidden'; });
+  }
+  function stopTimer() { clearTimeout(timer); timer = null; }
+  function startTimer() {
+    stopTimer();
+    const top = live()[0];
+    if (top) timer = setTimeout(() => dismiss(top), AUTO_MS);
+  }
+
+  function add(kind) {
+    const el = build(kind);
+    el.classList.add('is-entering');
+    el.addEventListener('animationend', () => el.classList.remove('is-entering'), { once: true });
+    setTimeout(() => el.classList.remove('is-entering'), 300);
+    group.prepend(el);
+    layout();
+    startTimer();
+  }
+
+  function dismiss(el) {
+    if (!el || el.classList.contains('is-exiting')) return;
+    if (live()[0] !== el) return; // only the top flag is dismissable
+    el.classList.remove('is-entering');
+    el.classList.add('is-exiting');
+    stopTimer();
+    let done = false;
+    const remove = () => {
+      if (done) return;
+      done = true;
+      el.remove();
+      layout();
+      startTimer();
+    };
+    el.addEventListener('animationend', (e) => { if (e.target === el && e.animationName === 'FadeOut100to0') remove(); });
+    setTimeout(remove, 220);
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-toggle]');
+    if (t) {
+      const flag = t.closest('.flag');
+      const open = flag.dataset.expanded !== 'true';
+      flag.dataset.expanded = String(open);
+      t.setAttribute('aria-expanded', String(open));
+      t.setAttribute('aria-label', open ? 'Collapse' : 'Expand');
+      return;
+    }
+    const d = e.target.closest('[data-dismiss]');
+    if (d && group.contains(d)) dismiss(d.closest('.flag'));
+    const a = e.target.closest('[data-add]');
+    if (a) add(a.dataset.add);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && live()[0]) dismiss(live()[0]); });
+</script>
+</body>
+</html>

@@ -1,6 +1,442 @@
 {
-  "generated": "2026-12-28T14:09:19.115Z",
+  "generated": "2026-12-28T14:17:45.526Z",
   "styles": [
+    {
+      "slug": "atlassian-light",
+      "name": "Atlassian Light",
+      "description": "Calm, structured productivity UI in the Atlassian Design System light theme (Jira, Confluence), with white surfaces, translucent neutral fills, a single blue brand action color, 4–8px radii, uppercase lozenges and purposeful practical-ease motion.",
+      "tags": [
+        "light",
+        "productivity",
+        "project-management",
+        "enterprise",
+        "collaboration",
+        "blue"
+      ],
+      "mood": [
+        "organized",
+        "dependable",
+        "focused",
+        "friendly"
+      ],
+      "use_cases": [
+        "project management",
+        "issue tracker",
+        "kanban board",
+        "wiki and docs",
+        "team collaboration",
+        "enterprise saas"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "Atlassian Sans",
+        "Inter",
+        "Atlassian Mono"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://atlassian.design (Atlassian Design System: @atlaskit/tokens 20.17.0 atlassian-light, shape, spacing, typography, motion themes; @atlaskit/button, toggle, spinner, skeleton, lozenge compiled CSS). Visual style only, no Atlassian logos or product marks.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/atlassian-light/STYLE.md",
+        "tokens": "styles/atlassian-light/tokens.json",
+        "tokens_css": "styles/atlassian-light/tokens.css",
+        "preview": "styles/atlassian-light/preview.png"
+      },
+      "components": [
+        {
+          "name": "avatar",
+          "purpose": "Atlassian avatars in six sizes, circle (people) and square (projects), with presence, status and a stacked avatar group.",
+          "variants": [
+            "xsmall",
+            "small",
+            "medium",
+            "large",
+            "xlarge",
+            "xxlarge",
+            "circle",
+            "square",
+            "initials",
+            "default-person",
+            "presence-online",
+            "presence-busy",
+            "presence-focus",
+            "presence-offline",
+            "status-approved",
+            "status-declined",
+            "status-locked",
+            "avatar-group",
+            "more-indicator"
+          ],
+          "path": "styles/atlassian-light/components/avatar.html"
+        },
+        {
+          "name": "badge",
+          "purpose": "Status lozenges (subtle and bold, six appearances), count badges and removable tags.",
+          "variants": [
+            "lozenge-default",
+            "lozenge-success",
+            "lozenge-removed",
+            "lozenge-inprogress",
+            "lozenge-new",
+            "lozenge-moved",
+            "lozenge-bold",
+            "lozenge-truncated",
+            "lozenge-refresh",
+            "badge-default",
+            "badge-primary",
+            "badge-important",
+            "badge-added",
+            "badge-removed",
+            "badge-max",
+            "tag",
+            "tag-removable",
+            "tag-color",
+            "tag-link"
+          ],
+          "path": "styles/atlassian-light/components/badge.html"
+        },
+        {
+          "name": "board",
+          "purpose": "Kanban board with 272px sunken columns, issue cards, swimlanes, a dragging card and a drop indicator.",
+          "variants": [
+            "column",
+            "column-header-count",
+            "issue-card",
+            "swimlane-header",
+            "dragging-card",
+            "drop-indicator",
+            "create-issue",
+            "wip-limit-exceeded"
+          ],
+          "path": "styles/atlassian-light/components/board.html"
+        },
+        {
+          "name": "breadcrumbs",
+          "purpose": "Atlassian breadcrumbs with collapsed overflow and a page header with title, actions and a filter bar.",
+          "variants": [
+            "breadcrumbs",
+            "breadcrumbs-with-icons",
+            "breadcrumbs-collapsed",
+            "breadcrumbs-expanded",
+            "page-header",
+            "page-header-bottom-bar"
+          ],
+          "path": "styles/atlassian-light/components/breadcrumbs.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Atlassian buttons for primary, default, subtle, warning, danger and discovery actions.",
+          "variants": [
+            "primary",
+            "default",
+            "subtle",
+            "warning",
+            "danger",
+            "discovery",
+            "compact",
+            "icon-button",
+            "split-button",
+            "selected",
+            "loading",
+            "disabled"
+          ],
+          "path": "styles/atlassian-light/components/button.html"
+        },
+        {
+          "name": "card",
+          "purpose": "Jira-style issue cards, Confluence-style page cards, dashboard stat cards and an empty state.",
+          "variants": [
+            "issue-card",
+            "issue-card-bug",
+            "issue-card-task",
+            "issue-card-dragging",
+            "page-card",
+            "stat-card",
+            "empty-state"
+          ],
+          "path": "styles/atlassian-light/components/card.html"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Atlassian checkbox for multi-select choices and settings, with indeterminate parent and grouped fieldsets.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "indeterminate",
+            "invalid",
+            "disabled",
+            "disabled-checked",
+            "required",
+            "with-helper",
+            "checkbox-group",
+            "select-all"
+          ],
+          "path": "styles/atlassian-light/components/checkbox.html"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Atlassian dropdown menu: chevron trigger and overlay menu with icon items, descriptions, groups, checkbox and radio items.",
+          "variants": [
+            "trigger",
+            "trigger-open",
+            "item",
+            "item-with-icon",
+            "item-with-description",
+            "keyboard-shortcut",
+            "selected",
+            "disabled",
+            "danger",
+            "group-title",
+            "divider",
+            "checkbox-items",
+            "radio-items",
+            "nested-hint",
+            "static-open",
+            "live"
+          ],
+          "path": "styles/atlassian-light/components/dropdown.html"
+        },
+        {
+          "name": "footer",
+          "purpose": "Product and marketing footer with link columns, a language select and a legal row.",
+          "variants": [
+            "marketing-footer",
+            "link-columns",
+            "language-select",
+            "legal-row",
+            "compact-app-footer"
+          ],
+          "path": "styles/atlassian-light/components/footer.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Atlassian text field with label, helper text and animated validation messages for forms and search.",
+          "variants": [
+            "default",
+            "compact",
+            "large",
+            "subtle",
+            "elem-before-after",
+            "search",
+            "with-shortcut",
+            "clearable",
+            "required",
+            "helper-message",
+            "invalid",
+            "valid",
+            "disabled",
+            "read-only",
+            "monospace"
+          ],
+          "path": "styles/atlassian-light/components/input.html"
+        },
+        {
+          "name": "loading",
+          "purpose": "Atlassian spinner in five sizes and two appearances, plus pulsing skeleton placeholders for text, avatars, issue cards, tables and page headers.",
+          "variants": [
+            "spinner-xsmall",
+            "spinner-small",
+            "spinner-medium",
+            "spinner-large",
+            "spinner-xlarge",
+            "spinner-inherit",
+            "spinner-invert",
+            "skeleton-text",
+            "skeleton-avatar",
+            "skeleton-issue-card",
+            "skeleton-table",
+            "skeleton-page-header"
+          ],
+          "path": "styles/atlassian-light/components/loading.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Atlassian modal dialog over a blanket with header, body, footer actions and warning/danger title icons.",
+          "variants": [
+            "default",
+            "warning",
+            "danger",
+            "small",
+            "medium",
+            "large",
+            "scrolling-body",
+            "static-inline"
+          ],
+          "path": "styles/atlassian-light/components/modal.html"
+        },
+        {
+          "name": "nav",
+          "purpose": "Atlassian app frame navigation: 56px top navigation with search and Create, plus a collapsible side navigation.",
+          "variants": [
+            "top-nav",
+            "top-nav-selected-item",
+            "notification-badge",
+            "search",
+            "side-nav",
+            "side-nav-selected",
+            "side-nav-collapsed"
+          ],
+          "path": "styles/atlassian-light/components/nav.html"
+        },
+        {
+          "name": "progress",
+          "purpose": "Atlassian progress bar (determinate, success, inverse, indeterminate) and progress tracker steps.",
+          "variants": [
+            "progress-bar",
+            "success",
+            "inverse",
+            "indeterminate",
+            "indeterminate-inverse",
+            "progress-tracker",
+            "tracker-with-disabled-step"
+          ],
+          "path": "styles/atlassian-light/components/progress.html"
+        },
+        {
+          "name": "radio",
+          "purpose": "Atlassian radio buttons for choosing exactly one option from a short list, with descriptions.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "invalid",
+            "disabled",
+            "disabled-checked",
+            "radio-group",
+            "with-descriptions",
+            "horizontal"
+          ],
+          "path": "styles/atlassian-light/components/radio.html"
+        },
+        {
+          "name": "section-message",
+          "purpose": "Atlassian section message (inline panel) and page banner for non-blocking information, success, warning, error and discovery notices.",
+          "variants": [
+            "information",
+            "success",
+            "warning",
+            "error",
+            "discovery",
+            "without-title",
+            "dismissible",
+            "with-actions",
+            "banner-warning",
+            "banner-error",
+            "banner-announcement"
+          ],
+          "path": "styles/atlassian-light/components/section-message.html"
+        },
+        {
+          "name": "select",
+          "purpose": "Atlassian (react-select based) select with a 32px control, grouped options menu and a multi-select with removable tags.",
+          "variants": [
+            "single",
+            "open-menu",
+            "grouped-options",
+            "with-icons",
+            "placeholder",
+            "multi-select",
+            "tags",
+            "invalid",
+            "disabled"
+          ],
+          "path": "styles/atlassian-light/components/select.html"
+        },
+        {
+          "name": "table",
+          "purpose": "Atlassian dynamic table of issues with sortable headers, row selection with a bulk-actions bar, lozenges, avatars and pagination.",
+          "variants": [
+            "default",
+            "sortable-header",
+            "sorted-ascending",
+            "sorted-descending",
+            "row-hover",
+            "row-selected",
+            "bulk-actions",
+            "pagination"
+          ],
+          "path": "styles/atlassian-light/components/table.html"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Atlassian tabs with a 2px selected indicator that slides 8px in from the previous tab's side, a 1px track and ARIA panels.",
+          "variants": [
+            "default",
+            "with-count",
+            "disabled-tab"
+          ],
+          "path": "styles/atlassian-light/components/tabs.html"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Atlassian multi-line text area for descriptions and comments, with auto-resize and a subtle inline-edit appearance.",
+          "variants": [
+            "default",
+            "auto-resize",
+            "resize-vertical",
+            "compact",
+            "subtle",
+            "inline-edit",
+            "invalid",
+            "disabled",
+            "read-only",
+            "monospace"
+          ],
+          "path": "styles/atlassian-light/components/textarea.html"
+        },
+        {
+          "name": "toast",
+          "purpose": "Atlassian flags: bottom-left notifications with status icon, title, description, link actions and dismiss, plus bold appearances.",
+          "variants": [
+            "success",
+            "info",
+            "warning",
+            "error",
+            "discovery",
+            "with-actions",
+            "bold-success",
+            "bold-error",
+            "bold-info",
+            "bold-warning",
+            "bold-expanded",
+            "auto-dismiss",
+            "flag-group"
+          ],
+          "path": "styles/atlassian-light/components/toast.html"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Atlassian toggle (switch) for turning a setting on or off immediately, in regular and large sizes.",
+          "variants": [
+            "regular",
+            "large",
+            "checked",
+            "unchecked",
+            "disabled",
+            "disabled-checked",
+            "with-label",
+            "settings-list"
+          ],
+          "path": "styles/atlassian-light/components/toggle.html"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Atlassian tooltip: small dark label on hover or focus, with optional keyboard shortcut keys.",
+          "variants": [
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "multiline",
+            "truncated",
+            "keyboard-shortcut",
+            "live-hover-focus"
+          ],
+          "path": "styles/atlassian-light/components/tooltip.html"
+        }
+      ]
+    },
     {
       "slug": "github-light",
       "name": "GitHub Light",

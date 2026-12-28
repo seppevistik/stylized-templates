@@ -1,0 +1,147 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Atlassian checkbox for multi-select choices and settings, with indeterminate parent and grouped fieldsets.
+variants: unchecked, checked, indeterminate, invalid, disabled, disabled-checked, required, with-helper, checkbox-group, select-all
+notes: Ported from @atlaskit/checkbox. A 24px SVG draws a 14px box (rect 13x13 at 5.5, rx 1.5, 1px stroke) driven by --checkbox-* custom properties; checked fills --color-bg-selected-bold with a white tick. Background, border, color, fill, stroke and opacity transition over 150ms --motion-easing-out-practical (input-selection); tick and dash glyphs cross-fade. Pressed briefly shows the input background. Focus draws a 2px --color-border-focused outline at -2px offset. Reduced motion: opacity-only fades remain, no transforms are used.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-100) var(--space-300); }
+  .cols { display: grid; grid-template-columns: repeat(2, 320px); gap: var(--space-400); align-items: start; }
+
+  /* Label sets the custom properties that the SVG consumes. */
+  .cb {
+    --cb-bg: var(--color-bg-input); --cb-border: var(--color-border-input); --cb-tick: transparent; --cb-outline: none;
+    display: inline-grid; grid-template-columns: min-content auto; grid-auto-rows: min-content; gap: 0 var(--space-050);
+    color: var(--color-text); cursor: default;
+  }
+  .cb:hover { --cb-bg: var(--color-bg-input-hovered); }
+  .cb:active { --cb-bg: var(--color-bg-input); --cb-border: var(--color-border); }
+  .cb:has(input:checked), .cb:has(input:indeterminate) { --cb-bg: var(--color-bg-selected-bold); --cb-border: var(--color-bg-selected-bold); --cb-tick: var(--color-icon-inverse); }
+  .cb:has(input:checked):hover, .cb:has(input:indeterminate):hover { --cb-bg: var(--color-bg-brand-bold-hovered); --cb-border: var(--color-bg-brand-bold-hovered); }
+  .cb:has(input:checked):active, .cb:has(input:indeterminate):active { --cb-bg: var(--color-bg-input); --cb-border: var(--color-border); --cb-tick: var(--color-icon-inverse); }
+  .cb:has(input:focus-visible) { --cb-outline: var(--border-width-focused) solid var(--color-border-focused); }
+  .cb[data-invalid], .cb[data-invalid]:hover, .cb[data-invalid]:active { --cb-border: var(--color-border-danger); }
+  .cb:has(input:disabled), .cb:has(input:disabled):hover, .cb:has(input:disabled):active { --cb-bg: var(--color-bg-disabled); --cb-border: var(--color-bg-disabled); color: var(--color-text-disabled); cursor: not-allowed; }
+  .cb:has(input:disabled:checked), .cb:has(input:disabled:indeterminate) { --cb-tick: var(--color-text-disabled); }
+
+  .cb-box { display: grid; grid-area: 1 / 1 / 2 / 2; width: 24px; height: 24px; }
+  .cb input { grid-area: 1 / 1; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; outline: none; border: none; cursor: inherit; }
+  .cb svg {
+    grid-area: 1 / 1; width: 24px; height: 24px; overflow: hidden; pointer-events: none;
+    border-radius: var(--radius-small); outline: var(--cb-outline); outline-offset: calc(-1 * var(--space-025));
+    color: var(--cb-bg); fill: var(--cb-tick);
+    transition: color var(--motion-duration-short) var(--motion-easing-out-practical), fill var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .cb svg rect { fill: currentColor; stroke: var(--cb-border); stroke-width: var(--border-width-default); transition: stroke var(--motion-duration-short) var(--motion-easing-out-practical), fill var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .cb svg .tick, .cb svg .dash { fill: inherit; opacity: 0; transition: opacity var(--motion-duration-short) var(--motion-easing-out-practical), fill var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .cb:has(input:checked:not(:indeterminate)) .tick { opacity: 1; }
+  .cb:has(input:indeterminate) .dash { opacity: 1; }
+  .cb-text { grid-area: 1 / 2 / 2 / 3; align-self: center; }
+  .req { padding-inline-start: var(--space-025); color: var(--color-text-danger); }
+  .cb-help { grid-column: 2; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+
+  /* Fieldset + legend (@atlaskit/form) */
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { display: inline-block; margin: 0 0 var(--space-050); padding: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); }
+  .group { display: grid; justify-items: start; }
+  .group.nested { padding-inline-start: var(--space-300); }
+  .msg { display: flex; align-items: center; gap: var(--space-075); margin-top: var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .msg svg { flex: none; width: var(--space-150); height: var(--space-150); fill: currentColor; }
+  .msg-error { color: var(--color-text-danger); }
+  .msg[hidden] { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cb svg, .cb svg rect { transition: none; }
+    .cb svg .tick, .cb svg .dash { transition: opacity var(--motion-duration-short) var(--motion-easing-out-practical); }
+  }
+</style>
+</head>
+<body>
+<h2>States</h2>
+<div class="row" id="states">
+  <label class="cb"><span class="cb-box"><input type="checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Unchecked</span></label>
+  <label class="cb"><span class="cb-box"><input type="checkbox" checked><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Checked</span></label>
+  <label class="cb"><span class="cb-box"><input type="checkbox" data-indeterminate><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Indeterminate</span></label>
+  <label class="cb" data-invalid><span class="cb-box"><input type="checkbox" aria-invalid="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Invalid</span></label>
+  <label class="cb"><span class="cb-box"><input type="checkbox" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Disabled</span></label>
+  <label class="cb"><span class="cb-box"><input type="checkbox" disabled checked><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Disabled checked</span></label>
+</div>
+
+<h2>Label, helper and validation</h2>
+<div class="cols">
+  <div>
+    <label class="cb"><span class="cb-box"><input type="checkbox" checked aria-describedby="watch-help"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Watch issues I create</span><span class="cb-help" id="watch-help">You'll get notified about comments and status changes.</span></label>
+  </div>
+  <div>
+    <label class="cb" id="terms-cb" data-invalid><span class="cb-box"><input type="checkbox" id="terms" required aria-invalid="true" aria-describedby="terms-msg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">I agree to the terms of service<span class="req" aria-hidden="true">*</span></span></label>
+    <div class="msg msg-error" id="terms-msg"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.586.603a2 2 0 0 1 2.828 0l5.983 5.983a2 2 0 0 1 0 2.828l-5.983 5.982a2 2 0 0 1-2.828 0L.604 9.414a2 2 0 0 1 0-2.828zM8 10.25a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-.75-6.5V9h1.5V3.75z" clip-rule="evenodd"/></svg><span>You need to accept the terms to continue.</span></div>
+  </div>
+</div>
+
+<h2>Checkbox group</h2>
+<div class="cols">
+  <fieldset>
+    <legend>Issue types to show</legend>
+    <div class="group">
+      <label class="cb"><span class="cb-box"><input type="checkbox" id="all-types"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">All issue types</span></label>
+      <div class="group nested" id="types">
+        <label class="cb"><span class="cb-box"><input type="checkbox" checked><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Story</span></label>
+        <label class="cb"><span class="cb-box"><input type="checkbox" checked><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Bug</span></label>
+        <label class="cb"><span class="cb-box"><input type="checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Task</span></label>
+        <label class="cb"><span class="cb-box"><input type="checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Epic</span></label>
+      </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Notify me when<span class="req" aria-hidden="true">*</span></legend>
+    <div class="group">
+      <label class="cb"><span class="cb-box"><input type="checkbox" checked><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Someone mentions me</span></label>
+      <label class="cb"><span class="cb-box"><input type="checkbox" checked><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">An issue is assigned to me</span></label>
+      <label class="cb"><span class="cb-box"><input type="checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">A watched page is edited</span></label>
+      <label class="cb"><span class="cb-box"><input type="checkbox" disabled checked><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path class="tick" fill-rule="evenodd" d="M16.3262 9.48011L15.1738 8.51984L10.75 13.8284L8.82616 11.5198L7.67383 12.4801L10.1738 15.4801C10.3163 15.6511 10.5274 15.75 10.75 15.75C10.9726 15.75 11.1837 15.6511 11.3262 15.4801L16.3262 9.48011Z"/><path class="dash" d="M7.75 12.75H16.25V11.25H7.75V12.75Z"/></svg></span><span class="cb-text">Security alerts (required by admin)</span></label>
+    </div>
+    <div class="msg">Choose at least one.</div>
+  </fieldset>
+</div>
+
+<script>
+  document.querySelectorAll('input[data-indeterminate]').forEach((i) => { i.indeterminate = true; });
+
+  // Select all: parent reflects children (checked, unchecked or indeterminate).
+  const all = document.getElementById('all-types');
+  const kids = [...document.querySelectorAll('#types input')];
+  const sync = () => {
+    const n = kids.filter((k) => k.checked).length;
+    all.checked = n === kids.length;
+    all.indeterminate = n > 0 && n < kids.length;
+  };
+  kids.forEach((k) => k.addEventListener('change', sync));
+  all.addEventListener('change', () => { kids.forEach((k) => { k.checked = all.checked; }); sync(); });
+  sync();
+
+  // Required terms: invalid clears once checked.
+  const terms = document.getElementById('terms');
+  const termsCb = document.getElementById('terms-cb');
+  const termsMsg = document.getElementById('terms-msg');
+  terms.addEventListener('change', () => {
+    termsCb.toggleAttribute('data-invalid', !terms.checked);
+    terms.setAttribute('aria-invalid', String(!terms.checked));
+    termsMsg.hidden = terms.checked;
+  });
+</script>
+</body>
+</html>

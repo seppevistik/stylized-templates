@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: Atlassian toggle (switch) for turning a setting on or off immediately, in regular and large sizes.
+variants: regular, large, checked, unchecked, disabled, disabled-checked, with-label, settings-list
+notes: Ported from @atlaskit/toggle. Track is a 32x16 (40x20 large) content-box inside 2px padding and a 2px transparent border that turns --color-border-focused on keyboard focus. Knob, track colour and the check/cross icons use the input-toggle recipe (background-color, color, transform, opacity 150ms --motion-easing-out-practical). The knob slides translateX(16px) (20px large); icons slide out by 100% of their width toward the nearest track edge and fade. Reduced motion: no knob or track transition, icons keep only the opacity fade.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); }
+
+  /* Track: content-box 32x16 inside 2px padding + 2px transparent border (focus ring slot). */
+  .toggle {
+    position: relative; display: inline-block; flex: none; box-sizing: content-box;
+    width: var(--space-400); height: var(--space-200);
+    margin: var(--space-025); padding: var(--space-025);
+    border: var(--border-width-selected) solid transparent; border-radius: var(--radius-full);
+    background-color: var(--color-bg-neutral-bold); background-clip: content-box;
+    color: var(--color-icon-inverse); cursor: pointer; overflow: hidden;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), color var(--motion-duration-short) var(--motion-easing-out-practical), transform var(--motion-duration-short) var(--motion-easing-out-practical), opacity var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  /* Knob */
+  .toggle::before {
+    content: ""; position: absolute; inset-block-end: var(--space-050); inset-inline-start: var(--space-050);
+    width: var(--space-150); height: var(--space-150); border-radius: var(--radius-full);
+    background-color: var(--color-icon-inverse);
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), color var(--motion-duration-short) var(--motion-easing-out-practical), transform var(--motion-duration-short) var(--motion-easing-out-practical), opacity var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: none; opacity: 0; cursor: inherit; outline: none; z-index: 1; }
+  .toggle:hover { background-color: var(--color-bg-neutral-bold-hovered); }
+  .toggle:active { background-color: var(--color-bg-neutral-bold-pressed); }
+  .toggle:has(input:checked) { background-color: var(--color-bg-success-bold); }
+  .toggle:has(input:checked):hover { background-color: var(--color-bg-success-bold-hovered); }
+  .toggle:has(input:checked):active { background-color: var(--color-bg-success-bold-pressed); }
+  .toggle:has(input:checked)::before { transform: translateX(var(--space-200)); }
+  .toggle:has(input:focus-visible) { border-color: var(--color-border-focused); }
+
+  /* Check (left) and cross (right) icons, 12px glyph in a 16px box. */
+  .toggle .icon {
+    position: absolute; inset-block-start: var(--space-025); display: inline-flex; align-items: center; justify-content: center;
+    width: var(--space-200); height: var(--space-200);
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), color var(--motion-duration-short) var(--motion-easing-out-practical), transform var(--motion-duration-short) var(--motion-easing-out-practical), opacity var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  .toggle .icon svg { width: var(--space-150); height: var(--space-150); fill: currentColor; }
+  .toggle .icon-check { inset-inline-start: 3px; opacity: 0; transform: translateX(-100%); }
+  .toggle .icon-cross { inset-inline-end: 3px; }
+  .toggle:has(input:checked) .icon-check { opacity: 1; transform: none; }
+  .toggle:has(input:checked) .icon-cross { opacity: 0; transform: translateX(100%); }
+
+  /* Large: 40x20 track, 16px knob, 20px travel. */
+  .toggle-large { width: var(--space-500); height: var(--space-250); }
+  .toggle-large::before { width: var(--space-200); height: var(--space-200); }
+  .toggle-large:has(input:checked)::before { transform: translateX(var(--space-250)); }
+  .toggle-large .icon { width: var(--space-250); height: var(--space-250); }
+
+  /* Disabled */
+  .toggle:has(input:disabled), .toggle:has(input:disabled):hover, .toggle:has(input:disabled):active { background-color: var(--color-bg-disabled); color: var(--color-text-disabled); cursor: not-allowed; }
+  .toggle:has(input:disabled), .toggle:has(input:disabled)::before, .toggle:has(input:disabled) .icon { transition: none; }
+
+  /* Labelled rows */
+  .settings { width: 420px; border: var(--border-width-default) solid var(--color-border); border-radius: var(--radius-large); }
+  .setting { display: flex; align-items: center; gap: var(--space-200); padding: var(--space-150) var(--space-200); }
+  .setting + .setting { border-top: var(--border-width-default) solid var(--color-border); }
+  .setting-text { flex: 1; min-width: 0; }
+  .setting-text label { display: block; font-weight: var(--font-weight-medium); color: var(--color-text); cursor: pointer; }
+  .setting-text p { margin: var(--space-025) 0 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .setting.is-disabled label { color: var(--color-text-disabled); cursor: not-allowed; }
+  .inline-label { display: inline-flex; align-items: center; gap: var(--space-050); cursor: pointer; }
+  .status { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle, .toggle::before { transition: none; }
+    .toggle .icon { transition-property: opacity; }
+  }
+</style>
+</head>
+<body>
+<h2>Regular (32×16)</h2>
+<div class="row">
+  <label class="toggle"><input type="checkbox" role="switch" aria-label="Off"><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></label>
+  <label class="toggle"><input type="checkbox" role="switch" aria-label="On" checked><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></label>
+  <label class="toggle"><input type="checkbox" role="switch" aria-label="Disabled off" disabled><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></label>
+  <label class="toggle"><input type="checkbox" role="switch" aria-label="Disabled on" disabled checked><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></label>
+</div>
+
+<h2>Large (40×20)</h2>
+<div class="row">
+  <label class="toggle toggle-large"><input type="checkbox" role="switch" aria-label="Large off"><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></label>
+  <label class="toggle toggle-large"><input type="checkbox" role="switch" aria-label="Large on" checked><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></label>
+  <label class="toggle toggle-large"><input type="checkbox" role="switch" aria-label="Large disabled" disabled checked><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></label>
+</div>
+
+<h2>With label</h2>
+<div class="row">
+  <label class="inline-label"><span class="toggle"><input type="checkbox" role="switch" id="autowatch" checked><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></span>Auto-watch issues I create</label>
+  <span class="status" id="autowatch-status" aria-live="polite">On</span>
+</div>
+
+<h2>Settings list</h2>
+<div class="settings">
+  <div class="setting">
+    <div class="setting-text"><label for="t-notify">Enable notifications</label><p>Email me when issues I watch change.</p></div>
+    <span class="toggle"><input type="checkbox" role="switch" id="t-notify" checked><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></span>
+  </div>
+  <div class="setting">
+    <div class="setting-text"><label for="t-digest">Daily digest</label><p>One summary at 9:00 instead of individual emails.</p></div>
+    <span class="toggle"><input type="checkbox" role="switch" id="t-digest"><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></span>
+  </div>
+  <div class="setting">
+    <div class="setting-text"><label for="t-smart">Smart commits</label><p>Transition issues from commit messages.</p></div>
+    <span class="toggle"><input type="checkbox" role="switch" id="t-smart" checked><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></span>
+  </div>
+  <div class="setting is-disabled">
+    <div class="setting-text"><label for="t-sso">Enforce single sign-on</label><p>Managed by your organization admin.</p></div>
+    <span class="toggle"><input type="checkbox" role="switch" id="t-sso" checked disabled><span class="icon icon-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m13.959 3.97-7.25 9a.75.75 0 0 1-1.163.007l-3.5-4.25 1.158-.954 2.914 3.539 6.673-8.283z"/></svg></span><span class="icon icon-cross" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13.53 3.53 9.06 8l4.47 4.47-1.06 1.06L8 9.06l-4.47 4.47-1.06-1.06L6.94 8 2.47 3.53l1.06-1.06L8 6.94l4.47-4.47z"/></svg></span></span>
+  </div>
+</div>
+
+<script>
+  // Native checkbox inputs handle click and Space; Enter is added to match @atlaskit/toggle.
+  document.querySelectorAll('.toggle input').forEach((input) => {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !input.disabled) { e.preventDefault(); input.click(); }
+    });
+  });
+  const aw = document.getElementById('autowatch');
+  const awStatus = document.getElementById('autowatch-status');
+  aw.addEventListener('change', () => { awStatus.textContent = aw.checked ? 'On' : 'Off'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<!--
+component: card
+purpose: Jira-style issue cards, Confluence-style page cards, dashboard stat cards and an empty state.
+variants: issue-card, issue-card-bug, issue-card-task, issue-card-dragging, page-card, stat-card, empty-state
+notes: Issue and page cards transition background-color 150ms out-practical (--motion-easing-out-practical) to --color-surface-hovered on hover; flat-to-raised elevation only (--shadow-raised), dragging uses --shadow-overlay with no rotation. Buttons follow button.html (150ms out-practical). Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-200); }
+  .sunken { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-100); padding: var(--space-100); background: var(--color-surface-sunken); border-radius: var(--radius-large); }
+
+  /* Buttons (from button.html) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); height: var(--size-control); padding: var(--space-075) var(--space-150); font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-medium); line-height: var(--line-height-body); white-space: nowrap; color: var(--color-text-subtle); background: var(--color-bg-neutral); border: 0; border-radius: var(--radius-small); cursor: pointer; text-decoration: none; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .btn-primary { color: var(--color-text-inverse); background: var(--color-bg-brand-bold); }
+  .btn-primary:hover { background: var(--color-bg-brand-bold-hovered); }
+  .btn-primary:active { background: var(--color-bg-brand-bold-pressed); }
+  .btn-subtle { background: transparent; }
+  .btn-subtle:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .btn-subtle:active { background: var(--color-bg-neutral-subtle-pressed); }
+
+  /* Issue card */
+  .issue { display: flex; flex-direction: column; gap: var(--space-100); width: 256px; padding: var(--space-150); background: var(--color-surface); color: var(--color-text); border-radius: var(--radius-small); box-shadow: var(--shadow-raised); cursor: pointer; text-decoration: none; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .issue:hover { background: var(--color-surface-hovered); }
+  .issue:active { background: var(--color-surface-pressed); }
+  .issue:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .issue.is-dragging { box-shadow: var(--shadow-overlay); }
+  .issue-summary { margin: 0; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: var(--font-weight-regular); }
+  .issue-meta { display: flex; align-items: center; gap: var(--space-050); min-height: var(--size-control-compact); }
+  .issue-meta .spacer { flex: 1; }
+  .ico { flex: none; width: var(--size-icon); height: var(--size-icon); display: block; }
+  .key { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-subtle); }
+  .issue.is-done .key { text-decoration: line-through; }
+
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-300); height: var(--space-200); padding: 0 var(--space-050); border-radius: var(--radius-full); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text); background: var(--color-bg-neutral); }
+
+  .lozenge { display: inline-flex; align-items: center; height: var(--space-250); padding: 0 var(--space-050); border-radius: var(--radius-small); font-size: var(--font-size-lozenge); line-height: var(--line-height-body-small); font-weight: var(--font-weight-bold); letter-spacing: .165px; text-transform: uppercase; white-space: nowrap; }
+  .lozenge.success { background: var(--color-bg-success); color: var(--color-text-success); }
+  .lozenge.removed { background: var(--color-bg-danger); color: var(--color-text-danger); }
+  .lozenge.inprogress { background: var(--color-bg-information); color: var(--color-text-information); }
+  .lozenge.new { background: var(--color-bg-discovery); color: var(--color-text-discovery); }
+
+  .avatar { --av: var(--size-icon-medium); flex: none; display: inline-grid; place-items: center; width: var(--av); height: var(--av); border-radius: var(--radius-full); font-size: 10px; line-height: 1; font-weight: var(--font-weight-medium); color: var(--color-text-inverse); }
+  .av-a { background: #1558bc; } /* demo hue: accent blue bolder */
+  .av-b { background: #803fa5; } /* demo hue: accent purple bolder */
+  .av-c { background: #206a83; } /* demo hue: accent teal bolder */
+
+  .epic { display: inline-flex; align-self: flex-start; height: var(--space-250); padding: 0 var(--space-050); border-radius: var(--radius-small); font-size: var(--font-size-body-small); line-height: var(--space-250); color: var(--color-text-discovery); background: var(--color-bg-discovery); }
+
+  /* Page card */
+  .page { display: flex; flex-direction: column; gap: var(--space-100); width: 320px; padding: var(--space-200); background: var(--color-surface); border-radius: var(--radius-large); box-shadow: var(--shadow-raised); color: var(--color-text); text-decoration: none; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .page:hover { background: var(--color-surface-hovered); }
+  .page:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .page-type { display: flex; align-items: center; gap: var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .page-title { margin: 0; font-size: var(--font-size-heading-small); line-height: var(--line-height-heading-small); font-weight: var(--font-weight-bold); }
+  .page-excerpt { margin: 0; color: var(--color-text-subtle); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .page-meta { display: flex; align-items: center; gap: var(--space-100); margin-top: var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+  .page-meta strong { font-weight: var(--font-weight-medium); color: var(--color-text-subtle); }
+
+  /* Stat card */
+  .stat { display: flex; flex-direction: column; gap: var(--space-050); width: 220px; padding: var(--space-200); background: var(--color-surface); border-radius: var(--radius-large); box-shadow: var(--shadow-raised); }
+  .stat-label { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtle); font-weight: var(--font-weight-medium); }
+  .stat-value { font-size: var(--font-size-heading-xlarge); line-height: var(--line-height-heading-xlarge); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .stat-foot { display: flex; align-items: center; gap: var(--space-100); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+
+  /* Empty state */
+  .empty { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 464px; margin: 0 auto; padding: var(--space-600) var(--space-300); }
+  .empty-art { width: 120px; height: 120px; border-radius: var(--radius-full); background: var(--color-bg-neutral); display: grid; place-items: center; margin-bottom: var(--space-300); }
+  .empty-art svg { width: 48px; height: 48px; fill: var(--color-icon-subtlest); }
+  .empty h3 { margin: 0 0 var(--space-200); font-size: var(--font-size-heading-medium); line-height: var(--line-height-heading-medium); font-weight: var(--font-weight-bold); }
+  .empty p { margin: 0 0 var(--space-300); color: var(--color-text-subtle); }
+  .empty .actions { display: flex; gap: var(--space-100); }
+
+  @media (prefers-reduced-motion: reduce) { .btn, .issue, .page { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-story" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="var(--color-icon-success)"/><path d="M5.5 4h5a.5.5 0 0 1 .5.5v7.3l-3-2.1-3 2.1V4.5a.5.5 0 0 1 .5-.5Z" fill="var(--color-icon-inverse)"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--color-icon-danger)"/><circle cx="8" cy="8" r="3" fill="var(--color-icon-inverse)"/></symbol>
+  <symbol id="i-task" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="var(--color-icon-information)"/><path d="M4.5 8.2 7 10.6l4.5-5" fill="none" stroke="var(--color-icon-inverse)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="p-high" viewBox="0 0 16 16"><path d="M3.5 10 8 5.5l4.5 4.5" fill="none" stroke="var(--color-icon-danger)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="p-medium" viewBox="0 0 16 16"><path d="M3.5 6.25h9M3.5 9.75h9" fill="none" stroke="var(--color-icon-warning)" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="p-low" viewBox="0 0 16 16"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="var(--color-icon-information)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-page" viewBox="0 0 16 16"><path d="M4 1.5h5.4L13 5.1v8.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Zm5 .9V5.5h3.1" fill="none" stroke="var(--color-icon-information)" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+</svg>
+
+<h2>Issue cards</h2>
+<div class="sunken">
+  <a class="issue" href="#" aria-label="RKT-142 Add telemetry dashboard for launch sequence">
+    <span class="epic">Launch readiness</span>
+    <p class="issue-summary">Add telemetry dashboard for launch sequence</p>
+    <div class="issue-meta">
+      <svg class="ico" aria-label="Story"><use href="#i-story"/></svg>
+      <span class="key">RKT-142</span>
+      <span class="spacer"></span>
+      <span class="badge" title="Story points">5</span>
+      <svg class="ico" aria-label="High priority"><use href="#p-high"/></svg>
+      <span class="avatar av-a" title="Ana Silva">AS</span>
+    </div>
+  </a>
+  <a class="issue" href="#" aria-label="RKT-138 Countdown timer drifts after tab switch">
+    <p class="issue-summary">Countdown timer drifts after tab switch</p>
+    <div class="issue-meta">
+      <svg class="ico" aria-label="Bug"><use href="#i-bug"/></svg>
+      <span class="key">RKT-138</span>
+      <span class="spacer"></span>
+      <span class="badge" title="Story points">2</span>
+      <svg class="ico" aria-label="Medium priority"><use href="#p-medium"/></svg>
+      <span class="avatar av-b" title="Marco Reyes">MR</span>
+    </div>
+  </a>
+  <a class="issue is-done" href="#" aria-label="RKT-131 Write release notes for beta build">
+    <p class="issue-summary">Write release notes for beta build</p>
+    <div class="issue-meta">
+      <svg class="ico" aria-label="Task"><use href="#i-task"/></svg>
+      <span class="key">RKT-131</span>
+      <span class="lozenge success">Done</span>
+      <span class="spacer"></span>
+      <svg class="ico" aria-label="Low priority"><use href="#p-low"/></svg>
+      <span class="avatar av-c" title="Lena Park">LP</span>
+    </div>
+  </a>
+  <a class="issue is-dragging" href="#" aria-label="RKT-145 Load test the booking API (dragging)">
+    <p class="issue-summary">Load test the booking API (dragging)</p>
+    <div class="issue-meta">
+      <svg class="ico" aria-label="Story"><use href="#i-story"/></svg>
+      <span class="key">RKT-145</span>
+      <span class="spacer"></span>
+      <span class="badge" title="Story points">3</span>
+      <svg class="ico" aria-label="High priority"><use href="#p-high"/></svg>
+      <span class="avatar av-a" title="Ana Silva">AS</span>
+    </div>
+  </a>
+</div>
+
+<h2>Page card</h2>
+<div class="row">
+  <a class="page" href="#">
+    <span class="page-type"><svg class="ico" aria-hidden="true"><use href="#i-page"/></svg>Rocket Launch / Planning</span>
+    <h3 class="page-title">Q3 launch runbook</h3>
+    <p class="page-excerpt">Step-by-step checklist for go/no-go, rollback owners, comms timeline and the on-call rotation during launch week.</p>
+    <div class="page-meta"><span class="avatar av-b" title="Marco Reyes">MR</span><span><strong>Marco Reyes</strong> · Updated 2 days ago</span></div>
+  </a>
+  <a class="page" href="#">
+    <span class="page-type"><svg class="ico" aria-hidden="true"><use href="#i-page"/></svg>Rocket Launch / Retros</span>
+    <h3 class="page-title">Sprint 14 retrospective</h3>
+    <p class="page-excerpt">What went well, what didn't and the three actions we agreed on.</p>
+    <div class="page-meta"><span class="avatar av-c" title="Lena Park">LP</span><span><strong>Lena Park</strong> · Updated 5 hours ago</span></div>
+  </a>
+</div>
+
+<h2>Stat cards</h2>
+<div class="row">
+  <div class="stat">
+    <span class="stat-label">Issues resolved</span>
+    <span class="stat-value">128</span>
+    <span class="stat-foot"><span class="lozenge success">+12%</span>vs last sprint</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Open bugs</span>
+    <span class="stat-value">23</span>
+    <span class="stat-foot"><span class="lozenge removed">+4</span>since Monday</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Cycle time</span>
+    <span class="stat-value">3.4d</span>
+    <span class="stat-foot"><span class="lozenge inprogress">On track</span>target 4d</span>
+  </div>
+</div>
+
+<h2>Empty state</h2>
+<div class="empty">
+  <div class="empty-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm9 1.5V8h3.5M7 12h10v1.5H7Zm0 3.5h7V17H7Z"/></svg></div>
+  <h3>No issues match your filters</h3>
+  <p>Try a different search or clear filters to see every issue in Rocket Launch.</p>
+  <div class="actions">
+    <button class="btn btn-primary" type="button">Create issue</button>
+    <button class="btn btn-subtle" type="button">Clear filters</button>
+  </div>
+</div>
+</body>
+</html>

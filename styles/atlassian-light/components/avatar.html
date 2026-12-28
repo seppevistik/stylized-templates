@@ -1,0 +1,216 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: Atlassian avatars in six sizes, circle (people) and square (projects), with presence, status and a stacked avatar group.
+variants: xsmall, small, medium, large, xlarge, xxlarge, circle, square, initials, default-person, presence-online, presence-busy, presence-focus, presence-offline, status-approved, status-declined, status-locked, avatar-group, more-indicator
+notes: Sizes 16/24/32/40/96/128 from @atlaskit/avatar. Square radius follows avatar-image.compiled.css (2px up to small, 4px medium and large, 6px xlarge, 12px xxlarge). Group members get a 2px --color-surface ring and overlap by -8px (-4px at small), per avatar-group stack.compiled.css. In a group, hover sets transform translateY(-2px) over 250ms --motion-easing-spring (transform only). Added avatars play ScaleIn80to100 + FadeIn0to100 over 150ms out-practical (backwards); removed avatars play ScaleOut100to80 + FadeOut100to0 over 100ms in-practical (forwards) and are then detached. Reduced motion keeps only the fades and drops the hover lift.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-300) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-200); }
+  .row.center { align-items: center; }
+
+  /* Local demo hues (accent "bolder" family) for initials avatars */
+  .h1 { --av-bg: #1558bc; } .h2 { --av-bg: #803fa5; } .h3 { --av-bg: #206a83; } .h4 { --av-bg: #4c6b1f; } .h5 { --av-bg: #ae2e24; } .h6 { --av-bg: #9e4c00; }
+
+  .avatar { --size: 32px; --sq-radius: var(--radius-small); --fs: 12px;
+    position: relative; display: inline-block; flex: none; width: var(--size); height: var(--size); vertical-align: middle; }
+  .avatar .face { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-full);
+    background: var(--av-bg, var(--color-bg-neutral)); color: var(--color-text-inverse); font-size: var(--fs); line-height: 1; font-weight: var(--font-weight-medium); user-select: none; }
+  .avatar.square .face { border-radius: var(--sq-radius); }
+  .avatar .face.person { background: var(--color-bg-neutral); color: var(--color-icon-subtle); }
+  .avatar .face.person svg { width: 62%; height: 62%; fill: currentColor; }
+  .avatar .face.project svg { width: 58%; height: 58%; fill: currentColor; }
+
+  .xsmall { --size: 16px; --sq-radius: var(--radius-xsmall); --fs: 8px; }
+  .small { --size: 24px; --sq-radius: var(--radius-xsmall); --fs: 10px; }
+  .medium { --size: 32px; --sq-radius: var(--radius-small); --fs: 12px; }
+  .large { --size: 40px; --sq-radius: var(--radius-small); --fs: 14px; }
+  .xlarge { --size: 96px; --sq-radius: var(--radius-medium); --fs: 32px; }
+  .xxlarge { --size: 128px; --sq-radius: var(--radius-xlarge); --fs: 44px; }
+
+  /* Presence (bottom-right) and status (top-right) */
+  .presence, .status { position: absolute; display: grid; place-items: center; width: var(--ind, 12px); height: var(--ind, 12px); border-radius: var(--radius-full); border: var(--border-width-selected) solid var(--color-surface); background: var(--color-surface); }
+  .presence { right: var(--ind-off, 0); bottom: var(--ind-off, 0); }
+  .status { right: var(--ind-off, 0); top: var(--ind-off, 0); }
+  .small .presence, .small .status { --ind: 12px; --ind-off: -1px; }
+  .medium .presence, .medium .status { --ind: 12px; --ind-off: -1px; }
+  .large .presence, .large .status { --ind: 14px; --ind-off: 0px; }
+  .xlarge .presence, .xlarge .status { --ind: 18px; --ind-off: 7px; }
+  .xxlarge .presence, .xxlarge .status { --ind: 18px; --ind-off: 12px; }
+  .presence.online { background: var(--color-icon-success); }
+  .presence.busy { background: var(--color-icon-danger); }
+  .presence.busy::after { content: ""; width: 50%; height: 2px; border-radius: 1px; background: var(--color-surface); }
+  .presence.focus { background: var(--color-icon-discovery); }
+  .presence.offline { background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-border-bold); }
+  .status svg { width: 100%; height: 100%; display: block; }
+
+  .legend { display: flex; flex-direction: column; align-items: center; gap: var(--space-050); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+
+  /* Avatar group */
+  .group { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; isolation: isolate; line-height: 1; }
+  .group > li { margin-right: calc(-1 * var(--space-100)); }
+  .group.is-small > li { margin-right: calc(-1 * var(--space-050)); }
+  .group .avatar .face { box-shadow: 0 0 0 var(--border-width-selected) var(--color-surface); }
+  .group .lift { display: block; border-radius: var(--radius-full); transition: transform var(--motion-duration-long) var(--motion-easing-spring); cursor: pointer; }
+  .group .lift:hover, .group .lift:focus-visible { transform: translateY(-2px); }
+  .group .lift:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .more { display: grid; place-items: center; width: var(--size); height: var(--size); padding: 0; border: 0; border-radius: var(--radius-full); box-shadow: 0 0 0 var(--border-width-selected) var(--color-surface);
+    background: var(--color-bg-neutral); color: var(--color-text-subtle); font: inherit; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); cursor: pointer;
+    transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .more.small { font-size: 10px; }
+  .more:hover { background: var(--color-bg-neutral-hovered); }
+  .more:active { background: var(--color-bg-neutral-pressed); }
+  .more:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+
+  .group > li.is-entering { animation: ScaleIn80to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+  .group > li.is-exiting { animation: ScaleOut100to80 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; pointer-events: none; }
+  @keyframes ScaleIn80to100 { 0% { transform: scale(.8); } 100% { transform: scale(1); } }
+  @keyframes ScaleOut100to80 { 0% { transform: scale(1); } 100% { transform: scale(.8); } }
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes FadeOut100to0 { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+  .btn { display: inline-flex; align-items: center; height: var(--size-control); padding: var(--space-075) var(--space-150); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text-subtle); background: var(--color-bg-neutral); border: 0; border-radius: var(--radius-small); cursor: pointer; transition: background-color var(--motion-duration-short) var(--motion-easing-out-practical), border-color var(--motion-duration-short) var(--motion-easing-out-practical); }
+  .btn:hover { background: var(--color-bg-neutral-hovered); }
+  .btn:active { background: var(--color-bg-neutral-pressed); }
+  .btn:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); }
+  .btn:disabled { color: var(--color-text-disabled); background: var(--color-bg-disabled); cursor: not-allowed; }
+
+  .item { display: inline-flex; align-items: center; gap: var(--space-100); padding: var(--space-050) var(--space-100); border-radius: var(--radius-small); transition: background-color var(--motion-duration-xxshort) var(--motion-easing-out-practical); }
+  .item:hover { background: var(--color-bg-neutral-subtle-hovered); }
+  .item-name { display: block; color: var(--color-text); }
+  .item-sub { display: block; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-subtlest); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .group .lift { transition: none; }
+    .group .lift:hover, .group .lift:focus-visible { transform: none; }
+    .group > li.is-entering { animation: FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-practical) backwards; }
+    .group > li.is-exiting { animation: FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards; }
+    .more, .btn, .item { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="person" viewBox="0 0 16 16"><path d="M8 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 7.5c3 0 5.5 1.6 5.5 3.5v1h-11v-1c0-1.9 2.5-3.5 5.5-3.5Z"/></symbol>
+  <symbol id="rocket" viewBox="0 0 16 16"><path d="M9.8 1.6c1.7-.5 3.6-.6 4.6-.2.4 1 .3 2.9-.2 4.6-.5 1.6-1.6 3.1-3.2 4.4v2.8l-2.5 2-.9-2.6-2.2-2.2-2.6-.9 2-2.5h2.8c1.3-1.6 2.8-2.7 4.2-3.4Zm1 2.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM3.6 10.6l1.8 1.8c-.6.9-1.9 1.6-3.8 2 .4-1.9 1.1-3.2 2-3.8Z"/></symbol>
+  <symbol id="st-approved" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--color-icon-success)"/><path d="m4.6 8.3 2.3 2.2 4.5-4.8" fill="none" stroke="var(--color-icon-inverse)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="st-declined" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--color-icon-danger)"/><path d="m5.3 5.3 5.4 5.4m0-5.4-5.4 5.4" fill="none" stroke="var(--color-icon-inverse)" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="st-locked" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--color-icon-subtle)"/><path d="M5.5 7.2h5v4h-5Zm1-.1V6a1.5 1.5 0 0 1 3 0v1.1" fill="none" stroke="var(--color-icon-inverse)" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+</svg>
+
+<h2>Sizes: circle (people)</h2>
+<div class="row">
+  <span class="avatar xsmall h1" title="Ana Silva"><span class="face">A</span></span>
+  <span class="avatar small h1" title="Ana Silva"><span class="face">AS</span></span>
+  <span class="avatar medium h1" title="Ana Silva"><span class="face">AS</span></span>
+  <span class="avatar large h1" title="Ana Silva"><span class="face">AS</span></span>
+  <span class="avatar xlarge h1" title="Ana Silva"><span class="face">AS</span></span>
+  <span class="avatar xxlarge h1" title="Ana Silva"><span class="face">AS</span></span>
+</div>
+
+<h2>Sizes: square (projects)</h2>
+<div class="row">
+  <span class="avatar square xsmall h3" title="Rocket Launch"><span class="face project"><svg aria-hidden="true"><use href="#rocket"/></svg></span></span>
+  <span class="avatar square small h3" title="Rocket Launch"><span class="face project"><svg aria-hidden="true"><use href="#rocket"/></svg></span></span>
+  <span class="avatar square medium h3" title="Rocket Launch"><span class="face project"><svg aria-hidden="true"><use href="#rocket"/></svg></span></span>
+  <span class="avatar square large h3" title="Rocket Launch"><span class="face project"><svg aria-hidden="true"><use href="#rocket"/></svg></span></span>
+  <span class="avatar square xlarge h3" title="Rocket Launch"><span class="face project"><svg aria-hidden="true"><use href="#rocket"/></svg></span></span>
+  <span class="avatar square xxlarge h3" title="Rocket Launch"><span class="face project"><svg aria-hidden="true"><use href="#rocket"/></svg></span></span>
+</div>
+
+<h2>Initials and default person</h2>
+<div class="row center">
+  <span class="avatar large h1"><span class="face">AS</span></span>
+  <span class="avatar large h2"><span class="face">MR</span></span>
+  <span class="avatar large h3"><span class="face">LP</span></span>
+  <span class="avatar large h4"><span class="face">JO</span></span>
+  <span class="avatar large h5"><span class="face">KD</span></span>
+  <span class="avatar large h6"><span class="face">TN</span></span>
+  <span class="avatar large" title="Unassigned"><span class="face person"><svg aria-hidden="true"><use href="#person"/></svg></span></span>
+  <span class="avatar large square" title="No project"><span class="face person"><svg aria-hidden="true"><use href="#person"/></svg></span></span>
+</div>
+
+<h2>Presence</h2>
+<div class="row">
+  <span class="legend"><span class="avatar large h1"><span class="face">AS</span><span class="presence online" aria-label="Online"></span></span>Online</span>
+  <span class="legend"><span class="avatar large h2"><span class="face">MR</span><span class="presence busy" aria-label="Busy"></span></span>Busy</span>
+  <span class="legend"><span class="avatar large h3"><span class="face">LP</span><span class="presence focus" aria-label="Focus"></span></span>Focus</span>
+  <span class="legend"><span class="avatar large h4"><span class="face">JO</span><span class="presence offline" aria-label="Offline"></span></span>Offline</span>
+  <span class="legend"><span class="avatar medium h1"><span class="face">AS</span><span class="presence online" aria-label="Online"></span></span>Medium</span>
+  <span class="legend"><span class="avatar xlarge h1"><span class="face">AS</span><span class="presence online" aria-label="Online"></span></span>XLarge</span>
+</div>
+
+<h2>Status</h2>
+<div class="row">
+  <span class="legend"><span class="avatar large h1"><span class="face">AS</span><span class="status" aria-label="Approved"><svg aria-hidden="true"><use href="#st-approved"/></svg></span></span>Approved</span>
+  <span class="legend"><span class="avatar large h2"><span class="face">MR</span><span class="status" aria-label="Declined"><svg aria-hidden="true"><use href="#st-declined"/></svg></span></span>Declined</span>
+  <span class="legend"><span class="avatar large square h3"><span class="face project"><svg aria-hidden="true"><use href="#rocket"/></svg></span><span class="status" aria-label="Locked"><svg aria-hidden="true"><use href="#st-locked"/></svg></span></span>Locked</span>
+</div>
+
+<h2>Avatar group (hover to lift)</h2>
+<div class="row center">
+  <ul class="group" id="team" aria-label="Rocket Launch team">
+    <li><span class="lift" tabindex="0" title="Ana Silva"><span class="avatar medium h1"><span class="face">AS</span></span></span></li>
+    <li><span class="lift" tabindex="0" title="Marco Reyes"><span class="avatar medium h2"><span class="face">MR</span></span></span></li>
+    <li><span class="lift" tabindex="0" title="Lena Park"><span class="avatar medium h3"><span class="face">LP</span></span></span></li>
+    <li><span class="lift" tabindex="0" title="Jon Okafor"><span class="avatar medium h4"><span class="face">JO</span></span></span></li>
+    <li class="more-li"><button class="more avatar medium" type="button" aria-label="3 more people">+3</button></li>
+  </ul>
+  <button class="btn" type="button" id="add">Add person</button>
+  <button class="btn" type="button" id="remove">Remove person</button>
+</div>
+
+<h2>Small group</h2>
+<ul class="group is-small" aria-label="Watchers">
+  <li><span class="lift" tabindex="0" title="Ana Silva"><span class="avatar small h1"><span class="face">AS</span></span></span></li>
+  <li><span class="lift" tabindex="0" title="Kim Diaz"><span class="avatar small h5"><span class="face">KD</span></span></span></li>
+  <li><span class="lift" tabindex="0" title="Tara Nunes"><span class="avatar small h6"><span class="face">TN</span></span></span></li>
+  <li><button class="more avatar small" type="button" aria-label="5 more people">+5</button></li>
+</ul>
+
+<h2>Avatar item</h2>
+<div class="row center">
+  <span class="item"><span class="avatar medium h1"><span class="face">AS</span><span class="presence online" aria-label="Online"></span></span><span><span class="item-name">Ana Silva</span><span class="item-sub">Product designer</span></span></span>
+  <span class="item"><span class="avatar medium square h3"><span class="face project"><svg aria-hidden="true"><use href="#rocket"/></svg></span></span><span><span class="item-name">Rocket Launch</span><span class="item-sub">Software project</span></span></span>
+</div>
+
+<script>
+  const team = document.getElementById('team');
+  const moreLi = team.querySelector('.more-li');
+  const people = [['KD', 'Kim Diaz', 'h5'], ['TN', 'Tara Nunes', 'h6'], ['RB', 'Rui Barros', 'h2'], ['EV', 'Eva Vogel', 'h1']];
+  let next = 0;
+  document.getElementById('add').addEventListener('click', () => {
+    const [ini, name, hue] = people[next++ % people.length];
+    const li = document.createElement('li');
+    li.className = 'is-entering';
+    li.innerHTML = `<span class="lift" tabindex="0" title="${name}"><span class="avatar medium ${hue}"><span class="face">${ini}</span></span></span>`;
+    li.addEventListener('animationend', () => li.classList.remove('is-entering'), { once: true });
+    team.insertBefore(li, moreLi);
+  });
+  document.getElementById('remove').addEventListener('click', () => {
+    const items = [...team.querySelectorAll('li:not(.more-li):not(.is-exiting)')];
+    const li = items[items.length - 1];
+    if (!li) return;
+    li.classList.remove('is-entering');
+    li.classList.add('is-exiting');
+    let done = false;
+    const detach = () => { if (!done) { done = true; li.remove(); } };
+    li.addEventListener('animationend', (e) => { if (e.animationName === 'FadeOut100to0') detach(); });
+    setTimeout(detach, 300);
+  });
+</script>
+</body>
+</html>

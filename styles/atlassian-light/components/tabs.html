@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+component: tabs
+purpose: Atlassian tabs with a 2px selected indicator that slides 8px in from the previous tab's side, a 1px track and ARIA panels.
+variants: default, with-count, disabled-tab
+notes: From @atlaskit/tabs + atlassian-motion. Label color/opacity transition 150ms out-practical (--ds-tab). Moving right: the new indicator plays SlideInRight8px (translateX(-8px) to 0) + FadeIn0to100 over 150ms out-bold, backwards; the old one plays SlideOutRight8px (0 to 8px) + FadeOut100to0 over 100ms in-practical, forwards. Moving left mirrors this (SlideInLeft8px from +8px, SlideOutLeft8px to -8px). The first paint is static, with no mount animation. Hover shows a 2px --color-border underline that fades in. Reduced motion keeps only the fades. Arrow keys, Home and End move focus and selection.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;653;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-400); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: var(--font-size-body); line-height: var(--line-height-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-heading-xxsmall); line-height: var(--line-height-heading-xxsmall); font-weight: var(--font-weight-bold); color: var(--color-text-subtle); margin: var(--space-400) 0 var(--space-100); }
+  h2:first-child { margin-top: 0; }
+
+  .tabs { max-width: 720px; }
+  .tablist { position: relative; display: flex; margin-left: calc(-1 * var(--space-100)); }
+  /* 1px track under all tabs */
+  .tablist::before { content: ""; position: absolute; left: var(--space-100); right: 0; bottom: 0; height: var(--border-width-default); background: var(--color-border); pointer-events: none; }
+
+  [role="tab"] {
+    position: relative; margin: 0; padding: var(--space-075) var(--space-100);
+    font: inherit; font-weight: var(--font-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: var(--color-text-subtle); background: transparent; border: 0; border-radius: var(--radius-medium); cursor: pointer;
+    transition: color var(--motion-duration-short) var(--motion-easing-out-practical), opacity var(--motion-duration-short) var(--motion-easing-out-practical);
+  }
+  [role="tab"]:hover { color: var(--color-text-subtle); }
+  [role="tab"]:active { color: var(--color-text); }
+  [role="tab"][aria-selected="true"], [role="tab"][aria-selected="true"]:hover { color: var(--color-text-selected); }
+  [role="tab"]:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: calc(-1 * var(--border-width-focused)); }
+  [role="tab"][aria-disabled="true"] { color: var(--color-text-disabled); cursor: not-allowed; }
+
+  /* Hover underline (neutral) */
+  [role="tab"]::before { content: ""; position: absolute; left: var(--space-100); right: var(--space-100); bottom: 0; height: 0; border-bottom: var(--border-width-selected) solid var(--color-border); opacity: 0; pointer-events: none; transition: opacity var(--motion-duration-short) var(--motion-easing-out-practical); }
+  [role="tab"]:not([aria-disabled="true"]):hover::before, [role="tab"]:not([aria-disabled="true"]):active::before { opacity: 1; }
+
+  /* Selected indicator */
+  [role="tab"][aria-selected="true"]::after, [role="tab"][data-motion-state]::after {
+    content: ""; position: absolute; z-index: 1; left: var(--space-100); right: var(--space-100); bottom: 0; height: 0;
+    border-bottom: var(--border-width-selected) solid var(--color-border-selected); pointer-events: none;
+  }
+  [role="tab"][data-motion-state="entering"][data-motion-direction="right"]::after {
+    animation: SlideInRight8px var(--motion-duration-short) var(--motion-easing-out-bold) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-bold) backwards;
+  }
+  [role="tab"][data-motion-state="entering"][data-motion-direction="left"]::after {
+    animation: SlideInLeft8px var(--motion-duration-short) var(--motion-easing-out-bold) backwards, FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-bold) backwards;
+  }
+  [role="tab"][data-motion-state="exiting"][data-motion-direction="right"]::after {
+    animation: SlideOutRight8px var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards;
+  }
+  [role="tab"][data-motion-state="exiting"][data-motion-direction="left"]::after {
+    animation: SlideOutLeft8px var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards, FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards;
+  }
+  @keyframes SlideInRight8px { 0% { transform: translateX(-8px); } 100% { transform: translateX(0); } }
+  @keyframes SlideInLeft8px { 0% { transform: translateX(8px); } 100% { transform: translateX(0); } }
+  @keyframes SlideOutRight8px { 0% { transform: translateX(0); } 100% { transform: translateX(8px); } }
+  @keyframes SlideOutLeft8px { 0% { transform: translateX(0); } 100% { transform: translateX(-8px); } }
+  @keyframes FadeIn0to100 { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes FadeOut100to0 { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+  .count { display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-300); height: var(--space-200); margin-left: var(--space-050); padding: 0 var(--space-050); border-radius: var(--radius-full); background: var(--color-bg-neutral); color: var(--color-text); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-regular); vertical-align: 1px; }
+
+  [role="tabpanel"] { padding: var(--space-200) 0; color: var(--color-text-subtle); }
+  [role="tabpanel"][hidden] { display: none; }
+  [role="tabpanel"]:focus-visible { outline: var(--border-width-focused) solid var(--color-border-focused); outline-offset: var(--space-025); border-radius: var(--radius-small); }
+  [role="tabpanel"] h3 { margin: 0 0 var(--space-050); font-size: var(--font-size-heading-small); line-height: var(--line-height-heading-small); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  [role="tabpanel"] p { margin: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [role="tab"], [role="tab"]::before { transition: none; }
+    [role="tab"][data-motion-state="entering"]::after { animation: FadeIn0to100 var(--motion-duration-short) var(--motion-easing-out-bold) backwards !important; }
+    [role="tab"][data-motion-state="exiting"]::after { animation: FadeOut100to0 var(--motion-duration-xshort) var(--motion-easing-in-practical) forwards !important; }
+  }
+</style>
+</head>
+<body>
+<h2>Tabs with panels</h2>
+<div class="tabs" data-tabs>
+  <div class="tablist" role="tablist" aria-label="Issue details">
+    <button role="tab" id="t-1" aria-controls="p-1" aria-selected="true" tabindex="0">Overview</button>
+    <button role="tab" id="t-2" aria-controls="p-2" aria-selected="false" tabindex="-1">Comments<span class="count">3</span></button>
+    <button role="tab" id="t-3" aria-controls="p-3" aria-selected="false" tabindex="-1">History</button>
+    <button role="tab" id="t-4" aria-controls="p-4" aria-selected="false" tabindex="-1">Work log</button>
+    <button role="tab" id="t-5" aria-controls="p-5" aria-selected="false" tabindex="-1">Development</button>
+  </div>
+  <div role="tabpanel" id="p-1" aria-labelledby="t-1" tabindex="0"><h3>Overview</h3><p>RKT-142 · Add telemetry dashboard for launch sequence. Assigned to Ana Silva, due Friday.</p></div>
+  <div role="tabpanel" id="p-2" aria-labelledby="t-2" tabindex="0" hidden><h3>Comments</h3><p>Three comments from Ana Silva, Marco Reyes and Lena Park.</p></div>
+  <div role="tabpanel" id="p-3" aria-labelledby="t-3" tabindex="0" hidden><h3>History</h3><p>Status changed from To Do to In Progress 2 days ago.</p></div>
+  <div role="tabpanel" id="p-4" aria-labelledby="t-4" tabindex="0" hidden><h3>Work log</h3><p>6h logged this sprint.</p></div>
+  <div role="tabpanel" id="p-5" aria-labelledby="t-5" tabindex="0" hidden><h3>Development</h3><p>2 branches, 1 open pull request.</p></div>
+</div>
+
+<h2>With disabled tab</h2>
+<div class="tabs" data-tabs>
+  <div class="tablist" role="tablist" aria-label="Project settings">
+    <button role="tab" id="s-1" aria-controls="sp-1" aria-selected="false" tabindex="-1">Details</button>
+    <button role="tab" id="s-2" aria-controls="sp-2" aria-selected="true" tabindex="0">Access</button>
+    <button role="tab" id="s-3" aria-controls="sp-3" aria-selected="false" tabindex="-1">Notifications</button>
+    <button role="tab" id="s-4" aria-controls="sp-4" aria-selected="false" tabindex="-1" aria-disabled="true">Automation</button>
+  </div>
+  <div role="tabpanel" id="sp-1" aria-labelledby="s-1" tabindex="0" hidden><p>Name, key and project lead for Rocket Launch.</p></div>
+  <div role="tabpanel" id="sp-2" aria-labelledby="s-2" tabindex="0"><p>Who can view and edit issues in Rocket Launch.</p></div>
+  <div role="tabpanel" id="sp-3" aria-labelledby="s-3" tabindex="0" hidden><p>Email and in-app notification rules.</p></div>
+  <div role="tabpanel" id="sp-4" aria-labelledby="s-4" tabindex="0" hidden><p>Automation is not available on this plan.</p></div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll('[role="tab"]')];
+    const setMotion = (tab, state, dir) => {
+      tab.removeAttribute('data-motion-state');
+      void tab.offsetWidth; // restart the pseudo-element animation
+      tab.setAttribute('data-motion-direction', dir);
+      tab.setAttribute('data-motion-state', state);
+    };
+    const clearMotion = (tab) => { tab.removeAttribute('data-motion-state'); tab.removeAttribute('data-motion-direction'); };
+    tabs.forEach((t) => t.addEventListener('animationend', (e) => {
+      if (e.animationName.startsWith('Fade')) clearMotion(t);
+    }));
+
+    const select = (next, focus) => {
+      if (next.getAttribute('aria-disabled') === 'true') return;
+      const prev = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+      if (prev === next) return;
+      const dir = tabs.indexOf(next) > tabs.indexOf(prev) ? 'right' : 'left';
+      tabs.forEach((t) => {
+        const on = t === next;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      setMotion(prev, 'exiting', dir);
+      setMotion(next, 'entering', dir);
+      if (focus) next.focus();
+    };
+
+    tabs.forEach((t) => t.addEventListener('click', () => select(t)));
+    root.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
+      const enabled = tabs.filter((t) => t.getAttribute('aria-disabled') !== 'true');
+      const i = enabled.indexOf(document.activeElement);
+      if (i < 0) return;
+      let n = null;
+      if (e.key === 'ArrowRight') n = enabled[(i + 1) % enabled.length];
+      else if (e.key === 'ArrowLeft') n = enabled[(i - 1 + enabled.length) % enabled.length];
+      else if (e.key === 'Home') n = enabled[0];
+      else if (e.key === 'End') n = enabled[enabled.length - 1];
+      if (n) { e.preventDefault(); select(n, true); }
+    });
+  });
+</script>
+</body>
+</html>
