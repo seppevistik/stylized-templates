@@ -1,0 +1,178 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Polaris Tooltip, a white bevelled bubble with a tail, for icon buttons, truncated text and keyboard shortcuts.
+variants: above, below, with-tail, wide, keyboard-shortcut, underlined-text-activator, live-hover-focus
+notes: Live tooltips run p-motion-keyframes-appear-above (from translateY(4px) + opacity 0 to none) when placed above, which is the Polaris default, and p-motion-keyframes-appear-below (from translateY(-4px)) when flipped below. Both run --motion-duration-50 --motion-ease-out after a --motion-duration-100 delay, fill both. Hiding is instant. The static examples use the Polaris "instant" mode with no animation. Reduced motion removes the animation (Polaris sets animation: none).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .muted { color: var(--color-text-secondary); }
+
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; user-select: none; }
+  .btn svg { flex: none; width: 20px; height: 20px; fill: currentColor; margin: -2px 0; color: var(--color-icon); }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-tertiary { background: transparent; box-shadow: none; }
+  .btn-tertiary:hover { background: var(--color-fill-transparent-hover); box-shadow: none; }
+  .btn-tertiary:active { background: var(--color-fill-transparent-active); box-shadow: none; }
+  .btn-icon { padding: var(--space-100); min-width: var(--height-control-slim); }
+
+  /* Tooltip overlay (Polaris Tooltip-TooltipOverlay, default padding 4px 8px, radius 200) */
+  .tooltip { position: relative; display: inline-block; max-width: 200px; min-width: 4ch; border-radius: var(--radius-200); box-shadow: var(--shadow-300); pointer-events: none; backface-visibility: hidden; }
+  .tooltip::before { content: ""; position: absolute; inset: 0; z-index: 1; box-shadow: var(--shadow-bevel); border-radius: var(--radius-200); pointer-events: none; mix-blend-mode: luminosity; }
+  .tooltip-content { position: relative; display: block; padding: var(--space-100) var(--space-200); background: var(--color-surface); color: var(--color-text); border-radius: var(--radius-200); word-break: break-word; font-size: var(--font-size-325); line-height: var(--line-height-500); }
+  .tooltip-wide { max-width: 275px; }
+  .tooltip-tail { position: absolute; z-index: 2; left: calc(50% - 9.5px); width: 19px; height: 11px; }
+  .tooltip.is-below .tooltip-tail { top: calc(var(--space-200) * -1 + 0.8px); }
+  .tooltip.is-above .tooltip-tail { bottom: calc(var(--space-200) * -1); filter: drop-shadow(0 3px 2px rgba(26, 26, 26, 0.1)); }
+  .tail-up-border { fill: var(--color-fill-tertiary); }          /* --p-color-tooltip-tail-up-border #e3e3e3 */
+  .tail-down-border { fill: var(--color-fill-tertiary-hover); }  /* --p-color-tooltip-tail-down-border #d4d4d4 */
+  .tail-fill { fill: var(--color-surface); }
+  .tooltip-row { display: inline-flex; align-items: center; gap: var(--space-100); white-space: nowrap; }
+
+  /* KeyboardKey size small */
+  .kbd { display: inline-flex; justify-content: center; height: var(--space-500); min-width: var(--space-500); padding: var(--space-050) var(--space-100); margin: 0 var(--space-050); background: var(--color-surface-tertiary); border-radius: var(--radius-100); color: var(--color-text-secondary); font-family: var(--font-sans); font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); user-select: none; }
+  .kbd-row { display: inline-flex; }
+
+  /* Static demo layout: activator with its tooltip in normal flow */
+  .demo { display: grid; grid-template-columns: repeat(4, max-content); gap: var(--space-1200); align-items: center; padding: var(--space-400) var(--space-200); }
+  .anchor { display: flex; flex-direction: column; align-items: center; }
+  .anchor .tooltip.is-below { margin-top: var(--space-300); }
+  .anchor .tooltip.is-above { margin-bottom: var(--space-300); }
+  .underline { border-bottom: var(--border-width-050) dotted var(--color-border); cursor: default; }
+  .underline:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); border-radius: var(--radius-050); }
+
+  /* Live overlay */
+  .tooltip-layer { position: fixed; z-index: 520; left: 0; top: 0; }
+  .tooltip.is-animated.is-below { animation: p-motion-keyframes-appear-below var(--motion-duration-50) var(--motion-ease-out) var(--motion-duration-100) 1 both; }
+  .tooltip.is-animated.is-above { animation: p-motion-keyframes-appear-above var(--motion-duration-50) var(--motion-ease-out) var(--motion-duration-100) 1 both; }
+  @keyframes p-motion-keyframes-appear-above { from { transform: translateY(var(--space-100)); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes p-motion-keyframes-appear-below { from { transform: translateY(calc(var(--space-100) * -1)); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .tooltip.is-animated.is-below, .tooltip.is-animated.is-above { animation: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Placements (static)</h2>
+<div class="card">
+  <div class="demo">
+    <div class="anchor">
+      <span class="tooltip is-above">
+        <span class="tooltip-content">Duplicate</span>
+        <svg class="tooltip-tail" viewBox="0 0 19 11" aria-hidden="true"><path class="tail-down-border" d="m0 2 6.967 7.25a3 3 0 0 0 4.243.083L18.829 2h-1.442l-6.87 6.612a2 2 0 0 1-2.83-.055L1.387 2H0Z"/><path class="tail-fill" d="M1.387 0h16v2l-6.87 6.612a2 2 0 0 1-2.83-.055L1.387 2V0Z"/></svg>
+      </span>
+      <button class="btn btn-icon" type="button" aria-label="Duplicate"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.5 3.5A2 2 0 0 0 5.5 5.5v.5h-.5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h6.5a2 2 0 0 0 2-2v-.5h.5a2 2 0 0 0 2-2V5.5a2 2 0 0 0-2-2H7.5Zm6 9.5h.5a.5.5 0 0 0 .5-.5V5.5A.5.5 0 0 0 14 5H7.5a.5.5 0 0 0-.5.5V6h4.5a2 2 0 0 1 2 2v5Zm-9-4.5a.5.5 0 0 1 .5-.5h6.5a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5v-6Z"/></svg></button>
+    </div>
+    <div class="anchor">
+      <button class="btn btn-icon btn-tertiary" type="button" aria-label="Delete"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 8.75a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-1.5 0v-4a.75.75 0 0 1 .75-.75Zm3 0a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-1.5 0v-4a.75.75 0 0 1 .75-.75Z"/><path fill-rule="evenodd" d="M8 2.5A1.5 1.5 0 0 0 6.5 4v.5H4a.75.75 0 0 0 0 1.5h.5v9A2.5 2.5 0 0 0 7 17.5h6a2.5 2.5 0 0 0 2.5-2.5V6h.5a.75.75 0 0 0 0-1.5h-2.5V4A1.5 1.5 0 0 0 12 2.5H8Zm4 2V4H8v.5h4ZM6 6v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6H6Z"/></svg></button>
+      <span class="tooltip is-below">
+        <svg class="tooltip-tail" viewBox="0 0 19 11" aria-hidden="true"><path class="tail-up-border" d="M18.829 8.171 11.862.921A3 3 0 0 0 7.619.838L0 8.171h1.442l6.87-6.612a2 2 0 0 1 2.83.055l6.3 6.557h1.387Z"/><path class="tail-fill" d="M17.442 10.171h-16v-2l6.87-6.612a2 2 0 0 1 2.83.055l6.3 6.557v2Z"/></svg>
+        <span class="tooltip-content">Delete</span>
+      </span>
+    </div>
+    <div class="anchor">
+      <span class="tooltip is-above">
+        <span class="tooltip-content"><span class="tooltip-row">Bold <span class="kbd-row"><kbd class="kbd">⌘</kbd><kbd class="kbd">B</kbd></span></span></span>
+        <svg class="tooltip-tail" viewBox="0 0 19 11" aria-hidden="true"><path class="tail-down-border" d="m0 2 6.967 7.25a3 3 0 0 0 4.243.083L18.829 2h-1.442l-6.87 6.612a2 2 0 0 1-2.83-.055L1.387 2H0Z"/><path class="tail-fill" d="M1.387 0h16v2l-6.87 6.612a2 2 0 0 1-2.83-.055L1.387 2V0Z"/></svg>
+      </span>
+      <button class="btn btn-icon btn-tertiary" type="button" aria-label="Bold"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M6 4.75A.75.75 0 0 1 6.75 4h4a3.25 3.25 0 0 1 2.4 5.44A3.5 3.5 0 0 1 11.25 16h-4.5a.75.75 0 0 1-.75-.75V4.75Zm1.5 4.5h3.25a1.75 1.75 0 1 0 0-3.5H7.5v3.5Zm0 1.5v3.75h3.75a1.88 1.88 0 0 0 0-3.75H7.5Z"/></svg></button>
+    </div>
+    <div class="anchor">
+      <span class="tooltip tooltip-wide is-above">
+        <span class="tooltip-content">Orders are archived automatically 60 days after they're fulfilled and paid.</span>
+        <svg class="tooltip-tail" viewBox="0 0 19 11" aria-hidden="true"><path class="tail-down-border" d="m0 2 6.967 7.25a3 3 0 0 0 4.243.083L18.829 2h-1.442l-6.87 6.612a2 2 0 0 1-2.83-.055L1.387 2H0Z"/><path class="tail-fill" d="M1.387 0h16v2l-6.87 6.612a2 2 0 0 1-2.83-.055L1.387 2V0Z"/></svg>
+      </span>
+      <span class="underline" tabindex="0">Auto-archive</span>
+    </div>
+  </div>
+</div>
+
+<h2>Live (hover or focus)</h2>
+<div class="card">
+  <div class="row">
+    <button class="btn btn-icon" type="button" aria-label="Edit" data-tooltip="Edit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.94 3.94a2.12 2.12 0 0 1 3 3l-8.38 8.38a2.5 2.5 0 0 1-1.13.65l-2.77.74a.75.75 0 0 1-.92-.92l.74-2.77a2.5 2.5 0 0 1 .65-1.13l8.81-8.95Zm1.94 1.06a.62.62 0 0 0-.88 0l-.88.88.88.88.88-.88a.62.62 0 0 0 0-.88Zm-1.94 2.82-.88-.88-6.87 6.87a1 1 0 0 0-.26.45l-.4 1.49 1.49-.4a1 1 0 0 0 .45-.26l6.87-6.87Z"/></svg></button>
+    <button class="btn btn-icon" type="button" aria-label="Print" data-tooltip="Print packing slip"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M6 4.5A1.5 1.5 0 0 1 7.5 3h5A1.5 1.5 0 0 1 14 4.5V7h.5A2.5 2.5 0 0 1 17 9.5v3a2 2 0 0 1-2 2h-1v1A1.5 1.5 0 0 1 12.5 17h-5A1.5 1.5 0 0 1 6 15.5v-1H5a2 2 0 0 1-2-2v-3A2.5 2.5 0 0 1 5.5 7H6V4.5Zm6.5 0V7h-5V4.5h5ZM7.5 12v3.5h5V12h-5Z"/></svg></button>
+    <button class="btn btn-icon btn-tertiary" type="button" aria-label="Bold" data-tooltip="Bold" data-shortcut="⌘ B"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M6 4.75A.75.75 0 0 1 6.75 4h4a3.25 3.25 0 0 1 2.4 5.44A3.5 3.5 0 0 1 11.25 16h-4.5a.75.75 0 0 1-.75-.75V4.75Zm1.5 4.5h3.25a1.75 1.75 0 1 0 0-3.5H7.5v3.5Zm0 1.5v3.75h3.75a1.88 1.88 0 0 0 0-3.75H7.5Z"/></svg></button>
+    <button class="btn" type="button" data-tooltip="Shows below because it prefers below" data-position="below">Prefers below</button>
+    <span class="underline" tabindex="0" data-tooltip="Sales from all channels, before returns and discounts." data-wide>Gross sales</span>
+  </div>
+  <p class="muted" style="margin-top:var(--space-200)">Tooltips prefer to sit above and flip below when there's no room.</p>
+</div>
+
+<script>
+  const tailUp = '<svg class="tooltip-tail" viewBox="0 0 19 11" aria-hidden="true"><path class="tail-up-border" d="M18.829 8.171 11.862.921A3 3 0 0 0 7.619.838L0 8.171h1.442l6.87-6.612a2 2 0 0 1 2.83.055l6.3 6.557h1.387Z"/><path class="tail-fill" d="M17.442 10.171h-16v-2l6.87-6.612a2 2 0 0 1 2.83.055l6.3 6.557v2Z"/></svg>';
+  const tailDown = '<svg class="tooltip-tail" viewBox="0 0 19 11" aria-hidden="true"><path class="tail-down-border" d="m0 2 6.967 7.25a3 3 0 0 0 4.243.083L18.829 2h-1.442l-6.87 6.612a2 2 0 0 1-2.83-.055L1.387 2H0Z"/><path class="tail-fill" d="M1.387 0h16v2l-6.87 6.612a2 2 0 0 1-2.83-.055L1.387 2V0Z"/></svg>';
+  const OFFSET = 12; // --pc-tooltip-overlay-offset (space-300)
+  let layer = null, owner = null, uid = 0;
+
+  function hide() {
+    if (!layer) return;
+    if (owner) owner.removeAttribute('aria-describedby');
+    layer.remove(); layer = null; owner = null; // Polaris hides instantly
+  }
+
+  function show(el) {
+    if (owner === el) return;
+    hide();
+    const id = 'tt-' + (++uid);
+    layer = document.createElement('div');
+    layer.className = 'tooltip-layer';
+    const tip = document.createElement('span');
+    tip.className = 'tooltip' + (el.hasAttribute('data-wide') ? ' tooltip-wide' : '');
+    tip.id = id; tip.setAttribute('role', 'tooltip');
+    const content = document.createElement('span');
+    content.className = 'tooltip-content';
+    if (el.dataset.shortcut) {
+      content.innerHTML = '<span class="tooltip-row"><span class="tooltip-label"></span><span class="kbd-row"></span></span>';
+      content.querySelector('.tooltip-label').textContent = el.dataset.tooltip;
+      el.dataset.shortcut.split(' ').forEach((k) => { const kbd = document.createElement('kbd'); kbd.className = 'kbd'; kbd.textContent = k; content.querySelector('.kbd-row').appendChild(kbd); });
+    } else content.textContent = el.dataset.tooltip;
+    tip.appendChild(content);
+    layer.appendChild(tip);
+    document.body.appendChild(layer);
+
+    const r = el.getBoundingClientRect();
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const prefersBelow = el.dataset.position === 'below';
+    const fitsAbove = r.top - h - OFFSET >= 4, fitsBelow = r.bottom + h + OFFSET <= innerHeight - 4;
+    const above = prefersBelow ? !fitsBelow && fitsAbove : fitsAbove || !fitsBelow;
+    tip.classList.add(above ? 'is-above' : 'is-below', 'is-animated');
+    tip.insertAdjacentHTML(above ? 'beforeend' : 'afterbegin', above ? tailDown : tailUp);
+    const left = Math.max(4, Math.min(innerWidth - w - 4, r.left + r.width / 2 - w / 2));
+    const top = above ? r.top - h - OFFSET : r.bottom + OFFSET;
+    layer.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    // Keep the tail pointing at the activator when the bubble is clamped to the viewport.
+    tip.querySelector('.tooltip-tail').style.left = (r.left + r.width / 2 - left - 9.5) + 'px';
+    el.setAttribute('aria-describedby', id);
+    owner = el;
+  }
+
+  document.querySelectorAll('[data-tooltip]').forEach((el) => {
+    el.addEventListener('mouseenter', () => show(el));
+    el.addEventListener('focus', () => show(el));
+    el.addEventListener('mouseleave', () => { if (document.activeElement !== el) hide(); });
+    el.addEventListener('blur', hide);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  addEventListener('scroll', hide, { passive: true });
+</script>
+</body>
+</html>

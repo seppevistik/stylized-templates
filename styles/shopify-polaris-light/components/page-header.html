@@ -1,0 +1,226 @@
+<!doctype html>
+<!--
+component: page-header
+purpose: Polaris Page header (back button, heading-lg title, inline status badges, subtitle, secondary actions, pagination, primary action) and the 2/3 + 1/3 page composition below it.
+variants: full, with-badges, with-subtitle, secondary-actions, more-actions-disclosure, pagination, primary-action, narrow-width, title-only, page-layout
+notes: No transitions: Polaris page-header actions swap background instantly. Secondary actions are fill-tertiary pills (no bevel) with fill-tertiary-hover on hover and fill-tertiary-active + --shadow-inset-200 when pressed or expanded; the back button is transparent with the same hover. The More actions menu opens like a Polaris popover: opacity and translateY(-4px) to 0 over --motion-duration-100 --motion-ease. Disclosure chevron flips instantly. Reduced motion: menu fades only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>page-header</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Demo canvas that stands in for the admin content area */
+  .canvas { border-radius: var(--radius-300); background: var(--color-bg); box-shadow: var(--shadow-border-inset); padding-bottom: var(--space-600); }
+
+  /* Page */
+  .page { max-width: 998px; margin: 0 auto; padding: 0 var(--space-600); }
+  .page.narrow { max-width: calc(662px + 2 * var(--space-600)); }
+  .header { padding: var(--space-600) 0 var(--space-400); }
+  .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-400); min-height: var(--height-control-slim); }
+  .header-main { display: flex; align-items: flex-start; gap: var(--space-100); min-width: 0; }
+  .title-wrap { display: flex; flex-wrap: wrap; align-items: center; row-gap: var(--space-200); padding-block: var(--space-050); }
+  .title { display: inline; margin: 0 var(--space-200) 0 0; font-size: var(--font-size-500); line-height: var(--line-height-600); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-dense); }
+  .badges { display: inline-flex; gap: var(--space-100); }
+  .subtitle { margin-top: var(--space-050); font-size: var(--font-size-300); line-height: var(--line-height-400); color: var(--color-text-secondary); }
+  .meta-indent { margin-left: calc(var(--height-control-slim) + var(--space-100)); }
+  .actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-200); flex: 1 1 auto; white-space: nowrap; }
+
+  /* Back button (breadcrumb) */
+  .back { display: grid; place-items: center; flex: none; width: var(--height-control-slim); height: var(--height-control-slim); padding: 0; border: 0; border-radius: var(--radius-200); background: transparent; color: var(--color-icon); cursor: pointer; }
+  .back:hover { background: var(--color-fill-tertiary-hover); }
+  .back:active { background: var(--color-fill-selected); box-shadow: var(--shadow-inset-200); }
+  .back:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+
+  /* Secondary actions (Polaris ActionMenu-SecondaryAction) */
+  .sa { position: relative; display: inline-flex; align-items: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-100) var(--space-300); border: 0; border-radius: var(--radius-200); background: var(--color-fill-tertiary); color: var(--color-text); font: inherit; font-weight: var(--font-weight-medium); cursor: pointer; }
+  .sa:hover { background: var(--color-fill-tertiary-hover); }
+  .sa:active, .sa[aria-expanded="true"] { background: var(--color-fill-selected); box-shadow: var(--shadow-inset-200); }
+  .sa:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--space-050); }
+  .sa .ic { margin: -2px calc(var(--space-100) * -1) -2px 0; color: var(--color-icon); }
+  .sa[aria-expanded="true"] .ic { transform: rotate(180deg); }
+
+  /* Pagination (segmented icon buttons) */
+  .pager { display: inline-flex; gap: var(--space-025); margin-left: var(--space-100); }
+  .pager button { display: grid; place-items: center; width: var(--height-control-slim); height: var(--height-control-slim); padding: 0; border: 0; background: var(--color-fill-tertiary); color: var(--color-icon); cursor: pointer; }
+  .pager button:first-child { border-radius: var(--radius-200) 0 0 var(--radius-200); }
+  .pager button:last-child { border-radius: 0 var(--radius-200) var(--radius-200) 0; }
+  .pager button:hover { background: var(--color-fill-tertiary-hover); }
+  .pager button:active { background: var(--color-fill-selected); box-shadow: var(--shadow-inset-200); }
+  .pager button:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); position: relative; }
+
+  /* Primary button (button.html) */
+  .btn-primary { display: inline-flex; align-items: center; min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); margin-left: var(--space-100); border: 0; border-radius: var(--radius-200); font: inherit; line-height: var(--line-height-400); font-weight: var(--font-weight-medium); color: var(--color-text-on-fill); background: var(--gradient-button), var(--color-fill-brand); box-shadow: var(--shadow-button-primary); cursor: pointer; white-space: nowrap; }
+  .btn-primary:hover { background: var(--gradient-button), var(--color-fill-brand-hover); box-shadow: var(--shadow-button-primary-hover); }
+  .btn-primary:active { background: var(--gradient-button), var(--color-fill-brand-active); box-shadow: var(--shadow-button-primary-inset); }
+  .btn-primary:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+
+  /* Badges (badge.html) */
+  .badge { display: inline-flex; align-items: center; padding: var(--space-050) var(--space-200); border-radius: var(--radius-200); background: var(--color-fill-transparent-hover); color: var(--color-text-secondary); font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; }
+  .badge.success { background: var(--color-fill-success-secondary); color: var(--color-text-success); }
+  .badge.attention { background: var(--color-fill-caution-secondary); color: var(--color-text-caution); --pip: var(--color-icon-caution); }
+  .pip { display: inline-block; width: var(--space-200); height: var(--space-200); margin: 0 var(--space-100) 0 calc(var(--space-050) * -1); border: 1.25px solid currentColor; border-radius: 3px; color: var(--pip, var(--color-text-secondary)); }
+  .pip.complete { box-shadow: 0 0 0 100px currentColor inset; }
+
+  /* Popover menu */
+  .menu-wrap { position: relative; }
+  .popover { position: absolute; top: calc(100% + var(--space-100)); right: 0; z-index: 10; min-width: 200px; padding: var(--space-150); border-radius: var(--radius-300); background: var(--color-surface); box-shadow: var(--shadow-bevel), var(--shadow-300); opacity: 0; transform: translateY(-4px); visibility: hidden; transition: opacity var(--motion-duration-100) var(--motion-ease), transform var(--motion-duration-100) var(--motion-ease), visibility 0s linear var(--motion-duration-100); }
+  .popover.open { opacity: 1; transform: none; visibility: visible; transition: opacity var(--motion-duration-100) var(--motion-ease), transform var(--motion-duration-100) var(--motion-ease); }
+  .menu { margin: 0; padding: 0; list-style: none; }
+  .menu button { display: flex; width: 100%; align-items: center; gap: var(--space-200); min-height: var(--height-control); padding: var(--space-150); border: 0; border-radius: var(--radius-200); background: transparent; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+  .menu button:hover { background: var(--color-surface-hover); }
+  .menu button:active { background: var(--color-surface-active); }
+  .menu button .ic { color: var(--color-icon); }
+  .menu .critical, .menu .critical .ic { color: var(--color-text-critical-secondary); }
+  .menu .critical:hover { background: var(--color-surface-critical); }
+
+  /* Layout: 2/3 + 1/3 */
+  .layout { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-400); align-items: start; }
+  .col { display: grid; gap: var(--space-400); }
+  .card h3 { margin: 0 0 var(--space-300); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); }
+  .skel { display: block; height: 8px; border-radius: var(--radius-100); background: var(--color-fill-tertiary); }
+  .skel + .skel { margin-top: var(--space-300); }
+  @media (max-width: 1040px) { .layout { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .popover, .popover.open { transform: none; transition: opacity var(--motion-duration-100) var(--motion-ease), visibility 0s linear var(--motion-duration-100); }
+  }
+</style>
+</head>
+<body>
+<h2>Full header with badges, subtitle, actions and page layout</h2>
+<div class="canvas">
+  <div class="page">
+    <header class="header">
+      <div class="header-row">
+        <div class="header-main">
+          <button class="back" type="button" aria-label="Back to Orders"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M9 5 4 10l5 5"/></svg></button>
+          <div>
+            <div class="title-wrap">
+              <h1 class="title">#1042</h1>
+              <span class="badges">
+                <span class="badge"><span class="pip complete"></span>Paid</span>
+                <span class="badge attention"><span class="pip"></span>Unfulfilled</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="sa" type="button">Refund</button>
+          <button class="sa" type="button">Edit</button>
+          <div class="menu-wrap">
+            <button class="sa" type="button" aria-haspopup="true" aria-expanded="false" data-menu="m1">More actions<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
+            <div class="popover" id="m1" role="menu">
+              <ul class="menu">
+                <li><button type="button" role="menuitem"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="3.5" width="9" height="5" rx="1"/><path d="M5.5 13.5h-1a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1"/><rect x="5.5" y="11.5" width="9" height="5" rx="1"/></svg>Print order</button></li>
+                <li><button type="button" role="menuitem"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="6.5" y="6.5" width="10" height="10" rx="1.5"/><path d="M13.5 6.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v7A1.5 1.5 0 0 0 5 13.5h1.5"/></svg>Duplicate</button></li>
+                <li><button type="button" role="menuitem" class="critical"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.5h4V6M6 6l.75 10h6.5L14 6"/></svg>Cancel order</button></li>
+              </ul>
+            </div>
+          </div>
+          <div class="pager" role="group" aria-label="Order navigation">
+            <button type="button" aria-label="Previous order"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5 7 10l5 5"/></svg></button>
+            <button type="button" aria-label="Next order"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+          </div>
+          <button class="btn-primary" type="button">Fulfill items</button>
+        </div>
+      </div>
+      <p class="subtitle meta-indent">June 3, 2026 at 4:12 pm from Online Store</p>
+    </header>
+
+    <div class="layout">
+      <div class="col">
+        <div class="card"><h3>Unfulfilled (2)</h3><span class="skel" style="width:55%"></span><span class="skel"></span><span class="skel" style="width:80%"></span></div>
+        <div class="card"><h3>Payment</h3><span class="skel" style="width:40%"></span><span class="skel"></span><span class="skel" style="width:65%"></span><span class="skel" style="width:90%"></span></div>
+      </div>
+      <div class="col">
+        <div class="card"><h3>Notes</h3><span class="skel" style="width:70%"></span></div>
+        <div class="card"><h3>Customer</h3><span class="skel" style="width:60%"></span><span class="skel" style="width:85%"></span><span class="skel" style="width:45%"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Narrow width (compact actions)</h2>
+<div class="canvas">
+  <div class="page narrow">
+    <header class="header">
+      <div class="header-row">
+        <div class="header-main">
+          <button class="back" type="button" aria-label="Back to Products"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M9 5 4 10l5 5"/></svg></button>
+          <div class="title-wrap"><h1 class="title">Linen shirt</h1><span class="badges"><span class="badge success">Active</span></span></div>
+        </div>
+        <div class="actions">
+          <div class="menu-wrap">
+            <button class="sa" type="button" aria-haspopup="true" aria-expanded="false" data-menu="m2">More actions<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
+            <div class="popover" id="m2" role="menu">
+              <ul class="menu">
+                <li><button type="button" role="menuitem">Duplicate</button></li>
+                <li><button type="button" role="menuitem">View in Online Store</button></li>
+                <li><button type="button" role="menuitem" class="critical">Archive product</button></li>
+              </ul>
+            </div>
+          </div>
+          <div class="pager" role="group" aria-label="Product navigation">
+            <button type="button" aria-label="Previous product"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5 7 10l5 5"/></svg></button>
+            <button type="button" aria-label="Next product"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="card"><h3>Title and description</h3><span class="skel" style="width:50%"></span><span class="skel"></span><span class="skel" style="width:75%"></span></div>
+  </div>
+</div>
+
+<h2>Title only with primary action</h2>
+<div class="canvas">
+  <div class="page">
+    <header class="header">
+      <div class="header-row">
+        <div class="title-wrap"><h1 class="title">Products</h1></div>
+        <div class="actions">
+          <button class="sa" type="button">Export</button>
+          <button class="sa" type="button">Import</button>
+          <button class="btn-primary" type="button">Add product</button>
+        </div>
+      </div>
+    </header>
+    <div class="card"><span class="skel" style="width:35%"></span><span class="skel"></span><span class="skel" style="width:85%"></span></div>
+  </div>
+</div>
+
+<script>
+  // More actions disclosure menus.
+  const triggers = [...document.querySelectorAll('[data-menu]')];
+  function close(except) {
+    triggers.forEach((t) => { if (t !== except) { t.setAttribute('aria-expanded', 'false'); document.getElementById(t.dataset.menu).classList.remove('open'); } });
+  }
+  triggers.forEach((t) => t.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = t.getAttribute('aria-expanded') !== 'true';
+    close(t);
+    t.setAttribute('aria-expanded', String(open));
+    document.getElementById(t.dataset.menu).classList.toggle('open', open);
+    if (open) document.getElementById(t.dataset.menu).querySelector('button').focus();
+  }));
+  document.addEventListener('click', () => close());
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const t = triggers.find((x) => x.getAttribute('aria-expanded') === 'true');
+    close(); if (t) t.focus();
+  });
+</script>
+</body>
+</html>

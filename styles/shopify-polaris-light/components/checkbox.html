@@ -1,0 +1,195 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Polaris Checkbox with fill-in ring, drawn check mark, indeterminate minus, help text, error, disabled and a titled ChoiceList group.
+variants: unchecked, checked, indeterminate, help-text, error, error-checked, disabled, disabled-checked, choice-list, select-all
+notes: 16px box (18px control slot), radius 4. Ring is box-shadow inset 0 0 0 0.66px input-border; hover input-border-hover; :active 2px fill-brand; checked fills with inset 0 0 0 32px fill-brand. border-color, border-width and box-shadow transition over 100ms ease-out. The icon fades + scales scale(0) to scale(1) over 150ms ease-out and the check path draws with Polaris-Checkbox--pathAnimation (stroke-dashoffset 2 to 0, 150ms linear, forwards; pathLength 2). Reduced motion: no scale, no path draw, no ring transition; opacity only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-400); max-width: 920px; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-200); }
+
+  /* Choice (label + control) */
+  .choice { display: inline-flex; align-items: center; justify-content: flex-start; padding-block: var(--space-100); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .choice-control { display: flex; flex: 0 0 auto; align-items: stretch; width: 18px; height: 18px; margin-right: var(--space-200); }
+  .choice.is-disabled { cursor: default; }
+  .choice.is-disabled .choice-label { color: var(--color-text-disabled); }
+  .choice-desc { padding-left: calc(var(--space-200) + 18px); }
+  .choice-help { margin-bottom: var(--space-100); color: var(--color-text-secondary); }
+  .choice.is-disabled + .choice-desc .choice-help { color: var(--color-text-disabled); }
+  .choice-children { padding-left: calc(var(--space-200) + var(--space-500)); }
+
+  /* ChoiceList */
+  .choice-list { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .choice-list legend { padding: 0 0 var(--space-100); }
+  .choice-list ul { list-style: none; margin: 0; padding: 0; }
+  .inline-error { display: flex; margin-top: var(--space-100); color: var(--color-text-critical); }
+  .inline-error svg { flex: none; width: 20px; height: 20px; fill: var(--color-text-critical); margin: 0 calc(var(--space-050) + var(--space-200)) 0 calc(var(--space-050) * -1); }
+
+  /* Checkbox */
+  .cb { position: relative; display: block; width: 16px; height: 16px; margin: var(--space-025); }
+  .cb-input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .cb-backdrop {
+    position: relative; display: block; width: 100%; height: 100%;
+    background-color: var(--color-surface); border: 0 solid var(--color-input-border); border-radius: var(--radius-100);
+    box-shadow: inset 0 0 0 var(--border-width-0165) var(--color-input-border);
+    transition: border-color var(--motion-duration-100) var(--motion-ease-out), border-width var(--motion-duration-100) var(--motion-ease-out), box-shadow var(--motion-duration-100) var(--motion-ease-out);
+    transform: translate3d(0, 0, 0);
+  }
+  .choice:hover .cb-backdrop { border-color: var(--color-input-border-hover); box-shadow: inset 0 0 0 var(--border-width-0165) var(--color-input-border-hover); background-color: var(--color-input-bg-hover); }
+  .choice:active .cb-backdrop { border-color: var(--color-fill-brand); border-width: 0; box-shadow: inset 0 0 0 var(--space-050) var(--color-fill-brand); }
+  .cb-input:focus-visible + .cb-backdrop { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--space-025); }
+  .choice .cb-input:checked + .cb-backdrop, .choice .cb-input.is-indeterminate + .cb-backdrop { border-color: var(--color-fill-brand); background-color: var(--color-fill-brand); box-shadow: inset 0 0 0 var(--space-800) var(--color-fill-brand); }
+
+  .cb-icon {
+    position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 50%;
+    opacity: 0; transform: scale(0);
+    transition: opacity var(--motion-duration-100) var(--motion-ease-out), transform var(--motion-duration-100) var(--motion-ease-out);
+  }
+  .cb-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--color-text-on-fill); }
+  .cb-icon--check { margin: var(--space-050); }
+  .cb-icon--minus { inset: calc(var(--space-050) * -1); }
+  .cb-icon--minus svg { fill: currentColor; }
+  .cb-check { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2; stroke-dashoffset: 2; opacity: 0; }
+  .cb-input:checked:not(.is-indeterminate) ~ .cb-icon--check, .cb-input.is-indeterminate ~ .cb-icon--minus {
+    opacity: 1; transform: scale(1);
+    transition: opacity var(--motion-duration-150) var(--motion-ease-out), transform var(--motion-duration-150) var(--motion-ease-out);
+  }
+  .cb-input:checked:not(.is-indeterminate) ~ .cb-icon--check .cb-check {
+    opacity: 1;
+    animation-name: Polaris-Checkbox--pathAnimation; animation-duration: var(--motion-duration-150); animation-timing-function: linear;
+    animation-fill-mode: forwards; animation-direction: normal; animation-iteration-count: 1;
+  }
+  @keyframes Polaris-Checkbox--pathAnimation { from { stroke-dashoffset: 2; } to { stroke-dashoffset: 0; } }
+
+  /* Error */
+  .cb.is-error .cb-input + .cb-backdrop { background-color: var(--color-surface-critical); box-shadow: inset 0 0 0 var(--border-width-0165) var(--color-fill-critical-active); }
+  .choice:active .cb.is-error .cb-backdrop { box-shadow: inset 0 0 0 var(--space-050) var(--color-fill-critical-active); }
+  .cb.is-error .cb-input:checked + .cb-backdrop, .cb.is-error .cb-input.is-indeterminate + .cb-backdrop { background-color: var(--color-fill-critical-active); box-shadow: inset 0 0 0 var(--space-300) var(--color-fill-critical-active); }
+
+  /* Disabled */
+  .choice .cb-input:disabled + .cb-backdrop, .choice:hover .cb-input:disabled + .cb-backdrop { border-color: transparent; background-color: var(--color-fill-transparent-active); box-shadow: none; }
+  .cb-input:disabled ~ .cb-icon svg { color: var(--color-text-on-fill); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cb-backdrop { transition: none; }
+    .cb-icon, .cb-input:checked:not(.is-indeterminate) ~ .cb-icon--check, .cb-input.is-indeterminate ~ .cb-icon--minus { transform: none; }
+    .cb-input:checked:not(.is-indeterminate) ~ .cb-icon--check .cb-check { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div>
+    <h2>States</h2>
+    <div class="card stack">
+      <div>
+        <label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox"><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Charge tax on this product</span></label>
+      </div>
+      <div>
+        <label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" checked><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Track quantity</span></label>
+      </div>
+      <div>
+        <label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" data-indeterminate><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Indeterminate (click to check)</span></label>
+      </div>
+      <div>
+        <label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" checked aria-describedby="cb-help-1"><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Continue selling when out of stock</span></label>
+        <div class="choice-desc"><div class="choice-help" id="cb-help-1">Staff can still sell in-person and online after inventory reaches zero.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Error and disabled</h2>
+    <div class="card stack">
+      <div>
+        <label class="choice"><span class="choice-control"><span class="cb is-error"><input class="cb-input" type="checkbox" aria-invalid="true" aria-describedby="cb-err-1"><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">I agree to the terms of service</span></label>
+        <div class="inline-error" id="cb-err-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5a.75.75 0 0 1 .75-.75Z"/><path d="M11 13a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-1.5 0a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z"/></svg><span>You must accept the terms to continue</span></div>
+      </div>
+      <div>
+        <label class="choice"><span class="choice-control"><span class="cb is-error"><input class="cb-input" type="checkbox" checked aria-invalid="true"><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Error, checked</span></label>
+      </div>
+      <div>
+        <label class="choice is-disabled"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" disabled><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Disabled</span></label>
+      </div>
+      <div>
+        <label class="choice is-disabled"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" checked disabled aria-describedby="cb-help-2"><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Disabled, checked</span></label>
+        <div class="choice-desc"><div class="choice-help" id="cb-help-2">Required by your plan.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>ChoiceList with title</h2>
+    <div class="card">
+      <fieldset class="choice-list">
+        <legend>Customer contact methods</legend>
+        <ul>
+          <li><label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" name="contact" value="email" checked><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Email</span></label>
+            <div class="choice-desc"><div class="choice-help">Order confirmations and shipping updates.</div></div></li>
+          <li><label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" name="contact" value="sms"><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">SMS</span></label>
+            <div class="choice-desc"><div class="choice-help">Standard message rates may apply.</div></div></li>
+          <li><label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" name="contact" value="push" checked><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Shop app notifications</span></label></li>
+        </ul>
+      </fieldset>
+    </div>
+  </div>
+
+  <div>
+    <h2>Select all (indeterminate parent)</h2>
+    <div class="card">
+      <fieldset class="choice-list" id="locations">
+        <legend>Stock at locations</legend>
+        <ul>
+          <li><label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" data-parent><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">All locations</span></label>
+            <ul class="choice-children">
+              <li><label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" data-child checked><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Warehouse, Toronto</span></label></li>
+              <li><label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" data-child checked><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Shop, Montréal</span></label></li>
+              <li><label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" data-child><span class="cb-backdrop"></span><span class="cb-icon cb-icon--check"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span><span class="cb-icon cb-icon--minus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span></span></span><span class="choice-label">Pop-up, Vancouver</span></label></li>
+            </ul>
+          </li>
+        </ul>
+      </fieldset>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Indeterminate is a property, mirrored to a class so CSS can style it.
+  function setIndeterminate(input, on) {
+    input.indeterminate = on;
+    input.classList.toggle('is-indeterminate', on);
+  }
+  document.querySelectorAll('.cb-input[data-indeterminate]').forEach((input) => {
+    setIndeterminate(input, true);
+    input.addEventListener('change', () => setIndeterminate(input, false));
+  });
+  // Select all: parent reflects children (checked / mixed / unchecked).
+  const group = document.getElementById('locations');
+  const parent = group.querySelector('[data-parent]');
+  const children = [...group.querySelectorAll('[data-child]')];
+  function syncParent() {
+    const n = children.filter((c) => c.checked).length;
+    parent.checked = n === children.length;
+    setIndeterminate(parent, n > 0 && n < children.length);
+  }
+  parent.addEventListener('change', () => { children.forEach((c) => { c.checked = parent.checked; }); setIndeterminate(parent, false); });
+  children.forEach((c) => c.addEventListener('change', syncParent));
+  syncParent();
+</script>
+</body>
+</html>

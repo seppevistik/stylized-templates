@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T14:01:31.480Z",
+  "generated": "2026-12-28T14:09:19.115Z",
   "styles": [
     {
       "slug": "github-light",
@@ -854,6 +854,429 @@
             "active"
           ],
           "path": "styles/instagram-light/components/tab-bar.html"
+        }
+      ]
+    },
+    {
+      "slug": "shopify-polaris-light",
+      "name": "Shopify Polaris Light",
+      "description": "Tactile commerce-admin UI in Shopify Polaris's light theme, with a light-gray canvas, white bevelled cards, near-black primary buttons with inset highlights, compact 13px Inter at weights 450/550/650, 8–12px radii, and snappy ease-out motion.",
+      "tags": [
+        "light",
+        "commerce",
+        "admin",
+        "dashboard",
+        "tactile",
+        "neutral",
+        "dense"
+      ],
+      "mood": [
+        "professional",
+        "crisp",
+        "calm",
+        "tactile"
+      ],
+      "use_cases": [
+        "ecommerce admin",
+        "merchant dashboard",
+        "back office",
+        "saas settings",
+        "order management",
+        "internal tools"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "Inter",
+        "ui-monospace"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://polaris.shopify.com (Polaris design system: @shopify/polaris-tokens 9.4.2 and @shopify/polaris 13.9.5 component CSS). Visual style only, no Shopify logo or brand marks.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/shopify-polaris-light/STYLE.md",
+        "tokens": "styles/shopify-polaris-light/tokens.json",
+        "tokens_css": "styles/shopify-polaris-light/tokens.css",
+        "preview": "styles/shopify-polaris-light/preview.png"
+      },
+      "components": [
+        {
+          "name": "avatar",
+          "purpose": "Polaris Avatar with initials in the seven color slots, default customer glyph, image placeholder, five sizes, square store shape and customer rows.",
+          "variants": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "initials",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "default-customer",
+            "image",
+            "long-initials",
+            "store-square",
+            "customer-row"
+          ],
+          "path": "styles/shopify-polaris-light/components/avatar.html"
+        },
+        {
+          "name": "badge",
+          "purpose": "Polaris Badge in every tone, sizes, strong fills, progress pips, icon badges, order status examples and the Indicator dot.",
+          "variants": [
+            "default",
+            "info",
+            "success",
+            "attention",
+            "warning",
+            "critical",
+            "new",
+            "strong",
+            "medium",
+            "large",
+            "pip-complete",
+            "pip-partially-complete",
+            "pip-incomplete",
+            "icon",
+            "indicator-pulse",
+            "indicator-bounce"
+          ],
+          "path": "styles/shopify-polaris-light/components/badge.html"
+        },
+        {
+          "name": "banner",
+          "purpose": "Polaris Banner for page-level status messages with a tinted header, plus compact in-content banners and inline errors.",
+          "variants": [
+            "info",
+            "success",
+            "warning",
+            "critical",
+            "with-actions",
+            "dismissible",
+            "without-title",
+            "within-content",
+            "inline-error"
+          ],
+          "path": "styles/shopify-polaris-light/components/banner.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Polaris tactile buttons for primary, secondary, tertiary, plain and critical actions.",
+          "variants": [
+            "primary",
+            "secondary",
+            "tertiary",
+            "plain",
+            "critical",
+            "micro",
+            "slim",
+            "medium",
+            "large",
+            "icon-only",
+            "disclosure",
+            "button-group",
+            "segmented",
+            "loading",
+            "disabled"
+          ],
+          "path": "styles/shopify-polaris-light/components/button.html"
+        },
+        {
+          "name": "card",
+          "purpose": "Polaris Card surfaces: header with action, full-bleed sections, subdued section, footer actions, summary metric, media card, empty state and resource item rows.",
+          "variants": [
+            "basic",
+            "header-action",
+            "sectioned",
+            "subdued-section",
+            "footer-actions",
+            "summary-metric",
+            "media",
+            "empty-state",
+            "resource-list"
+          ],
+          "path": "styles/shopify-polaris-light/components/card.html"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Polaris Checkbox with fill-in ring, drawn check mark, indeterminate minus, help text, error, disabled and a titled ChoiceList group.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "indeterminate",
+            "help-text",
+            "error",
+            "error-checked",
+            "disabled",
+            "disabled-checked",
+            "choice-list",
+            "select-all"
+          ],
+          "path": "styles/shopify-polaris-light/components/checkbox.html"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Polaris Popover with an ActionList menu opened from a disclosure button.",
+          "variants": [
+            "action-list",
+            "sections-with-titles",
+            "icons",
+            "help-text",
+            "selected",
+            "destructive",
+            "disabled",
+            "suffix-badge",
+            "static-open",
+            "live"
+          ],
+          "path": "styles/shopify-polaris-light/components/dropdown.html"
+        },
+        {
+          "name": "footer",
+          "purpose": "Polaris page-level footers: FooterHelp callout, PageActions bar (critical secondary left, primary right) and the dark ContextualSaveBar.",
+          "variants": [
+            "footer-help",
+            "page-actions",
+            "page-actions-with-border",
+            "contextual-save-bar",
+            "save-bar-disabled"
+          ],
+          "path": "styles/shopify-polaris-light/components/footer.html"
+        },
+        {
+          "name": "form-layout",
+          "purpose": "Realistic Polaris \"Add product\" page: title and description, pricing and inventory cards with FormLayout groups, a status sidebar and page actions.",
+          "variants": [
+            "page-header",
+            "form-card",
+            "form-layout-group",
+            "checkbox-reveal",
+            "sidebar-select",
+            "page-actions"
+          ],
+          "path": "styles/shopify-polaris-light/components/form-layout.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Polaris TextField with label, help text, prefix/suffix, clear button, character count, error, disabled, read-only, search and connected variants.",
+          "variants": [
+            "default",
+            "required",
+            "help-text",
+            "prefix",
+            "suffix",
+            "clear-button",
+            "character-count",
+            "error",
+            "disabled",
+            "read-only",
+            "search",
+            "connected"
+          ],
+          "path": "styles/shopify-polaris-light/components/input.html"
+        },
+        {
+          "name": "loading",
+          "purpose": "Polaris loading states, with spinners, the frame loading bar and static skeleton placeholders.",
+          "variants": [
+            "spinner-small",
+            "spinner-large",
+            "loading-button",
+            "frame-loading-bar",
+            "skeleton-page",
+            "skeleton-body-text",
+            "skeleton-display-text",
+            "skeleton-thumbnail",
+            "skeleton-tabs",
+            "skeleton-table"
+          ],
+          "path": "styles/shopify-polaris-light/components/loading.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Polaris Modal dialog with tertiary header, divided sections, footer actions and a destructive confirm.",
+          "variants": [
+            "default",
+            "small",
+            "large",
+            "destructive-confirm",
+            "static-inline",
+            "live"
+          ],
+          "path": "styles/shopify-polaris-light/components/modal.html"
+        },
+        {
+          "name": "nav",
+          "purpose": "Polaris admin frame: dark 56px top bar with search, notifications and store menu, plus the 240px sidebar Navigation with sections, sub-items and badges.",
+          "variants": [
+            "top-bar",
+            "search-field",
+            "icon-button",
+            "notification-indicator",
+            "store-menu",
+            "sidebar-navigation",
+            "selected-item",
+            "sub-navigation",
+            "item-badge",
+            "section-heading",
+            "settings-item"
+          ],
+          "path": "styles/shopify-polaris-light/components/nav.html"
+        },
+        {
+          "name": "page-header",
+          "purpose": "Polaris Page header (back button, heading-lg title, inline status badges, subtitle, secondary actions, pagination, primary action) and the 2/3 + 1/3 page composition below it.",
+          "variants": [
+            "full",
+            "with-badges",
+            "with-subtitle",
+            "secondary-actions",
+            "more-actions-disclosure",
+            "pagination",
+            "primary-action",
+            "narrow-width",
+            "title-only",
+            "page-layout"
+          ],
+          "path": "styles/shopify-polaris-light/components/page-header.html"
+        },
+        {
+          "name": "progress",
+          "purpose": "Polaris ProgressBar in three sizes and four tones, plus a setup-guide checklist card.",
+          "variants": [
+            "small",
+            "medium",
+            "large",
+            "highlight",
+            "primary",
+            "success",
+            "critical",
+            "non-animated",
+            "animated",
+            "setup-guide"
+          ],
+          "path": "styles/shopify-polaris-light/components/progress.html"
+        },
+        {
+          "name": "radio",
+          "purpose": "Polaris RadioButton and single-select ChoiceList with descriptions, a nested child field revealed for the selected choice, and disabled states.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "help-text",
+            "choice-list",
+            "choice-children",
+            "inline-group",
+            "disabled",
+            "disabled-checked"
+          ],
+          "path": "styles/shopify-polaris-light/components/radio.html"
+        },
+        {
+          "name": "select",
+          "purpose": "Polaris Select: a transparent native select layered over a styled content row and backdrop, with label, inline label, help text, error and disabled states.",
+          "variants": [
+            "default",
+            "placeholder",
+            "help-text",
+            "inline-label",
+            "error",
+            "disabled",
+            "in-toolbar"
+          ],
+          "path": "styles/shopify-polaris-light/components/select.html"
+        },
+        {
+          "name": "table",
+          "purpose": "Polaris IndexTable of orders with row selection, bulk actions bar, sortable headers, status badges and table pagination, plus a DataTable with a totals row.",
+          "variants": [
+            "index-table",
+            "row-hover",
+            "row-selected",
+            "checkbox",
+            "bulk-actions",
+            "sortable-header",
+            "status-badges",
+            "pagination",
+            "data-table",
+            "totals-row"
+          ],
+          "path": "styles/shopify-polaris-light/components/table.html"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Polaris Tabs (v13 pill tabs) with counts, a \"More views\" overflow disclosure, the index filters bar inside a card, and LegacyTabs with an underline.",
+          "variants": [
+            "tabs",
+            "tab-count",
+            "selected",
+            "disabled",
+            "more-views-disclosure",
+            "index-filters-bar",
+            "legacy-underline"
+          ],
+          "path": "styles/shopify-polaris-light/components/tabs.html"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Polaris multiline TextField that autogrows from a 3-row minimum, with character count, error and disabled states.",
+          "variants": [
+            "default",
+            "placeholder",
+            "character-count",
+            "max-height",
+            "error",
+            "disabled",
+            "read-only"
+          ],
+          "path": "styles/shopify-polaris-light/components/textarea.html"
+        },
+        {
+          "name": "toast",
+          "purpose": "Polaris Frame toast for short confirmations, errors and undo actions, stacked bottom-center.",
+          "variants": [
+            "default",
+            "with-action",
+            "error",
+            "leading-icon",
+            "long-text",
+            "live-stack"
+          ],
+          "path": "styles/shopify-polaris-light/components/toast.html"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Switch designed in the Polaris idiom (Polaris has none) for settings rows, plus a segmented button group and filter-pill choice group.",
+          "variants": [
+            "switch-off",
+            "switch-on",
+            "switch-disabled",
+            "settings-rows",
+            "segmented",
+            "segmented-icons",
+            "filter-pills"
+          ],
+          "path": "styles/shopify-polaris-light/components/toggle.html"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Polaris Tooltip, a white bevelled bubble with a tail, for icon buttons, truncated text and keyboard shortcuts.",
+          "variants": [
+            "above",
+            "below",
+            "with-tail",
+            "wide",
+            "keyboard-shortcut",
+            "underlined-text-activator",
+            "live-hover-focus"
+          ],
+          "path": "styles/shopify-polaris-light/components/tooltip.html"
         }
       ]
     },

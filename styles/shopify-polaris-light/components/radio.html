@@ -1,0 +1,166 @@
+<!doctype html>
+<!--
+component: radio
+purpose: Polaris RadioButton and single-select ChoiceList with descriptions, a nested child field revealed for the selected choice, and disabled states.
+variants: unchecked, checked, help-text, choice-list, choice-children, inline-group, disabled, disabled-checked
+notes: 16px circle (18px control slot), 0.66px input-border ring, input-bg. Checked: ring and fill become fill-brand with a white 8px dot. border-color transitions over 100ms ease-out; the dot animates opacity and transform translate(-50%,-50%) scale(0.1) to scale(1) over 150ms ease-out (100ms ease-out on deselect). Child fields render only for the selected choice (no animation, as in Polaris). Reduced motion: the dot fades without scaling.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-400); max-width: 920px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-400); }
+
+  /* Choice */
+  .choice { display: inline-flex; align-items: center; justify-content: flex-start; padding-block: var(--space-100); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .choice-control { display: flex; flex: 0 0 auto; align-items: stretch; width: 18px; height: 18px; margin-right: var(--space-200); }
+  .choice.is-disabled { cursor: default; }
+  .choice.is-disabled .choice-label { color: var(--color-text-disabled); }
+  .choice-desc { padding-left: calc(var(--space-200) + 18px); }
+  .choice-help { margin-bottom: var(--space-100); color: var(--color-text-secondary); }
+  .choice.is-disabled + .choice-desc .choice-help { color: var(--color-text-disabled); }
+  .choice-children { padding-left: calc(var(--space-200) + var(--space-500)); padding-bottom: var(--space-100); }
+  .choice-children[hidden] { display: none; }
+
+  .choice-list { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .choice-list legend { padding: 0 0 var(--space-100); }
+  .choice-list ul { list-style: none; margin: 0; padding: 0; }
+  .choice-list.is-inline ul { display: flex; flex-wrap: wrap; column-gap: var(--space-400); }
+
+  /* RadioButton */
+  .rb { position: relative; display: block; width: 16px; height: 16px; margin: var(--space-025); }
+  .rb-input { position: absolute; top: 0; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; white-space: nowrap; }
+  .rb-backdrop {
+    position: relative; display: block; width: 100%; height: 100%;
+    border: var(--border-width-0165) solid var(--color-input-border); border-radius: var(--radius-full); background-color: var(--color-input-bg);
+    transition: border-color var(--motion-duration-100) var(--motion-ease-out);
+  }
+  .rb-backdrop::before {
+    content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px;
+    border-radius: var(--radius-full); background-color: var(--color-fill-brand);
+    opacity: 0; transform: translate(-50%, -50%) scale(0.1); transform-origin: 50% 50%;
+    transition: opacity var(--motion-duration-100) var(--motion-ease-out), transform var(--motion-duration-100) var(--motion-ease-out);
+  }
+  .choice:hover .rb-input + .rb-backdrop { border-color: var(--color-input-border-hover); background: var(--color-input-bg-hover); }
+  .choice:active .rb-input + .rb-backdrop { border-color: var(--color-fill-brand); border-width: var(--border-width-050); }
+  .rb-input:focus-visible + .rb-backdrop { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--space-025); }
+  .rb-input:checked:not([disabled]) + .rb-backdrop, .choice:hover .rb-input:checked:not([disabled]) + .rb-backdrop { background-color: var(--color-fill-brand); border-color: var(--color-fill-brand); }
+  .rb-input:checked + .rb-backdrop::before, .choice:hover .rb-input:checked + .rb-backdrop::before {
+    background-color: var(--color-text-on-fill); opacity: 1; transform: translate(-50%, -50%) scale(1);
+    transition: opacity var(--motion-duration-150) var(--motion-ease-out), transform var(--motion-duration-150) var(--motion-ease-out);
+  }
+  .rb-input:disabled + .rb-backdrop, .choice:hover .rb-input:disabled + .rb-backdrop { cursor: default; background-color: var(--color-fill-transparent-active); border: none; }
+  .rb-input:disabled + .rb-backdrop::before { background-color: var(--color-border-secondary); }
+  .rb-input:disabled:checked + .rb-backdrop::before, .choice:hover .rb-input:disabled:checked + .rb-backdrop::before { background-color: var(--color-text-on-fill); }
+
+  /* TextField (child field) */
+  .tf { position: relative; display: flex; align-items: center; max-width: 240px; margin-top: var(--space-100); color: var(--color-text); cursor: text; }
+  .tf-input { position: relative; z-index: 2; display: flex; flex: 1 1; width: 100%; min-width: 0; min-height: var(--height-control); margin: 0; padding: var(--space-150) var(--space-300); background: none; border: none; outline: none; appearance: none; font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); color: var(--color-text); caret-color: var(--color-text); }
+  .tf-backdrop { position: absolute; z-index: 1; inset: 0; background-color: var(--color-input-bg); border: var(--border-width-0165) solid var(--color-input-border); border-radius: var(--radius-200); pointer-events: none; }
+  .tf:hover > .tf-backdrop { border-color: var(--color-input-border-hover); background-color: var(--color-input-bg-hover); }
+  .tf:focus-within > .tf-backdrop { border-color: var(--color-input-border-active); border-width: var(--border-width-025); background-color: var(--color-fill-active); outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .tf-prefix { position: relative; z-index: 2; flex: 0 0 auto; margin: 0 var(--space-150) 0 var(--space-300); color: var(--color-text-secondary); user-select: none; }
+  .tf-prefix + .tf-input { padding-left: 0; }
+  .label { display: block; margin-top: var(--space-100); }
+  .help { margin-top: var(--space-100); color: var(--color-text-secondary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rb-backdrop { transition: none; }
+    .rb-backdrop::before, .rb-input:checked + .rb-backdrop::before, .choice:hover .rb-input:checked + .rb-backdrop::before { transform: translate(-50%, -50%); transition: opacity var(--motion-duration-100) var(--motion-ease-out); }
+  }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div>
+    <h2>ChoiceList with descriptions</h2>
+    <div class="card">
+      <fieldset class="choice-list">
+        <legend>Customer accounts</legend>
+        <ul>
+          <li><label class="choice"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="accounts" value="disabled" aria-describedby="acc-1"><span class="rb-backdrop"></span></span></span><span class="choice-label">Don't use accounts</span></label>
+            <div class="choice-desc"><div class="choice-help" id="acc-1">Customers will only be able to check out as guests.</div></div></li>
+          <li><label class="choice"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="accounts" value="optional" checked aria-describedby="acc-2"><span class="rb-backdrop"></span></span></span><span class="choice-label">Accounts are optional</span></label>
+            <div class="choice-desc"><div class="choice-help" id="acc-2">Customers will be able to check out with a customer account or as a guest.</div></div></li>
+          <li><label class="choice"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="accounts" value="required" aria-describedby="acc-3"><span class="rb-backdrop"></span></span></span><span class="choice-label">Accounts are required</span></label>
+            <div class="choice-desc"><div class="choice-help" id="acc-3">Customers will only be able to check out if they have a customer account.</div></div></li>
+        </ul>
+      </fieldset>
+    </div>
+  </div>
+
+  <div>
+    <h2>Nested child field (shown when selected)</h2>
+    <div class="card">
+      <fieldset class="choice-list" data-children>
+        <legend>Minimum purchase requirements</legend>
+        <ul>
+          <li><label class="choice"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="min" value="none"><span class="rb-backdrop"></span></span></span><span class="choice-label">No minimum requirements</span></label></li>
+          <li><label class="choice"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="min" value="amount" checked><span class="rb-backdrop"></span></span></span><span class="choice-label">Minimum purchase amount ($)</span></label>
+            <div class="choice-children" data-for="amount">
+              <div class="tf"><div class="tf-prefix">$</div><input class="tf-input" type="text" inputmode="decimal" value="50.00" aria-label="Minimum purchase amount" aria-describedby="min-help"><div class="tf-backdrop"></div></div>
+              <div class="help" id="min-help">Applies to all products.</div>
+            </div></li>
+          <li><label class="choice"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="min" value="qty"><span class="rb-backdrop"></span></span></span><span class="choice-label">Minimum quantity of items</span></label>
+            <div class="choice-children" data-for="qty" hidden>
+              <div class="tf"><input class="tf-input" type="number" min="1" value="2" aria-label="Minimum quantity of items"><div class="tf-backdrop"></div></div>
+            </div></li>
+        </ul>
+      </fieldset>
+    </div>
+  </div>
+
+  <div>
+    <h2>Inline group</h2>
+    <div class="card">
+      <fieldset class="choice-list is-inline">
+        <legend>Fulfillment</legend>
+        <ul>
+          <li><label class="choice"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="ful" value="ship" checked><span class="rb-backdrop"></span></span></span><span class="choice-label">Ship</span></label></li>
+          <li><label class="choice"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="ful" value="pickup"><span class="rb-backdrop"></span></span></span><span class="choice-label">Local pickup</span></label></li>
+          <li><label class="choice"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="ful" value="delivery"><span class="rb-backdrop"></span></span></span><span class="choice-label">Local delivery</span></label></li>
+        </ul>
+      </fieldset>
+    </div>
+  </div>
+
+  <div>
+    <h2>Disabled</h2>
+    <div class="card">
+      <fieldset class="choice-list" disabled>
+        <legend style="color:var(--color-text-disabled)">Checkout language</legend>
+        <ul>
+          <li><label class="choice is-disabled"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="lang" value="en" checked disabled><span class="rb-backdrop"></span></span></span><span class="choice-label">English</span></label></li>
+          <li><label class="choice is-disabled"><span class="choice-control"><span class="rb"><input class="rb-input" type="radio" name="lang" value="fr" disabled><span class="rb-backdrop"></span></span></span><span class="choice-label">French</span></label>
+            <div class="choice-desc"><div class="choice-help">Add a second language to enable this choice.</div></div></li>
+        </ul>
+      </fieldset>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ChoiceList renderChildren: only the selected choice shows its children.
+  document.querySelectorAll('.choice-list[data-children]').forEach((list) => {
+    const sync = () => list.querySelectorAll('.choice-children').forEach((c) => {
+      const radio = list.querySelector('.rb-input[value="' + c.dataset.for + '"]');
+      c.hidden = !radio.checked;
+    });
+    list.addEventListener('change', sync);
+    sync();
+  });
+</script>
+</body>
+</html>

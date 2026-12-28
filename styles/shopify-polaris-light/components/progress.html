@@ -1,0 +1,168 @@
+<!doctype html>
+<!--
+component: progress
+purpose: Polaris ProgressBar in three sizes and four tones, plus a setup-guide checklist card.
+variants: small, medium, large, highlight, primary, success, critical, non-animated, animated, setup-guide
+notes: The track is --color-fill-tertiary with radius-100, 8/16/32px tall. The indicator has transform-origin 0 50% and transform scaleX(var(--percent)), with transform transitions of --motion-duration-500 --motion-ease. Animated bars mount at scaleX(0) and grow to their value (the Polaris CSSTransition appear). The static reference bars use animated=false (0ms). The +/- buttons and checklist toggles re-run the 500ms transition. Reduced motion sets the transition to 0ms, so values jump.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  h3 { margin: 0; font-size: var(--font-size-350); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); }
+  p { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .muted { color: var(--color-text-secondary); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-400); }
+  .stack > * + * { margin-top: var(--space-300); }
+  .labelled { display: grid; grid-template-columns: 88px 1fr 44px; align-items: center; gap: var(--space-300); }
+  .labelled .value { text-align: right; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; user-select: none; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-primary { color: var(--color-text-on-fill); background: var(--gradient-button), var(--color-fill-brand); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover { background: var(--gradient-button), var(--color-fill-brand-hover); box-shadow: var(--shadow-button-primary-hover); }
+  .btn-primary:active { background: var(--gradient-button), var(--color-fill-brand-active); box-shadow: var(--shadow-button-primary-inset); }
+  .btn-tertiary { background: transparent; box-shadow: none; }
+  .btn-tertiary:hover { background: var(--color-fill-transparent-hover); box-shadow: none; }
+  .btn-icon { padding: var(--space-100); min-width: var(--height-control-slim); }
+  .btn svg { width: 20px; height: 20px; fill: var(--color-icon); margin: -2px 0; }
+
+  /* ProgressBar */
+  .progress { --pc-progress-bar-duration: var(--motion-duration-500); --percent: 0; width: 100%; overflow: hidden; height: var(--space-400); border-radius: var(--radius-100); background: var(--color-fill-tertiary); --indicator: var(--color-fill-info); }
+  .progress-small { height: var(--space-200); }
+  .progress-large { height: var(--space-800); }
+  .tone-primary { --indicator: var(--color-fill-brand); }
+  .tone-success { --indicator: var(--color-fill-success); }
+  .tone-critical { --indicator: var(--color-fill-critical); }
+  .progress-indicator { height: inherit; background: var(--indicator); transform-origin: 0 50%; transform: scaleX(0); transition: transform var(--pc-progress-bar-duration) var(--motion-ease); }
+  .progress.is-appeared .progress-indicator { transform: scaleX(var(--percent)); }
+  .progress.no-animation { --pc-progress-bar-duration: 0ms; }
+
+  /* Setup guide */
+  .guide-head { display: flex; align-items: flex-start; gap: var(--space-200); }
+  .guide-head > div { flex: 1; }
+  .guide-progress { display: flex; align-items: center; gap: var(--space-200); margin-top: var(--space-200); }
+  .guide-progress .progress { width: 96px; }
+  .tasks { list-style: none; margin: var(--space-300) calc(var(--space-200) * -1) 0; padding: 0; }
+  .task { display: flex; align-items: flex-start; gap: var(--space-200); width: 100%; padding: var(--space-200); border: 0; border-radius: var(--radius-200); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .task:hover { background: var(--color-surface-hover); }
+  .task:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .task-check { flex: none; width: 20px; height: 20px; }
+  .task-check .done { display: none; }
+  .task[aria-checked="true"] .task-check .todo { display: none; }
+  .task[aria-checked="true"] .task-check .done { display: inline; }
+  .task-check .todo { fill: none; stroke: var(--color-icon-secondary); stroke-width: 1.5; stroke-dasharray: 2.5 2; }
+  .task-check .done circle { fill: var(--color-fill-brand); }
+  .task-check .done path { fill: var(--color-text-on-fill); }
+  .task-title { font-weight: var(--font-weight-medium); }
+  .task[aria-checked="true"] .task-title { color: var(--color-text-secondary); }
+  .task-desc { display: block; color: var(--color-text-secondary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress { --pc-progress-bar-duration: 0ms; }
+  }
+</style>
+</head>
+<body>
+<h2>Sizes (tone highlight)</h2>
+<div class="card stack">
+  <div class="labelled"><span>Small</span><div class="progress progress-small no-animation is-appeared" style="--percent:0.4" role="progressbar" aria-label="Small" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div><span class="value">40%</span></div>
+  <div class="labelled"><span>Medium</span><div class="progress no-animation is-appeared" style="--percent:0.6" role="progressbar" aria-label="Medium" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div><span class="value">60%</span></div>
+  <div class="labelled"><span>Large</span><div class="progress progress-large no-animation is-appeared" style="--percent:0.75" role="progressbar" aria-label="Large" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div><span class="value">75%</span></div>
+</div>
+
+<h2>Tones</h2>
+<div class="card stack">
+  <div class="labelled"><span>Highlight</span><div class="progress progress-small no-animation is-appeared" style="--percent:0.5" role="progressbar" aria-label="Highlight" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div><span class="value">50%</span></div>
+  <div class="labelled"><span>Primary</span><div class="progress progress-small tone-primary no-animation is-appeared" style="--percent:0.65" role="progressbar" aria-label="Primary" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div><span class="value">65%</span></div>
+  <div class="labelled"><span>Success</span><div class="progress progress-small tone-success no-animation is-appeared" style="--percent:1" role="progressbar" aria-label="Success" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div><span class="value">100%</span></div>
+  <div class="labelled"><span>Critical</span><div class="progress progress-small tone-critical no-animation is-appeared" style="--percent:0.9" role="progressbar" aria-label="Critical" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div><span class="value">90%</span></div>
+</div>
+
+<h2>Animated (grows on mount, 500ms ease)</h2>
+<div class="card stack">
+  <div class="labelled"><span>Upload</span><div class="progress tone-primary" data-live style="--percent:0.3" role="progressbar" aria-label="Upload" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div><span class="value" data-live-value>30%</span></div>
+  <div class="labelled"><span>Storage</span><div class="progress progress-small" data-live style="--percent:0.3" role="progressbar" aria-label="Storage" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div><span class="value" data-live-value>30%</span></div>
+  <div class="row">
+    <button class="btn" type="button" data-step="-10">-10%</button>
+    <button class="btn" type="button" data-step="10">+10%</button>
+    <button class="btn btn-primary" type="button" data-step="100">Complete</button>
+    <button class="btn btn-tertiary" type="button" data-step="reset">Reset</button>
+  </div>
+</div>
+
+<h2>Setup guide</h2>
+<div class="grid">
+  <div class="card">
+    <div class="guide-head">
+      <div>
+        <h3>Setup guide</h3>
+        <p class="muted">Use this guide to get your store up and running.</p>
+        <div class="guide-progress">
+          <span class="muted" id="guide-count">3 of 5 tasks complete</span>
+          <div class="progress progress-small tone-primary" id="guide-bar" style="--percent:0.6" role="progressbar" aria-labelledby="guide-count" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div>
+        </div>
+      </div>
+      <button class="btn btn-tertiary btn-icon" type="button" aria-label="Collapse guide"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14.53 12.28a.75.75 0 0 1-1.06 0l-3.47-3.47-3.47 3.47a.75.75 0 0 1-1.06-1.06l4-4a.75.75 0 0 1 1.06 0l4 4a.75.75 0 0 1 0 1.06Z"/></svg></button>
+    </div>
+    <ul class="tasks" id="tasks">
+      <li><button class="task" type="button" role="checkbox" aria-checked="true"><svg class="task-check" viewBox="0 0 20 20" aria-hidden="true"><circle class="todo" cx="10" cy="10" r="7.25"/><g class="done"><circle cx="10" cy="10" r="8"/><path d="M13.28 8.28a.75.75 0 0 0-1.06-1.06l-3.47 3.47-1.47-1.47a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4-4Z"/></g></svg><span><span class="task-title">Add your first product</span></span></button></li>
+      <li><button class="task" type="button" role="checkbox" aria-checked="true"><svg class="task-check" viewBox="0 0 20 20" aria-hidden="true"><circle class="todo" cx="10" cy="10" r="7.25"/><g class="done"><circle cx="10" cy="10" r="8"/><path d="M13.28 8.28a.75.75 0 0 0-1.06-1.06l-3.47 3.47-1.47-1.47a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4-4Z"/></g></svg><span><span class="task-title">Customize your online store</span></span></button></li>
+      <li><button class="task" type="button" role="checkbox" aria-checked="true"><svg class="task-check" viewBox="0 0 20 20" aria-hidden="true"><circle class="todo" cx="10" cy="10" r="7.25"/><g class="done"><circle cx="10" cy="10" r="8"/><path d="M13.28 8.28a.75.75 0 0 0-1.06-1.06l-3.47 3.47-1.47-1.47a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4-4Z"/></g></svg><span><span class="task-title">Add a custom domain</span></span></button></li>
+      <li><button class="task" type="button" role="checkbox" aria-checked="false"><svg class="task-check" viewBox="0 0 20 20" aria-hidden="true"><circle class="todo" cx="10" cy="10" r="7.25"/><g class="done"><circle cx="10" cy="10" r="8"/><path d="M13.28 8.28a.75.75 0 0 0-1.06-1.06l-3.47 3.47-1.47-1.47a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4-4Z"/></g></svg><span><span class="task-title">Set up payments</span><span class="task-desc">Choose a provider to start accepting payments.</span></span></button></li>
+      <li><button class="task" type="button" role="checkbox" aria-checked="false"><svg class="task-check" viewBox="0 0 20 20" aria-hidden="true"><circle class="todo" cx="10" cy="10" r="7.25"/><g class="done"><circle cx="10" cy="10" r="8"/><path d="M13.28 8.28a.75.75 0 0 0-1.06-1.06l-3.47 3.47-1.47-1.47a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4-4Z"/></g></svg><span><span class="task-title">Review shipping rates</span></span></button></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Storage</h3>
+    <p class="muted" style="margin-bottom:var(--space-300)">4.2 GB of 5 GB used</p>
+    <div class="progress tone-critical no-animation is-appeared" style="--percent:0.84" role="progressbar" aria-label="Storage used" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100"><div class="progress-indicator"></div></div>
+    <p class="muted" style="margin-top:var(--space-300)">Upgrade your plan to add more files and videos.</p>
+  </div>
+</div>
+
+<script>
+  function setValue(bar, v) {
+    v = Math.max(0, Math.min(100, v));
+    bar.style.setProperty('--percent', String(v / 100));
+    bar.setAttribute('aria-valuenow', String(v));
+    return v;
+  }
+  // Mount animation: start at scaleX(0), then apply the value on the next frame.
+  const live = [...document.querySelectorAll('[data-live]')];
+  const guideBar = document.getElementById('guide-bar');
+  [...live, guideBar].forEach((b) => b.getBoundingClientRect());
+  requestAnimationFrame(() => requestAnimationFrame(() => [...live, guideBar].forEach((b) => b.classList.add('is-appeared'))));
+
+  let value = 30;
+  document.querySelectorAll('[data-step]').forEach((btn) => btn.addEventListener('click', () => {
+    const s = btn.dataset.step;
+    value = s === 'reset' ? 0 : s === '100' ? 100 : value + Number(s);
+    live.forEach((b) => { value = setValue(b, value); });
+    document.querySelectorAll('[data-live-value]').forEach((el) => { el.textContent = value + '%'; });
+  }));
+
+  const tasks = [...document.querySelectorAll('#tasks .task')];
+  function updateGuide() {
+    const done = tasks.filter((t) => t.getAttribute('aria-checked') === 'true').length;
+    document.getElementById('guide-count').textContent = `${done} of ${tasks.length} tasks complete`;
+    setValue(guideBar, Math.round((done / tasks.length) * 100));
+  }
+  tasks.forEach((t) => t.addEventListener('click', () => { t.setAttribute('aria-checked', String(t.getAttribute('aria-checked') !== 'true')); updateGuide(); }));
+</script>
+</body>
+</html>

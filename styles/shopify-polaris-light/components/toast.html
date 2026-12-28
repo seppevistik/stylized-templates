@@ -1,0 +1,185 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Polaris Frame toast for short confirmations, errors and undo actions, stacked bottom-center.
+variants: default, with-action, error, leading-icon, long-text, live-stack
+notes: Dark toast (#1a1a1a, Polaris --p-color-bg-inverse = --color-topbar-bg) with --color-text-inverse 13px/550, radius-200, padding 12px, shadow-400 plus a luminosity bevel. Enter goes from translateY(150px) scale(0.9) + opacity 0 to its stack slot with transform and opacity over --motion-duration-400 --motion-ease-out. Exit goes back to the out state over --motion-duration-200 --motion-ease-in and is then removed (transitionend + timeout fallback). Auto-dismiss after --motion-duration-toast (5000ms), paused while the stack is hovered. Collapsed stack: older toasts peek 10/19px above at scale 0.95/0.9 (max 3 visible); hovering spreads them by height + 8px. Reduced motion keeps opacity only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --pc-toast-bg: var(--color-topbar-bg); /* --p-color-bg-inverse #1a1a1a */
+    --pc-toast-translate-out: 150px;
+    --pc-toast-scale-out: 0.9;
+  }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); }
+  .stack { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-300); }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .muted { color: var(--color-text-secondary); }
+
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; user-select: none; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-primary { color: var(--color-text-on-fill); background: var(--gradient-button), var(--color-fill-brand); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover { background: var(--gradient-button), var(--color-fill-brand-hover); box-shadow: var(--shadow-button-primary-hover); }
+  .btn-primary:active { background: var(--gradient-button), var(--color-fill-brand-active); box-shadow: var(--shadow-button-primary-inset); }
+
+  /* Toast (Polaris Frame-Toast) */
+  .toast { position: relative; display: inline-flex; align-items: center; max-width: 500px; padding: var(--space-300); border-radius: var(--radius-200); background: var(--pc-toast-bg); color: var(--color-text-inverse); box-shadow: var(--shadow-400); text-align: left; }
+  .toast::before { content: ""; position: absolute; inset: 0; z-index: 0; box-shadow: var(--shadow-bevel); border-radius: var(--radius-200); pointer-events: none; mix-blend-mode: luminosity; }
+  .toast-text { position: relative; font-weight: var(--font-weight-medium); }
+  .toast-icon { position: relative; flex: none; display: flex; margin-right: var(--space-150); }
+  .toast svg { width: 20px; height: 20px; fill: currentColor; }
+  .toast-action { position: relative; margin-left: var(--space-400); padding: 0; border: 0; background: none; font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text-inverse); text-decoration: underline; cursor: pointer; }
+  .toast-action:hover { color: var(--color-text-on-fill); }
+  .toast-close { position: relative; display: flex; align-self: center; flex: none; margin-left: var(--space-200); padding: 0; border: 0; background: transparent; color: var(--color-text-inverse); cursor: pointer; border-radius: var(--radius-100); }
+  .toast-close:hover, .toast-close:focus { color: var(--color-text-on-fill); }
+  .toast-action:focus-visible, .toast-close:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .toast-error { background: var(--color-fill-critical); color: var(--color-text-on-fill); }
+  .toast-error .toast-close, .toast-error .toast-action { color: var(--color-text-on-fill); }
+
+  /* Toast manager: fixed bottom-center; wrappers overlap and move by transform */
+  .toast-manager { position: fixed; z-index: 520; left: 0; right: 0; bottom: 0; height: 0; display: flex; flex-direction: column; align-items: center; }
+  .toast-wrapper {
+    position: absolute; bottom: 0; display: inline-flex; padding-bottom: var(--space-500);
+    opacity: 0; transform: translateY(var(--pc-toast-translate-out)) scale(var(--pc-toast-scale-out));
+    transition: transform var(--motion-duration-400) var(--motion-ease-out), opacity var(--motion-duration-400) var(--motion-ease-out);
+  }
+  .toast-wrapper.is-in { opacity: var(--opacity-in, 1); transform: translateY(var(--ty-in, 0px)) scale(var(--scale-in, 1)); transition-delay: var(--delay-in, 0ms); }
+  .toast-wrapper.is-exit { opacity: 0; transform: translateY(var(--pc-toast-translate-out)) scale(var(--pc-toast-scale-out)); transition-duration: var(--motion-duration-200); transition-timing-function: var(--motion-ease-in); transition-delay: 0ms; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast-wrapper, .toast-wrapper.is-in, .toast-wrapper.is-exit { transform: none; }
+    .toast-wrapper.is-in:not(:last-child) { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<h2>Default</h2>
+<div class="stack">
+  <div class="toast" role="status">
+    <span class="toast-text">Product saved</span>
+    <button class="toast-close" type="button" aria-label="Dismiss notification"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.72 13.78a.75.75 0 1 0 1.06-1.06l-2.72-2.72 2.72-2.72a.75.75 0 0 0-1.06-1.06l-2.72 2.72-2.72-2.72a.75.75 0 0 0-1.06 1.06l2.72 2.72-2.72 2.72a.75.75 0 1 0 1.06 1.06l2.72-2.72 2.72 2.72Z"/></svg></button>
+  </div>
+</div>
+
+<h2>With action</h2>
+<div class="stack">
+  <div class="toast" role="status">
+    <span class="toast-text">3 orders archived</span>
+    <button class="toast-action" type="button">Undo</button>
+    <button class="toast-close" type="button" aria-label="Dismiss notification"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.72 13.78a.75.75 0 1 0 1.06-1.06l-2.72-2.72 2.72-2.72a.75.75 0 0 0-1.06-1.06l-2.72 2.72-2.72-2.72a.75.75 0 0 0-1.06 1.06l2.72 2.72-2.72 2.72a.75.75 0 1 0 1.06 1.06l2.72-2.72 2.72 2.72Z"/></svg></button>
+  </div>
+</div>
+
+<h2>Error</h2>
+<div class="stack">
+  <div class="toast toast-error" role="alert">
+    <span class="toast-text">Couldn't connect to the payment provider</span>
+    <button class="toast-action" type="button">Retry</button>
+    <button class="toast-close" type="button" aria-label="Dismiss notification"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.72 13.78a.75.75 0 1 0 1.06-1.06l-2.72-2.72 2.72-2.72a.75.75 0 0 0-1.06-1.06l-2.72 2.72-2.72-2.72a.75.75 0 0 0-1.06 1.06l2.72 2.72-2.72 2.72a.75.75 0 1 0 1.06 1.06l2.72-2.72 2.72 2.72Z"/></svg></button>
+  </div>
+</div>
+
+<h2>Leading icon and long text</h2>
+<div class="stack">
+  <div class="toast" role="status">
+    <span class="toast-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.28 8.28a.75.75 0 0 0-1.06-1.06l-3.47 3.47-1.47-1.47a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4-4Z"/><path fill-rule="evenodd" d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm0-1.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Z"/></svg></span>
+    <span class="toast-text">Inventory updated for 12 variants across 2 locations</span>
+    <button class="toast-close" type="button" aria-label="Dismiss notification"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.72 13.78a.75.75 0 1 0 1.06-1.06l-2.72-2.72 2.72-2.72a.75.75 0 0 0-1.06-1.06l-2.72 2.72-2.72-2.72a.75.75 0 0 0-1.06 1.06l2.72 2.72-2.72 2.72a.75.75 0 1 0 1.06 1.06l2.72-2.72 2.72 2.72Z"/></svg></button>
+  </div>
+</div>
+
+<h2>Live (bottom-center, auto-dismiss after 5s)</h2>
+<div class="card">
+  <div class="row">
+    <button class="btn btn-primary" type="button" data-toast="default">Save product</button>
+    <button class="btn" type="button" data-toast="action">Archive orders</button>
+    <button class="btn" type="button" data-toast="error">Trigger error</button>
+  </div>
+  <p class="muted" style="margin-top:var(--space-200)">Click several times to stack toasts. Hover the stack to spread it out.</p>
+</div>
+
+<div class="toast-manager" id="manager" aria-live="polite"></div>
+
+<script>
+  const ENTER = 400, EXIT = 200, AUTO = 5000, MAX_VISIBLE = 3, GAP = 8;
+  const manager = document.getElementById('manager');
+  const closeIcon = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.72 13.78a.75.75 0 1 0 1.06-1.06l-2.72-2.72 2.72-2.72a.75.75 0 0 0-1.06-1.06l-2.72 2.72-2.72-2.72a.75.75 0 0 0-1.06 1.06l2.72 2.72-2.72 2.72a.75.75 0 1 0 1.06 1.06l2.72-2.72 2.72 2.72Z"/></svg>';
+  const presets = {
+    default: { text: 'Product saved' },
+    action: { text: '3 orders archived', action: 'Undo' },
+    error: { text: "Couldn't connect to the payment provider", error: true },
+  };
+  let hovered = false;
+  const live = []; // newest last
+
+  function layout() {
+    const n = live.length;
+    let offset = 0;
+    live.slice().reverse().forEach((t, r) => { // r = 0 is the newest
+      const w = t.el;
+      w.style.zIndex = String(100 - r);
+      const collapsedY = -(r * 10 - ((r - 1) * r) / 2);
+      w.style.setProperty('--ty-in', (hovered ? -offset : collapsedY) + 'px');
+      w.style.setProperty('--scale-in', hovered ? '1' : String(1 - 0.05 * Math.min(r, 2)));
+      w.style.setProperty('--opacity-in', r >= MAX_VISIBLE && !hovered ? '0' : '1');
+      w.style.setProperty('--delay-in', hovered ? '0ms' : (r * 30) + 'ms');
+      offset += w.firstElementChild.offsetHeight + GAP;
+    });
+    manager.style.pointerEvents = n ? '' : 'none';
+  }
+
+  function schedule(t) { clearTimeout(t.timer); t.timer = setTimeout(() => dismiss(t), AUTO); }
+
+  function show(kind) {
+    const p = presets[kind];
+    const w = document.createElement('div');
+    w.className = 'toast-wrapper';
+    w.innerHTML = `<div class="toast${p.error ? ' toast-error' : ''}" role="${p.error ? 'alert' : 'status'}"><span class="toast-text"></span>${p.action ? `<button class="toast-action" type="button">${p.action}</button>` : ''}<button class="toast-close" type="button" aria-label="Dismiss notification">${closeIcon}</button></div>`;
+    w.querySelector('.toast-text').textContent = p.text;
+    manager.appendChild(w);
+    const t = { el: w };
+    live.push(t);
+    w.querySelector('.toast-close').addEventListener('click', () => dismiss(t));
+    const a = w.querySelector('.toast-action');
+    if (a) a.addEventListener('click', () => dismiss(t));
+    w.getBoundingClientRect(); // commit the out state
+    requestAnimationFrame(() => { w.classList.add('is-in'); layout(); });
+    if (!hovered) schedule(t);
+  }
+
+  function dismiss(t) {
+    const i = live.indexOf(t);
+    if (i < 0) return;
+    live.splice(i, 1);
+    clearTimeout(t.timer);
+    t.el.classList.remove('is-in');
+    t.el.classList.add('is-exit');
+    let done = false;
+    const remove = () => { if (done) return; done = true; t.el.remove(); };
+    t.el.addEventListener('transitionend', (e) => { if (e.target === t.el && e.propertyName === 'opacity') remove(); });
+    setTimeout(remove, EXIT + 50); // fallback
+    layout();
+  }
+
+  manager.addEventListener('mouseenter', () => { hovered = true; live.forEach((t) => clearTimeout(t.timer)); layout(); });
+  manager.addEventListener('mouseleave', () => { hovered = false; live.forEach(schedule); layout(); });
+  document.querySelectorAll('[data-toast]').forEach((b) => b.addEventListener('click', () => show(b.dataset.toast)));
+</script>
+</body>
+</html>

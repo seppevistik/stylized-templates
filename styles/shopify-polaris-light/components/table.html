@@ -1,0 +1,251 @@
+<!doctype html>
+<!--
+component: table
+purpose: Polaris IndexTable of orders with row selection, bulk actions bar, sortable headers, status badges and table pagination, plus a DataTable with a totals row.
+variants: index-table, row-hover, row-selected, checkbox, bulk-actions, sortable-header, status-badges, pagination, data-table, totals-row
+notes: Row hover/selected backgrounds swap instantly (Polaris rows have no transition). Sort arrow fades in on header hover over --motion-duration-50 --motion-ease and stays visible on the sorted column. Bulk actions bar fades in over --motion-duration-100 --motion-ease (opacity + visibility). Checkbox ring/fill transitions box-shadow over --motion-duration-100 --motion-ease-out and the check scales 0 to 1 over --motion-duration-150 --motion-ease-out. Pagination buttons have no transition. Reduced motion: no transforms, fades kept.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Card with ShadowBevel overlay so header backgrounds don't cover the bevel */
+  .card { position: relative; background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-200); overflow: clip; }
+  .card::before { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: var(--shadow-bevel); pointer-events: none; }
+  .scroll { overflow-x: auto; }
+
+  /* Buttons (button.html) */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn .ic { margin: -2px 0; color: var(--color-icon); }
+  .btn-icon { padding: var(--space-100); min-width: var(--height-control-slim); }
+
+  /* IndexTable */
+  table { width: 100%; border-collapse: collapse; }
+  .it th { position: relative; height: 40px; padding: var(--space-200) var(--space-300); background: var(--color-surface-secondary); text-align: left; font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); white-space: nowrap; }
+  .it td { padding: var(--space-200) var(--space-300); white-space: nowrap; border-top: var(--border-width-025) solid var(--color-border-secondary); }
+  .it tbody tr:first-child td { border-top-color: var(--color-border); }
+  .it .cb-cell { width: 20px; padding-left: var(--space-300); padding-right: 0; }
+  .it tbody tr { cursor: pointer; background: var(--color-surface); }
+  .it tbody tr:hover { background: var(--color-surface-hover); }
+  .it tbody tr[aria-selected="true"] { background: var(--color-surface-selected); }
+  .it tbody tr[aria-selected="true"]:hover { background: var(--color-fill-secondary-hover); }
+  .it tbody tr[aria-selected="true"] td { border-top-color: var(--color-border); }
+  .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+  .order { font-weight: var(--font-weight-semibold); }
+  .secondary { color: var(--color-text-secondary); }
+
+  .sort { display: inline-flex; align-items: center; padding: 0; border: 0; background: none; font: inherit; font-size: var(--font-size-300); line-height: var(--line-height-500); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); cursor: pointer; margin: calc(var(--space-050) * -1) 0; vertical-align: middle; }
+  .sort:hover { color: var(--color-text); }
+  .sort:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); border-radius: var(--radius-100); }
+  .sort .ic { opacity: 0; transition: opacity var(--motion-duration-50) var(--motion-ease); color: var(--color-icon); }
+  .sort:hover .ic, .sort:focus-visible .ic, th[aria-sort="ascending"] .sort .ic, th[aria-sort="descending"] .sort .ic { opacity: 1; }
+  th[aria-sort="ascending"] .sort .ic { transform: rotate(180deg); }
+  th[aria-sort="ascending"] .sort, th[aria-sort="descending"] .sort { color: var(--color-text); }
+  .num .sort { flex-direction: row-reverse; }
+
+  /* Checkbox (Polaris) */
+  .cb { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; margin: var(--space-025); vertical-align: middle; }
+  .cb input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
+  .cb .box { position: absolute; inset: 0; border-radius: var(--radius-100); background: var(--color-input-bg); box-shadow: inset 0 0 0 var(--border-width-0165) var(--color-input-border); transition: box-shadow var(--motion-duration-100) var(--motion-ease-out); }
+  .cb:hover .box { background: var(--color-input-bg-hover); box-shadow: inset 0 0 0 var(--border-width-0165) var(--color-input-border-hover); }
+  .cb input:checked + .box, .cb input:indeterminate + .box { box-shadow: inset 0 0 0 var(--space-800) var(--color-fill-brand); }
+  .cb input:focus-visible + .box { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--space-025); }
+  .cb svg { position: relative; width: 12px; height: 12px; fill: none; stroke: var(--color-text-on-fill); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0); transition: opacity var(--motion-duration-150) var(--motion-ease-out), transform var(--motion-duration-150) var(--motion-ease-out); pointer-events: none; }
+  .cb .dash { display: none; }
+  .cb input:checked ~ .check { opacity: 1; transform: scale(1); }
+  .cb input:indeterminate ~ .check { display: none; }
+  .cb input:indeterminate ~ .dash { display: block; opacity: 1; transform: scale(1); }
+
+  /* Badges + pips (badge.html) */
+  .badge { display: inline-flex; align-items: center; padding: var(--space-050) var(--space-200); border-radius: var(--radius-200); background: var(--color-fill-transparent-hover); color: var(--color-text-secondary); font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); }
+  .badge.success { background: var(--color-fill-success-secondary); color: var(--color-text-success); }
+  .badge.attention { background: var(--color-fill-caution-secondary); color: var(--color-text-caution); --pip: var(--color-icon-caution); }
+  .badge.warning { background: var(--color-fill-warning-secondary); color: var(--color-text-warning); --pip: var(--color-icon-warning); }
+  .badge.critical { background: var(--color-fill-critical-secondary); color: var(--color-text-critical); --pip: var(--color-icon-critical); }
+  .pip { display: inline-block; width: var(--space-200); height: var(--space-200); margin: 0 var(--space-100) 0 calc(var(--space-050) * -1); border: 1.25px solid currentColor; border-radius: 3px; color: var(--pip, var(--color-text-secondary)); }
+  .pip.complete { box-shadow: 0 0 0 100px currentColor inset; }
+  .pip.partial { box-shadow: 0 -102px 0 -100px currentColor inset; }
+
+  /* Bulk actions bar (replaces the header row) */
+  .head-wrap { position: relative; }
+  .bulk { position: absolute; top: 0; left: 0; right: 0; height: 40px; z-index: 2; display: flex; align-items: center; gap: var(--space-200); padding: var(--space-150) var(--space-200) var(--space-150) var(--space-300); background: var(--color-surface); visibility: hidden; opacity: 0; transition: opacity var(--motion-duration-100) var(--motion-ease), visibility var(--motion-duration-100) var(--motion-ease); }
+  .bulk.show { visibility: visible; opacity: 1; }
+  .bulk-count { font-weight: var(--font-weight-medium); margin-right: auto; padding-left: var(--space-150); }
+
+  /* Pagination (table variant) */
+  .pagination { display: flex; align-items: center; justify-content: center; gap: var(--space-300); padding: var(--space-150) var(--space-300); border-top: var(--border-width-025) solid var(--color-border); background: var(--color-surface-secondary); }
+  .pager { display: flex; gap: var(--space-025); }
+  .pager button { display: grid; place-items: center; width: var(--height-control-slim); height: var(--height-control-slim); padding: 0; border: 0; background: var(--color-fill-secondary-hover); color: var(--color-icon); cursor: pointer; }
+  .pager button:first-child { border-radius: var(--radius-200) 0 0 var(--radius-200); }
+  .pager button:last-child { border-radius: 0 var(--radius-200) var(--radius-200) 0; }
+  .pager button:hover { background: var(--color-fill-tertiary-hover); color: var(--color-icon-hover); }
+  .pager button:active { background: var(--color-border-tertiary); box-shadow: var(--shadow-inset-200); }
+  .pager button:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .pager button:disabled { cursor: default; background: var(--color-fill-secondary-hover); box-shadow: none; color: var(--color-icon-disabled); }
+  .page-label { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+
+  /* DataTable */
+  .dt th, .dt td { padding: var(--space-200) var(--space-300); text-align: left; border-top: var(--border-width-025) solid var(--color-border-secondary); white-space: nowrap; }
+  .dt thead th { border-top: 0; background: var(--color-surface-secondary); font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
+  .dt tbody th { font-weight: var(--font-weight-regular); }
+  .dt .totals th, .dt .totals td { font-weight: var(--font-weight-semibold); background: var(--color-surface-secondary); border-top-color: var(--color-border); }
+  .dt tbody tr:not(.totals):hover { background: var(--color-surface-hover); }
+  .dt-foot { padding: var(--space-300); border-top: var(--border-width-025) solid var(--color-border-secondary); color: var(--color-text-secondary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cb svg { transform: none !important; }
+    .cb .box { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>IndexTable with selection, sorting and pagination</h2>
+<div class="card">
+  <div class="scroll">
+    <div class="head-wrap">
+      <div class="bulk" id="bulk" aria-hidden="true">
+        <label class="cb"><input type="checkbox" id="bulk-all" aria-label="Select all orders"><span class="box"></span><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.5 5 9l4.5-6"/></svg><svg class="dash" viewBox="0 0 12 12"><path d="M3 6h6"/></svg></label>
+        <span class="bulk-count" id="bulk-count" aria-live="polite">0 selected</span>
+        <button class="btn" type="button">Mark as fulfilled</button>
+        <button class="btn" type="button">Capture payments</button>
+        <button class="btn btn-icon" type="button" aria-label="More actions"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h.01M10 10h.01M15 10h.01" stroke-width="2.5"/></svg></button>
+      </div>
+      <table class="it" id="orders" aria-label="Orders">
+        <thead>
+          <tr>
+            <th class="cb-cell"><label class="cb"><input type="checkbox" id="head-all" aria-label="Select all orders"><span class="box"></span><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.5 5 9l4.5-6"/></svg><svg class="dash" viewBox="0 0 12 12"><path d="M3 6h6"/></svg></label></th>
+            <th data-key="id" aria-sort="descending"><button class="sort" type="button">Order<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v8M7 11l3 3 3-3"/></svg></button></th>
+            <th data-key="date" aria-sort="none"><button class="sort" type="button">Date<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v8M7 11l3 3 3-3"/></svg></button></th>
+            <th data-key="customer" aria-sort="none"><button class="sort" type="button">Customer<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v8M7 11l3 3 3-3"/></svg></button></th>
+            <th class="num" data-key="total" aria-sort="none"><button class="sort" type="button">Total<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v8M7 11l3 3 3-3"/></svg></button></th>
+            <th>Payment status</th>
+            <th>Fulfillment status</th>
+            <th class="num">Items</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <nav class="pagination" aria-label="Pagination">
+    <div class="pager">
+      <button type="button" id="prev" aria-label="Previous page"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5 7 10l5 5"/></svg></button>
+      <button type="button" id="next" aria-label="Next page"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+    </div>
+    <span class="page-label" id="page-label">1–6 of 12</span>
+  </nav>
+</div>
+
+<h2>DataTable with totals</h2>
+<div class="card" style="max-width:760px">
+  <div class="scroll">
+    <table class="dt" aria-label="Sales by product">
+      <thead><tr><th scope="col">Product</th><th scope="col" class="num">Price</th><th scope="col" class="num">Units sold</th><th scope="col" class="num">Net sales</th></tr></thead>
+      <tbody>
+        <tr class="totals"><th scope="row">Totals</th><td class="num"></td><td class="num">412</td><td class="num">$12,430.20</td></tr>
+        <tr><th scope="row">Linen shirt</th><td class="num">$64.00</td><td class="num">124</td><td class="num">$7,936.00</td></tr>
+        <tr><th scope="row">Canvas tote bag</th><td class="num">$24.00</td><td class="num">96</td><td class="num">$2,304.00</td></tr>
+        <tr><th scope="row">Ceramic mug</th><td class="num">$18.50</td><td class="num">88</td><td class="num">$1,628.00</td></tr>
+        <tr><th scope="row">Wool beanie</th><td class="num">$5.41</td><td class="num">104</td><td class="num">$562.20</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="dt-foot">Showing 4 of 4 products</div>
+</div>
+
+<script>
+  const PAY = { paid: ['', 'complete', 'Paid'], partial: ['warning', 'partial', 'Partially paid'], pending: ['attention', 'partial', 'Payment pending'], refunded: ['', 'complete', 'Refunded'] };
+  const FUL = { unfulfilled: ['attention', '', 'Unfulfilled'], fulfilled: ['', 'complete', 'Fulfilled'], partial: ['warning', 'partial', 'Partially fulfilled'] };
+  const data = [
+    [1042, '2026-06-03T16:12', 'Mara Lindqvist', 146.88, 'paid', 'unfulfilled', 2],
+    [1041, '2026-06-03T11:40', 'Theo Barnes', 64.00, 'partial', 'fulfilled', 1],
+    [1040, '2026-06-02T19:05', 'Priya Nair', 212.50, 'paid', 'fulfilled', 4],
+    [1039, '2026-06-02T09:22', 'Jonas Weber', 24.00, 'refunded', 'fulfilled', 1],
+    [1038, '2026-06-01T15:48', 'Sana Ortiz', 88.40, 'pending', 'unfulfilled', 3],
+    [1037, '2026-06-01T08:14', 'Leo Haddad', 129.00, 'paid', 'partial', 5],
+    [1036, '2026-05-31T20:31', 'Ines Moreau', 42.50, 'paid', 'fulfilled', 2],
+    [1035, '2026-05-31T13:02', 'Ravi Patel', 310.00, 'paid', 'unfulfilled', 6],
+    [1034, '2026-05-30T17:55', 'Ada Kowalski', 18.50, 'pending', 'unfulfilled', 1],
+    [1033, '2026-05-30T10:10', 'Omar Said', 96.00, 'paid', 'fulfilled', 2],
+    [1032, '2026-05-29T18:44', 'Lena Vogel', 73.20, 'partial', 'partial', 3],
+    [1031, '2026-05-29T07:30', 'Kai Tanaka', 54.00, 'paid', 'fulfilled', 1],
+  ].map(([id, date, customer, total, pay, ful, items]) => ({ id, date: new Date(date), customer, total, pay, ful, items }));
+  const PER = 6;
+  let page = 0, sortKey = 'id', dir = -1;
+  const selected = new Set();
+  const tbody = document.getElementById('rows');
+  const fmtDate = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  const money = (n) => '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const badge = ([tone, pip, label]) => `<span class="badge ${tone}"><span class="pip ${pip}"></span>${label}</span>`;
+  const sorted = () => [...data].sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : a[sortKey] < b[sortKey] ? -1 : 0) * dir);
+  const cb = (id, label) => `<label class="cb"><input type="checkbox" data-id="${id}" aria-label="${label}"><span class="box"></span><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.5 5 9l4.5-6"/></svg><svg class="dash" viewBox="0 0 12 12"><path d="M3 6h6"/></svg></label>`;
+
+  function render() {
+    const rows = sorted().slice(page * PER, page * PER + PER);
+    tbody.innerHTML = rows.map((r) => `<tr data-id="${r.id}" aria-selected="${selected.has(r.id)}">
+      <td class="cb-cell">${cb(r.id, 'Select order #' + r.id)}</td>
+      <td class="order">#${r.id}</td>
+      <td class="secondary">${fmtDate(r.date)}</td>
+      <td>${r.customer}</td>
+      <td class="num">${money(r.total)}</td>
+      <td>${badge(PAY[r.pay])}</td>
+      <td>${badge(FUL[r.ful])}</td>
+      <td class="num">${r.items} ${r.items === 1 ? 'item' : 'items'}</td></tr>`).join('');
+    tbody.querySelectorAll('input').forEach((i) => { i.checked = selected.has(+i.dataset.id); });
+    const total = data.length;
+    document.getElementById('page-label').textContent = `${page * PER + 1}–${Math.min(total, page * PER + PER)} of ${total}`;
+    document.getElementById('prev').disabled = page === 0;
+    document.getElementById('next').disabled = (page + 1) * PER >= total;
+    syncBulk();
+  }
+  function pageIds() { return [...tbody.querySelectorAll('tr')].map((tr) => +tr.dataset.id); }
+  function syncBulk() {
+    const ids = pageIds(); const n = selected.size; const onPage = ids.filter((id) => selected.has(id)).length;
+    const all = onPage === ids.length && ids.length > 0;
+    ['head-all', 'bulk-all'].forEach((id) => { const el = document.getElementById(id); el.checked = all; el.indeterminate = onPage > 0 && !all; });
+    document.getElementById('bulk-count').textContent = `${n} selected`;
+    const bulk = document.getElementById('bulk');
+    bulk.classList.toggle('show', n > 0); bulk.setAttribute('aria-hidden', String(n === 0));
+  }
+  function toggle(id, on) { on ? selected.add(id) : selected.delete(id); const tr = tbody.querySelector(`tr[data-id="${id}"]`); if (tr) tr.setAttribute('aria-selected', String(on)); }
+
+  tbody.addEventListener('change', (e) => { const i = e.target.closest('input'); if (i) { toggle(+i.dataset.id, i.checked); syncBulk(); } });
+  tbody.addEventListener('click', (e) => {
+    if (e.target.closest('label.cb')) return;
+    const tr = e.target.closest('tr'); if (!tr) return;
+    const id = +tr.dataset.id; const on = !selected.has(id);
+    toggle(id, on); tr.querySelector('input').checked = on; syncBulk();
+  });
+  ['head-all', 'bulk-all'].forEach((id) => document.getElementById(id).addEventListener('change', (e) => {
+    const ids = pageIds(); const allOn = ids.every((x) => selected.has(x));
+    ids.forEach((x) => toggle(x, !allOn));
+    tbody.querySelectorAll('input').forEach((i) => { i.checked = selected.has(+i.dataset.id); });
+    syncBulk();
+  }));
+  document.querySelectorAll('#orders th[data-key]').forEach((th) => th.querySelector('.sort').addEventListener('click', () => {
+    const key = th.dataset.key;
+    if (sortKey === key) dir = -dir; else { sortKey = key; dir = key === 'customer' ? 1 : -1; }
+    document.querySelectorAll('#orders th[data-key]').forEach((h) => h.setAttribute('aria-sort', h === th ? (dir === 1 ? 'ascending' : 'descending') : 'none'));
+    page = 0; render();
+  }));
+  document.getElementById('prev').addEventListener('click', () => { if (page > 0) { page--; render(); } });
+  document.getElementById('next').addEventListener('click', () => { if ((page + 1) * PER < data.length) { page++; render(); } });
+  render();
+</script>
+</body>
+</html>

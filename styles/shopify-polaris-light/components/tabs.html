@@ -1,0 +1,206 @@
+<!doctype html>
+<!--
+component: tabs
+purpose: Polaris Tabs (v13 pill tabs) with counts, a "More views" overflow disclosure, the index filters bar inside a card, and LegacyTabs with an underline.
+variants: tabs, tab-count, selected, disabled, more-views-disclosure, index-filters-bar, legacy-underline
+notes: Tabs have no transitions: background swaps instantly (hover fill-transparent-hover, selected fill-transparent-selected rgba(0,0,0,.08) = --color-fill-transparent-active, pressed surface-tertiary). The More views menu opens like a Polaris popover: opacity 0 to 1 and translateY(-4px) to 0 over --motion-duration-100 --motion-ease. Disclosure chevron flips instantly. Arrow keys / Home / End move between tabs (roving tabindex). Reduced motion: popover fades only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  /* Polaris text-brand (#4a4a4a) has no library token; it equals --color-icon. */
+  :root { --tab-text: var(--color-icon); }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .card { position: relative; background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .secondary { color: var(--color-text-secondary); }
+
+  /* Polaris Tabs */
+  .tabs-wrap { display: flex; align-items: center; gap: var(--space-100); padding: var(--space-200); }
+  .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); margin: 0; padding: 0 var(--space-100); list-style: none; }
+  .tab { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-100); height: var(--height-control-slim); padding: var(--space-100) var(--space-300); border: 0; border-radius: var(--radius-200); background: transparent; color: var(--tab-text); font: inherit; font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; cursor: pointer; outline: none; }
+  .tab:hover { background: var(--color-fill-transparent-hover); }
+  .tab:active { background: var(--color-surface-tertiary); }
+  .tab[aria-selected="true"] { background: var(--color-fill-transparent-active); color: var(--color-text); }
+  .tab[aria-selected="true"]:hover { background: var(--color-fill-transparent-hover); }
+  .tab:focus-visible { box-shadow: 0 0 0 var(--border-width-050) var(--color-border-focus); }
+  .tab[aria-disabled="true"] { color: var(--color-text-disabled); cursor: default; background: transparent; }
+  .tab .ic { width: 16px; height: 16px; }
+  .count { display: inline-flex; padding: 0 var(--space-150); border-radius: var(--radius-200); background: var(--color-fill-transparent-hover); color: var(--color-text-secondary); font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); }
+  .tab[aria-selected="true"] .count { background: var(--color-surface); color: var(--color-text); }
+  .tab-new { width: var(--height-control-slim); padding: var(--space-100); color: var(--color-icon); }
+
+  /* More views disclosure + popover */
+  .disclosure { position: relative; }
+  .disclosure-btn { padding: 0 var(--space-200) 0 var(--space-300); }
+  .disclosure-btn .ic { width: 20px; height: 20px; color: var(--color-icon); }
+  .disclosure-btn[aria-expanded="true"] .ic { transform: rotate(180deg); }
+  .popover { position: absolute; top: calc(100% + var(--space-100)); left: 0; z-index: 10; min-width: 200px; padding: var(--space-150); border-radius: var(--radius-300); background: var(--color-surface); box-shadow: var(--shadow-bevel), var(--shadow-300); opacity: 0; transform: translateY(-4px); visibility: hidden; transition: opacity var(--motion-duration-100) var(--motion-ease), transform var(--motion-duration-100) var(--motion-ease), visibility 0s linear var(--motion-duration-100); }
+  .popover.open { opacity: 1; transform: none; visibility: visible; transition: opacity var(--motion-duration-100) var(--motion-ease), transform var(--motion-duration-100) var(--motion-ease); }
+  .menu { margin: 0; padding: 0; list-style: none; }
+  .menu-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: var(--space-200); min-height: var(--height-control); padding: var(--space-150); border: 0; border-radius: var(--radius-200); background: transparent; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+  .menu-item:hover { background: var(--color-surface-hover); }
+  .menu-item:active { background: var(--color-surface-active); }
+  .menu-item:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: calc(var(--border-width-050) * -1); }
+
+  /* Panels */
+  .panel { padding: var(--space-400); border-top: var(--border-width-025) solid var(--color-border-secondary); }
+  .panel[hidden] { display: none; }
+
+  /* Index filters bar */
+  .index-card { padding: 0; }
+  .filters-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-200); padding-right: var(--space-200); border-bottom: var(--border-width-025) solid var(--color-border-secondary); }
+  .filters-bar .tabs-wrap { padding: var(--space-150) var(--space-100); }
+  .filters-actions { display: flex; align-items: center; gap: var(--space-100); }
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-icon { padding: var(--space-100); min-width: var(--height-control-slim); color: var(--color-icon); }
+  .btn .ic { margin: -2px 0; }
+  .segmented { display: inline-flex; }
+  .segmented .btn { border-radius: 0; }
+  .segmented .btn + .btn { margin-inline-start: calc(var(--border-width-025) * -1); }
+  .segmented .btn:first-child { border-radius: var(--radius-200) 0 0 var(--radius-200); }
+  .segmented .btn:last-child { border-radius: 0 var(--radius-200) var(--radius-200) 0; }
+  .rows { margin: 0; padding: 0; list-style: none; }
+  .rows li { display: flex; justify-content: space-between; padding: var(--space-200) var(--space-400); }
+  .rows li + li { border-top: var(--border-width-025) solid var(--color-border-secondary); }
+
+  /* LegacyTabs (underline) */
+  .legacy { display: flex; gap: 0; margin: 0; padding: 0 var(--space-200); list-style: none; border-bottom: var(--border-width-025) solid var(--color-border-secondary); }
+  .legacy-tab { display: block; padding: var(--space-200) 0; border: 0; background: transparent; font: inherit; cursor: pointer; outline: none; }
+  .legacy-title { position: relative; display: block; min-width: 50px; padding: var(--space-150) var(--space-300); border-radius: var(--radius-100); color: var(--tab-text); font-weight: var(--font-weight-medium); }
+  .legacy-title::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--space-200) * -1); height: var(--border-width-050); border-radius: var(--radius-100) var(--radius-100) 0 0; }
+  .legacy-tab:hover .legacy-title::before { background: var(--color-fill-tertiary-hover); }
+  .legacy-tab:active .legacy-title::before { background: var(--color-border-tertiary); }
+  .legacy-tab[aria-selected="true"] .legacy-title { color: var(--color-text); }
+  .legacy-tab[aria-selected="true"] .legacy-title::before { background: var(--color-fill-brand); }
+  .legacy-tab:focus-visible .legacy-title { box-shadow: 0 0 0 var(--border-width-050) var(--color-border-focus); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .popover, .popover.open { transform: none; transition: opacity var(--motion-duration-100) var(--motion-ease), visibility 0s linear var(--motion-duration-100); }
+  }
+</style>
+</head>
+<body>
+<h2>Tabs with counts and More views</h2>
+<div class="card" style="padding:0">
+  <div class="tabs-wrap">
+    <ul class="tabs" role="tablist" aria-label="Order views" data-tabs>
+      <li role="presentation"><button class="tab" role="tab" id="t-all" aria-selected="true" aria-controls="p-all" tabindex="0" type="button">All</button></li>
+      <li role="presentation"><button class="tab" role="tab" id="t-unf" aria-selected="false" aria-controls="p-unf" tabindex="-1" type="button">Unfulfilled <span class="count">12</span></button></li>
+      <li role="presentation"><button class="tab" role="tab" id="t-unp" aria-selected="false" aria-controls="p-unp" tabindex="-1" type="button">Unpaid <span class="count">3</span></button></li>
+      <li role="presentation"><button class="tab" role="tab" id="t-open" aria-selected="false" aria-controls="p-open" tabindex="-1" type="button">Open</button></li>
+      <li role="presentation"><button class="tab" role="tab" id="t-arch" aria-selected="false" aria-disabled="true" tabindex="-1" type="button">Archived</button></li>
+    </ul>
+    <div class="disclosure">
+      <button class="tab disclosure-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" id="more-btn">More views<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
+      <div class="popover" id="more-menu" role="dialog" aria-label="More views">
+        <ul class="menu">
+          <li><button class="menu-item" type="button">Local delivery <span class="count">2</span></button></li>
+          <li><button class="menu-item" type="button">Pickup in store</button></li>
+          <li><button class="menu-item" type="button">Returns</button></li>
+        </ul>
+      </div>
+    </div>
+    <button class="tab tab-new" type="button" aria-label="Create new view"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" style="width:20px;height:20px"><path d="M10 5v10M5 10h10"/></svg></button>
+  </div>
+  <div class="panel" role="tabpanel" id="p-all" aria-labelledby="t-all"><p>Showing all 64 orders.</p></div>
+  <div class="panel" role="tabpanel" id="p-unf" aria-labelledby="t-unf" hidden><p>12 orders are waiting to be fulfilled.</p></div>
+  <div class="panel" role="tabpanel" id="p-unp" aria-labelledby="t-unp" hidden><p>3 orders have a pending payment.</p></div>
+  <div class="panel" role="tabpanel" id="p-open" aria-labelledby="t-open" hidden><p>Open orders that are not archived.</p></div>
+</div>
+
+<h2>Index filters bar (tabs row in a card)</h2>
+<div class="card index-card">
+  <div class="filters-bar">
+    <div class="tabs-wrap">
+      <ul class="tabs" role="tablist" aria-label="Product views" data-tabs>
+        <li role="presentation"><button class="tab" role="tab" id="t2-all" aria-selected="true" aria-controls="p2-all" tabindex="0" type="button">All</button></li>
+        <li role="presentation"><button class="tab" role="tab" id="t2-active" aria-selected="false" aria-controls="p2-active" tabindex="-1" type="button">Active</button></li>
+        <li role="presentation"><button class="tab" role="tab" id="t2-draft" aria-selected="false" aria-controls="p2-draft" tabindex="-1" type="button">Draft</button></li>
+      </ul>
+    </div>
+    <div class="filters-actions">
+      <button class="btn btn-icon" type="button" aria-label="Search and filter"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M11.5 11.5l2.5 2.5"/><path d="M15 6h2M15 10h2"/></svg></button>
+      <button class="btn btn-icon" type="button" aria-label="Sort"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M4.5 6.5 7 4l2.5 2.5M13 16V4M10.5 13.5 13 16l2.5-2.5"/></svg></button>
+    </div>
+  </div>
+  <div role="tabpanel" id="p2-all" aria-labelledby="t2-all">
+    <ul class="rows"><li><span>Linen shirt</span><span class="secondary">Active</span></li><li><span>Canvas tote bag</span><span class="secondary">Active</span></li><li><span>Wool beanie</span><span class="secondary">Draft</span></li></ul>
+  </div>
+  <div role="tabpanel" id="p2-active" aria-labelledby="t2-active" hidden>
+    <ul class="rows"><li><span>Linen shirt</span><span class="secondary">Active</span></li><li><span>Canvas tote bag</span><span class="secondary">Active</span></li></ul>
+  </div>
+  <div role="tabpanel" id="p2-draft" aria-labelledby="t2-draft" hidden>
+    <ul class="rows"><li><span>Wool beanie</span><span class="secondary">Draft</span></li></ul>
+  </div>
+</div>
+
+<h2>LegacyTabs (underline)</h2>
+<div class="card" style="padding:0">
+  <ul class="legacy" role="tablist" aria-label="Customer sections" data-tabs>
+    <li role="presentation"><button class="legacy-tab" role="tab" id="t3-ov" aria-selected="true" aria-controls="p3-ov" tabindex="0" type="button"><span class="legacy-title">Overview</span></button></li>
+    <li role="presentation"><button class="legacy-tab" role="tab" id="t3-ord" aria-selected="false" aria-controls="p3-ord" tabindex="-1" type="button"><span class="legacy-title">Orders</span></button></li>
+    <li role="presentation"><button class="legacy-tab" role="tab" id="t3-tl" aria-selected="false" aria-controls="p3-tl" tabindex="-1" type="button"><span class="legacy-title">Timeline</span></button></li>
+  </ul>
+  <div class="panel" style="border-top:0" role="tabpanel" id="p3-ov" aria-labelledby="t3-ov"><p>Mara Lindqvist has spent $412.60 across 3 orders.</p></div>
+  <div class="panel" style="border-top:0" role="tabpanel" id="p3-ord" aria-labelledby="t3-ord" hidden><p>Last order #1042 placed June 3, 2026.</p></div>
+  <div class="panel" style="border-top:0" role="tabpanel" id="p3-tl" aria-labelledby="t3-tl" hidden><p>Order confirmation email sent.</p></div>
+</div>
+
+<script>
+  // Tablists: click or Arrow/Home/End to switch; roving tabindex; skips aria-disabled tabs.
+  document.querySelectorAll('[data-tabs]').forEach((list) => {
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const enabled = () => tabs.filter((t) => t.getAttribute('aria-disabled') !== 'true');
+    function activate(tab, focus) {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = t.getAttribute('aria-controls') && document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    list.addEventListener('click', (e) => {
+      const tab = e.target.closest('[role="tab"]');
+      if (tab && tab.getAttribute('aria-disabled') !== 'true') activate(tab);
+    });
+    list.addEventListener('keydown', (e) => {
+      const items = enabled();
+      const i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      let next = null;
+      if (e.key === 'ArrowRight') next = items[(i + 1) % items.length];
+      else if (e.key === 'ArrowLeft') next = items[(i - 1 + items.length) % items.length];
+      else if (e.key === 'Home') next = items[0];
+      else if (e.key === 'End') next = items[items.length - 1];
+      if (next) { e.preventDefault(); activate(next, true); }
+    });
+  });
+
+  // More views disclosure.
+  const moreBtn = document.getElementById('more-btn');
+  const menu = document.getElementById('more-menu');
+  function setMenu(open) { moreBtn.setAttribute('aria-expanded', String(open)); menu.classList.toggle('open', open); }
+  moreBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(moreBtn.getAttribute('aria-expanded') !== 'true'); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('.menu-item')) { setMenu(false); moreBtn.focus(); } });
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); moreBtn.focus(); } });
+</script>
+</body>
+</html>

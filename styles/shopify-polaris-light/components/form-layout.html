@@ -1,0 +1,286 @@
+<!doctype html>
+<!--
+component: form-layout
+purpose: Realistic Polaris "Add product" page: title and description, pricing and inventory cards with FormLayout groups, a status sidebar and page actions.
+variants: page-header, form-card, form-layout-group, checkbox-reveal, sidebar-select, page-actions
+notes: 2/3 + 1/3 layout with 16px gaps; fields stack 16px apart and FormLayout groups split into two columns with a 16px gap. Controls reuse input, textarea, select and checkbox CSS: fields swap states instantly; the checkbox ring transitions over 100ms ease-out, its check scales in over 150ms ease-out and draws via Polaris-Checkbox--pathAnimation (150ms linear). "Track quantity" reveals the quantity field without animation, as Polaris does. Reduced motion drops the check scale and path draw.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>form-layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: 0 0 var(--space-200); }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .card-title { margin: 0 0 var(--space-400); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); }
+
+  /* Page */
+  .page { max-width: 1000px; margin: 0 auto; }
+  .page-header { display: flex; align-items: center; gap: var(--space-200); margin-bottom: var(--space-400); }
+  .page-title { margin: 0; font-size: var(--font-size-500); line-height: var(--line-height-600); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-dense); }
+  .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-400); align-items: start; }
+  .column { display: flex; flex-direction: column; gap: var(--space-400); min-width: 0; }
+  .page-actions { display: flex; justify-content: space-between; gap: var(--space-200); margin-top: var(--space-400); padding-top: var(--space-400); border-top: var(--border-width-025) solid var(--color-border); }
+
+  /* FormLayout */
+  .form-layout { display: flex; flex-direction: column; gap: var(--space-400); }
+  .form-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-400); }
+  .form-group[hidden] { display: none; }
+  .divider { height: 0; margin: 0 calc(var(--space-400) * -1); border-top: var(--border-width-025) solid var(--color-border-secondary); }
+
+  /* Labelled */
+  .label-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-100); }
+  .label { display: block; }
+  .help { margin-top: var(--space-100); color: var(--color-text-secondary); }
+  .field.is-readonly .label-wrap { color: var(--color-text-secondary); }
+
+  /* TextField (input + textarea) */
+  .tf { position: relative; display: flex; align-items: center; color: var(--color-text); cursor: text; }
+  .tf-input {
+    position: relative; z-index: 2; display: flex; flex: 1 1; width: 100%; min-width: 0; min-height: var(--height-control); margin: 0;
+    padding: var(--space-150) var(--space-300); background: none; border: none; outline: none; appearance: none; resize: none;
+    font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular);
+    color: var(--color-text); caret-color: var(--color-text);
+  }
+  textarea.tf-input { display: block; overflow: auto; }
+  .tf-input::placeholder { color: var(--color-text-secondary); }
+  .tf-input[type="number"] { appearance: textfield; }
+  .tf-input[type="number"]::-webkit-inner-spin-button, .tf-input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  .tf-backdrop { position: absolute; z-index: 1; inset: 0; background-color: var(--color-input-bg); border: var(--border-width-0165) solid var(--color-input-border); border-radius: var(--radius-200); pointer-events: none; }
+  .tf:not(.is-readonly):hover > .tf-backdrop { border-color: var(--color-input-border-hover); background-color: var(--color-input-bg-hover); }
+  .tf:focus-within > .tf-backdrop { border-color: var(--color-input-border-active); border-width: var(--border-width-025); background-color: var(--color-fill-active); outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .tf.is-readonly > .tf-backdrop { background-color: var(--color-fill-disabled); border-color: transparent; }
+  .tf.is-readonly .tf-input { color: var(--color-text-secondary); }
+  .tf-prefix, .tf-suffix { position: relative; z-index: 2; flex: 0 0 auto; color: var(--color-text-secondary); user-select: none; }
+  .tf-prefix { margin: 0 var(--space-150) 0 var(--space-300); }
+  .tf-prefix + .tf-input { padding-left: 0; }
+  .tf-suffix { margin: 0 var(--space-300) 0 var(--space-100); }
+  .tf-input--suffixed { padding-right: 0; }
+
+  /* Select */
+  .select { position: relative; }
+  .select-input { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; border: none; font-family: var(--font-sans); font-size: var(--font-size-325); cursor: pointer; }
+  .select-content { position: relative; z-index: 2; display: flex; align-items: center; width: 100%; min-height: var(--height-control); padding: var(--space-150) var(--space-200) var(--space-150) var(--space-300); }
+  .select-selected { flex: 1 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .select-icon svg { display: block; width: 20px; height: 20px; fill: var(--color-icon-secondary); }
+  .select-backdrop { position: absolute; inset: 0; z-index: 1; border: var(--border-width-0165) solid var(--color-input-border); border-radius: var(--radius-200); background-color: var(--color-input-bg); }
+  .select:hover .select-backdrop { border-color: var(--color-input-border-hover); background-color: var(--color-input-bg-hover); }
+  .select .select-input:active ~ .select-backdrop { border: none; box-shadow: var(--shadow-inset-200); background-color: var(--color-fill-active); }
+  .select-input:focus-visible ~ .select-backdrop { border-color: var(--color-input-border-active); border-width: var(--border-width-025); background-color: var(--color-fill-active); outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+
+  /* Choice + Checkbox */
+  .choice { display: inline-flex; align-items: center; padding-block: var(--space-100); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .choice-control { display: flex; flex: 0 0 auto; align-items: stretch; width: 18px; height: 18px; margin-right: var(--space-200); }
+  .choice-desc { padding-left: calc(var(--space-200) + 18px); }
+  .choice-help { margin-bottom: var(--space-100); color: var(--color-text-secondary); }
+  .cb { position: relative; display: block; width: 16px; height: 16px; margin: var(--space-025); }
+  .cb-input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .cb-backdrop {
+    position: relative; display: block; width: 100%; height: 100%;
+    background-color: var(--color-surface); border: 0 solid var(--color-input-border); border-radius: var(--radius-100);
+    box-shadow: inset 0 0 0 var(--border-width-0165) var(--color-input-border);
+    transition: border-color var(--motion-duration-100) var(--motion-ease-out), border-width var(--motion-duration-100) var(--motion-ease-out), box-shadow var(--motion-duration-100) var(--motion-ease-out);
+    transform: translate3d(0, 0, 0);
+  }
+  .choice:hover .cb-backdrop { box-shadow: inset 0 0 0 var(--border-width-0165) var(--color-input-border-hover); background-color: var(--color-input-bg-hover); }
+  .choice:active .cb-backdrop { box-shadow: inset 0 0 0 var(--space-050) var(--color-fill-brand); }
+  .cb-input:focus-visible + .cb-backdrop { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--space-025); }
+  .choice .cb-input:checked + .cb-backdrop { background-color: var(--color-fill-brand); box-shadow: inset 0 0 0 var(--space-800) var(--color-fill-brand); }
+  .cb-icon { position: absolute; inset: 0; margin: var(--space-050); pointer-events: none; transform-origin: 50% 50%; opacity: 0; transform: scale(0); transition: opacity var(--motion-duration-100) var(--motion-ease-out), transform var(--motion-duration-100) var(--motion-ease-out); }
+  .cb-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--color-text-on-fill); }
+  .cb-check { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2; stroke-dashoffset: 2; opacity: 0; }
+  .cb-input:checked ~ .cb-icon { opacity: 1; transform: scale(1); transition: opacity var(--motion-duration-150) var(--motion-ease-out), transform var(--motion-duration-150) var(--motion-ease-out); }
+  .cb-input:checked ~ .cb-icon .cb-check { opacity: 1; animation: Polaris-Checkbox--pathAnimation var(--motion-duration-150) linear 1 normal forwards; }
+  @keyframes Polaris-Checkbox--pathAnimation { from { stroke-dashoffset: 2; } to { stroke-dashoffset: 0; } }
+
+  /* Buttons (from button.html) */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .btn svg { flex: none; width: 20px; height: 20px; fill: var(--color-icon); margin: -2px 0; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-primary { color: var(--color-text-on-fill); background: var(--gradient-button), var(--color-fill-brand); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover { background: var(--gradient-button), var(--color-fill-brand-hover); box-shadow: var(--shadow-button-primary-hover); }
+  .btn-primary:active { background: var(--gradient-button), var(--color-fill-brand-active); box-shadow: var(--shadow-button-primary-inset); }
+  .btn-critical-secondary { color: var(--color-text-critical-secondary); }
+  .btn-tertiary { background: transparent; box-shadow: none; }
+  .btn-tertiary:hover { background: var(--color-fill-transparent-hover); box-shadow: none; }
+  .btn-tertiary:active { background: var(--color-fill-transparent-active); box-shadow: none; }
+  .btn-icon { padding: var(--space-100); min-width: var(--height-control-slim); }
+
+  @media (max-width: 1039px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-backdrop { transition: none; }
+    .cb-icon, .cb-input:checked ~ .cb-icon { transform: none; }
+    .cb-input:checked ~ .cb-icon .cb-check { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h2>Add product page</h2>
+  <div class="page-header">
+    <button class="btn btn-tertiary btn-icon" type="button" aria-label="Products"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 10a.75.75 0 0 1-.75.75h-9.69l2.72 2.72a.75.75 0 0 1-1.06 1.06l-4-4a.75.75 0 0 1 0-1.06l4-4a.75.75 0 0 1 1.06 1.06l-2.72 2.72h9.69a.75.75 0 0 1 .75.75Z"/></svg></button>
+    <h1 class="page-title">Add product</h1>
+  </div>
+
+  <form class="layout" id="product-form" novalidate>
+    <div class="column">
+      <div class="card form-layout">
+        <div class="field">
+          <div class="label-wrap"><label class="label" for="p-title">Title</label></div>
+          <div class="tf"><input class="tf-input" id="p-title" type="text" value="Waxed canvas tote" autocomplete="off"><div class="tf-backdrop"></div></div>
+        </div>
+        <div class="field">
+          <div class="label-wrap"><label class="label" for="p-desc">Description</label></div>
+          <div class="tf"><textarea class="tf-input" id="p-desc" rows="5" data-min-rows="5">Heavyweight 18 oz waxed canvas with full-grain leather handles, a brass snap closure and an interior zip pocket. Water resistant and built to soften with age.</textarea><div class="tf-backdrop"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Pricing</h3>
+        <div class="form-layout">
+          <div class="form-group">
+            <div class="field">
+              <div class="label-wrap"><label class="label" for="p-price">Price</label></div>
+              <div class="tf"><div class="tf-prefix">$</div><input class="tf-input" id="p-price" type="text" inputmode="decimal" value="68.00"><div class="tf-backdrop"></div></div>
+            </div>
+            <div class="field">
+              <div class="label-wrap"><label class="label" for="p-compare">Compare-at price</label></div>
+              <div class="tf"><div class="tf-prefix">$</div><input class="tf-input" id="p-compare" type="text" inputmode="decimal" value="85.00"><div class="tf-backdrop"></div></div>
+            </div>
+          </div>
+          <div>
+            <label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" checked><span class="cb-backdrop"></span><span class="cb-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span></span></span><span class="choice-label">Charge tax on this product</span></label>
+          </div>
+          <div class="divider" role="presentation"></div>
+          <div class="form-group">
+            <div class="field">
+              <div class="label-wrap"><label class="label" for="p-cost">Cost per item</label></div>
+              <div class="tf"><div class="tf-prefix">$</div><input class="tf-input" id="p-cost" type="text" inputmode="decimal" value="31.50"><div class="tf-backdrop"></div></div>
+              <div class="help">Customers won't see this.</div>
+            </div>
+            <div class="field is-readonly">
+              <div class="label-wrap"><label class="label" for="p-margin">Margin</label></div>
+              <div class="tf is-readonly"><input class="tf-input tf-input--suffixed" id="p-margin" type="text" value="53.7" readonly><div class="tf-suffix">%</div><div class="tf-backdrop"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Inventory</h3>
+        <div class="form-layout">
+          <div>
+            <label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" id="p-track" checked aria-controls="p-qty-group"><span class="cb-backdrop"></span><span class="cb-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span></span></span><span class="choice-label">Track quantity</span></label>
+          </div>
+          <div class="form-group" id="p-qty-group">
+            <div class="field">
+              <div class="label-wrap"><label class="label" for="p-qty">Quantity</label></div>
+              <div class="tf"><input class="tf-input" id="p-qty" type="number" min="0" value="42"><div class="tf-backdrop"></div></div>
+            </div>
+            <div class="field">
+              <div class="label-wrap"><label class="label" for="p-loc">Location</label></div>
+              <div class="select">
+                <select class="select-input" id="p-loc"><option>Warehouse, Toronto</option><option>Shop, Montréal</option><option>Pop-up, Vancouver</option></select>
+                <div class="select-content" aria-hidden="true"><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+                <div class="select-backdrop"></div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="field">
+              <div class="label-wrap"><label class="label" for="p-sku">SKU (Stock Keeping Unit)</label></div>
+              <div class="tf"><input class="tf-input" id="p-sku" type="text" value="TOTE-WAX-OLV"><div class="tf-backdrop"></div></div>
+            </div>
+            <div class="field">
+              <div class="label-wrap"><label class="label" for="p-barcode">Barcode (ISBN, UPC, GTIN, etc.)</label></div>
+              <div class="tf"><input class="tf-input" id="p-barcode" type="text" placeholder="0123456789012"><div class="tf-backdrop"></div></div>
+            </div>
+          </div>
+          <div>
+            <label class="choice"><span class="choice-control"><span class="cb"><input class="cb-input" type="checkbox" aria-describedby="p-oversell-help"><span class="cb-backdrop"></span><span class="cb-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cb-check" d="M1.5,5.5L3.44655,8.22517C3.72862,8.62007,4.30578,8.64717,4.62362,8.28044L10.5,1.5" transform="translate(2 2.980376)" pathLength="2"/></svg></span></span></span><span class="choice-label">Continue selling when out of stock</span></label>
+            <div class="choice-desc"><div class="choice-help" id="p-oversell-help">This won't affect Shopify POS. Staff will see a warning, but can complete sales when available inventory reaches zero and below.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="column">
+      <div class="card">
+        <h3 class="card-title">Status</h3>
+        <div class="select">
+          <select class="select-input" id="p-status" aria-label="Status" aria-describedby="p-status-help"><option selected>Active</option><option>Draft</option><option>Archived</option></select>
+          <div class="select-content" aria-hidden="true"><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+          <div class="select-backdrop"></div>
+        </div>
+        <div class="help" id="p-status-help">This product will be available on 2 sales channels.</div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Product organization</h3>
+        <div class="form-layout">
+          <div class="field">
+            <div class="label-wrap"><label class="label" for="p-type">Type</label></div>
+            <div class="tf"><input class="tf-input" id="p-type" type="text" value="Bags"><div class="tf-backdrop"></div></div>
+          </div>
+          <div class="field">
+            <div class="label-wrap"><label class="label" for="p-vendor">Vendor</label></div>
+            <div class="tf"><input class="tf-input" id="p-vendor" type="text" value="Oakridge Supply Co."><div class="tf-backdrop"></div></div>
+          </div>
+          <div class="field">
+            <div class="label-wrap"><label class="label" for="p-tags">Tags</label></div>
+            <div class="tf"><input class="tf-input" id="p-tags" type="text" placeholder="Find or create tags"><div class="tf-backdrop"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="page-actions">
+    <button class="btn btn-critical-secondary" type="button">Delete product</button>
+    <button class="btn btn-primary" type="submit" form="product-form">Save</button>
+  </div>
+</div>
+
+<script>
+  // Textarea autogrow (min rows from data-min-rows).
+  function grow(ta) {
+    const cs = getComputedStyle(ta);
+    const min = (+ta.dataset.minRows || 1) * parseFloat(cs.lineHeight) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(ta.scrollHeight, min) + 'px';
+  }
+  document.querySelectorAll('textarea.tf-input').forEach((ta) => { ta.addEventListener('input', () => grow(ta)); grow(ta); });
+  document.fonts && document.fonts.ready.then(() => document.querySelectorAll('textarea.tf-input').forEach(grow));
+  // Selects mirror their value.
+  document.querySelectorAll('.select').forEach((s) => {
+    const sel = s.querySelector('.select-input');
+    const sync = () => { s.querySelector('.select-selected').textContent = sel.options[sel.selectedIndex].text; };
+    sel.addEventListener('change', sync); sync();
+  });
+  // "Track quantity" reveals the quantity fields.
+  const track = document.getElementById('p-track');
+  const qty = document.getElementById('p-qty-group');
+  const syncTrack = () => { qty.hidden = !track.checked; };
+  track.addEventListener('change', syncTrack); syncTrack();
+  // Margin = (price - cost) / price.
+  const price = document.getElementById('p-price'), cost = document.getElementById('p-cost'), margin = document.getElementById('p-margin');
+  const syncMargin = () => {
+    const p = parseFloat(price.value), c = parseFloat(cost.value);
+    margin.value = p > 0 && c >= 0 ? (((p - c) / p) * 100).toFixed(1) : '';
+  };
+  [price, cost].forEach((el) => el.addEventListener('input', syncMargin)); syncMargin();
+  document.getElementById('product-form').addEventListener('submit', (e) => e.preventDefault());
+</script>
+</body>
+</html>

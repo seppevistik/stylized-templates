@@ -1,0 +1,264 @@
+<!doctype html>
+<!--
+component: dropdown
+purpose: Polaris Popover with an ActionList menu opened from a disclosure button.
+variants: action-list, sections-with-titles, icons, help-text, selected, destructive, disabled, suffix-badge, static-open, live
+notes: The overlay opens from opacity 0 + translateY(-5px) (--pc-popover-vertical-motion-offset) to opacity 1 + none, with opacity and transform transitions of --motion-duration-100 --motion-ease. It closes with an opacity-only transition over --motion-duration-100 --motion-ease and is hidden after transitionend or a 150ms timeout fallback. Opens on click; ArrowUp/ArrowDown/Home/End move focus, Esc and outside clicks close and focus returns to the trigger. Item hover and active backgrounds swap instantly. Reduced motion keeps opacity only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dropdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --pc-popover-vertical-motion-offset: -5px;
+    --pc-surface-critical-hover: #fee1e6;  /* --p-color-bg-surface-critical-hover (no library token) */
+    --pc-surface-critical-active: #fed9df; /* --p-color-bg-surface-critical-active (no library token) */
+  }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-200); }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .muted { color: var(--color-text-secondary); }
+
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; user-select: none; }
+  .btn svg { flex: none; width: 20px; height: 20px; fill: currentColor; margin: -2px 0; color: var(--color-icon); }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active, .btn[aria-expanded="true"] { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-icon { padding: var(--space-100); min-width: var(--height-control-slim); }
+  .btn-tertiary { background: transparent; box-shadow: none; }
+  .btn-tertiary:hover { background: var(--color-fill-transparent-hover); box-shadow: none; }
+  .btn-tertiary:active, .btn-tertiary[aria-expanded="true"] { background: var(--color-fill-transparent-active); box-shadow: none; }
+
+  /* Popover */
+  .popover-anchor { position: relative; display: inline-block; }
+  .popover { position: relative; display: inline-block; max-width: min(400px, calc(100vw - var(--space-800))); min-width: 200px; margin-top: 5px; border-radius: var(--radius-300); box-shadow: var(--shadow-300); text-align: left; }
+  .popover::before { content: ""; position: absolute; inset: 0; z-index: 2; box-shadow: var(--shadow-bevel); border-radius: var(--radius-300); pointer-events: none; mix-blend-mode: luminosity; }
+  .popover-content { position: relative; overflow: hidden; max-height: 500px; overflow-y: auto; background: var(--color-surface); border-radius: var(--radius-300); isolation: isolate; }
+  .popover.is-live { position: absolute; z-index: 400; top: 100%; left: 0; display: block; opacity: 0; transform: translateY(var(--pc-popover-vertical-motion-offset)); transition: opacity var(--motion-duration-100) var(--motion-ease), transform var(--motion-duration-100) var(--motion-ease); }
+  .popover.is-live.align-end { left: auto; right: 0; }
+  .popover.is-live.is-open { opacity: 1; transform: none; }
+  .popover.is-live.is-closing { opacity: 0; transform: none; transition: opacity var(--motion-duration-100) var(--motion-ease); }
+  .popover.is-live[hidden] { display: none; }
+
+  /* ActionList */
+  .al-section + .al-section { border-top: var(--border-width-025) solid var(--color-border-secondary); }
+  .al-title { margin: 0; padding: var(--space-300) var(--space-300) var(--space-100); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); }
+  .al-list { list-style: none; margin: 0; padding: var(--space-150); }
+  .al-title + .al-list { padding-top: 0; }
+  .al-item {
+    position: relative; display: flex; align-items: center; gap: var(--space-150); width: 100%; min-height: var(--space-800);
+    padding: var(--space-100) var(--space-150); border: 0; border-top: var(--border-width-025) solid transparent; border-radius: var(--radius-200);
+    background: none; font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  }
+  .al-item:hover { background: var(--color-fill-secondary); }               /* bg-surface-secondary-hover #f1f1f1 */
+  .al-item:active { background: var(--color-fill-secondary-hover); }        /* bg-surface-secondary-active #ebebeb */
+  .al-item:focus { outline: none; }
+  .al-item:focus-visible:not(:active) { background: var(--color-surface); outline: var(--border-width-050) solid var(--color-border-focus); }
+  .al-item[aria-checked="true"], .al-item.is-active { background: var(--color-fill-secondary-hover); font-weight: var(--font-weight-semibold); } /* bg-surface-secondary-selected */
+  .al-item[aria-checked="true"] .al-prefix svg, .al-item.is-active .al-prefix svg { fill: var(--color-fill-brand-hover); } /* icon-active #1a1a1a */
+  .al-prefix, .al-suffix { display: flex; flex: none; align-items: center; justify-content: center; }
+  .al-prefix { width: 20px; height: 20px; margin: -10px 0; border-radius: var(--radius-100); }
+  .al-prefix svg, .al-suffix svg { width: 20px; height: 20px; fill: var(--color-icon); }
+  .al-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .al-help { color: var(--color-text-secondary); font-weight: var(--font-weight-regular); }
+  .al-item[aria-checked="false"] .al-suffix .check { visibility: hidden; }
+  .al-item.is-destructive { color: var(--color-text-critical); }
+  .al-item.is-destructive svg { fill: var(--color-text-critical); }
+  .al-item.is-destructive:hover { background: var(--pc-surface-critical-hover); }
+  .al-item.is-destructive:active { background: var(--pc-surface-critical-active); }
+  .al-item:disabled, .al-item[aria-disabled="true"] { color: var(--color-text-disabled); cursor: default; background: none; }
+  .al-item:disabled svg { fill: var(--color-icon-disabled); }
+  .badge { display: inline-flex; align-items: center; padding: var(--space-050) var(--space-200); border-radius: var(--radius-200); font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); background: var(--color-fill-info-secondary); color: var(--color-text-info); }
+  .badge.neutral { background: var(--color-fill-transparent-hover); color: var(--color-text-secondary); }
+  .kbd-hint { color: var(--color-text-secondary); font-weight: var(--font-weight-regular); font-size: var(--font-size-300); }
+
+  .demo-area { min-height: 320px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .popover.is-live, .popover.is-live.is-open, .popover.is-live.is-closing { transform: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Open popover (static)</h2>
+<div class="popover-anchor">
+  <button class="btn" type="button" aria-expanded="true">More actions<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.72 8.47a.75.75 0 0 1 1.06 0l3.22 3.22 3.22-3.22a.75.75 0 1 1 1.06 1.06l-3.75 3.75a.75.75 0 0 1-1.06 0l-3.75-3.75a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  <br>
+  <div class="popover" style="width:260px">
+    <div class="popover-content">
+      <div class="al-section">
+        <ul class="al-list" role="menu" aria-label="Order actions">
+          <li role="none"><button class="al-item" role="menuitem" type="button"><span class="al-prefix"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.5 3.5A2 2 0 0 0 5.5 5.5v.5h-.5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h6.5a2 2 0 0 0 2-2v-.5h.5a2 2 0 0 0 2-2V5.5a2 2 0 0 0-2-2H7.5Zm6 9.5h.5a.5.5 0 0 0 .5-.5V5.5A.5.5 0 0 0 14 5H7.5a.5.5 0 0 0-.5.5V6h4.5a2 2 0 0 1 2 2v5Zm-9-4.5a.5.5 0 0 1 .5-.5h6.5a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5v-6Z"/></svg></span><span class="al-text">Duplicate</span></button></li>
+          <li role="none"><button class="al-item" role="menuitem" type="button"><span class="al-prefix"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M6 4.5A1.5 1.5 0 0 1 7.5 3h5A1.5 1.5 0 0 1 14 4.5V7h.5A2.5 2.5 0 0 1 17 9.5v3a2 2 0 0 1-2 2h-1v1A1.5 1.5 0 0 1 12.5 17h-5A1.5 1.5 0 0 1 6 15.5v-1H5a2 2 0 0 1-2-2v-3A2.5 2.5 0 0 1 5.5 7H6V4.5Zm6.5 0V7h-5V4.5h5ZM7.5 12v3.5h5V12h-5Z"/></svg></span><span class="al-text">Print order page</span></button></li>
+          <li role="none"><button class="al-item" role="menuitem" type="button"><span class="al-prefix"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5v1a1.5 1.5 0 0 1-1 1.41v6.59a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 14.5V7.91A1.5 1.5 0 0 1 3 6.5v-1ZM5.5 8v6.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V8h-9Zm9-3.5h-9a1 1 0 0 0-1 1v1h11v-1a1 1 0 0 0-1-1ZM8 10.75a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"/></svg></span><span class="al-text">Archive<span class="al-help">Hide from the orders list</span></span></button></li>
+          <li role="none"><button class="al-item" role="menuitem" type="button" disabled><span class="al-prefix"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10.75 5.75a.75.75 0 0 0-1.5 0v3.5h-3.5a.75.75 0 0 0 0 1.5h3.5v3.5a.75.75 0 0 0 1.5 0v-3.5h3.5a.75.75 0 0 0 0-1.5h-3.5v-3.5Z"/></svg></span><span class="al-text">Create return</span></button></li>
+        </ul>
+      </div>
+      <div class="al-section">
+        <ul class="al-list" role="menu" aria-label="Danger zone">
+          <li role="none"><button class="al-item is-destructive" role="menuitem" type="button"><span class="al-prefix"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 8.75a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-1.5 0v-4a.75.75 0 0 1 .75-.75Zm3 0a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-1.5 0v-4a.75.75 0 0 1 .75-.75Z"/><path fill-rule="evenodd" d="M8 2.5A1.5 1.5 0 0 0 6.5 4v.5H4a.75.75 0 0 0 0 1.5h.5v9A2.5 2.5 0 0 0 7 17.5h6a2.5 2.5 0 0 0 2.5-2.5V6h.5a.75.75 0 0 0 0-1.5h-2.5V4A1.5 1.5 0 0 0 12 2.5H8Zm4 2V4H8v.5h4ZM6 6v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6H6Z"/></svg></span><span class="al-text">Cancel order</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Sections with titles, selection and suffixes (static)</h2>
+<div class="popover" style="width:280px;margin-top:0">
+  <div class="popover-content">
+    <div class="al-section">
+      <p class="al-title">Sort by</p>
+      <ul class="al-list" role="menu" aria-label="Sort by">
+        <li role="none"><button class="al-item" role="menuitemradio" aria-checked="true" type="button"><span class="al-text">Newest first</span><span class="al-suffix"><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.53 6.47a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 1 1 1.06-1.06l2.97 2.97 5.97-5.97a.75.75 0 0 1 1.06 0Z"/></svg></span></button></li>
+        <li role="none"><button class="al-item" role="menuitemradio" aria-checked="false" type="button"><span class="al-text">Oldest first</span><span class="al-suffix"><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.53 6.47a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 1 1 1.06-1.06l2.97 2.97 5.97-5.97a.75.75 0 0 1 1.06 0Z"/></svg></span></button></li>
+      </ul>
+    </div>
+    <div class="al-section">
+      <p class="al-title">Views</p>
+      <ul class="al-list" role="menu" aria-label="Views">
+        <li role="none"><button class="al-item" role="menuitem" type="button"><span class="al-text">Unfulfilled</span><span class="badge neutral">24</span></button></li>
+        <li role="none"><button class="al-item" role="menuitem" type="button"><span class="al-text">Local pickup</span><span class="badge">New</span></button></li>
+        <li role="none"><button class="al-item" role="menuitem" type="button"><span class="al-text">Export view</span><span class="kbd-hint">⌘E</span></button></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2>Live</h2>
+<div class="card demo-area">
+  <div class="row">
+    <div class="popover-anchor" data-dropdown>
+      <button class="btn" type="button" aria-haspopup="menu" aria-expanded="false">Actions<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.72 8.47a.75.75 0 0 1 1.06 0l3.22 3.22 3.22-3.22a.75.75 0 1 1 1.06 1.06l-3.75 3.75a.75.75 0 0 1-1.06 0l-3.75-3.75a.75.75 0 0 1 0-1.06Z"/></svg></button>
+      <div class="popover is-live" hidden style="width:240px">
+        <div class="popover-content">
+          <div class="al-section">
+            <ul class="al-list" role="menu" aria-label="Product actions">
+              <li role="none"><button class="al-item" role="menuitem" type="button" tabindex="-1"><span class="al-prefix"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10.75 5.75a.75.75 0 0 0-1.5 0v3.5h-3.5a.75.75 0 0 0 0 1.5h3.5v3.5a.75.75 0 0 0 1.5 0v-3.5h3.5a.75.75 0 0 0 0-1.5h-3.5v-3.5Z"/></svg></span><span class="al-text">Add variant</span></button></li>
+              <li role="none"><button class="al-item" role="menuitem" type="button" tabindex="-1"><span class="al-prefix"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.5 3.5A2 2 0 0 0 5.5 5.5v.5h-.5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h6.5a2 2 0 0 0 2-2v-.5h.5a2 2 0 0 0 2-2V5.5a2 2 0 0 0-2-2H7.5Zm6 9.5h.5a.5.5 0 0 0 .5-.5V5.5A.5.5 0 0 0 14 5H7.5a.5.5 0 0 0-.5.5V6h4.5a2 2 0 0 1 2 2v5Zm-9-4.5a.5.5 0 0 1 .5-.5h6.5a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5v-6Z"/></svg></span><span class="al-text">Duplicate</span></button></li>
+              <li role="none"><button class="al-item" role="menuitem" type="button" tabindex="-1" disabled><span class="al-prefix"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M6 4.5A1.5 1.5 0 0 1 7.5 3h5A1.5 1.5 0 0 1 14 4.5V7h.5A2.5 2.5 0 0 1 17 9.5v3a2 2 0 0 1-2 2h-1v1A1.5 1.5 0 0 1 12.5 17h-5A1.5 1.5 0 0 1 6 15.5v-1H5a2 2 0 0 1-2-2v-3A2.5 2.5 0 0 1 5.5 7H6V4.5Zm6.5 0V7h-5V4.5h5ZM7.5 12v3.5h5V12h-5Z"/></svg></span><span class="al-text">Print barcodes</span></button></li>
+            </ul>
+          </div>
+          <div class="al-section">
+            <ul class="al-list" role="menu" aria-label="Danger zone">
+              <li role="none"><button class="al-item is-destructive" role="menuitem" type="button" tabindex="-1"><span class="al-prefix"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 8.75a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-1.5 0v-4a.75.75 0 0 1 .75-.75Zm3 0a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-1.5 0v-4a.75.75 0 0 1 .75-.75Z"/><path fill-rule="evenodd" d="M8 2.5A1.5 1.5 0 0 0 6.5 4v.5H4a.75.75 0 0 0 0 1.5h.5v9A2.5 2.5 0 0 0 7 17.5h6a2.5 2.5 0 0 0 2.5-2.5V6h.5a.75.75 0 0 0 0-1.5h-2.5V4A1.5 1.5 0 0 0 12 2.5H8Zm4 2V4H8v.5h4ZM6 6v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6H6Z"/></svg></span><span class="al-text">Delete product</span></button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="popover-anchor" data-dropdown>
+      <button class="btn" type="button" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.75A.75.75 0 0 1 3.75 6h12.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 6.75Zm2 3.5a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Zm2.75 2.75a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5h-4.5Z"/></svg>Sort: <span data-sort-label>Newest first</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.72 8.47a.75.75 0 0 1 1.06 0l3.22 3.22 3.22-3.22a.75.75 0 1 1 1.06 1.06l-3.75 3.75a.75.75 0 0 1-1.06 0l-3.75-3.75a.75.75 0 0 1 0-1.06Z"/></svg></button>
+      <div class="popover is-live" hidden style="width:240px">
+        <div class="popover-content">
+          <div class="al-section">
+            <p class="al-title">Sort by</p>
+            <ul class="al-list" role="menu" aria-label="Sort by" data-single-select>
+              <li role="none"><button class="al-item" role="menuitemradio" aria-checked="true" type="button" tabindex="-1"><span class="al-text">Newest first</span><span class="al-suffix"><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.53 6.47a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 1 1 1.06-1.06l2.97 2.97 5.97-5.97a.75.75 0 0 1 1.06 0Z"/></svg></span></button></li>
+              <li role="none"><button class="al-item" role="menuitemradio" aria-checked="false" type="button" tabindex="-1"><span class="al-text">Oldest first</span><span class="al-suffix"><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.53 6.47a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 1 1 1.06-1.06l2.97 2.97 5.97-5.97a.75.75 0 0 1 1.06 0Z"/></svg></span></button></li>
+              <li role="none"><button class="al-item" role="menuitemradio" aria-checked="false" type="button" tabindex="-1"><span class="al-text">Total (high to low)</span><span class="al-suffix"><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.53 6.47a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 1 1 1.06-1.06l2.97 2.97 5.97-5.97a.75.75 0 0 1 1.06 0Z"/></svg></span></button></li>
+              <li role="none"><button class="al-item" role="menuitemradio" aria-checked="false" type="button" tabindex="-1"><span class="al-text">Customer name</span><span class="al-suffix"><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.53 6.47a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 1 1 1.06-1.06l2.97 2.97 5.97-5.97a.75.75 0 0 1 1.06 0Z"/></svg></span></button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="popover-anchor" data-dropdown style="margin-left:auto">
+      <button class="btn btn-tertiary btn-icon" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM15.5 11.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg></button>
+      <div class="popover is-live align-end" hidden style="width:220px">
+        <div class="popover-content">
+          <div class="al-section">
+            <ul class="al-list" role="menu" aria-label="More actions">
+              <li role="none"><button class="al-item" role="menuitem" type="button" tabindex="-1"><span class="al-text">Export</span></button></li>
+              <li role="none"><button class="al-item" role="menuitem" type="button" tabindex="-1"><span class="al-text">Import</span></button></li>
+              <li role="none"><button class="al-item" role="menuitem" type="button" tabindex="-1"><span class="al-text">Edit columns<span class="al-help">Choose what to show</span></span></button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:var(--space-200)">Open with click or Enter; use the arrow keys to move, Esc or an outside click to close.</p>
+</div>
+
+<script>
+  const CLOSE_MS = 100; // --motion-duration-100
+  let openDd = null;
+
+  function items(dd) { return [...dd.querySelectorAll('.al-item:not(:disabled)')]; }
+
+  function open(dd, focusFirst) {
+    if (openDd && openDd !== dd) close(openDd, false);
+    const btn = dd.querySelector('.btn'), pop = dd.querySelector('.popover');
+    clearTimeout(pop._t);
+    pop.hidden = false;
+    pop.classList.remove('is-closing');
+    pop.getBoundingClientRect(); // commit opacity 0 / translateY(-5px)
+    requestAnimationFrame(() => pop.classList.add('is-open'));
+    btn.setAttribute('aria-expanded', 'true');
+    openDd = dd;
+    const list = items(dd);
+    const target = list.find((i) => i.getAttribute('aria-checked') === 'true') || list[0];
+    if (focusFirst && target) target.focus({ preventScroll: true });
+  }
+
+  function close(dd, returnFocus) {
+    const btn = dd.querySelector('.btn'), pop = dd.querySelector('.popover');
+    if (pop.hidden) return;
+    btn.setAttribute('aria-expanded', 'false');
+    pop.classList.remove('is-open');
+    pop.classList.add('is-closing');
+    const hide = () => { if (!pop.classList.contains('is-closing')) return; pop.hidden = true; pop.classList.remove('is-closing'); };
+    pop.addEventListener('transitionend', hide, { once: true });
+    pop._t = setTimeout(hide, CLOSE_MS + 50); // fallback
+    if (openDd === dd) openDd = null;
+    if (returnFocus) btn.focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll('[data-dropdown]').forEach((dd) => {
+    const btn = dd.querySelector('.btn');
+    btn.addEventListener('click', (e) => {
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+      isOpen ? close(dd, false) : open(dd, e.detail === 0); // keyboard activation focuses the first item
+    });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(dd, true); }
+    });
+    dd.querySelector('.popover').addEventListener('keydown', (e) => {
+      const list = items(dd), i = list.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(dd, true); }
+      else if (e.key === 'Tab') close(dd, false);
+    });
+    dd.querySelector('.popover').addEventListener('click', (e) => {
+      const item = e.target.closest('.al-item');
+      if (!item || item.disabled) return;
+      const group = item.closest('[data-single-select]');
+      if (group) {
+        group.querySelectorAll('.al-item').forEach((x) => x.setAttribute('aria-checked', String(x === item)));
+        const label = dd.querySelector('[data-sort-label]');
+        if (label) label.textContent = item.querySelector('.al-text').textContent;
+      }
+      close(dd, true);
+    });
+  });
+
+  document.addEventListener('mousedown', (e) => { if (openDd && !openDd.contains(e.target)) close(openDd, false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openDd) close(openDd, true); });
+</script>
+</body>
+</html>

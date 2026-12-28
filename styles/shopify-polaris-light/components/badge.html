@@ -1,0 +1,149 @@
+<!doctype html>
+<!--
+component: badge
+purpose: Polaris Badge in every tone, sizes, strong fills, progress pips, icon badges, order status examples and the Indicator dot.
+variants: default, info, success, attention, warning, critical, new, strong, medium, large, pip-complete, pip-partially-complete, pip-incomplete, icon, indicator-pulse, indicator-bounce
+notes: Badges are static. Pips are 8px rounded squares (radius 3px, 1.25px border); complete fills with box-shadow 0 0 0 100px currentColor inset and partially complete with 0 -102px 0 -100px currentColor inset, as in Polaris 13. Indicator (10px, --color-border-info): ::after ring runs p-motion-keyframes-pulse and the bounce variant's dot runs p-motion-keyframes-bounce, both over --motion-duration-toast (5000ms) ease infinite. Reduced motion: no animation.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Badge. Default bg is Polaris fill-transparent-secondary rgba(0,0,0,.06); nearest token --color-fill-transparent-hover (.05). */
+  .badge { display: inline-flex; align-items: center; padding: var(--space-050) var(--space-200); border-radius: var(--radius-200); background: var(--color-fill-transparent-hover); color: var(--color-text-secondary); font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; --icon: var(--color-text-secondary); }
+  .badge.large { padding: var(--space-100) var(--space-200); }
+  .badge.info { background: var(--color-fill-info-secondary); color: var(--color-text-info); --icon: var(--color-icon-info); }
+  .badge.success { background: var(--color-fill-success-secondary); color: var(--color-text-success); --icon: var(--color-icon-success); }
+  .badge.attention { background: var(--color-fill-caution-secondary); color: var(--color-text-caution); --icon: var(--color-icon-caution); }
+  .badge.warning { background: var(--color-fill-warning-secondary); color: var(--color-text-warning); --icon: var(--color-icon-warning); }
+  .badge.critical { background: var(--color-fill-critical-secondary); color: var(--color-text-critical); --icon: var(--color-icon-critical); }
+  .badge.new { background: var(--color-fill-transparent-hover); color: var(--color-text-secondary); }
+  /* Strong: solid tone fill */
+  .badge.success.strong { background: var(--color-fill-success); color: var(--color-text-on-fill); --icon: var(--color-text-on-fill); }
+  .badge.info.strong { background: var(--color-fill-info); color: var(--color-text-info); --icon: var(--color-text-info); }
+  .badge.attention.strong { background: var(--color-fill-caution); color: var(--color-text-caution); --icon: var(--color-text-caution); }
+  .badge.warning.strong { background: var(--color-fill-warning); color: var(--color-text-warning); --icon: var(--color-text-warning); }
+  .badge.critical.strong { background: var(--color-fill-critical); color: var(--color-text-on-fill); --icon: var(--color-text-on-fill); }
+
+  .badge-icon { display: inline-flex; margin: calc(var(--space-050) * -1) 0 calc(var(--space-050) * -1) calc(var(--space-200) * -1); color: var(--icon); }
+  .badge.large .badge-icon { margin: 0 var(--space-100) 0 calc(var(--space-050) * -1); }
+
+  /* Progress pip */
+  .pip-wrap { display: grid; align-items: center; margin-left: calc(var(--space-050) * -1); margin-right: var(--space-100); }
+  .pip { display: inline-block; width: var(--space-200); height: var(--space-200); flex-shrink: 0; border: 1.25px solid currentColor; border-radius: 3px; color: var(--pip, var(--color-text-secondary)); background: transparent; }
+  .pip.complete { box-shadow: 0 0 0 100px currentColor inset; }
+  .pip.partial { box-shadow: 0 -102px 0 -100px currentColor inset; }
+  .badge.info .pip { --pip: var(--color-icon-info); }
+  .badge.success .pip { --pip: var(--color-icon-success); }
+  .badge.attention .pip { --pip: var(--color-icon-caution); }
+  .badge.warning .pip { --pip: var(--color-icon-warning); }
+  .badge.critical .pip { --pip: var(--color-icon-critical); }
+
+  /* Status table */
+  .status { width: 100%; border-collapse: collapse; }
+  .status th { text-align: left; font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); padding: var(--space-200) var(--space-300); background: var(--color-surface-secondary); }
+  .status td { padding: var(--space-200) var(--space-300); border-top: var(--border-width-025) solid var(--color-border-secondary); }
+  .status-card { padding: 0; overflow: hidden; }
+
+  /* Indicator */
+  .ind-host { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: var(--height-control-slim); min-height: var(--height-control-slim); padding: var(--space-100); border: 0; border-radius: var(--radius-200); background: var(--color-fill); box-shadow: var(--shadow-button); color: var(--color-icon); cursor: pointer; }
+  .ind-host:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .ind-host:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .indicator { position: absolute; top: calc(var(--space-100) * -1); right: calc(var(--space-100) * -1); width: 10px; height: 10px; }
+  .indicator::before, .indicator::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-full); background: var(--color-border-info); }
+  .indicator::before { z-index: 1; }
+  .indicator.pulse::after { animation: p-motion-keyframes-pulse var(--motion-duration-toast) ease infinite; }
+  .indicator.bounce::before { animation: p-motion-keyframes-bounce var(--motion-duration-toast) ease infinite; }
+  .indicator.bounce::after { animation: p-motion-keyframes-pulse var(--motion-duration-toast) ease infinite; }
+  .indicator.static::after { display: none; }
+  .label { color: var(--color-text-secondary); font-size: var(--font-size-300); margin-left: var(--space-100); margin-right: var(--space-400); }
+  @keyframes p-motion-keyframes-pulse { from, 75% { transform: scale(0.85); opacity: 1; } to { transform: scale(2.5); opacity: 0; } }
+  @keyframes p-motion-keyframes-bounce { from, 65%, 85% { transform: scale(1); } 75% { transform: scale(0.85); } 82.5% { transform: scale(1.05); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .indicator::before, .indicator::after { animation: none !important; }
+    .indicator::after { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<h2>Tones</h2>
+<div class="row">
+  <span class="badge">Draft</span>
+  <span class="badge info">Info</span>
+  <span class="badge success">Active</span>
+  <span class="badge attention">Attention</span>
+  <span class="badge warning">Warning</span>
+  <span class="badge critical">Critical</span>
+  <span class="badge new">New</span>
+</div>
+
+<h2>Strong tones</h2>
+<div class="row">
+  <span class="badge info strong">Info</span>
+  <span class="badge success strong">Complete</span>
+  <span class="badge attention strong">Attention</span>
+  <span class="badge warning strong">Warning</span>
+  <span class="badge critical strong">Overdue</span>
+</div>
+
+<h2>Sizes</h2>
+<div class="row">
+  <span class="badge success">Medium (default)</span>
+  <span class="badge success large">Large</span>
+  <span class="badge attention"><span class="pip-wrap"><span class="pip partial"></span></span>Medium with pip</span>
+  <span class="badge attention large"><span class="pip-wrap"><span class="pip partial"></span></span>Large with pip</span>
+</div>
+
+<h2>Progress pips</h2>
+<div class="row">
+  <span class="badge"><span class="pip-wrap"><span class="pip complete"></span></span>Complete</span>
+  <span class="badge"><span class="pip-wrap"><span class="pip partial"></span></span>Partially complete</span>
+  <span class="badge"><span class="pip-wrap"><span class="pip"></span></span>Incomplete</span>
+  <span class="badge info"><span class="pip-wrap"><span class="pip partial"></span></span>In progress</span>
+  <span class="badge critical"><span class="pip-wrap"><span class="pip"></span></span>Payment failed</span>
+</div>
+
+<h2>With icon</h2>
+<div class="row">
+  <span class="badge success"><span class="badge-icon"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 10.5 9 13l4.5-5.5"/></svg></span>Verified</span>
+  <span class="badge info"><span class="badge-icon"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="M10 9.5v2.5M10 7.75h.01"/></svg></span>Scheduled</span>
+  <span class="badge critical"><span class="badge-icon"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.5 15 14H5z"/><path d="M10 9v2M10 12.5h.01"/></svg></span>Chargeback</span>
+  <span class="badge large warning"><span class="badge-icon"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="M10 7.5V10l1.5 1.5"/></svg></span>Expiring soon</span>
+</div>
+
+<h2>Order status</h2>
+<div class="card status-card" style="max-width:640px">
+  <table class="status">
+    <thead><tr><th>Order</th><th>Payment status</th><th>Fulfillment status</th></tr></thead>
+    <tbody>
+      <tr><td>#1042</td><td><span class="badge"><span class="pip-wrap"><span class="pip complete"></span></span>Paid</span></td><td><span class="badge attention"><span class="pip-wrap"><span class="pip"></span></span>Unfulfilled</span></td></tr>
+      <tr><td>#1041</td><td><span class="badge warning"><span class="pip-wrap"><span class="pip partial"></span></span>Partially paid</span></td><td><span class="badge"><span class="pip-wrap"><span class="pip complete"></span></span>Fulfilled</span></td></tr>
+      <tr><td>#1040</td><td><span class="badge"><span class="pip-wrap"><span class="pip complete"></span></span>Refunded</span></td><td><span class="badge"><span class="pip-wrap"><span class="pip complete"></span></span>Fulfilled</span></td></tr>
+      <tr><td>#D17</td><td><span class="badge info">Draft</span></td><td><span class="badge attention"><span class="pip-wrap"><span class="pip partial"></span></span>Partially fulfilled</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Indicator</h2>
+<div class="row" style="gap:0">
+  <button class="ind-host" type="button" aria-label="Notifications, new"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 13.5V9a4.5 4.5 0 0 1 9 0v4.5l1.5 1.5h-12z"/><path d="M8.5 17.25h3"/></svg><span class="indicator pulse" aria-hidden="true"></span></button><span class="label">Pulse</span>
+  <button class="ind-host" type="button" aria-label="Updates, new"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 11h3.5l1 2h4l1-2h3.5"/><path d="M4.5 4.5h11l1 6.5v4.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V11z"/></svg><span class="indicator bounce" aria-hidden="true"></span></button><span class="label">Bounce + pulse</span>
+  <button class="ind-host" type="button" aria-label="Messages, unread"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12v8H8l-4 3z"/></svg><span class="indicator static" aria-hidden="true"></span></button><span class="label">Static dot</span>
+</div>
+</body>
+</html>

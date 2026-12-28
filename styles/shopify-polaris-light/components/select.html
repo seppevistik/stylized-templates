@@ -1,0 +1,175 @@
+<!doctype html>
+<!--
+component: select
+purpose: Polaris Select: a transparent native select layered over a styled content row and backdrop, with label, inline label, help text, error and disabled states.
+variants: default, placeholder, help-text, inline-label, error, disabled, in-toolbar
+notes: Native <select> is opacity 0 on top (keeps OS menus and keyboard). Backdrop is 0.66px input-border, radius 8, input-bg; hover swaps to input-border-hover/input-bg-hover; :active drops the border for shadow-inset-200 on fill-active; focus-visible adds a 1px input-border-active border and a 2px border-focus outline offset 1px. All swaps are instant (Polaris has no transition here), so reduced motion needs no change.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-400); max-width: 920px; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-400); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); }
+
+  .label-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-100); }
+  .label { display: block; }
+  .help { margin-top: var(--space-100); color: var(--color-text-secondary); }
+  .field.is-disabled .label-wrap, .field.is-disabled .help { color: var(--color-text-disabled); }
+  .inline-error { display: flex; margin-top: var(--space-100); color: var(--color-text-critical); }
+  .inline-error svg { flex: none; width: 20px; height: 20px; fill: var(--color-text-critical); margin: 0 calc(var(--space-050) + var(--space-200)) 0 calc(var(--space-050) * -1); }
+
+  /* Select */
+  .select { position: relative; }
+  .select-input {
+    position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0;
+    padding: var(--space-150) var(--space-200) var(--space-150) var(--space-300);
+    opacity: 0; appearance: none; border: none; cursor: pointer;
+    font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); text-rendering: auto;
+  }
+  .select-input:disabled { cursor: default; }
+  .select-content { position: relative; z-index: 2; display: flex; align-items: center; width: 100%; min-height: var(--height-control); padding: var(--space-150) var(--space-200) var(--space-150) var(--space-300); }
+  .select-inline-label { flex: none; padding-right: var(--space-100); color: var(--color-text-secondary); white-space: nowrap; }
+  .select-inline-label::after { content: ":"; }
+  .select-selected { flex: 1 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .select.is-placeholder .select-selected { color: var(--color-text-secondary); }
+  .select-icon { flex: none; }
+  .select-icon svg { display: block; width: 20px; height: 20px; fill: var(--color-icon-secondary); }
+  .select-backdrop { position: absolute; inset: 0; z-index: 1; border: var(--border-width-0165) solid var(--color-input-border); border-radius: var(--radius-200); background-color: var(--color-input-bg); }
+  .select:not(.is-disabled):not(.is-error):hover .select-backdrop { border-color: var(--color-input-border-hover); background-color: var(--color-input-bg-hover); }
+  .select:not(.is-disabled):not(.is-error) .select-input:active ~ .select-backdrop { border: none; box-shadow: var(--shadow-inset-200); background-color: var(--color-fill-active); }
+  .select-input:focus-visible ~ .select-backdrop { border-color: var(--color-input-border-active); border-width: var(--border-width-025); background-color: var(--color-fill-active); outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .select.is-error .select-backdrop { border-color: var(--color-text-critical); background-color: var(--color-surface-critical); }
+  .select.is-error:hover .select-backdrop { border-color: var(--color-border-critical); }
+  .select.is-error .select-input:focus-visible ~ .select-backdrop { border-color: var(--color-text-critical); border-width: var(--border-width-025); background-color: var(--color-surface-critical); }
+  .select.is-disabled .select-content { color: var(--color-text-disabled); }
+  .select.is-disabled .select-inline-label { color: inherit; }
+  .select.is-disabled .select-icon svg { fill: var(--color-icon-disabled); }
+  .select.is-disabled .select-backdrop { border-color: var(--color-border-secondary); background-color: var(--color-fill-disabled); }
+  .select.inline { display: inline-block; min-width: 200px; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div>
+    <h2>Default, placeholder and help text</h2>
+    <div class="card stack">
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="s-country">Country/region</label></div>
+        <div class="select">
+          <select class="select-input" id="s-country">
+            <option>Canada</option><option selected>United States</option><option>United Kingdom</option><option>Australia</option><option>Germany</option>
+          </select>
+          <div class="select-content" aria-hidden="true"><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+          <div class="select-backdrop"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="s-type">Product type</label></div>
+        <div class="select">
+          <select class="select-input" id="s-type" aria-describedby="s-type-help">
+            <option value="" disabled selected>Select a type</option><option>Bags</option><option>Apparel</option><option>Home goods</option><option>Accessories</option>
+          </select>
+          <div class="select-content" aria-hidden="true"><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+          <div class="select-backdrop"></div>
+        </div>
+        <div class="help" id="s-type-help">Used for filtering and reports.</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Inline label</h2>
+    <div class="card stack">
+      <div class="select">
+        <select class="select-input" aria-label="Sort by">
+          <option>Newest</option><option>Oldest</option><option>Title A–Z</option><option>Title Z–A</option><option>Price, low to high</option>
+        </select>
+        <div class="select-content" aria-hidden="true"><span class="select-inline-label">Sort by</span><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+        <div class="select-backdrop"></div>
+      </div>
+      <div class="row">
+        <div class="select inline">
+          <select class="select-input" aria-label="Date range">
+            <option>Last 7 days</option><option selected>Last 30 days</option><option>Last 90 days</option><option>Last 12 months</option>
+          </select>
+          <div class="select-content" aria-hidden="true"><span class="select-inline-label">Date</span><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+          <div class="select-backdrop"></div>
+        </div>
+        <div class="select inline" style="min-width:160px">
+          <select class="select-input" aria-label="Rows per page">
+            <option>25</option><option selected>50</option><option>100</option>
+          </select>
+          <div class="select-content" aria-hidden="true"><span class="select-inline-label">Rows</span><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+          <div class="select-backdrop"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Error</h2>
+    <div class="card">
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="s-loc">Fulfillment location</label></div>
+        <div class="select is-error">
+          <select class="select-input" id="s-loc" aria-invalid="true" aria-describedby="s-loc-err">
+            <option>Warehouse, Toronto</option><option>Shop, Montréal</option><option>Pop-up, Vancouver</option>
+          </select>
+          <div class="select-content" aria-hidden="true"><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+          <div class="select-backdrop"></div>
+        </div>
+        <div class="inline-error" id="s-loc-err"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5a.75.75 0 0 1 .75-.75Z"/><path d="M11 13a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-1.5 0a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z"/></svg><span>This location has no stock for 2 items</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Disabled</h2>
+    <div class="card stack">
+      <div class="field is-disabled">
+        <div class="label-wrap"><label class="label" for="s-cur">Store currency</label></div>
+        <div class="select is-disabled">
+          <select class="select-input" id="s-cur" disabled aria-describedby="s-cur-help"><option>Canadian dollar (CAD $)</option></select>
+          <div class="select-content" aria-hidden="true"><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+          <div class="select-backdrop"></div>
+        </div>
+        <div class="help" id="s-cur-help">Currency can't be changed after your first sale.</div>
+      </div>
+      <div class="select is-disabled">
+        <select class="select-input" aria-label="Tax region" disabled><option>Ontario</option></select>
+        <div class="select-content" aria-hidden="true"><span class="select-inline-label">Tax region</span><span class="select-selected"></span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+        <div class="select-backdrop"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Mirror the native selection into the visible content row.
+  document.querySelectorAll('.select').forEach((s) => {
+    const sel = s.querySelector('.select-input');
+    const out = s.querySelector('.select-selected');
+    const sync = () => {
+      const opt = sel.options[sel.selectedIndex];
+      out.textContent = opt ? opt.text : '';
+      s.classList.toggle('is-placeholder', !!opt && opt.value === '' && opt.disabled);
+    };
+    sel.addEventListener('change', sync);
+    sync();
+  });
+</script>
+</body>
+</html>

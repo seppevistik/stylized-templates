@@ -1,0 +1,149 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Polaris multiline TextField that autogrows from a 3-row minimum, with character count, error and disabled states.
+variants: default, placeholder, character-count, max-height, error, disabled, read-only
+notes: Same backdrop-border model as input (0.66px input-border, radius 8, 2px focus outline offset 1px); states swap instantly. Height autogrows with content via a tiny script (min 3 rows, optional max rows then scroll). The character count sits bottom-right inside the field. No transitions, so reduced motion needs no change.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-400); max-width: 920px; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-400); }
+
+  .label-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-100); }
+  .label { display: block; }
+  .label.required::after { content: "*"; color: var(--color-text-critical); margin-left: var(--space-100); }
+  .help { margin-top: var(--space-100); color: var(--color-text-secondary); }
+  .field.is-disabled .label-wrap, .field.is-disabled .help { color: var(--color-text-disabled); }
+  .field.is-readonly .label-wrap { color: var(--color-text-secondary); }
+  .inline-error { display: flex; margin-top: var(--space-100); color: var(--color-text-critical); }
+  .inline-error svg { flex: none; width: 20px; height: 20px; fill: var(--color-text-critical); margin: 0 calc(var(--space-050) + var(--space-200)) 0 calc(var(--space-050) * -1); }
+
+  /* Multiline TextField */
+  .tf { position: relative; display: flex; flex-wrap: wrap; align-items: center; padding: 0; color: var(--color-text); cursor: text; }
+  .tf-input {
+    position: relative; z-index: 2; display: block; flex: 1 1; width: 100%; min-width: 0; min-height: var(--height-control); margin: 0;
+    padding: var(--space-150) var(--space-300); background: none; border: none; outline: none; appearance: none; resize: none; overflow: auto;
+    font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); letter-spacing: initial;
+    color: var(--color-text); caret-color: var(--color-text);
+  }
+  .tf-input::placeholder { color: var(--color-text-secondary); }
+  .tf-backdrop { position: absolute; z-index: 1; inset: 0; background-color: var(--color-input-bg); border: var(--border-width-0165) solid var(--color-input-border); border-radius: var(--radius-200); pointer-events: none; }
+  .tf:not(.is-disabled):not(.is-error):not(.is-readonly):hover > .tf-backdrop { border-color: var(--color-input-border-hover); background-color: var(--color-input-bg-hover); }
+  .tf:focus-within > .tf-backdrop { border-color: var(--color-input-border-active); border-width: var(--border-width-025); background-color: var(--color-fill-active); outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .tf.is-error > .tf-backdrop { background-color: var(--color-surface-critical); border-color: var(--color-text-critical); }
+  .tf.is-error:focus-within > .tf-backdrop { border-width: var(--border-width-025); }
+  .tf.is-readonly > .tf-backdrop { background-color: var(--color-fill-disabled); border-color: transparent; }
+  .tf.is-readonly .tf-input { color: var(--color-text-secondary); }
+  .tf.is-disabled { cursor: initial; }
+  .tf.is-disabled > .tf-backdrop { border: none; background-color: var(--color-fill-disabled); }
+  .tf-input:disabled { opacity: 1; color: var(--color-text-disabled); -webkit-text-fill-color: var(--color-text-disabled); }
+
+  /* Count aligned to the bottom-right corner of the field */
+  .tf-count { position: relative; z-index: 2; align-self: flex-end; margin: 0 var(--space-300) 0 var(--space-100); padding-bottom: var(--space-200); color: var(--color-text-secondary); pointer-events: none; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tf.is-over .tf-count { color: var(--color-text-critical); }
+  .tf-input.has-count { flex: 1 1 0; width: auto; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div>
+    <h2>Default (3-row minimum, autogrows)</h2>
+    <div class="card stack">
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="t-desc">Description</label></div>
+        <div class="tf"><textarea class="tf-input" id="t-desc" rows="3" data-min-rows="3">Heavyweight waxed canvas tote with leather handles and an interior zip pocket. Water resistant and built to soften with age.</textarea><div class="tf-backdrop"></div></div>
+      </div>
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="t-note">Order note</label></div>
+        <div class="tf"><textarea class="tf-input" id="t-note" rows="3" data-min-rows="3" placeholder="Add a note for this order" aria-describedby="t-note-help"></textarea><div class="tf-backdrop"></div></div>
+        <div class="help" id="t-note-help">Notes are only visible to staff.</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Character count and max height</h2>
+    <div class="card stack">
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="t-meta">Meta description</label></div>
+        <div class="tf has-count"><textarea class="tf-input has-count" id="t-meta" rows="3" data-min-rows="3" maxlength="200">Ships today.</textarea><div class="tf-count" aria-live="polite">12/200</div><div class="tf-backdrop"></div></div>
+        <div class="help">Search engines show about 160 characters.</div>
+      </div>
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="t-policy">Return policy (max 5 rows, then scrolls)</label></div>
+        <div class="tf"><textarea class="tf-input" id="t-policy" rows="3" data-min-rows="3" data-max-rows="5">Returns are accepted within 30 days of delivery.
+Items must be unused and in their original packaging.
+Refunds go back to the original payment method.
+Final sale items can't be returned.
+Return shipping is free for exchanges.
+Contact support to start a return.</textarea><div class="tf-backdrop"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Error</h2>
+    <div class="card stack">
+      <div class="field">
+        <div class="label-wrap"><label class="label required" for="t-reason">Reason for refund</label></div>
+        <div class="tf is-error"><textarea class="tf-input" id="t-reason" rows="3" data-min-rows="3" aria-invalid="true" aria-describedby="t-reason-err"></textarea><div class="tf-backdrop"></div></div>
+        <div class="inline-error" id="t-reason-err"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5a.75.75 0 0 1 .75-.75Z"/><path d="M11 13a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-1.5 0a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z"/></svg><span>Enter a reason so the customer knows why they were refunded</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Disabled and read-only</h2>
+    <div class="card stack">
+      <div class="field is-disabled">
+        <div class="label-wrap"><label class="label" for="t-dis">Gift message</label></div>
+        <div class="tf is-disabled"><textarea class="tf-input" id="t-dis" rows="3" data-min-rows="3" disabled>Happy birthday, Sam!</textarea><div class="tf-backdrop"></div></div>
+      </div>
+      <div class="field is-readonly">
+        <div class="label-wrap"><label class="label" for="t-ro">Customer note</label></div>
+        <div class="tf is-readonly"><textarea class="tf-input" id="t-ro" rows="3" data-min-rows="3" readonly>Please leave the parcel at the side door.</textarea><div class="tf-backdrop"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Autogrow: height follows content between data-min-rows and data-max-rows (20px line + 12px padding).
+  function grow(ta) {
+    const line = parseFloat(getComputedStyle(ta).lineHeight) || 20;
+    const pad = parseFloat(getComputedStyle(ta).paddingTop) + parseFloat(getComputedStyle(ta).paddingBottom);
+    const min = (+ta.dataset.minRows || 1) * line + pad;
+    const max = ta.dataset.maxRows ? +ta.dataset.maxRows * line + pad : Infinity;
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(Math.max(ta.scrollHeight, min), max) + 'px';
+  }
+  document.querySelectorAll('textarea.tf-input').forEach((ta) => {
+    ta.addEventListener('input', () => grow(ta));
+    grow(ta);
+  });
+  document.fonts && document.fonts.ready.then(() => document.querySelectorAll('textarea.tf-input').forEach(grow));
+  // Character count.
+  document.querySelectorAll('.tf.has-count').forEach((tf) => {
+    const ta = tf.querySelector('.tf-input'); const count = tf.querySelector('.tf-count');
+    const sync = () => { count.textContent = ta.value.length + '/' + ta.maxLength; };
+    ta.addEventListener('input', sync); sync();
+  });
+  // Clicking the field padding focuses the textarea.
+  document.querySelectorAll('.tf').forEach((tf) => tf.addEventListener('mousedown', (e) => { if (e.target === tf || e.target.classList.contains('tf-count')) { e.preventDefault(); tf.querySelector('.tf-input').focus(); } }));
+</script>
+</body>
+</html>

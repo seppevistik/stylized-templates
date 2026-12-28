@@ -1,0 +1,275 @@
+<!doctype html>
+<!--
+component: card
+purpose: Polaris Card surfaces: header with action, full-bleed sections, subdued section, footer actions, summary metric, media card, empty state and resource item rows.
+variants: basic, header-action, sectioned, subdued-section, footer-actions, summary-metric, media, empty-state, resource-list
+notes: Cards are static (no motion). Bevel is the inset --shadow-bevel; sectioned cards paint it on a ::before overlay (as Polaris ShadowBevel does) so section backgrounds do not cover it. Resource rows swap to --color-surface-hover instantly on hover, as the Polaris ResourceItem does. Buttons have no transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--space-400); align-items: start; }
+  .stack { display: grid; gap: var(--space-200); }
+
+  /* Card */
+  .card { position: relative; background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .card-sectioned { padding: 0; overflow: clip; box-shadow: var(--shadow-200); }
+  .card-sectioned::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: var(--shadow-bevel); pointer-events: none; }
+  .card-section { padding: var(--space-400); }
+  .card-section + .card-section { border-top: var(--border-width-025) solid var(--color-border-secondary); }
+  .card-section.subdued { background: var(--color-surface-secondary); }
+  .card-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-200); min-height: var(--line-height-500); }
+  .card-header + * { margin-top: var(--space-200); }
+  .card-footer { display: flex; justify-content: flex-end; gap: var(--space-200); }
+  .card > .card-footer { margin-top: var(--space-400); }
+
+  .heading-sm { margin: 0; font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); }
+  .heading-md { margin: 0; font-size: var(--font-size-350); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); }
+  .heading-xl { margin: 0; font-size: var(--font-size-600); line-height: var(--line-height-800); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-denser); font-variant-numeric: tabular-nums; }
+  .secondary { color: var(--color-text-secondary); }
+  .body-sm { font-size: var(--font-size-300); line-height: var(--line-height-400); }
+  .num { font-variant-numeric: tabular-nums; }
+  .list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-100); }
+  .list li { display: flex; justify-content: space-between; }
+
+  /* Buttons (from button.html) */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; text-decoration: none; user-select: none; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-primary { color: var(--color-text-on-fill); background: var(--gradient-button), var(--color-fill-brand); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover { background: var(--gradient-button), var(--color-fill-brand-hover); box-shadow: var(--shadow-button-primary-hover); }
+  .btn-primary:active { background: var(--gradient-button), var(--color-fill-brand-active); box-shadow: var(--shadow-button-primary-inset); }
+  .btn-plain { min-height: 0; padding: 0; background: none; box-shadow: none; color: var(--color-text-link); font-weight: var(--font-weight-regular); }
+  .btn-plain:hover { background: none; box-shadow: none; color: var(--color-text-link-hover); text-decoration: underline; }
+  .btn-plain:active { background: none; box-shadow: none; color: var(--color-text-link-active); }
+  .btn-tertiary { background: transparent; box-shadow: none; padding: var(--space-100); min-width: var(--height-control-slim); color: var(--color-icon); }
+  .btn-tertiary:hover { background: var(--color-fill-transparent-hover); box-shadow: none; }
+  .btn-tertiary:active { background: var(--color-fill-transparent-active); box-shadow: none; }
+
+  .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .btn .ic { margin: -2px 0; }
+
+  /* Badge (see badge.html) */
+  .badge { display: inline-flex; align-items: center; gap: var(--space-050); padding: var(--space-050) var(--space-200); border-radius: var(--radius-200); font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); background: var(--color-fill-transparent-hover); color: var(--color-text-secondary); white-space: nowrap; }
+  .badge-success { background: var(--color-fill-success-secondary); color: var(--color-text-success); }
+  .badge .ic { width: 16px; height: 16px; margin-left: calc(var(--space-100) * -1); }
+
+  /* Metric */
+  .metric { display: grid; gap: var(--space-100); }
+  .metric-value { display: flex; align-items: center; gap: var(--space-200); }
+  .sparkline { display: block; width: 100%; height: 48px; margin-top: var(--space-200); }
+  .sparkline .line { fill: none; stroke: var(--color-fill-emphasis); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sparkline .area { fill: var(--color-surface-emphasis); }
+  .sparkline .base { stroke: var(--color-border-secondary); stroke-width: 1; }
+
+  /* Media card */
+  .media { display: grid; grid-template-columns: 1fr 2fr; }
+  .media-img { display: grid; place-items: center; min-height: 180px; background: var(--color-fill-tertiary); color: var(--color-icon-secondary); }
+  .media-img .ic { width: 40px; height: 40px; stroke-width: 1.25; }
+  .media-body { display: grid; align-content: start; gap: var(--space-200); padding: var(--space-400) var(--space-500); }
+  .media-body .row { margin-top: var(--space-200); }
+
+  /* Empty state */
+  .empty { display: grid; justify-items: center; text-align: center; gap: var(--space-200); padding: var(--space-1000) var(--space-400); }
+  .empty-illustration { width: 120px; height: 120px; border-radius: var(--radius-full); background: var(--color-fill-secondary); display: grid; place-items: center; color: var(--color-icon-secondary); margin-bottom: var(--space-200); }
+  .empty-illustration .ic { width: 48px; height: 48px; stroke-width: 1.25; }
+  .empty p { max-width: 400px; }
+  .empty .row { justify-content: center; margin-top: var(--space-200); }
+
+  /* Resource list */
+  .resource-list { margin: 0; padding: 0; list-style: none; }
+  .resource-item { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-300) var(--space-400); cursor: pointer; }
+  .resource-item + .resource-item { border-top: var(--border-width-025) solid var(--color-border-secondary); }
+  .resource-item:hover { background: var(--color-surface-hover); }
+  .resource-item:active { background: var(--color-surface-active); }
+  .resource-item:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: calc(var(--border-width-050) * -1); }
+  .thumb { position: relative; flex: none; width: 40px; height: 40px; border-radius: var(--radius-200); background: var(--color-surface); display: grid; place-items: center; color: var(--color-icon-secondary); overflow: hidden; }
+  .thumb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-border-inset); }
+  .thumb.t1 { background: linear-gradient(135deg, var(--color-surface-caution), var(--color-fill-caution-secondary)); }
+  .thumb.t2 { background: linear-gradient(135deg, var(--color-surface-info), var(--color-fill-info-secondary)); }
+  .thumb.t3 { background: linear-gradient(135deg, var(--color-surface-success), var(--color-fill-success-secondary)); }
+  .resource-main { flex: 1; min-width: 0; }
+  .resource-name { font-weight: var(--font-weight-semibold); }
+  .resource-meta { color: var(--color-text-secondary); }
+  .resource-end { text-align: right; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h2>Basic, header action and footer actions</h2>
+<div class="grid">
+  <div class="card">
+    <p>Online store sales are up compared to the same period last week. Review your top products to keep momentum.</p>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="heading-sm">Shipping address</h3>
+      <button class="btn btn-plain" type="button">Edit</button>
+    </div>
+    <p>Mara Lindqvist<br>214 Harbor Street<br>Portland OR 97209<br>United States</p>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="heading-sm">Fulfill order #1042</h3>
+    </div>
+    <p class="secondary">2 items are ready to ship from Main warehouse.</p>
+    <div class="card-footer">
+      <button class="btn" type="button">Print packing slip</button>
+      <button class="btn btn-primary" type="button">Fulfill items</button>
+    </div>
+  </div>
+</div>
+
+<h2>Sectioned with subdued section</h2>
+<div class="grid">
+  <div class="card card-sectioned">
+    <div class="card-section">
+      <div class="card-header">
+        <h3 class="heading-sm">Customer</h3>
+        <button class="btn btn-tertiary" type="button" aria-label="More actions"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h.01M10 10h.01M15 10h.01" stroke-width="2.5"/></svg></button>
+      </div>
+      <div class="stack" style="margin-top:var(--space-200)">
+        <button class="btn btn-plain" type="button" style="justify-self:start">Mara Lindqvist</button>
+        <span class="secondary">3 orders</span>
+      </div>
+    </div>
+    <div class="card-section">
+      <h3 class="heading-sm">Contact information</h3>
+      <p style="margin-top:var(--space-100)"><button class="btn btn-plain" type="button">mara@example.com</button></p>
+      <p class="secondary">No phone number</p>
+    </div>
+    <div class="card-section subdued">
+      <h3 class="heading-sm">Notes</h3>
+      <p class="secondary" style="margin-top:var(--space-100)">Leave at the side door. Gift wrap the linen shirt.</p>
+    </div>
+  </div>
+
+  <div class="card card-sectioned">
+    <div class="card-section">
+      <div class="card-header">
+        <h3 class="heading-sm">Payment</h3>
+        <span class="badge badge-success">Paid</span>
+      </div>
+      <ul class="list" style="margin-top:var(--space-300)">
+        <li><span>Subtotal <span class="secondary">2 items</span></span><span class="num">$128.00</span></li>
+        <li><span>Shipping <span class="secondary">Standard</span></span><span class="num">$8.00</span></li>
+        <li><span>Tax</span><span class="num">$10.88</span></li>
+        <li style="font-weight:var(--font-weight-semibold)"><span>Total</span><span class="num">$146.88</span></li>
+      </ul>
+    </div>
+    <div class="card-section subdued">
+      <ul class="list">
+        <li><span>Paid by customer</span><span class="num">$146.88</span></li>
+      </ul>
+    </div>
+    <div class="card-section">
+      <div class="card-footer">
+        <button class="btn" type="button">Refund</button>
+        <button class="btn btn-primary" type="button">Send invoice</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Summary metric</h2>
+<div class="grid">
+  <div class="card">
+    <div class="metric">
+      <h3 class="heading-sm">Total sales</h3>
+      <div class="metric-value">
+        <span class="heading-xl">$12,430.20</span>
+        <span class="badge badge-success"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5M6 9l4-4 4 4"/></svg>12%</span>
+      </div>
+      <span class="secondary body-sm">Last 30 days, compared to previous period</span>
+    </div>
+    <svg class="sparkline" viewBox="0 0 300 48" preserveAspectRatio="none" aria-label="Sales trend, rising">
+      <line class="base" x1="0" y1="47" x2="300" y2="47"/>
+      <path class="area" d="M0 38 L25 34 L50 36 L75 28 L100 30 L125 22 L150 25 L175 18 L200 20 L225 12 L250 15 L275 8 L300 6 L300 48 L0 48 Z"/>
+      <path class="line" d="M0 38 L25 34 L50 36 L75 28 L100 30 L125 22 L150 25 L175 18 L200 20 L225 12 L250 15 L275 8 L300 6"/>
+    </svg>
+  </div>
+  <div class="card">
+    <div class="metric">
+      <h3 class="heading-sm">Orders</h3>
+      <div class="metric-value">
+        <span class="heading-xl">418</span>
+        <span class="badge badge-success"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5M6 9l4-4 4 4"/></svg>4%</span>
+      </div>
+      <span class="secondary body-sm">Average order value $29.74</span>
+    </div>
+    <svg class="sparkline" viewBox="0 0 300 48" preserveAspectRatio="none" aria-label="Orders trend, steady">
+      <line class="base" x1="0" y1="47" x2="300" y2="47"/>
+      <path class="line" d="M0 30 L25 26 L50 32 L75 24 L100 27 L125 20 L150 28 L175 22 L200 18 L225 24 L250 16 L275 19 L300 14"/>
+    </svg>
+  </div>
+</div>
+
+<h2>Media card</h2>
+<div class="card card-sectioned media" style="max-width:720px">
+  <div class="media-img" aria-hidden="true"><svg class="ic" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8" r="1.25"/><path d="M3.5 14l4-4 3 3 2-2 4 4"/></svg></div>
+  <div class="media-body">
+    <h3 class="heading-md">Get your store ready for summer</h3>
+    <p class="secondary">Add seasonal products like the Linen shirt to a featured collection and highlight them on your home page.</p>
+    <div class="row">
+      <button class="btn btn-primary" type="button">Create collection</button>
+      <button class="btn" type="button">Learn more</button>
+    </div>
+  </div>
+</div>
+
+<h2>Empty state</h2>
+<div class="card" style="max-width:720px">
+  <div class="empty">
+    <div class="empty-illustration" aria-hidden="true"><svg class="ic" viewBox="0 0 20 20"><path d="M3.5 11h3.5l1 2h4l1-2h3.5"/><path d="M4.5 4.5h11l1 6.5v4.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V11z"/></svg></div>
+    <h3 class="heading-md">Your orders will show here</h3>
+    <p class="secondary">To get orders, you need to get your store ready and make sure customers can find it.</p>
+    <div class="row">
+      <button class="btn" type="button">Learn more</button>
+      <button class="btn btn-primary" type="button">Create order</button>
+    </div>
+  </div>
+</div>
+
+<h2>Resource items</h2>
+<div class="card card-sectioned" style="max-width:720px">
+  <div class="card-section">
+    <div class="card-header"><h3 class="heading-sm">Products</h3><button class="btn btn-plain" type="button">View all</button></div>
+  </div>
+  <ul class="resource-list card-section" style="padding:0">
+    <li class="resource-item" tabindex="0">
+      <span class="thumb t1" aria-hidden="true"></span>
+      <div class="resource-main"><div class="resource-name">Linen shirt</div><div class="resource-meta">Apparel · 3 variants</div></div>
+      <div class="resource-end">42 in stock</div>
+    </li>
+    <li class="resource-item" tabindex="0">
+      <span class="thumb t2" aria-hidden="true"></span>
+      <div class="resource-main"><div class="resource-name">Canvas tote bag</div><div class="resource-meta">Accessories · 1 variant</div></div>
+      <div class="resource-end">118 in stock</div>
+    </li>
+    <li class="resource-item" tabindex="0">
+      <span class="thumb t3" aria-hidden="true"></span>
+      <div class="resource-main"><div class="resource-name">Ceramic mug</div><div class="resource-meta">Home · 2 variants</div></div>
+      <div class="resource-end">7 in stock</div>
+    </li>
+    <li class="resource-item" tabindex="0">
+      <span class="thumb" aria-hidden="true"><svg class="ic" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8" r="1.25"/><path d="M3.5 14l4-4 3 3 2-2 4 4"/></svg></span>
+      <div class="resource-main"><div class="resource-name">Wool beanie</div><div class="resource-meta">Accessories · No image</div></div>
+      <div class="resource-end">0 in stock</div>
+    </li>
+  </ul>
+</div>
+</body>
+</html>

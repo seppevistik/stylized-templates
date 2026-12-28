@@ -1,0 +1,227 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Polaris loading states, with spinners, the frame loading bar and static skeleton placeholders.
+variants: spinner-small, spinner-large, loading-button, frame-loading-bar, skeleton-page, skeleton-body-text, skeleton-display-text, skeleton-thumbnail, skeleton-tabs, skeleton-table
+notes: The spinner (fill --color-fill-brand) runs p-motion-keyframes-spin (to rotate(1turn)) over --motion-duration-500 linear infinite. The frame loading bar is 3px tall on --color-surface with a --color-fill-brand level at transform-origin 0, transform scaleX(progress) and transform transitions of --motion-duration-500 linear. Each step adds max((99 - p) / 10, 1)% until it sticks at 99%, and the bar unmounts instantly when done. Skeletons are static --color-fill-tertiary blocks with no shimmer, as in Polaris 13. Reduced motion slows the spinner to 1500ms and drops the bar transition, so the bar steps without tweening.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-400); }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .muted { color: var(--color-text-secondary); }
+  .stack > * + * { margin-top: var(--space-400); }
+
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; user-select: none; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-primary { color: var(--color-text-on-fill); background: var(--gradient-button), var(--color-fill-brand); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover { background: var(--gradient-button), var(--color-fill-brand-hover); box-shadow: var(--shadow-button-primary-hover); }
+  .btn-primary:active { background: var(--gradient-button), var(--color-fill-brand-active); box-shadow: var(--shadow-button-primary-inset); }
+  .btn[aria-busy="true"] { color: transparent; cursor: default; }
+  .btn[aria-busy="true"] .spinner { position: absolute; inset: 0; margin: auto; fill: var(--color-icon); }
+  .btn-primary[aria-busy="true"] .spinner { fill: var(--color-text-on-fill); }
+
+  /* Spinner */
+  .spinner { display: block; width: 20px; height: 20px; fill: var(--color-fill-brand); animation: p-motion-keyframes-spin var(--motion-duration-500) linear infinite; }
+  .spinner-large { width: 44px; height: 44px; }
+  @keyframes p-motion-keyframes-spin { to { transform: rotate(1turn); } }
+  .spinner-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-300); min-height: 160px; }
+
+  /* Frame loading bar inside a mock admin frame */
+  .frame { overflow: hidden; border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); background: var(--color-bg); }
+  .frame-topbar { position: relative; height: var(--height-topbar); background: var(--color-topbar-bg); display: flex; align-items: center; justify-content: center; }
+  .frame-search { width: 40%; height: var(--height-control); border-radius: var(--radius-200); background: var(--color-fill-inverse); }
+  .frame-loading { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; height: 3px; background: var(--color-surface); }
+  .frame-loading[hidden] { display: none; }
+  .frame-loading-level { width: 100%; height: 100%; transform-origin: 0; transform: scaleX(0); background: var(--color-fill-brand); transition: transform var(--motion-duration-500) linear; }
+  .frame-body { padding: var(--space-400); }
+
+  /* Skeletons */
+  .sk { display: flex; background: var(--color-fill-tertiary); border-radius: var(--radius-100); }
+  .sk-body-text { width: 100%; }
+  .sk-line { height: var(--space-200); }
+  .sk-line + .sk-line { margin-top: var(--space-300); }
+  .sk-line:last-child:not(:first-child) { width: 80%; }
+  .sk-display { max-width: 120px; }
+  .sk-display-small { height: var(--line-height-700); }
+  .sk-display-medium, .sk-display-large { height: var(--line-height-800); }
+  .sk-display-xl { height: 44px; }
+  .sk-thumb { flex: none; border-radius: var(--radius-200); }
+  .sk-thumb-xs { width: 24px; height: 24px; }
+  .sk-thumb-sm { width: 40px; height: 40px; }
+  .sk-thumb-md { width: 60px; height: 60px; }
+  .sk-thumb-lg { width: 80px; height: 80px; }
+  .sk-tabs { display: flex; width: 100%; border-bottom: var(--border-width-025) solid var(--color-border-secondary); }
+  .sk-tab { display: flex; align-items: center; height: 44px; padding: var(--space-200) var(--space-300); margin-right: var(--space-100); }
+  .sk-tab-text { width: 64px; height: var(--space-300); }
+  .sk-label { display: block; margin-top: var(--space-200); font-size: var(--font-size-300); color: var(--color-text-secondary); }
+  .sizes { display: flex; align-items: flex-end; gap: var(--space-600); }
+  .display-sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-600); }
+  .display-sizes .sk { width: 120px; }
+
+  /* Skeleton page */
+  .sk-page { max-width: 998px; }
+  .sk-page-header { display: flex; align-items: center; gap: var(--space-200); margin-bottom: var(--space-400); }
+  .sk-back { width: 36px; height: 36px; }
+  .sk-title { min-width: 120px; height: 28px; }
+  .sk-primary { margin-left: auto; width: 100px; height: 36px; }
+  .layout { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-400); align-items: start; }
+  .card-skeleton > * + * { margin-top: var(--space-400); }
+  .sk-heading { height: var(--line-height-500); width: 40%; max-width: 160px; }
+
+  /* Skeleton table */
+  .sk-table { padding: 0; overflow: hidden; }
+  .sk-table-head { display: flex; gap: var(--space-300); padding: var(--space-200) var(--space-300); background: var(--color-surface-secondary); border-bottom: var(--border-width-025) solid var(--color-border-secondary); }
+  .sk-table-row { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-200) var(--space-300); }
+  .sk-table-row + .sk-table-row { border-top: var(--border-width-025) solid var(--color-border-secondary); }
+  .sk-check { width: 16px; height: 16px; flex: none; }
+  .sk-cell { height: var(--space-200); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 1500ms; }
+    .frame-loading-level { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Spinner</h2>
+<div class="row">
+  <div class="card spinner-card" style="flex:1">
+    <svg class="spinner" viewBox="0 0 20 20" role="status" aria-label="Loading"><path d="M7.229 1.173a9.25 9.25 0 1 0 11.655 11.412 1.25 1.25 0 1 0-2.4-.698 6.75 6.75 0 1 1-8.506-8.329 1.25 1.25 0 1 0-.75-2.385z"/></svg>
+    <span class="muted">Small (20px)</span>
+  </div>
+  <div class="card spinner-card" style="flex:1">
+    <svg class="spinner spinner-large" viewBox="0 0 44 44" role="status" aria-label="Loading"><path d="M15.542 1.487A21.507 21.507 0 0 0 .5 22c0 11.874 9.626 21.5 21.5 21.5 9.847 0 18.364-6.675 20.809-16.072a1.5 1.5 0 0 0-2.904-.756C37.803 34.755 30.473 40.5 22 40.5 11.783 40.5 3.5 32.217 3.5 22c0-8.137 5.3-15.247 12.942-17.65a1.5 1.5 0 1 0-.9-2.863z"/></svg>
+    <span class="muted">Large (44px)</span>
+  </div>
+  <div class="card spinner-card" style="flex:1">
+    <div class="row" style="gap:var(--space-200)">
+      <button class="btn" type="button" aria-busy="true">Export<svg class="spinner" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.229 1.173a9.25 9.25 0 1 0 11.655 11.412 1.25 1.25 0 1 0-2.4-.698 6.75 6.75 0 1 1-8.506-8.329 1.25 1.25 0 1 0-.75-2.385z"/></svg></button>
+      <button class="btn btn-primary" type="button" aria-busy="true">Save<svg class="spinner" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.229 1.173a9.25 9.25 0 1 0 11.655 11.412 1.25 1.25 0 1 0-2.4-.698 6.75 6.75 0 1 1-8.506-8.329 1.25 1.25 0 1 0-.75-2.385z"/></svg></button>
+    </div>
+    <span class="muted">Loading buttons</span>
+  </div>
+</div>
+
+<h2>Frame loading bar</h2>
+<div class="frame">
+  <div class="frame-topbar">
+    <div class="frame-loading" id="bar" role="progressbar" aria-label="Page loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><div class="frame-loading-level" id="level" style="transform:scaleX(0.62)"></div></div>
+    <div class="frame-search"></div>
+  </div>
+  <div class="frame-body">
+    <div class="row" style="gap:var(--space-200)">
+      <button class="btn btn-primary" type="button" id="start">Start loading</button>
+      <button class="btn" type="button" id="finish">Finish</button>
+      <span class="muted">The bar sticks at 99% until loading finishes, then disappears.</span>
+    </div>
+  </div>
+</div>
+
+<h2>Skeleton page</h2>
+<div class="sk-page" aria-busy="true" aria-label="Loading page">
+  <div class="sk-page-header">
+    <span class="sk sk-back"></span>
+    <span class="sk sk-title"></span>
+    <span class="sk sk-primary"></span>
+  </div>
+  <div class="layout">
+    <div class="stack">
+      <div class="card card-skeleton">
+        <div class="sk-body-text"><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+      </div>
+      <div class="card card-skeleton">
+        <div class="sk sk-heading"></div>
+        <div class="sk-body-text"><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card card-skeleton">
+        <div class="sk sk-heading"></div>
+        <div class="sk-body-text"><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+      </div>
+      <div class="card card-skeleton">
+        <div class="sk-body-text"><div class="sk sk-line"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Skeleton body text (1, 2 and 3 lines)</h2>
+<div class="layout" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card"><div class="sk-body-text"><div class="sk sk-line"></div></div></div>
+  <div class="card"><div class="sk-body-text"><div class="sk sk-line"></div><div class="sk sk-line"></div></div></div>
+  <div class="card"><div class="sk-body-text"><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div></div>
+</div>
+
+<h2>Skeleton display text</h2>
+<div class="card display-sizes">
+  <div><span class="sk sk-display sk-display-small"></span><span class="sk-label">Small (28px)</span></div>
+  <div><span class="sk sk-display sk-display-medium"></span><span class="sk-label">Medium (32px)</span></div>
+  <div><span class="sk sk-display sk-display-large"></span><span class="sk-label">Large (32px)</span></div>
+  <div><span class="sk sk-display sk-display-xl"></span><span class="sk-label">Extra large (44px)</span></div>
+</div>
+
+<h2>Skeleton thumbnail</h2>
+<div class="card sizes">
+  <div><span class="sk sk-thumb sk-thumb-xs"></span><span class="sk-label">24</span></div>
+  <div><span class="sk sk-thumb sk-thumb-sm"></span><span class="sk-label">40</span></div>
+  <div><span class="sk sk-thumb sk-thumb-md"></span><span class="sk-label">60</span></div>
+  <div><span class="sk sk-thumb sk-thumb-lg"></span><span class="sk-label">80</span></div>
+</div>
+
+<h2>Skeleton tabs and table</h2>
+<div class="card sk-table" aria-busy="true" aria-label="Loading orders">
+  <div class="sk-tabs" style="padding:0 var(--space-200)">
+    <div class="sk-tab"><span class="sk sk-tab-text"></span></div>
+    <div class="sk-tab"><span class="sk sk-tab-text"></span></div>
+    <div class="sk-tab"><span class="sk sk-tab-text"></span></div>
+  </div>
+  <div class="sk-table-head">
+    <span class="sk sk-check"></span>
+    <span class="sk sk-cell" style="width:15%"></span>
+    <span class="sk sk-cell" style="width:25%"></span>
+    <span class="sk sk-cell" style="width:12%;margin-left:auto"></span>
+  </div>
+  <div class="sk-table-row"><span class="sk sk-check"></span><span class="sk sk-thumb sk-thumb-sm"></span><div class="sk-body-text" style="max-width:40%"><div class="sk sk-line"></div><div class="sk sk-line"></div></div><span class="sk sk-cell" style="width:12%;margin-left:auto"></span></div>
+  <div class="sk-table-row"><span class="sk sk-check"></span><span class="sk sk-thumb sk-thumb-sm"></span><div class="sk-body-text" style="max-width:40%"><div class="sk sk-line"></div><div class="sk sk-line"></div></div><span class="sk sk-cell" style="width:12%;margin-left:auto"></span></div>
+  <div class="sk-table-row"><span class="sk sk-check"></span><span class="sk sk-thumb sk-thumb-sm"></span><div class="sk-body-text" style="max-width:40%"><div class="sk sk-line"></div><div class="sk sk-line"></div></div><span class="sk sk-cell" style="width:12%;margin-left:auto"></span></div>
+</div>
+
+<script>
+  // Polaris Frame Loading: step = max((99 - p) / 10, 1) every 500ms, stuck at 99, unmount when done.
+  const bar = document.getElementById('bar'), level = document.getElementById('level');
+  const STEP_MS = 500, STUCK = 99, INITIAL_STEP = 10;
+  let progress = 0, timer = null;
+  function render() { level.style.transform = `scaleX(${Math.floor(progress) / 100})`; bar.setAttribute('aria-valuenow', String(Math.floor(progress))); }
+  function tick() {
+    if (progress >= STUCK) return;
+    progress = Math.min(STUCK, progress + Math.max((STUCK - progress) / INITIAL_STEP, 1));
+    render();
+    timer = setTimeout(tick, STEP_MS);
+  }
+  document.getElementById('start').addEventListener('click', () => {
+    clearTimeout(timer);
+    bar.hidden = false;
+    level.style.transition = 'none'; progress = 0; render(); level.getBoundingClientRect(); level.style.transition = '';
+    requestAnimationFrame(tick);
+  });
+  document.getElementById('finish').addEventListener('click', () => { clearTimeout(timer); bar.hidden = true; });
+</script>
+</body>
+</html>

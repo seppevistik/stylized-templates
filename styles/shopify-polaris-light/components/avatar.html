@@ -1,0 +1,136 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: Polaris Avatar with initials in the seven color slots, default customer glyph, image placeholder, five sizes, square store shape and customer rows.
+variants: xs, sm, md, lg, xl, initials, one, two, three, four, five, six, seven, default-customer, image, long-initials, store-square, customer-row
+notes: Static (no motion). Sizes 20/24/28/32/40px from Polaris 13. Customer avatars are round (--radius-full, per STYLE rules); the store variant keeps Polaris 13's rounded-square radii (4px xs, 6px sm/md, 8px lg/xl). Initials are weight 450, sized at 40% of the avatar (30% for three letters), matching Polaris's 16px-in-40 SVG text. Slots one/five/seven use --color-text-on-fill (Polaris uses a near-white tint); two/three/four/six use their paired text tokens. Color slot is picked deterministically from the name.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-300); }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .caption { display: grid; justify-items: center; gap: var(--space-100); font-size: var(--font-size-300); line-height: var(--line-height-400); color: var(--color-text-secondary); }
+
+  /* Avatar */
+  .avatar { --size: 28px; position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size); overflow: hidden; border-radius: var(--radius-full); background: var(--color-avatar-bg); color: var(--color-text-on-fill); font-size: calc(var(--size) * 0.4); line-height: 1; font-weight: var(--font-weight-regular); user-select: none; }
+  .avatar.long { font-size: calc(var(--size) * 0.3); }
+  .avatar.xs { --size: 20px; }
+  .avatar.sm { --size: 24px; }
+  .avatar.md { --size: 28px; }
+  .avatar.lg { --size: 32px; }
+  .avatar.xl { --size: 40px; }
+  .avatar.one { background: var(--color-avatar-one); color: var(--color-text-on-fill); }
+  .avatar.two { background: var(--color-avatar-two); color: var(--color-avatar-two-text); }
+  .avatar.three { background: var(--color-avatar-three); color: var(--color-avatar-three-text); }
+  .avatar.four { background: var(--color-avatar-four); color: var(--color-avatar-four-text); }
+  .avatar.five { background: var(--color-avatar-five); color: var(--color-text-on-fill); }
+  .avatar.six { background: var(--color-avatar-six); color: var(--color-avatar-six-text); }
+  .avatar.seven { background: var(--color-avatar-seven); color: var(--color-text-on-fill); }
+  .avatar svg { width: 100%; height: 100%; display: block; }
+  .avatar svg path, .avatar svg circle { fill: currentColor; }
+  /* Image placeholder (a photo would use <img> with object-fit: cover) */
+  .avatar.image { background: radial-gradient(circle at 50% 38%, var(--color-fill-caution-secondary) 0 18%, transparent 19%), radial-gradient(ellipse at 50% 100%, var(--color-fill-warning-secondary) 0 42%, transparent 43%), linear-gradient(160deg, var(--color-fill-info-secondary), var(--color-fill-info)); }
+  /* Store / square shape: Polaris 13 radii */
+  .avatar.square.xs { border-radius: var(--radius-100); }
+  .avatar.square.sm, .avatar.square.md { border-radius: var(--radius-150); }
+  .avatar.square.lg, .avatar.square.xl { border-radius: var(--radius-200); }
+
+  /* Customer rows */
+  .list { margin: 0; padding: 0; list-style: none; }
+  .list-card { padding: 0; overflow: hidden; }
+  .customer { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-300) var(--space-400); cursor: pointer; }
+  .customer + .customer { border-top: var(--border-width-025) solid var(--color-border-secondary); }
+  .customer:hover { background: var(--color-surface-hover); }
+  .customer:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: calc(var(--border-width-050) * -1); }
+  .customer-main { flex: 1; min-width: 0; }
+  .customer-name { font-weight: var(--font-weight-semibold); }
+  .customer-email { color: var(--color-text-secondary); }
+  .customer-end { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stack { display: flex; }
+  .stack .avatar { box-shadow: 0 0 0 var(--border-width-050) var(--color-surface); }
+  .stack .avatar + .avatar { margin-left: calc(var(--space-150) * -1); }
+</style>
+</head>
+<body>
+<h2>Sizes</h2>
+<div class="row">
+  <div class="caption"><span class="avatar xs four">ML</span>xs 20</div>
+  <div class="caption"><span class="avatar sm four">ML</span>sm 24</div>
+  <div class="caption"><span class="avatar md four">ML</span>md 28</div>
+  <div class="caption"><span class="avatar lg four">ML</span>lg 32</div>
+  <div class="caption"><span class="avatar xl four">ML</span>xl 40</div>
+</div>
+
+<h2>Color slots (initials)</h2>
+<div class="row">
+  <div class="caption"><span class="avatar xl one">JO</span>one</div>
+  <div class="caption"><span class="avatar xl two">TW</span>two</div>
+  <div class="caption"><span class="avatar xl three">TH</span>three</div>
+  <div class="caption"><span class="avatar xl four">FO</span>four</div>
+  <div class="caption"><span class="avatar xl five">FI</span>five</div>
+  <div class="caption"><span class="avatar xl six">SI</span>six</div>
+  <div class="caption"><span class="avatar xl seven">SE</span>seven</div>
+</div>
+
+<h2>Default, image and long initials</h2>
+<div class="row">
+  <div class="caption"><span class="avatar xl" role="img" aria-label="Customer"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15.5" r="6.5"/><path d="M8 35c1.5-7 6.5-10.5 12-10.5S30.5 28 32 35z"/></svg></span>default</div>
+  <div class="caption"><span class="avatar xl image" role="img" aria-label="Photo of Sana Ortiz"></span>image</div>
+  <div class="caption"><span class="avatar xl seven long">ABC</span>long</div>
+  <div class="caption"><span class="avatar lg" role="img" aria-label="Customer"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15.5" r="6.5"/><path d="M8 35c1.5-7 6.5-10.5 12-10.5S30.5 28 32 35z"/></svg></span>lg default</div>
+</div>
+
+<h2>Store (square)</h2>
+<div class="row">
+  <span class="avatar square xs two">AG</span>
+  <span class="avatar square sm two">AG</span>
+  <span class="avatar square md two">AG</span>
+  <span class="avatar square lg two">AG</span>
+  <span class="avatar square xl two">AG</span>
+  <span class="avatar square xl one">NB</span>
+</div>
+
+<h2>Stacked</h2>
+<div class="stack" data-names="Mara Lindqvist,Theo Barnes,Priya Nair,Sana Ortiz"></div>
+
+<h2>Customer rows</h2>
+<div class="card list-card" style="max-width:560px">
+  <ul class="list" data-customers>
+    <li class="customer" tabindex="0" data-name="Mara Lindqvist"><span class="avatar lg"></span><div class="customer-main"><div class="customer-name">Mara Lindqvist</div><div class="customer-email">mara@example.com</div></div><span class="customer-end">3 orders</span></li>
+    <li class="customer" tabindex="0" data-name="Theo Barnes"><span class="avatar lg"></span><div class="customer-main"><div class="customer-name">Theo Barnes</div><div class="customer-email">theo.barnes@example.com</div></div><span class="customer-end">1 order</span></li>
+    <li class="customer" tabindex="0" data-name="Priya Nair"><span class="avatar lg"></span><div class="customer-main"><div class="customer-name">Priya Nair</div><div class="customer-email">priya@example.com</div></div><span class="customer-end">12 orders</span></li>
+    <li class="customer" tabindex="0" data-name="Jonas Weber"><span class="avatar lg"></span><div class="customer-main"><div class="customer-name">Jonas Weber</div><div class="customer-email">jonas.w@example.com</div></div><span class="customer-end">5 orders</span></li>
+  </ul>
+</div>
+
+<script>
+  // Deterministic slot from the name (Polaris hashes the name into one of seven styles).
+  const SLOTS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+  const slot = (name) => SLOTS[[...name].reduce((h, c) => h + c.charCodeAt(0), 0) % SLOTS.length];
+  const initials = (name) => name.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  document.querySelectorAll('[data-name]').forEach((row) => {
+    const a = row.querySelector('.avatar'); const n = row.dataset.name;
+    a.classList.add(slot(n)); a.textContent = initials(n); a.setAttribute('aria-hidden', 'true');
+  });
+  document.querySelectorAll('[data-names]').forEach((stack) => {
+    stack.dataset.names.split(',').forEach((n) => {
+      const a = document.createElement('span');
+      a.className = 'avatar lg ' + slot(n); a.textContent = initials(n); a.title = n;
+      stack.appendChild(a);
+    });
+  });
+</script>
+</body>
+</html>

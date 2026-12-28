@@ -1,0 +1,193 @@
+<!doctype html>
+<!--
+component: banner
+purpose: Polaris Banner for page-level status messages with a tinted header, plus compact in-content banners and inline errors.
+variants: info, success, warning, critical, with-actions, dismissible, without-title, within-content, inline-error
+notes: Page banners are cards (radius-300, shadow-200 plus a luminosity bevel) whose header strip is filled with --color-fill-{tone} and uses the Polaris text-{tone}-on-bg-fill color. The body is white. In-content banners use --color-surface-{tone} with radius-200 and no header. Dismiss removes the banner instantly, because Polaris banners have no exit animation. No other motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    /* Polaris --p-color-text-{tone}-on-bg-fill (no library token except on-fill white) */
+    --pc-text-info-on-fill: #002133;
+    --pc-text-success-on-fill: #fafffb;
+    --pc-text-warning-on-fill: #251a00;
+    --pc-text-critical-on-fill: #fffafb;
+  }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  h3 { margin: 0; }
+  p { margin: 0; }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .card-title { font-size: var(--font-size-350); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-300); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-400); align-items: start; }
+  .col { max-width: 720px; }
+  .stack > * + * { margin-top: var(--space-300); }
+  a { color: var(--color-text-link); text-decoration: none; }
+  a:hover { color: var(--color-text-link-hover); text-decoration: underline; }
+
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; user-select: none; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-tertiary { background: transparent; box-shadow: none; }
+  .btn-tertiary:hover { background: var(--color-fill-transparent-hover); box-shadow: none; }
+  .btn-tertiary:active { background: var(--color-fill-transparent-active); box-shadow: none; }
+  .btn-icon { padding: var(--space-100); min-width: var(--height-control-slim); }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; margin: -2px 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-200); }
+
+  /* Page banner (withinPage) */
+  .banner { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-200); }
+  .banner::before { content: ""; position: absolute; inset: 0; z-index: 1; box-shadow: var(--shadow-bevel); border-radius: var(--radius-300); pointer-events: none; mix-blend-mode: luminosity; }
+  .banner + .banner { margin-top: var(--space-400); }
+  .banner-header { display: flex; align-items: center; gap: var(--space-200); padding: var(--space-300) var(--space-300) var(--space-300) var(--space-400); background: var(--tone-fill); color: var(--tone-on-fill); }
+  .banner-header svg { flex: none; width: 20px; height: 20px; fill: currentColor; }
+  .banner-title { flex: 1; min-width: 0; margin: 0; font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); overflow-wrap: anywhere; }
+  .banner-header .btn-icon { min-height: var(--space-600); min-width: var(--space-600); padding: var(--space-050); margin: calc(var(--space-050) * -1) 0; color: inherit; }
+  .banner-header .btn-icon:hover { background: var(--color-fill-transparent-hover); }
+  .banner-body { padding: var(--space-300) var(--space-400) var(--space-400); }
+  .banner-body > * + * { margin-top: var(--space-300); }
+  .banner-body ul { margin: 0; padding-left: var(--space-500); }
+
+  .tone-info { --tone-fill: var(--color-fill-info); --tone-on-fill: var(--pc-text-info-on-fill); --tone-surface: var(--color-surface-info); --tone-text: var(--color-text-info); }
+  .tone-success { --tone-fill: var(--color-fill-success); --tone-on-fill: var(--pc-text-success-on-fill); --tone-surface: var(--color-surface-success); --tone-text: var(--color-text-success); }
+  .tone-warning { --tone-fill: var(--color-fill-warning); --tone-on-fill: var(--pc-text-warning-on-fill); --tone-surface: var(--color-surface-warning); --tone-text: var(--color-text-warning); }
+  .tone-critical { --tone-fill: var(--color-fill-critical); --tone-on-fill: var(--pc-text-critical-on-fill); --tone-surface: var(--color-surface-critical); --tone-text: var(--color-text-critical); }
+
+  /* Page banner without a title: icon in a tone-filled square */
+  .banner-inline { flex-direction: row; align-items: flex-start; gap: var(--space-300); padding: var(--space-400); padding-right: var(--space-200); }
+  .banner-inline .icon-box { flex: none; display: flex; padding: var(--space-100); border-radius: var(--radius-200); background: var(--tone-fill); color: var(--tone-on-fill); }
+  .banner-inline .icon-box svg { width: 20px; height: 20px; fill: currentColor; }
+  .banner-inline .content { flex: 1; min-width: 0; padding-top: var(--space-100); }
+  .banner-inline .content > * + * { margin-top: var(--space-300); }
+  .banner-inline .btn-icon svg { fill: var(--color-icon); }
+
+  /* Within content container */
+  .banner-compact { display: flex; align-items: flex-start; gap: var(--space-200); padding: var(--space-200) var(--space-300); border-radius: var(--radius-200); background: var(--tone-surface); }
+  .banner-compact + .banner-compact { margin-top: var(--space-200); }
+  .banner-compact > svg { flex: none; width: 20px; height: 20px; fill: var(--tone-text); }
+  .banner-compact .content { flex: 1; min-width: 0; }
+  .banner-compact .content > * + * { margin-top: var(--space-200); }
+  .banner-compact .btn-icon { min-height: var(--space-500); min-width: var(--space-500); padding: 0; }
+  .banner-compact .btn-icon svg { fill: var(--color-icon); }
+  .strong { font-weight: var(--font-weight-semibold); }
+
+  /* InlineError */
+  .field { display: flex; flex-direction: column; gap: var(--space-100); }
+  .input { min-height: var(--height-control); padding: var(--space-150) var(--space-300); font: inherit; color: var(--color-text); background: var(--color-surface-critical); border: var(--border-width-0165) solid var(--color-border-critical); border-radius: var(--radius-200); }
+  .input:focus { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); border-color: var(--color-input-border-active); }
+  .inline-error { display: flex; color: var(--color-text-critical); }
+  .inline-error-icon { display: flex; margin-left: calc(var(--space-100) * -1); margin-right: var(--space-200); }
+  .inline-error-icon svg { width: 20px; height: 20px; margin: 0 var(--space-050); fill: var(--color-text-critical); }
+</style>
+</head>
+<body>
+<h2>Tones (page banners with title)</h2>
+<div class="col">
+  <div class="banner tone-info" role="status">
+    <div class="banner-header">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 14a.75.75 0 0 1-.75-.75v-3.5a.75.75 0 0 1 1.5 0v3.5A.75.75 0 0 1 10 14Zm1-6.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-1.5 0a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z"/></svg>
+      <h3 class="banner-title">Shipping labels are now cheaper</h3>
+      <button class="btn btn-tertiary btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.97 15.03a.75.75 0 1 0 1.06-1.06l-3.97-3.97 3.97-3.97a.75.75 0 0 0-1.06-1.06l-3.97 3.97-3.97-3.97a.75.75 0 0 0-1.06 1.06l3.97 3.97-3.97 3.97a.75.75 0 1 0 1.06 1.06l3.97-3.97 3.97 3.97Z"/></svg></button>
+    </div>
+    <div class="banner-body">
+      <p>Save up to 30% on domestic labels when you buy them directly in the admin.</p>
+      <div class="actions"><button class="btn" type="button">Compare rates</button><button class="btn btn-tertiary" type="button">Learn more</button></div>
+    </div>
+  </div>
+
+  <div class="banner tone-success" role="status">
+    <div class="banner-header">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.78 5.97a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3.25-3.25a.75.75 0 1 1 1.06-1.06l2.72 2.72 5.97-5.97a.75.75 0 0 1 1.06 0Z"/></svg>
+      <h3 class="banner-title">Your payout account is verified</h3>
+      <button class="btn btn-tertiary btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.97 15.03a.75.75 0 1 0 1.06-1.06l-3.97-3.97 3.97-3.97a.75.75 0 0 0-1.06-1.06l-3.97 3.97-3.97-3.97a.75.75 0 0 0-1.06 1.06l3.97 3.97-3.97 3.97a.75.75 0 1 0 1.06 1.06l3.97-3.97 3.97 3.97Z"/></svg></button>
+    </div>
+    <div class="banner-body"><p>Payouts will be sent to the account ending in 4821 every 2 business days.</p></div>
+  </div>
+
+  <div class="banner tone-warning" role="status">
+    <div class="banner-header">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.75a.75.75 0 0 1 .75.75v3.5a.75.75 0 1 1-1.5 0v-3.5a.75.75 0 0 1 .75-.75Zm1 6.75a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M8.27 3.5a2 2 0 0 1 3.46 0l5.24 9.07a2 2 0 0 1-1.73 3H4.76a2 2 0 0 1-1.73-3L8.27 3.5Zm2.16.75a.5.5 0 0 0-.86 0l-5.24 9.07a.5.5 0 0 0 .43.75h10.48a.5.5 0 0 0 .43-.75l-5.24-9.07Z"/></svg>
+      <h3 class="banner-title">Before you can sell, review these 2 issues</h3>
+    </div>
+    <div class="banner-body">
+      <ul><li>Add a refund policy</li><li>Verify your business address</li></ul>
+      <div class="actions"><button class="btn" type="button">Review issues</button></div>
+    </div>
+  </div>
+
+  <div class="banner tone-critical" role="alert">
+    <div class="banner-header">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 6Zm1 6.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M11.24 2.85a1.75 1.75 0 0 0-2.48 0L2.85 8.76a1.75 1.75 0 0 0 0 2.48l5.91 5.91a1.75 1.75 0 0 0 2.48 0l5.91-5.91a1.75 1.75 0 0 0 0-2.48L11.24 2.85Zm-1.42 1.06a.25.25 0 0 1 .36 0l5.91 5.91a.25.25 0 0 1 0 .36l-5.91 5.91a.25.25 0 0 1-.36 0L3.91 10.18a.25.25 0 0 1 0-.36l5.91-5.91Z"/></svg>
+      <h3 class="banner-title">High risk of fraud detected</h3>
+    </div>
+    <div class="banner-body">
+      <p>Before fulfilling this order or capturing payment, please <a href="#">review the risk analysis</a> and determine if this order is fraudulent.</p>
+      <div class="actions"><button class="btn" type="button">Review risk analysis</button><button class="btn btn-tertiary" type="button">Cancel order</button></div>
+    </div>
+  </div>
+</div>
+
+<h2>Without title</h2>
+<div class="col">
+  <div class="banner banner-inline tone-info" role="status">
+    <span class="icon-box"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 14a.75.75 0 0 1-.75-.75v-3.5a.75.75 0 0 1 1.5 0v3.5A.75.75 0 0 1 10 14Zm1-6.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-1.5 0a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z"/></svg></span>
+    <div class="content"><p>Use your finance report to get detailed information about your business. <a href="#">Let us know what you think</a></p></div>
+    <button class="btn btn-tertiary btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.97 15.03a.75.75 0 1 0 1.06-1.06l-3.97-3.97 3.97-3.97a.75.75 0 0 0-1.06-1.06l-3.97 3.97-3.97-3.97a.75.75 0 0 0-1.06 1.06l3.97 3.97-3.97 3.97a.75.75 0 1 0 1.06 1.06l3.97-3.97 3.97 3.97Z"/></svg></button>
+  </div>
+</div>
+
+<h2>Within content (compact) and inline error</h2>
+<div class="grid">
+  <div class="card">
+    <p class="card-title">Shipping</p>
+    <div class="banner-compact tone-warning" role="status">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.75a.75.75 0 0 1 .75.75v3.5a.75.75 0 1 1-1.5 0v-3.5a.75.75 0 0 1 .75-.75Zm1 6.75a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M8.27 3.5a2 2 0 0 1 3.46 0l5.24 9.07a2 2 0 0 1-1.73 3H4.76a2 2 0 0 1-1.73-3L8.27 3.5Zm2.16.75a.5.5 0 0 0-.86 0l-5.24 9.07a.5.5 0 0 0 .43.75h10.48a.5.5 0 0 0 .43-.75l-5.24-9.07Z"/></svg>
+      <div class="content"><p>Add the product weight to get accurate shipping rates at checkout.</p></div>
+    </div>
+    <div class="banner-compact tone-info" role="status">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 14a.75.75 0 0 1-.75-.75v-3.5a.75.75 0 0 1 1.5 0v3.5A.75.75 0 0 1 10 14Zm1-6.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-1.5 0a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z"/></svg>
+      <div class="content"><p><span class="strong">Customs information</span> is required for international orders.</p><div class="actions"><button class="btn" type="button">Add customs info</button></div></div>
+      <button class="btn btn-tertiary btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.72 13.78a.75.75 0 1 0 1.06-1.06l-2.72-2.72 2.72-2.72a.75.75 0 0 0-1.06-1.06l-2.72 2.72-2.72-2.72a.75.75 0 0 0-1.06 1.06l2.72 2.72-2.72 2.72a.75.75 0 1 0 1.06 1.06l2.72-2.72 2.72 2.72Z"/></svg></button>
+    </div>
+    <div class="banner-compact tone-success" role="status">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.78 5.97a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3.25-3.25a.75.75 0 1 1 1.06-1.06l2.72 2.72 5.97-5.97a.75.75 0 0 1 1.06 0Z"/></svg>
+      <div class="content"><p>Rates synced with your carrier account.</p></div>
+    </div>
+    <div class="banner-compact tone-critical" role="alert">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 6Zm1 6.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M11.24 2.85a1.75 1.75 0 0 0-2.48 0L2.85 8.76a1.75 1.75 0 0 0 0 2.48l5.91 5.91a1.75 1.75 0 0 0 2.48 0l5.91-5.91a1.75 1.75 0 0 0 0-2.48L11.24 2.85Zm-1.42 1.06a.25.25 0 0 1 .36 0l5.91 5.91a.25.25 0 0 1 0 .36l-5.91 5.91a.25.25 0 0 1-.36 0L3.91 10.18a.25.25 0 0 1 0-.36l5.91-5.91Z"/></svg>
+      <div class="content"><p>2 locations can't fulfill this order.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">Pricing</p>
+    <label class="field">
+      <span>Compare-at price</span>
+      <input class="input" value="-5.00" aria-invalid="true" aria-describedby="price-error">
+      <span class="inline-error" id="price-error">
+        <span class="inline-error-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 6Zm1 6.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-1.5 0a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z"/></svg></span>
+        <span>Price must be greater than 0</span>
+      </span>
+    </label>
+  </div>
+</div>
+
+<script>
+  // Polaris banners have no exit animation: dismiss removes the node immediately.
+  document.querySelectorAll('[data-dismiss]').forEach((b) => b.addEventListener('click', () => {
+    b.closest('.banner, .banner-compact').remove();
+  }));
+</script>
+</body>
+</html>

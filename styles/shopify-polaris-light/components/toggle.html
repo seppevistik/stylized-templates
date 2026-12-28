@@ -1,0 +1,195 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: Switch designed in the Polaris idiom (Polaris has none) for settings rows, plus a segmented button group and filter-pill choice group.
+variants: switch-off, switch-on, switch-disabled, settings-rows, segmented, segmented-icons, filter-pills
+notes: Switch track is 32x20 radius-full, off fill-tertiary + shadow-inset-100, on fill-brand. The 16px white knob (bevel + shadow-100) moves translateX(12px) with transform 150ms ease-out, and the track background changes over 150ms ease-out. role=switch on a button, so Space/Enter toggle it. Segmented buttons and pills swap state instantly (Polaris buttons have no transition); pressed uses shadow-button-inset. Filter pills are 24px, radius 8, a dashed 1px border at rest and solid when hovered or active. Reduced motion: no knob slide or track fade.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-400); max-width: 920px; align-items: start; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-200); }
+  .heading-sm { margin: 0; font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); }
+  .secondary { color: var(--color-text-secondary); }
+
+  /* Switch */
+  .switch {
+    position: relative; flex: none; width: 32px; height: var(--space-500); margin: 0; padding: 0;
+    border: 0; border-radius: var(--radius-full); background-color: var(--color-fill-tertiary); box-shadow: var(--shadow-inset-100);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--motion-duration-150) var(--motion-ease-out);
+  }
+  .switch-knob {
+    position: absolute; top: var(--space-050); left: var(--space-050); width: var(--space-400); height: var(--space-400);
+    border-radius: var(--radius-full); background-color: var(--color-surface); box-shadow: var(--shadow-bevel), var(--shadow-100);
+    transition: transform var(--motion-duration-150) var(--motion-ease-out); pointer-events: none;
+  }
+  .switch:hover { background-color: var(--color-fill-tertiary-hover); }
+  .switch[aria-checked="true"] { background-color: var(--color-fill-brand); }
+  .switch[aria-checked="true"]:hover { background-color: var(--color-fill-brand-hover); }
+  .switch[aria-checked="true"] .switch-knob { transform: translateX(var(--space-300)); }
+  .switch:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .switch:disabled { cursor: default; background-color: var(--color-fill-disabled); box-shadow: none; }
+  .switch:disabled[aria-checked="true"] { background-color: var(--color-fill-brand-disabled); }
+  .switch:disabled .switch-knob { box-shadow: var(--shadow-100); }
+
+  .switch-field { display: inline-flex; align-items: center; gap: var(--space-200); cursor: pointer; }
+  .switch-field.is-disabled { cursor: default; color: var(--color-text-disabled); }
+  .switch-state { min-width: 2em; color: var(--color-text-secondary); }
+
+  /* Settings rows */
+  .settings { padding: 0; }
+  .settings-head { padding: var(--space-400) var(--space-400) var(--space-200); }
+  .setting { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-400); padding: var(--space-300) var(--space-400); border-top: var(--border-width-025) solid var(--color-border-secondary); }
+  .setting-text { min-width: 0; }
+  .setting-title { margin: 0; font-weight: var(--font-weight-semibold); }
+  .setting-desc { margin: 0; color: var(--color-text-secondary); }
+  .setting-control { display: flex; align-items: center; gap: var(--space-200); padding-top: 0; }
+  .setting.is-disabled .setting-title, .setting.is-disabled .setting-desc, .setting.is-disabled .switch-state { color: var(--color-text-disabled); }
+
+  /* Buttons + segmented (from button.html) */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .btn svg { flex: none; width: 20px; height: 20px; fill: var(--color-icon); margin: -2px 0; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active, .btn[aria-pressed="true"] { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-icon { padding: var(--space-100); min-width: var(--height-control-slim); }
+  .segmented { display: inline-flex; }
+  .segmented .btn { border-radius: 0; }
+  .segmented .btn + .btn { margin-inline-start: calc(var(--border-width-025) * -1); }
+  .segmented .btn:first-child { border-radius: var(--radius-200) 0 0 var(--radius-200); }
+  .segmented .btn:last-child { border-radius: 0 var(--radius-200) var(--radius-200) 0; }
+  .segmented .btn:focus-visible { z-index: 1; }
+
+  /* Filter pills */
+  .pills { display: flex; flex-wrap: wrap; gap: var(--space-200); margin: 0; padding: 0; list-style: none; }
+  .pill {
+    position: relative; display: inline-flex; align-items: center; gap: var(--space-050); height: 24px; margin: 0;
+    padding: 0 var(--space-100) 0 var(--space-200);
+    font: inherit; font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-regular); color: var(--color-text);
+    background: var(--color-surface); border: var(--border-width-025) dashed var(--color-border); border-radius: var(--radius-200);
+    cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  .pill svg { flex: none; width: 20px; height: 20px; fill: var(--color-icon); scale: 0.8; }
+  .pill:hover { background: transparent; border-style: solid; }
+  .pill:hover svg { fill: var(--color-icon-hover); }
+  .pill:active { background: var(--color-surface-secondary); border-style: solid; }
+  .pill:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .pill[aria-pressed="true"] { background: var(--color-surface); border-style: solid; padding-right: 0; }
+  .pill[aria-pressed="true"]:active { background: var(--color-surface-secondary); }
+  .pill .pill-value { font-weight: var(--font-weight-medium); }
+  .pill .icon-chevron, .pill[aria-pressed="true"] .icon-x { display: block; }
+  .pill .icon-x, .pill[aria-pressed="true"] .icon-chevron { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch, .switch-knob { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div>
+    <h2>Switch states</h2>
+    <div class="card">
+      <div class="row" style="gap:var(--space-600)">
+        <span class="switch-field"><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Off example"><span class="switch-knob"></span></button><span class="switch-state" aria-hidden="true">Off</span></span>
+        <span class="switch-field"><button class="switch" type="button" role="switch" aria-checked="true" aria-label="On example"><span class="switch-knob"></span></button><span class="switch-state" aria-hidden="true">On</span></span>
+        <span class="switch-field is-disabled"><button class="switch" type="button" role="switch" aria-checked="false" disabled aria-label="Disabled off"><span class="switch-knob"></span></button><span class="switch-state" aria-hidden="true">Off</span></span>
+        <span class="switch-field is-disabled"><button class="switch" type="button" role="switch" aria-checked="true" disabled aria-label="Disabled on"><span class="switch-knob"></span></button><span class="switch-state" aria-hidden="true">On</span></span>
+      </div>
+    </div>
+
+    <h2>Segmented button group</h2>
+    <div class="card">
+      <div class="row" style="gap:var(--space-400)">
+        <div class="segmented" role="group" aria-label="Chart interval">
+          <button class="btn" type="button" aria-pressed="false">Day</button>
+          <button class="btn" type="button" aria-pressed="true">Week</button>
+          <button class="btn" type="button" aria-pressed="false">Month</button>
+        </div>
+        <div class="segmented" role="group" aria-label="View">
+          <button class="btn btn-icon" type="button" aria-pressed="true" aria-label="List view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6.25a.75.75 0 0 1 .75-.75h9.5a.75.75 0 0 1 0 1.5h-9.5a.75.75 0 0 1-.75-.75Z"/><path d="M4.5 10a.75.75 0 0 1 .75-.75h9.5a.75.75 0 0 1 0 1.5h-9.5a.75.75 0 0 1-.75-.75Z"/><path d="M5.25 13a.75.75 0 0 0 0 1.5h9.5a.75.75 0 0 0 0-1.5h-9.5Z"/></svg></button>
+          <button class="btn btn-icon" type="button" aria-pressed="false" aria-label="Grid view"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.75 4.5c-.69 0-1.25.56-1.25 1.25v2c0 .69.56 1.25 1.25 1.25h2c.69 0 1.25-.56 1.25-1.25v-2c0-.69-.56-1.25-1.25-1.25h-2Zm.25 3v-1.5h1.5v1.5h-1.5Z"/><path fill-rule="evenodd" d="M12.25 4.5c-.69 0-1.25.56-1.25 1.25v2c0 .69.56 1.25 1.25 1.25h2c.69 0 1.25-.56 1.25-1.25v-2c0-.69-.56-1.25-1.25-1.25h-2Zm.25 3v-1.5h1.5v1.5h-1.5Z"/><path fill-rule="evenodd" d="M4.5 12.25c0-.69.56-1.25 1.25-1.25h2c.69 0 1.25.56 1.25 1.25v2c0 .69-.56 1.25-1.25 1.25h-2c-.69 0-1.25-.56-1.25-1.25v-2Zm1.5.25v1.5h1.5v-1.5h-1.5Z"/><path fill-rule="evenodd" d="M12.25 11c-.69 0-1.25.56-1.25 1.25v2c0 .69.56 1.25 1.25 1.25h2c.69 0 1.25-.56 1.25-1.25v-2c0-.69-.56-1.25-1.25-1.25h-2Zm.25 3v-1.5h1.5v1.5h-1.5Z"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <h2>Filter pills</h2>
+    <div class="card">
+      <ul class="pills" aria-label="Filters">
+        <li><button class="pill" type="button" aria-pressed="true"><span>Status: <span class="pill-value">Active</span></span><svg class="icon-x" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.97 15.03a.75.75 0 1 0 1.06-1.06l-3.97-3.97 3.97-3.97a.75.75 0 0 0-1.06-1.06l-3.97 3.97-3.97-3.97a.75.75 0 0 0-1.06 1.06l3.97 3.97-3.97 3.97a.75.75 0 1 0 1.06 1.06l3.97-3.97 3.97 3.97Z"/></svg><svg class="icon-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.24 8.2a.75.75 0 0 1 1.06.04l2.7 2.908 2.7-2.908a.75.75 0 1 1 1.1 1.02l-3.25 3.5a.75.75 0 0 1-1.1 0l-3.25-3.5a.75.75 0 0 1 .04-1.06Z"/></svg></button></li>
+        <li><button class="pill" type="button" aria-pressed="false"><span>Product vendor</span><svg class="icon-x" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.97 15.03a.75.75 0 1 0 1.06-1.06l-3.97-3.97 3.97-3.97a.75.75 0 0 0-1.06-1.06l-3.97 3.97-3.97-3.97a.75.75 0 0 0-1.06 1.06l3.97 3.97-3.97 3.97a.75.75 0 1 0 1.06 1.06l3.97-3.97 3.97 3.97Z"/></svg><svg class="icon-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.24 8.2a.75.75 0 0 1 1.06.04l2.7 2.908 2.7-2.908a.75.75 0 1 1 1.1 1.02l-3.25 3.5a.75.75 0 0 1-1.1 0l-3.25-3.5a.75.75 0 0 1 .04-1.06Z"/></svg></button></li>
+        <li><button class="pill" type="button" aria-pressed="false"><span>Tagged with</span><svg class="icon-x" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.97 15.03a.75.75 0 1 0 1.06-1.06l-3.97-3.97 3.97-3.97a.75.75 0 0 0-1.06-1.06l-3.97 3.97-3.97-3.97a.75.75 0 0 0-1.06 1.06l3.97 3.97-3.97 3.97a.75.75 0 1 0 1.06 1.06l3.97-3.97 3.97 3.97Z"/></svg><svg class="icon-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.24 8.2a.75.75 0 0 1 1.06.04l2.7 2.908 2.7-2.908a.75.75 0 1 1 1.1 1.02l-3.25 3.5a.75.75 0 0 1-1.1 0l-3.25-3.5a.75.75 0 0 1 .04-1.06Z"/></svg></button></li>
+        <li><button class="pill" type="button" aria-pressed="false"><span>Product type</span><svg class="icon-x" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.97 15.03a.75.75 0 1 0 1.06-1.06l-3.97-3.97 3.97-3.97a.75.75 0 0 0-1.06-1.06l-3.97 3.97-3.97-3.97a.75.75 0 0 0-1.06 1.06l3.97 3.97-3.97 3.97a.75.75 0 1 0 1.06 1.06l3.97-3.97 3.97 3.97Z"/></svg><svg class="icon-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.24 8.2a.75.75 0 0 1 1.06.04l2.7 2.908 2.7-2.908a.75.75 0 1 1 1.1 1.02l-3.25 3.5a.75.75 0 0 1-1.1 0l-3.25-3.5a.75.75 0 0 1 .04-1.06Z"/></svg></button></li>
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <h2>Settings rows</h2>
+    <div class="card settings">
+      <div class="settings-head">
+        <h3 class="heading-sm">Checkout</h3>
+        <p class="secondary" style="margin:0">Control what customers see when they check out.</p>
+      </div>
+      <div class="setting">
+        <div class="setting-text"><p class="setting-title" id="s1-t">Express checkout</p><p class="setting-desc" id="s1-d">Show accelerated payment buttons above the checkout form.</p></div>
+        <div class="setting-control"><span class="switch-state" aria-hidden="true">On</span><button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="s1-t" aria-describedby="s1-d"><span class="switch-knob"></span></button></div>
+      </div>
+      <div class="setting">
+        <div class="setting-text"><p class="setting-title" id="s2-t">Tipping</p><p class="setting-desc" id="s2-d">Let customers add a tip at checkout.</p></div>
+        <div class="setting-control"><span class="switch-state" aria-hidden="true">Off</span><button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="s2-t" aria-describedby="s2-d"><span class="switch-knob"></span></button></div>
+      </div>
+      <div class="setting">
+        <div class="setting-text"><p class="setting-title" id="s3-t">Abandoned checkout emails</p><p class="setting-desc" id="s3-d">Automatically remind customers 10 hours after they leave checkout.</p></div>
+        <div class="setting-control"><span class="switch-state" aria-hidden="true">On</span><button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="s3-t" aria-describedby="s3-d"><span class="switch-knob"></span></button></div>
+      </div>
+      <div class="setting is-disabled">
+        <div class="setting-text"><p class="setting-title" id="s4-t">Shop Pay Installments</p><p class="setting-desc" id="s4-d">Not available in your store's country.</p></div>
+        <div class="setting-control"><span class="switch-state" aria-hidden="true">Off</span><button class="switch" type="button" role="switch" aria-checked="false" disabled aria-labelledby="s4-t" aria-describedby="s4-d"><span class="switch-knob"></span></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Switches: button[role=switch] toggles aria-checked (Space/Enter work natively).
+  document.querySelectorAll('.switch').forEach((sw) => {
+    sw.addEventListener('click', () => {
+      const on = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(on));
+      const state = sw.parentElement.querySelector('.switch-state');
+      if (state) state.textContent = on ? 'On' : 'Off';
+    });
+  });
+  // Clicking the "On/Off" text next to a standalone switch toggles it too.
+  document.querySelectorAll('.switch-field').forEach((f) => f.addEventListener('click', (e) => {
+    const sw = f.querySelector('.switch');
+    if (e.target.closest('.switch') || sw.disabled) return;
+    e.preventDefault(); sw.click(); sw.focus();
+  }));
+  // Segmented: single selection.
+  document.querySelectorAll('.segmented').forEach((g) => g.addEventListener('click', (e) => {
+    const b = e.target.closest('.btn'); if (!b) return;
+    g.querySelectorAll('.btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  // Filter pills: multi-select toggles.
+  document.querySelectorAll('.pill').forEach((p) => p.addEventListener('click', () => {
+    p.setAttribute('aria-pressed', String(p.getAttribute('aria-pressed') !== 'true'));
+  }));
+</script>
+</body>
+</html>

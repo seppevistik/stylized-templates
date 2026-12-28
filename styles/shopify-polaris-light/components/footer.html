@@ -1,0 +1,147 @@
+<!doctype html>
+<!--
+component: footer
+purpose: Polaris page-level footers: FooterHelp callout, PageActions bar (critical secondary left, primary right) and the dark ContextualSaveBar.
+variants: footer-help, page-actions, page-actions-with-border, contextual-save-bar, save-bar-disabled
+notes: No transitions; all buttons swap state instantly like Polaris. PageActions in Polaris 13 has no top border (border-top 0, padding 16px 0); the bordered variant adds a 1px --color-border-secondary rule for pages that need separation. ContextualSaveBar is 56px on --color-topbar-bg: Discard is a tertiary button on --color-fill-inverse, Save is the inverted primary (white fill, --color-text, pressed --shadow-inset-200). Editing the demo field toggles the save bar between unsaved and saved states.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>footer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  /* Polaris values with no library token: fill-inverse-hover #4a4a4a, fill-inverse-active #616161,
+     and the save-bar primary shadow (white inset highlight, dark bottom edge). */
+  :root { --inverse-hover: #4a4a4a; --inverse-active: #616161; --save-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.48), inset -1px 0 0 0 rgba(255, 255, 255, 0.2), inset 1px 0 0 0 rgba(255, 255, 255, 0.2), inset 0 -1.5px 0 0 rgba(0, 0, 0, 0.25); }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .page { max-width: 998px; margin: 0 auto; }
+
+  /* Buttons (button.html) */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-primary { color: var(--color-text-on-fill); background: var(--gradient-button), var(--color-fill-brand); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover { background: var(--gradient-button), var(--color-fill-brand-hover); box-shadow: var(--shadow-button-primary-hover); }
+  .btn-primary:active { background: var(--gradient-button), var(--color-fill-brand-active); box-shadow: var(--shadow-button-primary-inset); }
+  .btn-critical-secondary { color: var(--color-text-critical-secondary); }
+  .btn:disabled { cursor: default; color: var(--color-text-disabled); background: var(--color-fill-disabled); box-shadow: none; }
+
+  /* FooterHelp */
+  .footer-help { display: flex; justify-content: center; margin: var(--space-500); }
+  .footer-help p { display: inline-flex; align-items: center; gap: var(--space-200); font-size: var(--font-size-350); line-height: var(--line-height-500); color: var(--color-text); }
+  .footer-help .ic { color: var(--color-icon-secondary); }
+  .link { color: var(--color-text-link); text-decoration: none; }
+  .link:hover { color: var(--color-text-link-hover); text-decoration: underline; }
+  .link:active { color: var(--color-text-link-active); }
+  .link:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); border-radius: var(--radius-100); }
+
+  /* PageActions */
+  .page-actions { display: flex; justify-content: space-between; align-items: center; gap: var(--space-200); padding: var(--space-400) 0; }
+  .page-actions.bordered { border-top: var(--border-width-025) solid var(--color-border-secondary); margin-top: var(--space-400); }
+  .page-actions .group { display: flex; gap: var(--space-200); }
+
+  /* ContextualSaveBar */
+  .save-bar { display: flex; height: var(--height-topbar); background: var(--color-topbar-bg); box-shadow: var(--shadow-100); border-radius: var(--radius-300); color: var(--color-text-inverse); }
+  .save-bar-contents { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; max-width: 998px; height: 100%; margin: 0 auto; padding: 0 var(--space-800); }
+  .save-msg { display: flex; align-items: center; gap: var(--space-200); margin: 0 var(--space-200) 0 0; overflow: hidden; }
+  .save-msg h3 { margin: 0; font-size: var(--font-size-350); line-height: var(--line-height-500); font-weight: var(--font-weight-semibold); color: var(--color-text-inverse); white-space: nowrap; }
+  .save-msg .ic { color: var(--color-text-inverse); }
+  .save-actions { display: flex; gap: var(--space-200); flex-shrink: 0; }
+  .btn-discard { color: var(--color-text-inverse); background: var(--color-fill-inverse); box-shadow: none; }
+  .btn-discard:hover { background: var(--inverse-hover); box-shadow: none; }
+  .btn-discard:active { background: var(--inverse-active); box-shadow: none; }
+  .btn-save { color: var(--color-text); background: var(--color-fill); box-shadow: var(--save-shadow); }
+  .btn-save:hover { background: var(--color-fill-hover); box-shadow: var(--save-shadow); }
+  .btn-save:active { background: var(--color-fill-active); box-shadow: var(--shadow-inset-200); }
+  .btn-save:disabled, .btn-discard:disabled { color: var(--color-text-secondary); background: var(--color-fill-inverse); box-shadow: none; }
+
+  /* Demo field */
+  .field { display: grid; gap: var(--space-100); max-width: 420px; }
+  .field input { min-height: var(--height-control); padding: var(--space-150) var(--space-300); font: inherit; color: var(--color-text); background: var(--color-input-bg); border: var(--border-width-0165) solid var(--color-input-border); border-radius: var(--radius-200); }
+  .field input:hover { background: var(--color-input-bg-hover); border-color: var(--color-input-border-hover); }
+  .field input:focus-visible { border-color: var(--color-input-border-active); outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+</style>
+</head>
+<body>
+<h2>FooterHelp</h2>
+<div class="page">
+  <div class="footer-help">
+    <p><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 9.25v4.25M10 6.75h.01"/></svg><span>Learn more about <a class="link" href="#">orders</a></span></p>
+  </div>
+</div>
+
+<h2>PageActions</h2>
+<div class="page">
+  <div class="card"><p>Linen shirt · 3 variants · Apparel</p></div>
+  <div class="page-actions">
+    <button class="btn btn-critical-secondary" type="button">Delete product</button>
+    <div class="group"><button class="btn btn-primary" type="button">Save</button></div>
+  </div>
+</div>
+
+<h2>PageActions with divider and multiple secondary actions</h2>
+<div class="page">
+  <div class="page-actions bordered">
+    <div class="group">
+      <button class="btn btn-critical-secondary" type="button">Delete</button>
+      <button class="btn" type="button">Archive</button>
+    </div>
+    <div class="group"><button class="btn" type="button">Preview</button><button class="btn btn-primary" type="button">Save</button></div>
+  </div>
+</div>
+
+<h2>ContextualSaveBar</h2>
+<div class="save-bar" id="save-bar" role="region" aria-label="Unsaved changes">
+  <div class="save-bar-contents">
+    <div class="save-msg"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5 17 16H3z"/><path d="M10 8.5v3M10 13.75h.01"/></svg><h3 id="save-msg">Unsaved changes</h3></div>
+    <div class="save-actions">
+      <button class="btn btn-discard" type="button" id="discard">Discard</button>
+      <button class="btn btn-save" type="button" id="save">Save</button>
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-top:var(--space-400)">
+  <label class="field"><span>Store name</span><input id="store-name" type="text" value="Acme Goods Co." data-saved="Acme Goods"></label>
+</div>
+
+<h2>ContextualSaveBar (nothing to save)</h2>
+<div class="save-bar" role="region" aria-label="Save bar">
+  <div class="save-bar-contents">
+    <div class="save-msg"><h3>Unsaved product</h3></div>
+    <div class="save-actions">
+      <button class="btn btn-discard" type="button">Discard</button>
+      <button class="btn btn-save" type="button" disabled>Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Demo: the save bar reflects whether the field differs from the saved value.
+  const input = document.getElementById('store-name');
+  const msg = document.getElementById('save-msg');
+  const save = document.getElementById('save');
+  const discard = document.getElementById('discard');
+  function sync() {
+    const dirty = input.value !== input.dataset.saved;
+    msg.textContent = dirty ? 'Unsaved changes' : 'All changes saved';
+    save.disabled = !dirty; discard.disabled = !dirty;
+  }
+  input.addEventListener('input', sync);
+  save.addEventListener('click', () => { input.dataset.saved = input.value; sync(); });
+  discard.addEventListener('click', () => { input.value = input.dataset.saved; sync(); });
+  sync();
+</script>
+</body>
+</html>

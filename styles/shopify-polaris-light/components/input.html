@@ -1,0 +1,245 @@
+<!doctype html>
+<!--
+component: input
+purpose: Polaris TextField with label, help text, prefix/suffix, clear button, character count, error, disabled, read-only, search and connected variants.
+variants: default, required, help-text, prefix, suffix, clear-button, character-count, error, disabled, read-only, search, connected
+notes: The border lives on an absolutely positioned backdrop behind the input (0.66px input-border, radius 8). Hover, focus and error swap border/background instantly (no transition). Focus is 1px input-border-active plus a 2px border-focus outline offset 1px. The clear button appears only while the field has a value and focus, fading visibility + opacity over 100ms ease-out. Reduced motion removes the fade.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-800); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-300); line-height: var(--line-height-400); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--space-600) 0 var(--space-200); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-surface); border-radius: var(--radius-300); box-shadow: var(--shadow-bevel), var(--shadow-200); padding: var(--space-400); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-400); max-width: 920px; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-400); }
+
+  /* Labelled */
+  .label-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-100); }
+  .label { display: block; }
+  .label.required::after { content: "*"; color: var(--color-text-critical); margin-left: var(--space-100); }
+  .help { margin-top: var(--space-100); color: var(--color-text-secondary); }
+  .field.is-disabled .label-wrap, .field.is-disabled .help { color: var(--color-text-disabled); }
+  .field.is-readonly .label-wrap { color: var(--color-text-secondary); }
+  .inline-error { display: flex; margin-top: var(--space-100); color: var(--color-text-critical); }
+  .inline-error svg { flex: none; width: 20px; height: 20px; fill: var(--color-text-critical); margin: 0 calc(var(--space-050) + var(--space-200)) 0 calc(var(--space-050) * -1); }
+
+  /* TextField */
+  .tf { position: relative; display: flex; align-items: center; color: var(--color-text); cursor: text; }
+  .tf-input {
+    position: relative; z-index: 2; display: flex; flex: 1 1; width: 100%; min-width: 0; min-height: var(--height-control); margin: 0;
+    padding: var(--space-150) var(--space-300); background: none; border: none; outline: none; appearance: none;
+    font-family: var(--font-sans); font-size: var(--font-size-325); line-height: var(--line-height-500); font-weight: var(--font-weight-regular); letter-spacing: initial;
+    color: var(--color-text); caret-color: var(--color-text);
+  }
+  .tf-input::placeholder { color: var(--color-text-secondary); }
+  .tf-input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+  .tf-input--suffixed { padding-right: 0; }
+  .tf-backdrop { position: absolute; z-index: 1; inset: 0; background-color: var(--color-input-bg); border: var(--border-width-0165) solid var(--color-input-border); border-radius: var(--radius-200); pointer-events: none; }
+  .tf:not(.is-disabled):not(.is-error):not(.is-readonly):hover > .tf-backdrop { border-color: var(--color-input-border-hover); background-color: var(--color-input-bg-hover); }
+  .tf:focus-within > .tf-backdrop, .tf.is-focus > .tf-backdrop { border-color: var(--color-input-border-active); border-width: var(--border-width-025); background-color: var(--color-fill-active); outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .tf.is-error > .tf-backdrop { background-color: var(--color-surface-critical); border-color: var(--color-text-critical); }
+  .tf.is-error:focus-within > .tf-backdrop { border-width: var(--border-width-025); }
+  .tf.is-readonly > .tf-backdrop { background-color: var(--color-fill-disabled); border-color: transparent; }
+  .tf.is-readonly .tf-input { color: var(--color-text-secondary); }
+  .tf.is-disabled { color: var(--color-text-disabled); cursor: initial; }
+  .tf.is-disabled > .tf-backdrop { border: none; background-color: var(--color-fill-disabled); }
+  .tf-input:disabled { opacity: 1; color: var(--color-text-disabled); -webkit-text-fill-color: var(--color-text-disabled); }
+  .tf svg { display: block; width: 20px; height: 20px; fill: var(--color-icon-secondary); }
+  .tf.is-disabled svg { fill: var(--color-icon-disabled); }
+
+  .tf-prefix, .tf-suffix { position: relative; z-index: 2; flex: 0 0 auto; color: var(--color-text-secondary); user-select: none; }
+  .tf-prefix { margin: 0 var(--space-150) 0 var(--space-300); }
+  .tf-prefix--icon { margin: 0 var(--space-100) 0 var(--space-200); }
+  .tf-prefix + .tf-input { padding-left: 0; }
+  .tf-suffix { margin: 0 var(--space-300) 0 var(--space-100); }
+  .tf.is-disabled .tf-prefix, .tf.is-disabled .tf-suffix { color: var(--color-text-disabled); }
+
+  .tf-count { position: relative; z-index: 2; margin: 0 var(--space-300) 0 var(--space-100); color: var(--color-text-secondary); pointer-events: none; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .tf-clear {
+    position: relative; z-index: 2; flex: none; display: flex; margin: 0 var(--space-300) 0 var(--space-100); padding: 0;
+    background: none; border: none; border-radius: var(--radius-full); color: inherit; cursor: pointer; appearance: none;
+    transition: visibility var(--motion-duration-100) var(--motion-ease-out), opacity var(--motion-duration-100) var(--motion-ease-out);
+  }
+  .tf-clear:hover svg { fill: var(--color-icon-hover); }
+  .tf-clear:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .tf:not(:focus-within):not(.is-focus) .tf-clear { visibility: hidden; opacity: 0; position: absolute; right: 0; }
+  .tf-clear[hidden] { display: none; }
+
+  /* Connected: items sit 4px apart, the field grows. */
+  .connected { position: relative; display: flex; align-items: center; }
+  .connected > * { position: relative; flex: 0 0 auto; }
+  .connected > * + * { margin-left: var(--space-100); }
+  .connected > .connected-primary { flex: 1 1 auto; }
+  .connected > :focus-within { z-index: 1; }
+
+  /* Select (used as a connected item) */
+  .select { position: relative; }
+  .select-input { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; appearance: none; border: none; font: inherit; cursor: pointer; }
+  .select-content { position: relative; z-index: 2; display: flex; align-items: center; width: 100%; min-height: var(--height-control); padding: var(--space-150) var(--space-200) var(--space-150) var(--space-300); }
+  .select-selected { flex: 1 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .select-icon svg { display: block; width: 20px; height: 20px; fill: var(--color-icon-secondary); }
+  .select-backdrop { position: absolute; inset: 0; z-index: 1; border: var(--border-width-0165) solid var(--color-input-border); border-radius: var(--radius-200); background-color: var(--color-input-bg); }
+  .select:hover .select-backdrop { border-color: var(--color-input-border-hover); background-color: var(--color-input-bg-hover); }
+  .select .select-input:active ~ .select-backdrop { border: none; box-shadow: var(--shadow-inset-200); background-color: var(--color-fill-active); }
+  .select-input:focus-visible ~ .select-backdrop { border-color: var(--color-input-border-active); border-width: var(--border-width-025); background-color: var(--color-fill-active); outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+
+  /* Buttons (from button.html) */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); min-height: var(--height-control-slim); padding: var(--space-150) var(--space-300); font: inherit; font-size: var(--font-size-325); line-height: var(--line-height-400); font-weight: var(--font-weight-medium); white-space: nowrap; color: var(--color-text); background: var(--color-fill); border: 0; border-radius: var(--radius-200); box-shadow: var(--shadow-button); cursor: pointer; user-select: none; }
+  .btn:hover { background: var(--color-fill-hover); box-shadow: var(--shadow-button-hover); }
+  .btn:active { background: var(--color-fill-active); box-shadow: var(--shadow-button-inset); }
+  .btn:focus-visible { outline: var(--border-width-050) solid var(--color-border-focus); outline-offset: var(--border-width-025); }
+  .btn-medium { min-height: var(--height-control); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tf-clear { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div>
+    <h2>Default, help text and required</h2>
+    <div class="card stack">
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="f-title">Store name</label></div>
+        <div class="tf"><input class="tf-input" id="f-title" type="text" value="Oakridge Supply Co."><div class="tf-backdrop"></div></div>
+      </div>
+      <div class="field">
+        <div class="label-wrap"><label class="label required" for="f-email">Contact email</label></div>
+        <div class="tf"><input class="tf-input" id="f-email" type="email" placeholder="you@example.com" aria-describedby="f-email-help"><div class="tf-backdrop"></div></div>
+        <div class="help" id="f-email-help">We'll use this address to send you order notifications.</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Prefix and suffix</h2>
+    <div class="card stack">
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="f-price">Price</label></div>
+        <div class="tf"><div class="tf-prefix">$</div><input class="tf-input" id="f-price" type="text" inputmode="decimal" value="24.00"><div class="tf-backdrop"></div></div>
+      </div>
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="f-weight">Weight</label></div>
+        <div class="tf"><input class="tf-input tf-input--suffixed" id="f-weight" type="text" inputmode="decimal" value="0.4"><div class="tf-suffix">kg</div><div class="tf-backdrop"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Clear button and character count</h2>
+    <div class="card stack">
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="f-tag">Tag (focused, has value)</label></div>
+        <div class="tf has-clear is-focus"><input class="tf-input" id="f-tag" type="text" value="Summer sale"><button class="tf-clear" type="button" aria-label="Clear"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm-1.97-10.03a.75.75 0 0 0-1.06 1.06L8.94 10l-1.97 1.97a.75.75 0 1 0 1.06 1.06L10 11.06l1.97 1.97a.75.75 0 1 0 1.06-1.06L11.06 10l1.97-1.97a.75.75 0 0 0-1.06-1.06L10 8.94 8.03 6.97Z"/></svg></button><div class="tf-backdrop"></div></div>
+        <div class="help">Focus a field with a value to reveal the clear button.</div>
+      </div>
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="f-seo">Page title</label></div>
+        <div class="tf has-count"><input class="tf-input" id="f-seo" type="text" maxlength="70" value="Waxed canvas tote"><div class="tf-count" aria-live="polite">17/70</div><div class="tf-backdrop"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Error</h2>
+    <div class="card stack">
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="f-sku">SKU (Stock Keeping Unit)</label></div>
+        <div class="tf is-error"><input class="tf-input" id="f-sku" type="text" value="TOTE-01" aria-invalid="true" aria-describedby="f-sku-err"><div class="tf-backdrop"></div></div>
+        <div class="inline-error" id="f-sku-err"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5a.75.75 0 0 1 .75-.75Z"/><path d="M11 13a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/><path fill-rule="evenodd" d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-1.5 0a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z"/></svg><span>SKU is already used by another product</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Disabled and read-only</h2>
+    <div class="card stack">
+      <div class="field is-disabled">
+        <div class="label-wrap"><label class="label" for="f-handle">URL handle</label></div>
+        <div class="tf is-disabled"><div class="tf-prefix">/products/</div><input class="tf-input" id="f-handle" type="text" value="waxed-canvas-tote" disabled><div class="tf-backdrop"></div></div>
+        <div class="help">Handles can't be changed while a product is published.</div>
+      </div>
+      <div class="field is-readonly">
+        <div class="label-wrap"><label class="label" for="f-id">Product ID</label></div>
+        <div class="tf is-readonly"><input class="tf-input" id="f-id" type="text" value="gid://shopify/Product/8120394852" readonly><div class="tf-backdrop"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Search and connected</h2>
+    <div class="card stack">
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="f-search">Search products</label></div>
+        <div class="tf has-clear"><div class="tf-prefix tf-prefix--icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M12.323 13.383a5.5 5.5 0 1 1 1.06-1.06l2.897 2.897a.75.75 0 1 1-1.06 1.06l-2.897-2.897Zm.677-4.383a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg></div><input class="tf-input" id="f-search" type="search" placeholder="Search by title, SKU or barcode" autocomplete="off"><button class="tf-clear" type="button" aria-label="Clear" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm-1.97-10.03a.75.75 0 0 0-1.06 1.06L8.94 10l-1.97 1.97a.75.75 0 1 0 1.06 1.06L10 11.06l1.97 1.97a.75.75 0 1 0 1.06-1.06L11.06 10l1.97-1.97a.75.75 0 0 0-1.06-1.06L10 8.94 8.03 6.97Z"/></svg></button><div class="tf-backdrop"></div></div>
+      </div>
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="f-ship">Shipping weight</label></div>
+        <div class="connected">
+          <div class="connected-primary tf"><input class="tf-input" id="f-ship" type="text" inputmode="decimal" value="1.2"><div class="tf-backdrop"></div></div>
+          <div class="select">
+            <select class="select-input" aria-label="Weight unit"><option>kg</option><option>g</option><option>lb</option><option>oz</option></select>
+            <div class="select-content" aria-hidden="true"><span class="select-selected">kg</span><span class="select-icon"><svg viewBox="0 0 20 20"><path d="M10.884 4.323a1.25 1.25 0 0 0-1.768 0l-2.646 2.647a.75.75 0 0 0 1.06 1.06l2.47-2.47 2.47 2.47a.75.75 0 1 0 1.06-1.06l-2.646-2.647Z"/><path d="M13.53 13.03a.75.75 0 0 0-1.06-1.06l-2.47 2.47-2.47-2.47a.75.75 0 0 0-1.06 1.06l2.646 2.647a1.25 1.25 0 0 0 1.768 0l2.646-2.647Z"/></svg></span></div>
+            <div class="select-backdrop"></div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label-wrap"><label class="label" for="f-code">Discount code</label></div>
+        <div class="connected">
+          <div class="connected-primary tf"><input class="tf-input" id="f-code" type="text" value="WELCOME10"><div class="tf-backdrop"></div></div>
+          <button class="btn btn-medium" type="button" id="gen">Generate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Clicking anywhere on a field focuses its input (Polaris behavior).
+  document.querySelectorAll('.tf').forEach((tf) => {
+    const input = tf.querySelector('.tf-input');
+    tf.addEventListener('mousedown', (e) => { if (e.target === tf || e.target.closest('.tf-prefix, .tf-suffix, .tf-count')) { e.preventDefault(); input.focus(); } });
+  });
+  // The demo "focused" field drops its static focus state once the user focuses anything.
+  document.addEventListener('focusin', () => document.querySelectorAll('.tf.is-focus').forEach((tf) => tf.classList.remove('is-focus')), { once: true });
+  // Clear button is rendered only while the field has a value.
+  document.querySelectorAll('.tf.has-clear').forEach((tf) => {
+    const input = tf.querySelector('.tf-input'); const clear = tf.querySelector('.tf-clear');
+    const sync = () => { clear.hidden = input.value === ''; };
+    input.addEventListener('input', sync);
+    clear.addEventListener('mousedown', (e) => e.preventDefault());
+    clear.addEventListener('click', () => { input.value = ''; sync(); input.focus(); });
+    sync();
+  });
+  // Character count.
+  document.querySelectorAll('.tf.has-count').forEach((tf) => {
+    const input = tf.querySelector('.tf-input'); const count = tf.querySelector('.tf-count');
+    const sync = () => { count.textContent = input.value.length + '/' + input.maxLength; };
+    input.addEventListener('input', sync); sync();
+  });
+  // Select mirrors the native value into the visible content.
+  document.querySelectorAll('.select').forEach((s) => {
+    const sel = s.querySelector('.select-input');
+    sel.addEventListener('change', () => { s.querySelector('.select-selected').textContent = sel.options[sel.selectedIndex].text; });
+  });
+  document.getElementById('gen').addEventListener('click', () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = '';
+    for (let i = 0; i < 10; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    document.getElementById('f-code').value = code;
+  });
+</script>
+</body>
+</html>
