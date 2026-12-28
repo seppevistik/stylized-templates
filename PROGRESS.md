@@ -3,7 +3,7 @@
 Plan: `docs/superpowers/plans/2026-12-28-style-library.md`
 Spec: `docs/superpowers/specs/2026-12-28-style-library-design.md`
 
-## Status (last survey 2026-12-28, after commit 69b770f)
+## Status (last survey 2026-12-28, after commit b5855f2)
 
 Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 available.
 
@@ -55,23 +55,15 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
   The skill's `npx playwright screenshot --full-page` exists in Playwright 1.66. The docs' commands and headings match the tooling.
   No defects found.
 
-## Next: Task 11 — CI workflow (plan lines 2033–2106)
+- 2026-12-28 (after Task 11, final local verify): `npm test` passes 45/45, `npm run check` passes with 0 styles, and `node --check`
+  is clean. `ci.yml` matches the plan byte-for-byte. All 18 files in the spec layout exist, and `node_modules` is untracked.
+  End-to-end run of the manual flow from the README: copy the template to `styles/e2e-demo`, set the slug.
+  The build first fails with an actionable "preview.png missing (run: npm run screenshot -- e2e-demo)". After the screenshot,
+  build then check pass and the catalog entry is correct. Gallery served under a **sub-path** (`/stylized-templates/`, like Pages):
+  card preview loads (1280x103), detail iframe renders 3 buttons, 0 page errors, 0 failed requests.
+  The demo was cleaned up (`styles/` removed, `catalog.json` restored) and the tree is clean. No defects found.
 
-File: `.github/workflows/ci.yml` (plan lines 2046–2091, verbatim).
-Acceptance criteria: on push to `main`, PRs, and manual dispatch, the `check` job runs `npm test` and `npm run check`
-on Node 22 with no `npm install` (built-ins only). The `deploy` job runs only on `main` (not PRs), needs `check`, and uploads the
-repo root as the Pages artifact (`node_modules` is not checked out, and `.git` is excluded by upload-pages-artifact).
-Test steps:
-1. Write the file (no `.github/` exists yet, and there's no git remote).
-2. Run the plan's `node -e` regex check and expect `ok`.
-3. Survey 4 notes: PyYAML, ruby, yq and actionlint are not available, but `playwright-core` includes a YAML parser.
-   For a real parse (verification only, nothing ships that depends on it), run:
-   `node -e "const {yaml}=require('./node_modules/playwright-core/lib/utilsBundle.js'); const w=yaml.parse(require('fs').readFileSync('.github/workflows/ci.yml','utf8')); console.log(Object.keys(w.jobs), w.jobs.deploy.needs, w.on)"`
-   It should show jobs `check` and `deploy`, deploy needs `check`, and the triggers push[main], pull_request and workflow_dispatch.
-   Watch for a YAML gotcha: unquoted `on:` must stay a string key here (that parser follows YAML 1.2, so it isn't a boolean).
-4. Simulate the CI steps locally from a clean clone without `node_modules`: `git clone . /tmp/ci-sim && cd /tmp/ci-sim && npm test && npm run check`.
-   This proves CI needs no `npm install`.
-5. Commit `ci: add test, check, and Pages deploy workflow`. Full validation happens only on the first push (Task 12, gated).
+## Plan status: Tasks 1–11 COMPLETE and verified locally. Only Task 12 (publish) remains, gated on the user.
 
 ## Task 12 — BLOCKED ON EXPLICIT USER CONFIRMATION
 
