@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: Torvany round initials avatars in bright, white-text-safe colours, with sizes, overlapping stacks, presence and a "here now" pill.
+variants: xs-16, sm-24, md-32, lg-40, unknown, with-name, stack, stack-overflow, presence-online, presence-away, here-now-pill
+notes: Initials are the first letters of up to two words, 600 weight (700 at 16px), white. The app derives the colour from the name (hue = name chars folded with h*31+c mod 360, hsl(hue 55% 45%), darkened by 6% steps until white text reaches 5:1), so every person gets a stable bright colour; this demo uses a fixed sample of such colours. No name falls back to slate-500 with "?". Stacks overlap by 2px with a 2px white ring; overflow is a slate-100 counter. The live presence dot pings (scale 2 + fade over 1s ease-out, infinite), held still under reduced motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .panel { background: var(--color-white); border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring); padding: var(--space-5) var(--space-6); }
+
+  .av { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--color-slate-500); color: var(--color-white); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: 1; user-select: none; }
+  .av-xs { width: 16px; height: 16px; font-size: 7px; font-weight: var(--font-weight-bold); }
+  .av-sm { width: 24px; height: 24px; font-size: var(--font-size-2xs); }
+  .av-lg { width: 40px; height: 40px; font-size: var(--font-size-sm); }
+
+  /* Sample name-derived colours (all >= 5:1 with white). Tokens where one fits; the rest are the product preview's. */
+  .c-teal { background: var(--color-brand-600); }
+  .c-sky { background: var(--color-sky-700); }
+  .c-emerald { background: var(--color-emerald-700); }
+  .c-amber { background: var(--color-accent-600); }
+  .c-red { background: var(--color-red-700); }
+  .c-blue { background: #1d4ed8; }
+  .c-fuchsia { background: #a21caf; }
+  .c-lime { background: #3f6212; }
+
+  /* Presence dot */
+  .av .presence { position: absolute; right: -1px; bottom: -1px; width: 30%; height: 30%; min-width: 8px; min-height: 8px; border-radius: var(--radius-full); background: var(--color-emerald-500); box-shadow: 0 0 0 2px var(--color-white); }
+  .av .presence.away { background: var(--color-amber-400); }
+  .av .presence.off { background: var(--color-slate-300); }
+
+  /* Stack: -2px overlap, 2px white ring */
+  .stack { display: flex; }
+  .stack > * { box-shadow: 0 0 0 2px var(--color-white); }
+  .stack > * + * { margin-left: -2px; }
+  .stack.loose > * + * { margin-left: calc(var(--space-1) * -1); }
+  .more { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--color-slate-100); color: var(--color-slate-600); font-size: var(--font-size-2xs); font-weight: var(--font-weight-semibold); }
+  .stack-md .more { width: 32px; height: 32px; font-size: 11px; }
+
+  /* Person row */
+  .person { display: flex; align-items: center; gap: var(--space-3); }
+  .person b { display: block; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-slate-900); line-height: 20px; }
+  .person small { display: block; font-size: var(--font-size-xs); color: var(--color-slate-500); line-height: 16px; }
+  .assignee { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-slate-700); }
+
+  /* "Here now" presence pill (presence.tsx) */
+  .here { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) 10px var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-full); background: var(--color-white); box-shadow: var(--shadow-ring); color: var(--color-slate-600); font: inherit; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); cursor: pointer; transition-property: background-color, box-shadow; transition-duration: var(--motion-duration-fast); transition-timing-function: var(--motion-ease); }
+  .here:hover { background: var(--color-slate-50); box-shadow: var(--shadow-ring-input); }
+  .here:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-brand-500); }
+  .live { position: relative; display: flex; width: 8px; height: 8px; }
+  .live::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-full); background: var(--color-emerald-400); opacity: 0.6; animation: ping var(--motion-duration-loop) var(--motion-ease-out) infinite; }
+  .live::after { content: ""; position: relative; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-emerald-500); }
+  @keyframes ping { 75%, 100% { transform: scale(2); opacity: 0; } }
+
+  /* Kanban card context */
+  .kcard { width: 220px; padding: 10px; border-radius: var(--radius-lg); background: var(--color-white); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+  .kcard .key { font-family: var(--font-mono); font-size: 9px; color: var(--color-slate-500); }
+  .kcard p { margin: var(--space-0-5) 0 0; font-size: 11px; font-weight: var(--font-weight-medium); line-height: var(--line-height-snug); }
+  .kcard .meta { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-2); font-size: 9px; color: var(--color-amber-700); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+    .live::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Colours</h2>
+<div class="row">
+  <span class="av c-teal" title="Sara Kovač">SK</span>
+  <span class="av c-blue" title="Marta Pereira">MP</span>
+  <span class="av c-fuchsia" title="Dario Ursu">DU</span>
+  <span class="av c-lime" title="Leo Martins">LM</span>
+  <span class="av c-sky" title="Jonas Berg">JB</span>
+  <span class="av c-emerald" title="Ana Lima">AL</span>
+  <span class="av c-amber" title="Tomás Rey">TR</span>
+  <span class="av c-red" title="Eva Novak">EN</span>
+  <span class="av" title="Unknown">?</span>
+</div>
+
+<h2>Sizes</h2>
+<div class="row" style="gap: var(--space-4)">
+  <span class="av av-xs c-teal">SK</span>
+  <span class="av av-sm c-teal">SK</span>
+  <span class="av c-teal">SK</span>
+  <span class="av av-lg c-teal">SK</span>
+</div>
+
+<h2>Presence</h2>
+<div class="row" style="gap: var(--space-4)">
+  <span class="av av-lg c-blue">MP<span class="presence" aria-label="Online"></span></span>
+  <span class="av c-fuchsia">DU<span class="presence away" aria-label="Away"></span></span>
+  <span class="av av-sm c-lime">LM<span class="presence off" aria-label="Offline"></span></span>
+  <button class="here" type="button" aria-label="3 people here now">
+    <span class="live" aria-hidden="true"></span>
+    <span class="stack" aria-hidden="true">
+      <span class="av av-sm c-teal">SK</span>
+      <span class="av av-sm c-blue">MP</span>
+      <span class="more">+1</span>
+    </span>
+    Sara, Marta and Dario
+  </button>
+</div>
+
+<h2>Stacks</h2>
+<div class="row" style="gap: var(--space-8)">
+  <span class="stack">
+    <span class="av av-sm c-teal">SK</span>
+    <span class="av av-sm c-blue">MP</span>
+    <span class="av av-sm c-fuchsia">DU</span>
+    <span class="av av-sm c-lime">LM</span>
+  </span>
+  <span class="stack loose stack-md">
+    <span class="av c-sky">JB</span>
+    <span class="av c-emerald">AL</span>
+    <span class="av c-amber">TR</span>
+    <span class="more">+5</span>
+  </span>
+</div>
+
+<h2>In context</h2>
+<div class="panel">
+  <div class="row" style="gap: var(--space-8)">
+    <div class="person">
+      <span class="av av-lg c-teal">SK</span>
+      <span><b>Sara Kovač</b><small>Owner · sara@acme.eu</small></span>
+    </div>
+    <span class="assignee"><span class="av av-sm c-blue">MP</span>Marta Pereira</span>
+    <div class="kcard">
+      <span class="key">WEB-9</span>
+      <p>Hero copy for the new landing page</p>
+      <div class="meta">Today<span class="av av-xs c-teal">SK</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

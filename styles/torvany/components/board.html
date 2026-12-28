@@ -1,0 +1,210 @@
+<!doctype html>
+<!--
+component: board
+purpose: Torvany kanban board: slate-50 columns with a status dot, title and count pill, holding white ring cards with a mono key, title, priority tag, date chip and initials avatar.
+variants: app-board, card-default, card-dragging, card-done, card-due-today, card-blocked, compact-preview, move-animation
+notes: Card anatomy, tag tones and the move animation are ported from torvany.com's product preview (product-preview.tsx, globals.css). App board columns are 280px wide with 12px gaps; the compact preview is the marketing miniature (9px keys, 11px titles, 16px avatars). Move demo: WEB-14 runs lp-move-out (0.6s, 1.3s delay, cubic-bezier(.4,0,.2,1): lifts to translateY(-3px) rotate(-2deg) scale(1.04) with --shadow-drag at 35%, then exits translateX(45%) with fade) while its reserved slot in "In progress" runs lp-move-in (0.5s, 1.75s delay, --motion-ease-smooth, from translateX(-45%) rotate(-2deg) scale(1.04) and opacity 0); the column counts cross-fade over 0.2s at 1.75s. "Replay" restarts it. Avatar colours are the site's hard-coded hexes. Reduced motion sets durations to 1ms and drops the delays, so the board lands in its end state.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3); }
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  p { margin: 0; }
+
+  /* Avatar colours from the site (no token). */
+  .av-mp { --av: #1d4ed8; } .av-sk { --av: #0f766e; } .av-du { --av: #a21caf; } .av-lm { --av: #3f6212; } .av-jv { --av: var(--color-violet-500); } .av-an { --av: var(--color-pink-500); }
+
+  /* App board */
+  .surface { overflow-x: auto; padding: var(--space-4); background: var(--color-white); border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+  .board { display: flex; align-items: flex-start; gap: var(--space-3); width: max-content; }
+  .col { width: 280px; flex-shrink: 0; padding: var(--space-2); background: var(--color-slate-50); border-radius: var(--radius-xl); box-shadow: var(--shadow-ring); }
+  .col-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1-5) var(--space-2); font-size: var(--font-size-ui); line-height: 18px; font-weight: var(--font-weight-semibold); color: var(--color-slate-700); white-space: nowrap; }
+  .dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: var(--radius-full); background: var(--color-slate-400); }
+  .dot.progress { background: var(--color-amber-400); }
+  .dot.review { background: var(--color-sky-500); }
+  .dot.done { background: var(--color-emerald-500); }
+  .count { display: inline-grid; min-width: 20px; padding: 0 var(--space-1-5); font-size: 11px; line-height: 16px; font-weight: var(--font-weight-medium); text-align: center; color: var(--color-slate-500); background: var(--color-white); border-radius: var(--radius-full); box-shadow: var(--shadow-ring); }
+  .count > span { grid-area: 1 / 1; }
+  .col-add { margin-left: auto; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-slate-400); cursor: pointer; transition: color var(--motion-duration-fast) var(--motion-ease), background-color var(--motion-duration-fast) var(--motion-ease); }
+  .col-add:hover { background: var(--color-slate-200); color: var(--color-slate-700); }
+  .col-add svg { width: 14px; height: 14px; }
+  .cards { display: flex; flex-direction: column; gap: var(--space-2); }
+
+  .card { display: block; width: 100%; padding: var(--space-3); margin: 0; font: inherit; text-align: left; color: inherit; background: var(--color-white); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-ring), var(--shadow-sm); cursor: grab; transition: box-shadow var(--motion-duration-fast) var(--motion-ease); }
+  .card:hover { box-shadow: inset 0 0 0 1px var(--color-slate-300), var(--shadow-sm); }
+  .card:focus-visible, .col-add:focus-visible, .btn:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  .key { font-family: var(--font-mono); font-size: var(--font-size-2xs); line-height: 14px; color: var(--color-slate-500); }
+  .title { margin-top: var(--space-0-5); font-size: var(--font-size-ui); line-height: 18px; font-weight: var(--font-weight-medium); color: var(--color-slate-900); overflow-wrap: anywhere; }
+  .meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); }
+  .meta-l { display: flex; align-items: center; gap: var(--space-1-5); min-width: 0; }
+  .tag { padding: 0 var(--space-1-5); font-size: 11px; line-height: 16px; font-weight: var(--font-weight-semibold); border-radius: var(--radius-sm); white-space: nowrap; }
+  .tag.high { background: var(--color-orange-50); color: var(--color-orange-700); box-shadow: inset 0 0 0 1px var(--color-orange-200); }
+  .tag.medium { background: var(--color-amber-50); color: var(--color-amber-700); box-shadow: inset 0 0 0 1px var(--color-amber-200); }
+  .tag.low { background: var(--color-sky-50); color: var(--color-sky-700); box-shadow: inset 0 0 0 1px #b8e6fe; }
+  .tag.blocked { background: var(--color-red-50); color: var(--color-red-700); box-shadow: inset 0 0 0 1px var(--color-red-200); }
+  .date { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 11px; line-height: 16px; color: var(--color-slate-500); white-space: nowrap; }
+  .date svg { width: 12px; height: 12px; }
+  .date.today { color: var(--color-amber-700); }
+  .date.late { color: var(--color-red-600); }
+  .avatar { display: inline-grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; font-size: 8px; line-height: 1; font-weight: var(--font-weight-bold); color: var(--color-white); background: var(--av, var(--color-slate-500)); border-radius: var(--radius-full); }
+  .card.done .title { color: var(--color-slate-500); text-decoration: line-through; }
+  .card.dragging { transform: rotate(-2deg); box-shadow: inset 0 0 0 2px var(--color-brand-300), var(--shadow-lg); cursor: grabbing; }
+  .col-add-task { display: flex; align-items: center; gap: var(--space-1-5); width: 100%; margin-top: var(--space-2); padding: var(--space-1-5) var(--space-2); font: inherit; font-size: var(--font-size-ui); line-height: 18px; font-weight: var(--font-weight-medium); color: var(--color-slate-500); background: transparent; border: 0; border-radius: var(--radius-lg); cursor: pointer; transition: color var(--motion-duration-fast) var(--motion-ease), background-color var(--motion-duration-fast) var(--motion-ease); }
+  .col-add-task:hover { background: var(--color-slate-100); color: var(--color-slate-900); }
+  .col-add-task svg { width: 14px; height: 14px; }
+  .col-add-task:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+
+  /* Compact marketing preview (the miniature inside the hero's browser frame) */
+  .mini { max-width: 720px; padding: var(--space-4); background: var(--color-white); border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+  .mini .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: auto; }
+  .mini .col { width: auto; background: color-mix(in srgb, var(--color-slate-100) 80%, transparent); box-shadow: none; }
+  .mini .col-head { gap: var(--space-1-5); font-size: 11px; line-height: 16px; }
+  .mini .count { min-width: 0; font-size: var(--font-size-2xs); }
+  .mini .card { padding: 10px; cursor: default; }
+  .mini .key { font-size: 9px; line-height: 12px; }
+  .mini .title { font-size: 11px; line-height: var(--line-height-snug); }
+  .mini .meta { margin-top: var(--space-2); gap: var(--space-1); }
+  .mini .tag { padding: 1px var(--space-1); font-size: 9px; line-height: 12px; font-weight: var(--font-weight-medium); }
+  .mini .date { gap: var(--space-0-5); font-size: 9px; line-height: 12px; }
+  .mini .date svg { width: 10px; height: 10px; }
+  .mini .avatar { width: 16px; height: 16px; font-size: 7px; }
+  .mini .card.dragging { box-shadow: inset 0 0 0 2px var(--color-brand-300), var(--shadow-lg); }
+
+  /* Kanban move (lp-move-out / lp-move-in) */
+  .move-out { animation: lp-move-out 0.6s 1.3s var(--motion-ease) both; }
+  .move-in { animation: lp-move-in 0.5s 1.75s var(--motion-ease-smooth) both; }
+  .count-from { animation: lp-fade-out 0.2s 1.75s both; }
+  .count-to { animation: lp-fade-in 0.2s 1.75s both; }
+  @keyframes lp-move-out {
+    35% { opacity: 1; transform: translateY(-3px) rotate(-2deg) scale(1.04); box-shadow: var(--shadow-drag); }
+    to { opacity: 0; transform: translateX(45%) rotate(-2deg) scale(1.04); }
+  }
+  @keyframes lp-move-in { from { opacity: 0; transform: translateX(-45%) rotate(-2deg) scale(1.04); } }
+  @keyframes lp-fade-out { to { opacity: 0; } }
+  @keyframes lp-fade-in { from { opacity: 0; } }
+
+  .btn { display: inline-flex; align-items: center; gap: var(--space-1-5); height: var(--size-control-sm); padding: 0 10px; margin: 0; font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-slate-700); background: var(--color-white); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-ring-input), var(--shadow-sm); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .btn:hover { background: var(--color-slate-50); }
+  .btn svg { width: 16px; height: 16px; }
+  .single { width: 280px; }
+  .label { margin-bottom: var(--space-2); font-size: var(--font-size-xs); line-height: 16px; font-weight: var(--font-weight-medium); color: var(--color-slate-500); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+    .move-out, .move-in, .count-from, .count-to { animation-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<h2>App board</h2>
+<div class="surface">
+  <div class="board" aria-label="Website redesign board">
+    <section class="col" aria-labelledby="c1">
+      <p class="col-head"><span class="dot" aria-hidden="true"></span><span id="c1">To do</span><span class="count">3</span>
+        <button class="col-add" type="button" aria-label="Add task to To do"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></p>
+      <div class="cards">
+        <button class="card" type="button"><p class="key">WEB-12</p><p class="title">Pricing page copy</p>
+          <div class="meta"><span class="meta-l"><span class="tag medium">Medium</span><span class="date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 8</span></span><span class="avatar av-mp" title="Marie Peeters">MP</span></div></button>
+        <button class="card" type="button"><p class="key">WEB-14</p><p class="title">Accessibility review</p>
+          <div class="meta"><span class="meta-l"><span class="tag low">Low</span><span class="date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 12</span></span><span class="avatar av-lm" title="Lucas Maes">LM</span></div></button>
+        <button class="card" type="button"><p class="key">WEB-16</p><p class="title">Migrate blog posts to the new CMS</p>
+          <div class="meta"><span class="meta-l"><span class="tag blocked">Blocked</span><span class="date late"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 2</span></span><span class="avatar av-an" title="Ana Navarro">AN</span></div></button>
+      </div>
+      <button class="col-add-task" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button>
+    </section>
+    <section class="col" aria-labelledby="c2">
+      <p class="col-head"><span class="dot progress" aria-hidden="true"></span><span id="c2">In progress</span><span class="count">2</span>
+        <button class="col-add" type="button" aria-label="Add task to In progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></p>
+      <div class="cards">
+        <button class="card dragging" type="button" aria-grabbed="true"><p class="key">WEB-9</p><p class="title">Design homepage hero</p>
+          <div class="meta"><span class="meta-l"><span class="tag high">High</span><span class="date today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Today</span></span><span class="avatar av-sk" title="Sofie Kerckhove">SK</span></div></button>
+        <button class="card" type="button"><p class="key">WEB-11</p><p class="title">Responsive navigation</p>
+          <div class="meta"><span class="meta-l"><span class="tag high">High</span><span class="date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 4</span></span><span class="avatar av-du" title="Daan Uyttendaele">DU</span></div></button>
+      </div>
+      <button class="col-add-task" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button>
+    </section>
+    <section class="col" aria-labelledby="c3">
+      <p class="col-head"><span class="dot review" aria-hidden="true"></span><span id="c3">In review</span><span class="count">1</span>
+        <button class="col-add" type="button" aria-label="Add task to In review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></p>
+      <div class="cards">
+        <button class="card" type="button"><p class="key">WEB-7</p><p class="title">Cookie-free analytics setup</p>
+          <div class="meta"><span class="meta-l"><span class="tag low">Low</span><span class="date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 6</span></span><span class="avatar av-jv" title="Jonas Verbeke">JV</span></div></button>
+      </div>
+      <button class="col-add-task" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button>
+    </section>
+    <section class="col" aria-labelledby="c4">
+      <p class="col-head"><span class="dot done" aria-hidden="true"></span><span id="c4">Done</span><span class="count">1</span>
+        <button class="col-add" type="button" aria-label="Add task to Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></p>
+      <div class="cards">
+        <button class="card done" type="button"><p class="key">WEB-3</p><p class="title">Information architecture</p>
+          <div class="meta"><span class="meta-l"><span class="date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Sep 23</span></span><span class="avatar av-mp" title="Marie Peeters">MP</span></div></button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<h2>Card states</h2>
+<div class="row">
+  <div class="single"><p class="label">Default</p>
+    <div class="card"><p class="key">WEB-12</p><p class="title">Pricing page copy</p><div class="meta"><span class="meta-l"><span class="tag medium">Medium</span><span class="date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 8</span></span><span class="avatar av-mp">MP</span></div></div></div>
+  <div class="single"><p class="label">Dragging</p>
+    <div class="card dragging"><p class="key">WEB-9</p><p class="title">Design homepage hero</p><div class="meta"><span class="meta-l"><span class="tag high">High</span><span class="date today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Today</span></span><span class="avatar av-sk">SK</span></div></div></div>
+  <div class="single"><p class="label">Done</p>
+    <div class="card done"><p class="key">WEB-3</p><p class="title">Information architecture</p><div class="meta"><span class="meta-l"><span class="date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Sep 23</span></span><span class="avatar av-mp">MP</span></div></div></div>
+</div>
+
+<h2>Compact preview with card move</h2>
+<div class="mini" id="mini" aria-hidden="true">
+  <div class="board">
+    <div class="col">
+      <p class="col-head"><span class="dot"></span>To do<span class="count"><span class="count-from">2</span><span class="count-to">1</span></span></p>
+      <div class="cards">
+        <div class="card"><p class="key">WEB-12</p><p class="title">Pricing page copy</p><div class="meta"><span class="meta-l"><span class="tag medium">Medium</span><span class="date"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 8</span></span><span class="avatar av-mp">MP</span></div></div>
+        <div class="card move-out"><p class="key">WEB-14</p><p class="title">Accessibility review</p><div class="meta"><span class="meta-l"><span class="tag low">Low</span><span class="date"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 12</span></span><span class="avatar av-lm">LM</span></div></div>
+      </div>
+    </div>
+    <div class="col">
+      <p class="col-head"><span class="dot progress"></span>In progress<span class="count"><span class="count-from">2</span><span class="count-to">3</span></span></p>
+      <div class="cards">
+        <div class="card dragging"><p class="key">WEB-9</p><p class="title">Design homepage hero</p><div class="meta"><span class="meta-l"><span class="tag high">High</span><span class="date today"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Today</span></span><span class="avatar av-sk">SK</span></div></div>
+        <div class="card"><p class="key">WEB-11</p><p class="title">Responsive navigation</p><div class="meta"><span class="meta-l"><span class="tag high">High</span><span class="date"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 4</span></span><span class="avatar av-du">DU</span></div></div>
+        <div class="card move-in"><p class="key">WEB-14</p><p class="title">Accessibility review</p><div class="meta"><span class="meta-l"><span class="tag low">Low</span><span class="date"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 12</span></span><span class="avatar av-lm">LM</span></div></div>
+      </div>
+    </div>
+    <div class="col">
+      <p class="col-head"><span class="dot done"></span>Done<span class="count">1</span></p>
+      <div class="cards">
+        <div class="card done"><p class="key">WEB-3</p><p class="title">Information architecture</p><div class="meta"><span class="meta-l"><span class="date"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Sep 23</span></span><span class="avatar av-mp">MP</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row" style="margin-top: var(--space-3)">
+  <button class="btn" type="button" id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Replay move</button>
+</div>
+
+<script>
+  // Restart the card move: drop the animation classes, force a reflow, put them back.
+  document.getElementById('replay').addEventListener('click', () => {
+    const els = document.querySelectorAll('#mini .move-out, #mini .move-in, #mini .count-from, #mini .count-to');
+    const names = [...els].map((el) => [...el.classList].find((c) => /^(move|count)-/.test(c)));
+    els.forEach((el, i) => el.classList.remove(names[i]));
+    void document.getElementById('mini').offsetWidth;
+    els.forEach((el, i) => el.classList.add(names[i]));
+  });
+</script>
+</body>
+</html>

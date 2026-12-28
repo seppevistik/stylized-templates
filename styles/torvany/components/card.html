@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+component: card
+purpose: Torvany cards: the marketing feature bento (light, teal and ink tiles), the browser-frame product card, and stat cards (proof-band figures and the dashboard project card with stat tiles).
+variants: bento-light, bento-teal, bento-ink, bento-white, browser-frame, stat-band, stat-tile, project-card
+notes: Bento tiles are radius 3xl with 32px padding in a 6-column grid with 16px gaps; light tiles are slate-50 with an inset slate-200 ring, the teal tile is brand-600 with white text and accent-200 checks, the ink tile carries the logo ring (teal circle plus amber quarter arc) at 30% opacity, turning once every 80s. Tiles rise in with lp-rise (12px + fade, 450ms smooth ease) staggered 50ms by --d. The browser frame is white, radius 2xl, a slate-900/10 ring, an 8px white/60 outline and a deep ink drop shadow, and enters with lp-frame (translateY(24px) scale(.97) + fade, 700ms after 150ms). Stat figures are 600 weight, tight -0.05em tracking, tabular numbers. The project card lifts its ring to slate-300 on hover over 150ms. Reduced motion sets durations to 1ms and stops the ring.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  .wrap { max-width: var(--size-container); }
+  .page { background: var(--color-white); border-radius: var(--radius-3xl); padding: var(--space-8); box-shadow: var(--shadow-ring); }
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  .rise { animation: lp-rise var(--motion-duration-enter) var(--motion-ease-smooth) both; animation-delay: calc(var(--d, 0) * var(--motion-stagger)); }
+  @keyframes lp-rise { from { opacity: 0; transform: translateY(12px); } }
+
+  /* Bento */
+  .bento { display: grid; gap: var(--space-4); grid-template-columns: repeat(6, 1fr); }
+  .tile { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: var(--space-8); border-radius: var(--radius-3xl); }
+  .span-4 { grid-column: span 4; } .span-2 { grid-column: span 2; } .span-3 { grid-column: span 3; } .span-6 { grid-column: span 6; }
+  .tile h3 { position: relative; max-width: 28rem; margin: 0; font-size: 22px; font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); letter-spacing: var(--tracking-tight); }
+  .tile > p { position: relative; max-width: 36rem; margin: var(--space-3) 0 0; font-size: 15px; line-height: var(--line-height-relaxed); }
+  .tile ul { position: relative; display: grid; gap: var(--space-2); margin: var(--space-5) 0 0; padding: 0; list-style: none; font-size: var(--font-size-sm); }
+  .tile li { display: flex; align-items: flex-start; gap: var(--space-2); }
+  .tile li svg { width: 16px; height: 16px; margin-top: 2px; stroke-width: 2.5; }
+  .tile .visual { position: relative; margin-top: auto; padding-top: var(--space-6); }
+  .t-light { background: var(--color-slate-50); box-shadow: var(--shadow-ring); }
+  .t-light > p { color: var(--color-slate-600); } .t-light ul { color: var(--color-slate-700); } .t-light li svg { color: var(--color-brand-600); }
+  .t-white { background: var(--color-white); box-shadow: var(--shadow-ring); }
+  .t-teal { background: var(--color-brand-600); color: var(--color-white); }
+  .t-teal li svg { color: var(--color-accent-200); }
+  .t-ink { background: var(--color-ink); color: var(--color-white); }
+  .t-ink > p { color: var(--color-slate-400); } .t-ink ul { color: var(--color-slate-300); } .t-ink li svg { color: var(--color-accent-300); }
+  .ring { position: absolute; right: -11rem; bottom: -11rem; width: 22rem; height: 22rem; opacity: 0.3; pointer-events: none; animation: lp-turn 80s linear infinite; }
+  @keyframes lp-turn { to { transform: rotate(360deg); } }
+
+  /* Gantt visual */
+  .gantt { padding: var(--space-4); border-radius: var(--radius-2xl); background: var(--color-white); box-shadow: var(--shadow-ring); }
+  .gantt .head { display: flex; justify-content: space-between; padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-slate-100); font-family: var(--font-mono); font-size: var(--font-size-2xs); color: var(--color-slate-500); }
+  .gantt .rows { position: relative; display: grid; gap: var(--space-2); margin-top: 10px; }
+  .gantt .bar { height: 20px; border-radius: var(--radius-md); padding: 0 var(--space-2); font-size: 11px; font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap; overflow: hidden; }
+  .gantt .today { position: absolute; top: -4px; bottom: -4px; left: 56%; width: 2px; background: var(--color-accent-400); }
+  .gantt .today span { position: absolute; top: -2px; left: 6px; padding: 0 var(--space-1); border-radius: var(--radius-sm); background: var(--color-accent-50); color: var(--color-accent-700); font-family: var(--font-mono); font-size: 9px; font-weight: var(--font-weight-semibold); white-space: nowrap; }
+
+  /* Burndown visual */
+  .burn { padding: var(--space-4); border-radius: var(--radius-2xl); background: rgba(255, 255, 255, 0.07); }
+  .burn svg.chart { display: block; width: 100%; height: 96px; }
+  .burn .vel { display: flex; align-items: flex-end; gap: var(--space-1-5); height: 48px; margin-top: var(--space-3); }
+  .burn .vel span { flex: 1; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: rgba(255, 255, 255, 0.25); }
+  .burn .vel span:last-child { background: var(--color-accent-300); }
+
+  /* Integrations / chip grid */
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chips > div { padding: var(--space-3); border-radius: var(--radius-xl); background: var(--color-white); box-shadow: var(--shadow-ring); }
+  .chips small { font-family: var(--font-mono); font-size: var(--font-size-2xs); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-slate-500); }
+  .chips .set { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1-5); }
+  .chips .set span { padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-md); background: var(--color-slate-50); box-shadow: var(--shadow-ring); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-slate-700); }
+  .featgrid { display: grid; grid-template-columns: 14rem 1fr; gap: var(--space-8); align-items: center; }
+  .featgrid h3 { font-size: var(--font-size-xl); }
+  .feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-slate-700); }
+  .feats span { display: flex; align-items: center; gap: 10px; padding: var(--space-3) 14px; border-radius: var(--radius-xl); background: var(--color-slate-50); transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .feats span:hover { background: var(--color-brand-50); }
+  .feats svg { width: 16px; height: 16px; color: var(--color-brand-600); }
+
+  /* Browser frame product card */
+  .stage { padding: var(--space-12) var(--space-8); border-radius: var(--radius-3xl); background: var(--color-ink); overflow: hidden; }
+  .frame { max-width: 760px; margin: 0 auto; overflow: hidden; border-radius: var(--radius-2xl); background: var(--color-white); box-shadow: 0 0 0 1px rgba(15, 23, 43, 0.1), 0 50px 100px -30px rgba(11, 17, 32, 0.55); outline: 8px solid rgba(255, 255, 255, 0.6); animation: lp-frame var(--motion-duration-bar) var(--motion-ease-smooth) 150ms both; }
+  @keyframes lp-frame { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
+  .chrome { display: flex; align-items: center; gap: var(--space-2); padding: 10px var(--space-4); border-bottom: 1px solid var(--color-slate-200); background: var(--color-slate-50); }
+  .chrome i { width: 10px; height: 10px; border-radius: var(--radius-full); }
+  .chrome .url { margin-left: var(--space-3); padding: var(--space-0-5) var(--space-3); border-radius: var(--radius-md); background: var(--color-white); box-shadow: var(--shadow-ring); font-size: 11px; color: var(--color-slate-500); }
+  .fbar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--color-slate-200); }
+  .fbar .mark { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--color-brand-600); color: var(--color-white); font-family: var(--font-mono); font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); }
+  .fbar b { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+  .fbar .sw { display: flex; gap: var(--space-1); margin-left: auto; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); }
+  .fbar .sw span { padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); color: var(--color-slate-500); }
+  .fbar .sw .on { background: var(--color-brand-50); color: var(--color-brand-700); }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); padding: var(--space-4); background: color-mix(in srgb, var(--color-slate-50) 60%, transparent); }
+  .col { padding: var(--space-2); border-radius: var(--radius-xl); background: color-mix(in srgb, var(--color-slate-100) 80%, transparent); }
+  .col > p { display: flex; align-items: center; gap: var(--space-1-5); margin: 0; padding: 0 var(--space-1-5) var(--space-2); font-size: 11px; font-weight: var(--font-weight-semibold); color: var(--color-slate-700); }
+  .col .dot { width: 8px; height: 8px; border-radius: var(--radius-full); }
+  .col .n { padding: 0 var(--space-1-5); border-radius: var(--radius-full); background: var(--color-white); box-shadow: var(--shadow-ring); font-size: var(--font-size-2xs); font-weight: var(--font-weight-medium); color: var(--color-slate-500); }
+  .kc { padding: 10px; border-radius: var(--radius-lg); background: var(--color-white); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+  .kc + .kc { margin-top: var(--space-2); }
+  .kc.drag { transform: rotate(-2deg); box-shadow: inset 0 0 0 2px var(--color-brand-300), var(--shadow-lg); }
+  .kc .key { font-family: var(--font-mono); font-size: 9px; color: var(--color-slate-500); }
+  .kc .ti { margin-top: var(--space-0-5); font-size: 11px; font-weight: var(--font-weight-medium); line-height: var(--line-height-snug); }
+  .kc .meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); margin-top: var(--space-2); }
+  .kc .meta > span:first-child { display: flex; align-items: center; gap: var(--space-1-5); }
+  .tg { padding: 1px var(--space-1); border-radius: var(--radius-sm); font-size: 9px; font-weight: var(--font-weight-semibold); }
+  .tg.high { background: var(--color-orange-50); color: var(--color-orange-700); box-shadow: inset 0 0 0 1px var(--color-orange-200); }
+  .tg.med { background: var(--color-amber-50); color: var(--color-amber-700); box-shadow: inset 0 0 0 1px var(--color-amber-200); }
+  .tg.low { background: var(--color-sky-50); color: var(--color-sky-700); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-sky-400) 35%, transparent); }
+  .due { display: flex; align-items: center; gap: var(--space-0-5); font-size: 9px; color: var(--color-slate-500); }
+  .due svg { width: 10px; height: 10px; }
+  .due.today { color: var(--color-amber-700); }
+  .av { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: var(--radius-full); color: var(--color-white); font-size: 7px; font-weight: var(--font-weight-bold); }
+
+  /* Proof-band stats */
+  .band { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--color-slate-200); }
+  .band > div { padding: var(--space-8) 28px; }
+  .band > div + div { border-left: 1px solid var(--color-slate-200); }
+  .band b { display: block; font-size: var(--font-size-6xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-none); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: var(--color-slate-900); }
+  .band span { display: block; max-width: 14rem; margin-top: 10px; font-size: var(--font-size-sm); line-height: var(--line-height-snug); color: var(--color-slate-600); }
+
+  /* Dashboard project card + stat tiles */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-4); }
+  .pcard { position: relative; display: flex; flex-direction: column; padding: var(--space-5); border-radius: var(--radius-2xl); background: var(--color-white); box-shadow: inset 0 0 0 1px var(--color-slate-200), var(--shadow-sm); color: inherit; text-decoration: none; transition-property: box-shadow; transition-duration: var(--motion-duration-fast); transition-timing-function: var(--motion-ease); }
+  .pcard:hover { box-shadow: inset 0 0 0 1px var(--color-slate-300), var(--shadow-lg); }
+  .pcard:focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
+  .pcard .accent { position: absolute; top: var(--space-5); bottom: var(--space-5); left: 0; width: 4px; border-radius: 0 var(--radius-full) var(--radius-full) 0; }
+  .pcard .top { display: flex; align-items: flex-start; gap: var(--space-3); }
+  .pcard .mark { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius-xl); color: var(--color-white); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); }
+  .pcard .name { font-weight: var(--font-weight-semibold); }
+  .pcard .desc { font-size: var(--font-size-sm); color: var(--color-slate-500); }
+  .pcard .pills { display: flex; flex-wrap: wrap; gap: var(--space-1-5); margin-top: var(--space-2); }
+  .pcard .pills span { padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); white-space: nowrap; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-top: var(--space-3); }
+  .stat { padding: var(--space-2) var(--space-3); border-radius: var(--radius-xl); background: var(--color-slate-50); box-shadow: inset 0 0 0 1px var(--color-slate-100); transition-property: background-color, box-shadow; transition-duration: var(--motion-duration-fast); transition-timing-function: var(--motion-ease); }
+  .stat:hover { background: var(--color-slate-100); box-shadow: var(--shadow-ring); }
+  .stat b { display: block; font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+  .stat span { display: block; font-size: var(--font-size-xs); line-height: var(--line-height-tight); color: var(--color-slate-500); }
+  .stat.warn b { color: var(--color-red-600); }
+  .progress { height: 6px; margin-top: var(--space-4); border-radius: var(--radius-full); background: var(--color-slate-100); overflow: hidden; }
+  .progress i { display: block; height: 100%; border-radius: var(--radius-full); background: var(--color-brand-600); }
+  .pcard .foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: var(--space-3); border-top: 1px solid var(--color-slate-100); font-size: var(--font-size-sm); color: var(--color-slate-500); }
+  .pcard .body { margin-bottom: var(--space-4); }
+
+  @media (max-width: 860px) {
+    .bento { grid-template-columns: 1fr; } .span-4, .span-2, .span-3, .span-6 { grid-column: auto; }
+    .featgrid { grid-template-columns: 1fr; gap: var(--space-5); } .feats { grid-template-columns: 1fr 1fr; }
+    .band { grid-template-columns: 1fr 1fr; } .band > div:nth-child(3) { border-left: 0; } .band > div:nth-child(n+3) { border-top: 1px solid var(--color-slate-200); }
+    .board { grid-template-columns: 1fr 1fr; } .board .col:last-child { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+    .rise { animation-delay: 0ms; }
+    .ring { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h2>Feature bento</h2>
+<div class="page">
+  <div class="bento">
+    <article class="tile t-light span-4 rise" style="--d: 0">
+      <h3>Plan the whole project, not just this week</h3>
+      <p>Board, list, calendar and timeline views over the same tasks, with dependencies and a clear today line.</p>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Drag to reschedule</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Dependencies that warn you</li>
+      </ul>
+      <div class="visual" aria-hidden="true">
+        <div class="gantt">
+          <div class="head"><span>Mon 6</span><span>Wed 8</span><span>Fri 10</span><span>Mon 13</span></div>
+          <div class="rows">
+            <div class="today"><span>Today</span></div>
+            <div class="bar" style="width: 46%; margin-left: 4%; background: var(--color-brand-100); color: var(--color-brand-800)">Wireframes</div>
+            <div class="bar" style="width: 40%; margin-left: 30%; background: var(--color-accent-100); color: var(--color-accent-800)">Hero copy</div>
+            <div class="bar" style="width: 34%; margin-left: 58%; background: var(--color-sky-50); color: var(--color-sky-700); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-sky-400) 35%, transparent)">Launch</div>
+          </div>
+        </div>
+      </div>
+    </article>
+    <article class="tile t-ink span-2 rise" style="--d: 1">
+      <svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" stroke="var(--color-brand-400)" stroke-width="4"/><path d="M20 2.5A17.5 17.5 0 0 1 37.5 20" stroke="var(--color-accent-400)" stroke-width="4"/></svg>
+      <h3>Hosted in the EU</h3>
+      <p>Your data stays in Frankfurt. No tracking cookies, ever.</p>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>GDPR by default</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Export everything</li>
+      </ul>
+    </article>
+    <article class="tile t-teal span-3 rise" style="--d: 2">
+      <h3>Know where the sprint stands</h3>
+      <p>Burndown and velocity update as work moves, so stand-ups get shorter.</p>
+      <div class="visual" aria-hidden="true">
+        <div class="burn">
+          <svg class="chart" viewBox="0 0 300 100" preserveAspectRatio="none">
+            <path d="M2 8 L298 96" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+            <path d="M2 8 L40 14 L80 17 L120 36 L160 42 L200 58 L240 70 L270 78" stroke="var(--color-accent-200)" stroke-width="3" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="vel"><span style="height: 46%"></span><span style="height: 58%"></span><span style="height: 52%"></span><span style="height: 70%"></span><span style="height: 66%"></span><span style="height: 84%"></span></div>
+        </div>
+      </div>
+    </article>
+    <article class="tile t-light span-3 rise" style="--d: 3">
+      <h3>Share without the busywork</h3>
+      <p>Guests, public links and calendar feeds keep everyone in the loop.</p>
+      <div class="visual" aria-hidden="true">
+        <div class="chips">
+          <div><small>Share</small><div class="set"><span>Guests</span><span>Public link</span></div></div>
+          <div><small>Sync</small><div class="set"><span>iCal</span><span>Slack</span></div></div>
+          <div><small>Import</small><div class="set"><span>Trello</span><span>CSV</span></div></div>
+          <div><small>Export</small><div class="set"><span>JSON</span><span>PDF</span></div></div>
+        </div>
+      </div>
+    </article>
+    <article class="tile t-white span-6 rise" style="--d: 4">
+      <div class="featgrid">
+        <h3>Also in every plan</h3>
+        <div class="feats">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Recurring tasks</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Time tracking</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Checklists</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Approvals</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Attachments</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Command palette</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<h2>Browser-frame product card</h2>
+<div class="stage">
+  <div class="frame" aria-hidden="true">
+    <div class="chrome">
+      <i style="background: var(--color-red-400)"></i><i style="background: var(--color-amber-400)"></i><i style="background: var(--color-emerald-400)"></i>
+      <span class="url">torvany.com/acme/website-redesign</span>
+    </div>
+    <div class="fbar">
+      <span class="mark">WEB</span><b>Website redesign</b>
+      <span class="sw"><span class="on">Board</span><span>List</span><span>Timeline</span></span>
+    </div>
+    <div class="board">
+      <div class="col">
+        <p><span class="dot" style="background: var(--color-slate-400)"></span>To do <span class="n">2</span></p>
+        <div class="kc"><div class="key">WEB-12</div><div class="ti">Pricing page wireframes</div><div class="meta"><span><span class="tg med">Medium</span><span class="due"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 8</span></span><span class="av" style="background: #1d4ed8">MP</span></div></div>
+        <div class="kc"><div class="key">WEB-14</div><div class="ti">Collect customer quotes</div><div class="meta"><span><span class="tg low">Low</span><span class="due"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 12</span></span><span class="av" style="background: #3f6212">LM</span></div></div>
+      </div>
+      <div class="col">
+        <p><span class="dot" style="background: var(--color-amber-400)"></span>In progress <span class="n">2</span></p>
+        <div class="kc drag"><div class="key">WEB-9</div><div class="ti">Hero copy for the new landing page</div><div class="meta"><span><span class="tg high">High</span><span class="due today"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Today</span></span><span class="av" style="background: var(--color-brand-600)">SK</span></div></div>
+        <div class="kc"><div class="key">WEB-11</div><div class="ti">Navigation redesign</div><div class="meta"><span><span class="tg high">High</span><span class="due"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Oct 4</span></span><span class="av" style="background: #a21caf">DU</span></div></div>
+      </div>
+      <div class="col">
+        <p><span class="dot" style="background: var(--color-emerald-500)"></span>Done <span class="n">1</span></p>
+        <div class="kc"><div class="key">WEB-3</div><div class="ti" style="color: var(--color-slate-500); text-decoration: line-through">Brand colour audit</div><div class="meta"><span><span class="due"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Sep 23</span></span><span class="av" style="background: #1d4ed8">MP</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Stat band</h2>
+<div class="page">
+  <div class="band">
+    <div><b>5</b><span>members free, forever, with every view</span></div>
+    <div><b>4</b><span>views over the same tasks: board, list, calendar, timeline</span></div>
+    <div><b>0</b><span>tracking cookies on the site or in the app</span></div>
+    <div><b>100%</b><span>hosted and backed up inside the EU</span></div>
+  </div>
+</div>
+
+<h2>Project card with stat tiles</h2>
+<div class="cards">
+  <a class="pcard" href="#">
+    <span class="accent" style="background: var(--color-brand-600)"></span>
+    <div class="body">
+      <div class="top">
+        <span class="mark" style="background: var(--color-brand-600)">WEB</span>
+        <div style="min-width: 0; flex: 1">
+          <div class="name">Website redesign</div>
+          <div class="desc">New landing page and pricing</div>
+          <div class="pills"><span style="background: var(--color-emerald-50); color: var(--color-emerald-700)">On track</span><span style="background: var(--color-slate-100); color: var(--color-slate-600)">Sprint 4</span></div>
+        </div>
+      </div>
+      <div class="stats">
+        <span class="stat"><b>12</b><span>Open</span></span>
+        <span class="stat"><b>3</b><span>Due this week</span></span>
+        <span class="stat"><b>28</b><span>Done</span></span>
+      </div>
+      <div class="progress" aria-label="70% done"><i style="width: 70%"></i></div>
+    </div>
+    <div class="foot"><span>Updated 2 hours ago</span><span style="color: var(--color-brand-700); font-weight: var(--font-weight-semibold)">70%</span></div>
+  </a>
+  <a class="pcard" href="#">
+    <span class="accent" style="background: var(--color-accent-400)"></span>
+    <div class="body">
+      <div class="top">
+        <span class="mark" style="background: var(--color-accent-600)">APP</span>
+        <div style="min-width: 0; flex: 1">
+          <div class="name">Mobile app</div>
+          <div class="desc">iOS and Android beta</div>
+          <div class="pills"><span style="background: var(--color-red-50); color: var(--color-red-700)">At risk</span><span style="background: var(--color-slate-100); color: var(--color-slate-600)">Sprint 2</span></div>
+        </div>
+      </div>
+      <div class="stats">
+        <span class="stat"><b>21</b><span>Open</span></span>
+        <span class="stat warn"><b>4</b><span>Overdue</span></span>
+        <span class="stat"><b>9</b><span>Done</span></span>
+      </div>
+      <div class="progress" aria-label="30% done"><i style="width: 30%; background: var(--color-accent-400)"></i></div>
+    </div>
+    <div class="foot"><span>Updated yesterday</span><span style="color: var(--color-slate-700); font-weight: var(--font-weight-semibold)">30%</span></div>
+  </a>
+</div>
+</div>
+</body>
+</html>

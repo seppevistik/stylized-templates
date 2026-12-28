@@ -1,0 +1,247 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Torvany dialog on the native <dialog> element: white 16px-radius panel on a blurred slate backdrop, header, scrolling body and slate-50 footer.
+variants: default, confirm-delete, form, size-sm, size-md
+notes: Ported from the app Modal (ui.tsx). Opens with pop-in (translateY(6px) scale(.98) + opacity 0 to none) over 150ms ease-out via dialog[open]; the backdrop appears at once (not animated, as in the app). Closing is instant (native close(), as in the app). Esc, a click on the backdrop and the close/footer buttons all close; focus returns to the opener. The framed previews at the top are static copies (not dialogs). Phones stack footer buttons full width, primary on top. Reduced motion sets durations to 1ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2.label { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2.label::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2.label:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: var(--space-4); }
+
+  /* Buttons (ui.tsx) */
+  .btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-2); height: var(--size-control); padding: 0 var(--space-4); margin: 0; font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap; color: var(--color-white); background: var(--color-brand-600); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); cursor: pointer; transition-property: color, background-color, box-shadow; transition-duration: var(--motion-duration-fast); transition-timing-function: var(--motion-ease); }
+  .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn:hover { background: var(--color-brand-700); }
+  .btn:active { background: var(--color-brand-900); }
+  .btn:focus-visible, .x:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  .btn-secondary { color: var(--color-slate-700); background: var(--color-white); box-shadow: var(--shadow-ring-input), var(--shadow-sm); }
+  .btn-secondary:hover { background: var(--color-slate-50); }
+  .btn-secondary:active { background: var(--color-slate-100); }
+  .btn-danger { background: var(--color-red-600); }
+  .btn-danger:hover { background: var(--color-red-700); }
+
+  /* Dialog panel (shared by the live <dialog> and the static previews) */
+  .panel { width: calc(100% - 2rem); max-width: 512px; max-height: calc(100dvh - 2rem); overflow: hidden; padding: 0; color: var(--color-slate-900); background: var(--color-white); border: 0; border-radius: var(--radius-2xl); box-shadow: var(--shadow-2xl); }
+  .panel.sm { max-width: 384px; }
+  .panel-inner { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
+  .head { display: flex; flex-shrink: 0; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6) 0; }
+  .title { margin: 0; font-size: var(--font-size-base); line-height: 24px; font-weight: var(--font-weight-semibold); color: var(--color-slate-900); }
+  .desc { margin: var(--space-1) 0 0; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-slate-500); }
+  .x { display: inline-flex; margin: 0 calc(var(--space-2) * -1) 0 0; padding: var(--space-1); color: var(--color-slate-500); background: transparent; border: 0; border-radius: var(--radius-md); cursor: pointer; transition: color var(--motion-duration-fast) var(--motion-ease), background-color var(--motion-duration-fast) var(--motion-ease); }
+  .x:hover { color: var(--color-slate-600); background: var(--color-slate-100); }
+  .x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .body { min-height: 0; overflow-y: auto; padding: var(--space-5) var(--space-6); color: var(--color-slate-600); }
+  .body p { margin: 0; }
+  .foot { display: flex; flex-shrink: 0; flex-direction: column-reverse; gap: var(--space-2); padding: var(--space-3) var(--space-6); background: var(--color-slate-50); border-top: 1px solid var(--color-slate-100); border-radius: 0 0 var(--radius-2xl) var(--radius-2xl); }
+  .foot > * { width: 100%; }
+  @media (min-width: 640px) {
+    .foot { flex-direction: row; justify-content: flex-end; }
+    .foot > * { width: auto; }
+  }
+
+  /* Native dialog: pop-in on open, slate-900/40 backdrop with a 2px blur */
+  dialog.panel { margin: auto; }
+  dialog.panel[open] { animation: pop-in var(--motion-duration-fast) var(--motion-ease-out); }
+  dialog.panel::backdrop { background: var(--color-backdrop); backdrop-filter: blur(var(--size-backdrop-blur)); -webkit-backdrop-filter: blur(var(--size-backdrop-blur)); }
+  @keyframes pop-in { from { transform: translateY(6px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Static preview stage: a faux app page under the backdrop */
+  .stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 360px; padding: var(--space-8) 0; overflow: hidden; background: var(--color-slate-50); border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring); }
+  .stage .page { position: absolute; inset: 0; padding: var(--space-5); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); align-content: start; }
+  .stage .page span { height: 72px; background: var(--color-white); border-radius: var(--radius-lg); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+  .stage .page span:first-child { grid-column: 1 / -1; height: 28px; background: var(--color-slate-200); box-shadow: none; width: 40%; }
+  .stage .scrim { position: absolute; inset: 0; background: var(--color-backdrop); backdrop-filter: blur(var(--size-backdrop-blur)); -webkit-backdrop-filter: blur(var(--size-backdrop-blur)); }
+  .stage .panel { position: relative; }
+
+  /* Form fields (inputClass) */
+  .field + .field { margin-top: var(--space-4); }
+  .field label { display: block; margin-bottom: var(--space-1-5); font-size: var(--font-size-sm); line-height: 20px; font-weight: var(--font-weight-medium); color: var(--color-slate-700); }
+  .input { display: block; width: 100%; margin: 0; padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-slate-900); background: var(--color-white); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-ring-input), var(--shadow-sm); }
+  .input::placeholder { color: var(--color-slate-400); }
+  .input:focus { outline: none; box-shadow: var(--shadow-ring-input-focus), var(--shadow-sm); }
+  textarea.input { resize: vertical; min-height: 76px; }
+  .hint { margin: var(--space-1-5) 0 0; font-size: var(--font-size-xs); line-height: 16px; color: var(--color-slate-500); }
+  .key { font-family: var(--font-mono); }
+  .note { margin: var(--space-3) 0 0; font-size: var(--font-size-xs); color: var(--color-slate-500); }
+  .note output { font-family: var(--font-mono); color: var(--color-slate-700); }
+  strong { color: var(--color-slate-900); font-weight: var(--font-weight-semibold); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+<h2 class="label">Default (static preview)</h2>
+<div class="stage">
+  <div class="page" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="panel" role="group" aria-label="Dialog preview">
+    <div class="panel-inner">
+      <div class="head">
+        <div>
+          <h3 class="title">Share project</h3>
+          <p class="desc">People with access can view and edit tasks.</p>
+        </div>
+        <button class="x" type="button" aria-label="Close" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="body"><p>Invite teammates by email or copy a link. Anyone you invite joins the workspace as a member and can be removed at any time from settings.</p></div>
+      <div class="foot">
+        <button class="btn btn-secondary" type="button" tabindex="-1">Cancel</button>
+        <button class="btn" type="button" tabindex="-1">Send invites</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="label">Confirm delete and form (static previews)</h2>
+<div class="grid">
+  <div class="stage">
+    <div class="page" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="panel sm" role="group" aria-label="Confirm dialog preview">
+      <div class="panel-inner">
+        <div class="head">
+          <div>
+            <h3 class="title">Delete project?</h3>
+            <p class="desc">This can't be undone.</p>
+          </div>
+          <button class="x" type="button" aria-label="Close" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="body"><p><strong>Website redesign</strong> and its 42 tasks move to the trash for 30 days.</p></div>
+        <div class="foot">
+          <button class="btn btn-secondary" type="button" tabindex="-1">Cancel</button>
+          <button class="btn btn-danger" type="button" tabindex="-1">Delete project</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="page" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="panel" role="group" aria-label="Form dialog preview">
+      <div class="panel-inner">
+        <div class="head">
+          <div>
+            <h3 class="title">New project</h3>
+            <p class="desc">Projects group tasks, boards and sprints.</p>
+          </div>
+          <button class="x" type="button" aria-label="Close" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="body">
+          <div class="field"><label>Name</label><input class="input" value="Website redesign" tabindex="-1" readonly></div>
+          <div class="field"><label>Key</label><input class="input key" value="WEB" tabindex="-1" readonly><p class="hint">Prefix for task keys, like WEB-12.</p></div>
+        </div>
+        <div class="foot">
+          <button class="btn btn-secondary" type="button" tabindex="-1">Cancel</button>
+          <button class="btn" type="button" tabindex="-1">Create project</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="label">Live dialogs</h2>
+<div class="row">
+  <button class="btn btn-secondary" type="button" data-open="dlg-default">Open dialog</button>
+  <button class="btn btn-danger" type="button" data-open="dlg-delete">Delete project…</button>
+  <button class="btn" type="button" data-open="dlg-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New project</button>
+</div>
+<p class="note">Esc, a backdrop click or any button closes. Last result: <output id="result">none</output></p>
+
+<dialog class="panel" id="dlg-default" aria-labelledby="t1" aria-describedby="d1">
+  <div class="panel-inner">
+    <div class="head">
+      <div>
+        <h3 class="title" id="t1">Share project</h3>
+        <p class="desc" id="d1">People with access can view and edit tasks.</p>
+      </div>
+      <button class="x" type="button" aria-label="Close" data-close="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="body"><p>Invite teammates by email or copy a link. Anyone you invite joins the workspace as a member and can be removed at any time from settings.</p></div>
+    <div class="foot">
+      <button class="btn btn-secondary" type="button" data-close="cancel">Cancel</button>
+      <button class="btn" type="button" data-close="send">Send invites</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="panel sm" id="dlg-delete" aria-labelledby="t2" aria-describedby="d2">
+  <div class="panel-inner">
+    <div class="head">
+      <div>
+        <h3 class="title" id="t2">Delete project?</h3>
+        <p class="desc" id="d2">This can't be undone.</p>
+      </div>
+      <button class="x" type="button" aria-label="Close" data-close="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="body"><p><strong>Website redesign</strong> and its 42 tasks move to the trash for 30 days.</p></div>
+    <div class="foot">
+      <button class="btn btn-secondary" type="button" data-close="cancel" data-autofocus>Cancel</button>
+      <button class="btn btn-danger" type="button" data-close="delete">Delete project</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="panel" id="dlg-form" aria-labelledby="t3" aria-describedby="d3">
+  <form class="panel-inner" id="form">
+    <div class="head">
+      <div>
+        <h3 class="title" id="t3">New project</h3>
+        <p class="desc" id="d3">Projects group tasks, boards and sprints.</p>
+      </div>
+      <button class="x" type="button" aria-label="Close" data-close="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="body">
+      <div class="field"><label for="f-name">Name</label><input class="input" id="f-name" placeholder="Website redesign" required data-autofocus></div>
+      <div class="field"><label for="f-key">Key</label><input class="input key" id="f-key" placeholder="WEB" maxlength="5"><p class="hint">Prefix for task keys, like WEB-12.</p></div>
+      <div class="field"><label for="f-desc">Description</label><textarea class="input" id="f-desc" placeholder="What is this project for?"></textarea></div>
+    </div>
+    <div class="foot">
+      <button class="btn btn-secondary" type="button" data-close="cancel">Cancel</button>
+      <button class="btn" type="submit">Create project</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const result = document.getElementById('result');
+  let opener = null;
+  function closeDialog(d, why) {
+    if (!d.open) return;
+    d.close();
+    result.textContent = d.id + ': ' + why;
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
+    const d = document.getElementById(b.dataset.open);
+    opener = b;
+    d.showModal();
+    const auto = d.querySelector('[data-autofocus]');
+    if (auto) auto.focus();
+  }));
+  document.querySelectorAll('dialog').forEach((d) => {
+    d.addEventListener('cancel', (e) => { e.preventDefault(); closeDialog(d, 'escape'); });
+    d.addEventListener('click', (e) => { if (e.target === d) closeDialog(d, 'backdrop'); });
+    d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeDialog(d, b.dataset.close)));
+  });
+  document.getElementById('form').addEventListener('submit', (e) => { e.preventDefault(); closeDialog(document.getElementById('dlg-form'), 'create'); });
+</script>
+</body>
+</html>

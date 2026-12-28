@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T14:37:13.720Z",
+  "generated": "2026-12-28T14:53:53.717Z",
   "styles": [
     {
       "slug": "atlassian-light",
@@ -879,6 +879,494 @@
             "toggletip"
           ],
           "path": "styles/carbon-g100/components/tooltip.html"
+        }
+      ]
+    },
+    {
+      "slug": "fluent2-light",
+      "name": "Fluent 2 Light",
+      "description": "Microsoft Fluent 2 web light theme (Microsoft 365, Teams, Office on the web), with soft neutral greys, a single communication blue (#0f6cbd), 4px rounded controls with an accessible bottom stroke, two-layer ambient and key shadows, Segoe UI type and decelerating 100–300ms motion.",
+      "tags": [
+        "light",
+        "productivity",
+        "microsoft",
+        "office",
+        "enterprise",
+        "collaboration",
+        "blue"
+      ],
+      "mood": [
+        "calm",
+        "approachable",
+        "familiar",
+        "efficient"
+      ],
+      "use_cases": [
+        "productivity app",
+        "team collaboration",
+        "office suite",
+        "enterprise saas",
+        "admin portal",
+        "intranet"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "Segoe UI",
+        "Consolas"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://fluent2.microsoft.design (Fluent UI v9: @fluentui/tokens webLightTheme and the griffel styles of @fluentui/react-button, react-switch, react-input, react-tabs, react-spinner, react-skeleton, react-dialog, react-progress, react-toast). Visual style only, no Microsoft logos or product icons.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/fluent2-light/STYLE.md",
+        "tokens": "styles/fluent2-light/tokens.json",
+        "tokens_css": "styles/fluent2-light/tokens.css",
+        "preview": "styles/fluent2-light/preview.png"
+      },
+      "components": [
+        {
+          "name": "accordion",
+          "purpose": "Fluent 2 Accordion with rotating chevrons, collapsing panels, single, collapsible and multiple modes, end-positioned icons, sizes and disabled items.",
+          "variants": [
+            "single",
+            "collapsible",
+            "multiple",
+            "expand-icon-start",
+            "expand-icon-end",
+            "header-icon",
+            "small",
+            "medium",
+            "large",
+            "extra-large",
+            "disabled"
+          ],
+          "path": "styles/fluent2-light/components/accordion.html"
+        },
+        {
+          "name": "avatar",
+          "purpose": "Fluent 2 Avatar in every size and shape, with initials colours, icon and image fallbacks, active ring, presence, Persona and AvatarGroup.",
+          "variants": [
+            "sizes-16-to-128",
+            "circular",
+            "square",
+            "initials",
+            "colors",
+            "icon",
+            "image",
+            "active",
+            "inactive",
+            "ring",
+            "shadow",
+            "presence",
+            "persona",
+            "persona-sizes",
+            "avatar-group-stack",
+            "avatar-group-spread",
+            "avatar-group-pie",
+            "overflow"
+          ],
+          "path": "styles/fluent2-light/components/avatar.html"
+        },
+        {
+          "name": "badge",
+          "purpose": "Fluent 2 Badge, CounterBadge and PresenceBadge in every size, shape, appearance and colour.",
+          "variants": [
+            "tiny",
+            "extra-small",
+            "small",
+            "medium",
+            "large",
+            "extra-large",
+            "circular",
+            "rounded",
+            "square",
+            "filled",
+            "ghost",
+            "outline",
+            "tint",
+            "brand",
+            "danger",
+            "important",
+            "informative",
+            "severe",
+            "subtle",
+            "success",
+            "warning",
+            "icon",
+            "counter",
+            "dot",
+            "presence",
+            "out-of-office"
+          ],
+          "path": "styles/fluent2-light/components/badge.html"
+        },
+        {
+          "name": "breadcrumb",
+          "purpose": "Fluent 2 Breadcrumb with subtle item buttons, chevron dividers, icons, an overflow menu and three sizes.",
+          "variants": [
+            "small",
+            "medium",
+            "large",
+            "icons",
+            "current",
+            "overflow",
+            "overflow-menu",
+            "non-interactive"
+          ],
+          "path": "styles/fluent2-light/components/breadcrumb.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Fluent 2 buttons for primary, default, outline, subtle and transparent actions.",
+          "variants": [
+            "primary",
+            "default",
+            "outline",
+            "subtle",
+            "transparent",
+            "small",
+            "medium",
+            "large",
+            "circular",
+            "square",
+            "icon-only",
+            "icon-label",
+            "split",
+            "toggle",
+            "loading",
+            "disabled"
+          ],
+          "path": "styles/fluent2-light/components/button.html"
+        },
+        {
+          "name": "card",
+          "purpose": "Fluent 2 Card with CardHeader, CardPreview and CardFooter in every appearance, interactive and selectable states, sizes and a file card grid.",
+          "variants": [
+            "filled",
+            "filled-alternative",
+            "outline",
+            "subtle",
+            "interactive",
+            "selectable",
+            "selected",
+            "disabled",
+            "small",
+            "medium",
+            "large",
+            "horizontal",
+            "file-cards"
+          ],
+          "path": "styles/fluent2-light/components/card.html"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Fluent 2 Checkbox with checked, mixed, circular, large, label-before, disabled and required states, plus vertical and horizontal groups.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "mixed",
+            "circular",
+            "large",
+            "label-before",
+            "required",
+            "disabled",
+            "group-vertical",
+            "group-horizontal"
+          ],
+          "path": "styles/fluent2-light/components/checkbox.html"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Fluent 2 Menu: button-triggered popover with icon items, shortcuts, groups, dividers, submenus, and checkbox and radio items.",
+          "variants": [
+            "menu-button",
+            "icon-trigger",
+            "icons",
+            "secondary-content",
+            "group-header",
+            "divider",
+            "submenu",
+            "checkbox-items",
+            "radio-items",
+            "disabled"
+          ],
+          "path": "styles/fluent2-light/components/dropdown.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Fluent 2 Field (label, hint, validation message) wrapping the v9 Input in every size, appearance and state.",
+          "variants": [
+            "outline",
+            "underline",
+            "filled-darker",
+            "filled-lighter",
+            "small",
+            "medium",
+            "large",
+            "content-before",
+            "content-after",
+            "clearable",
+            "search",
+            "required",
+            "hint",
+            "error",
+            "warning",
+            "success",
+            "invalid",
+            "disabled",
+            "read-only"
+          ],
+          "path": "styles/fluent2-light/components/input.html"
+        },
+        {
+          "name": "loading",
+          "purpose": "Fluent 2 Spinner (all sizes, label positions, inverted) and Skeleton placeholders (wave and pulse) with common compositions.",
+          "variants": [
+            "spinner-extra-tiny",
+            "spinner-tiny",
+            "spinner-extra-small",
+            "spinner-small",
+            "spinner-medium",
+            "spinner-large",
+            "spinner-extra-large",
+            "spinner-huge",
+            "label-after",
+            "label-below",
+            "label-before",
+            "label-above",
+            "inverted",
+            "skeleton-rectangle",
+            "skeleton-circle",
+            "skeleton-square",
+            "skeleton-wave",
+            "skeleton-pulse",
+            "persona-skeleton",
+            "card-skeleton",
+            "table-skeleton"
+          ],
+          "path": "styles/fluent2-light/components/loading.html"
+        },
+        {
+          "name": "message-bar",
+          "purpose": "Fluent 2 MessageBars: inline, non-blocking status banners at the top of a surface, with actions and dismiss.",
+          "variants": [
+            "message-bar-info",
+            "message-bar-success",
+            "message-bar-warning",
+            "message-bar-error",
+            "message-bar-multiline",
+            "message-bar-actions",
+            "message-bar-dismiss"
+          ],
+          "path": "styles/fluent2-light/components/message-bar.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Fluent 2 Dialog (modal, alert, non-modal) with a scale-in surface over a fading backdrop.",
+          "variants": [
+            "modal",
+            "alert",
+            "non-modal",
+            "scrolling-content",
+            "actions-start-end",
+            "fluid-actions"
+          ],
+          "path": "styles/fluent2-light/components/modal.html"
+        },
+        {
+          "name": "nav",
+          "purpose": "Teams-style app frame with a 48px top bar and centred search, a 68px app bar, and a Fluent 2 NavDrawer with sections, categories and selection.",
+          "variants": [
+            "top-bar",
+            "search",
+            "app-bar",
+            "nav-drawer",
+            "section-header",
+            "nav-item",
+            "category",
+            "sub-item",
+            "divider",
+            "selected",
+            "hover"
+          ],
+          "path": "styles/fluent2-light/components/nav.html"
+        },
+        {
+          "name": "progress",
+          "purpose": "Fluent 2 ProgressBar: determinate and indeterminate, two thicknesses, rounded or square, status colours, and inside a Field with label and hint.",
+          "variants": [
+            "determinate",
+            "indeterminate",
+            "medium",
+            "large",
+            "rounded",
+            "square",
+            "brand",
+            "success",
+            "warning",
+            "error",
+            "field-with-hint",
+            "field-validation"
+          ],
+          "path": "styles/fluent2-light/components/progress.html"
+        },
+        {
+          "name": "radio",
+          "purpose": "Fluent 2 Radio and RadioGroup in vertical, horizontal and horizontal-stacked layouts with disabled and required states.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "vertical",
+            "horizontal",
+            "horizontal-stacked",
+            "label-below",
+            "required",
+            "disabled",
+            "disabled-checked",
+            "group-disabled"
+          ],
+          "path": "styles/fluent2-light/components/radio.html"
+        },
+        {
+          "name": "select",
+          "purpose": "Fluent 2 native Select plus Dropdown and Combobox triggers with a listbox of options (single checkmark, multiselect checkboxes, groups).",
+          "variants": [
+            "select-outline",
+            "select-underline",
+            "select-filled-darker",
+            "select-small",
+            "select-large",
+            "select-invalid",
+            "select-disabled",
+            "dropdown",
+            "dropdown-multiselect",
+            "combobox",
+            "option-group",
+            "option-disabled",
+            "listbox-static"
+          ],
+          "path": "styles/fluent2-light/components/select.html"
+        },
+        {
+          "name": "table",
+          "purpose": "Fluent 2 DataGrid/Table with toolbar, multi-select, sortable headers, persona/file/status cells, hover row actions and three densities.",
+          "variants": [
+            "toolbar",
+            "selection",
+            "select-all-mixed",
+            "sortable",
+            "sort-ascending",
+            "sort-descending",
+            "row-hover",
+            "row-selected",
+            "cell-actions",
+            "persona-cell",
+            "file-cell",
+            "status-badge",
+            "medium",
+            "small",
+            "extra-small"
+          ],
+          "path": "styles/fluent2-light/components/table.html"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Fluent 2 TabList with the sliding selection indicator, sizes, vertical layout, subtle appearance and panels.",
+          "variants": [
+            "transparent",
+            "subtle",
+            "small",
+            "medium",
+            "large",
+            "vertical",
+            "icons",
+            "disabled",
+            "panels"
+          ],
+          "path": "styles/fluent2-light/components/tabs.html"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Fluent 2 Textarea inside a Field, with resize modes, sizes, filled appearances, character count, invalid and disabled states.",
+          "variants": [
+            "outline",
+            "filled-darker",
+            "filled-lighter",
+            "small",
+            "medium",
+            "large",
+            "resize-vertical",
+            "resize-none",
+            "resize-both",
+            "character-count",
+            "invalid",
+            "disabled"
+          ],
+          "path": "styles/fluent2-light/components/textarea.html"
+        },
+        {
+          "name": "toast",
+          "purpose": "Fluent 2 toasts (success, warning, error, info, progress) in a bottom-end toaster, plus inline MessageBars.",
+          "variants": [
+            "toast-success",
+            "toast-warning",
+            "toast-error",
+            "toast-info",
+            "toast-progress",
+            "toast-inverted",
+            "toast-with-footer",
+            "toaster",
+            "message-bar-info",
+            "message-bar-success",
+            "message-bar-warning",
+            "message-bar-error",
+            "message-bar-multiline",
+            "message-bar-actions",
+            "message-bar-dismiss"
+          ],
+          "path": "styles/fluent2-light/components/toast.html"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Fluent 2 Switch (label after, before, above; small; disabled) in a settings card, plus ToggleButton groups built from aria-pressed buttons.",
+          "variants": [
+            "switch-off",
+            "switch-on",
+            "label-after",
+            "label-before",
+            "label-above",
+            "small",
+            "disabled",
+            "disabled-on",
+            "settings-row",
+            "toggle-button",
+            "segmented",
+            "subtle-toolbar"
+          ],
+          "path": "styles/fluent2-light/components/toggle.html"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Fluent 2 Tooltip (normal and inverted, four placements, with arrow) and a click-to-open Popover with arrow.",
+          "variants": [
+            "tooltip-normal",
+            "tooltip-inverted",
+            "tooltip-top",
+            "tooltip-bottom",
+            "tooltip-left",
+            "tooltip-right",
+            "tooltip-wrapping",
+            "popover",
+            "popover-small",
+            "popover-medium",
+            "popover-large",
+            "popover-inverted",
+            "popover-brand",
+            "popover-no-arrow"
+          ],
+          "path": "styles/fluent2-light/components/tooltip.html"
         }
       ]
     },
@@ -2526,6 +3014,388 @@
             "live-hover-focus"
           ],
           "path": "styles/shopify-polaris-light/components/tooltip.html"
+        }
+      ]
+    },
+    {
+      "slug": "torvany",
+      "name": "Torvany",
+      "description": "Modern project-management SaaS look from torvany.com, with deep ink (#0b1120) hero surfaces, teal brand buttons with soft glow, amber accents, Geist type with tight display tracking, hairline inset rings, generous 12–24px radii and smooth staggered rise-in motion.",
+      "tags": [
+        "light",
+        "saas",
+        "productivity",
+        "project-management",
+        "teal",
+        "modern",
+        "marketing"
+      ],
+      "mood": [
+        "confident",
+        "modern",
+        "friendly",
+        "focused"
+      ],
+      "use_cases": [
+        "saas landing page",
+        "project management app",
+        "kanban board",
+        "pricing page",
+        "dashboard",
+        "product marketing site"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "Geist",
+        "Geist Mono"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://torvany.com (live site HTML/CSS and computed styles) plus the app source (src/app/globals.css, src/components/ui.tsx, toast.tsx, row-menu.tsx, info-tip.tsx), captured 2026-12-28.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/torvany/STYLE.md",
+        "tokens": "styles/torvany/tokens.json",
+        "tokens_css": "styles/torvany/tokens.css",
+        "preview": "styles/torvany/preview.png"
+      },
+      "components": [
+        {
+          "name": "avatar",
+          "purpose": "Torvany round initials avatars in bright, white-text-safe colours, with sizes, overlapping stacks, presence and a \"here now\" pill.",
+          "variants": [
+            "xs-16",
+            "sm-24",
+            "md-32",
+            "lg-40",
+            "unknown",
+            "with-name",
+            "stack",
+            "stack-overflow",
+            "presence-online",
+            "presence-away",
+            "here-now-pill"
+          ],
+          "path": "styles/torvany/components/avatar.html"
+        },
+        {
+          "name": "badge",
+          "purpose": "Torvany tags and pills: task priority and status tags, blocked chip, PRO / BUSINESS plan badges, pricing pills, the dark hero eyebrow pill and count pills.",
+          "variants": [
+            "priority",
+            "priority-compact",
+            "status",
+            "blocked",
+            "plan-pro",
+            "plan-business",
+            "plan-on-dark",
+            "most-popular",
+            "save",
+            "founder-price",
+            "beta",
+            "eyebrow-pill",
+            "section-eyebrow",
+            "count",
+            "count-dark"
+          ],
+          "path": "styles/torvany/components/badge.html"
+        },
+        {
+          "name": "board",
+          "purpose": "Torvany kanban board: slate-50 columns with a status dot, title and count pill, holding white ring cards with a mono key, title, priority tag, date chip and initials avatar.",
+          "variants": [
+            "app-board",
+            "card-default",
+            "card-dragging",
+            "card-done",
+            "card-due-today",
+            "card-blocked",
+            "compact-preview",
+            "move-animation"
+          ],
+          "path": "styles/torvany/components/board.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Torvany buttons for app actions and marketing calls to action, on light and dark ink surfaces.",
+          "variants": [
+            "primary",
+            "secondary",
+            "ghost",
+            "danger",
+            "sm",
+            "md",
+            "header-cta",
+            "glow-cta",
+            "dark-secondary",
+            "link-arrow",
+            "icon-only",
+            "loading",
+            "disabled"
+          ],
+          "path": "styles/torvany/components/button.html"
+        },
+        {
+          "name": "card",
+          "purpose": "Torvany cards: the marketing feature bento (light, teal and ink tiles), the browser-frame product card, and stat cards (proof-band figures and the dashboard project card with stat tiles).",
+          "variants": [
+            "bento-light",
+            "bento-teal",
+            "bento-ink",
+            "bento-white",
+            "browser-frame",
+            "stat-band",
+            "stat-tile",
+            "project-card"
+          ],
+          "path": "styles/torvany/components/card.html"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Torvany checkboxes with a teal check, indeterminate and disabled states, descriptions, and a task checklist.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "indeterminate",
+            "disabled",
+            "with-description",
+            "group",
+            "task-checklist"
+          ],
+          "path": "styles/torvany/components/checkbox.html"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Torvany action menus: the \"more\" row menu and a labelled button menu, with icons, keyboard shortcuts, separators, a disabled item and a danger item.",
+          "variants": [
+            "row-menu",
+            "button-menu",
+            "open",
+            "icons",
+            "shortcuts",
+            "section-label",
+            "disabled",
+            "danger"
+          ],
+          "path": "styles/torvany/components/dropdown.html"
+        },
+        {
+          "name": "footer",
+          "purpose": "Torvany site footer: ink surface with a wordmark, tagline and newsletter signup, four link columns and a legal bar, plus the live site's white variant.",
+          "variants": [
+            "dark-with-newsletter",
+            "dark-compact",
+            "light"
+          ],
+          "path": "styles/torvany/components/footer.html"
+        },
+        {
+          "name": "hero",
+          "purpose": "Torvany marketing hero on dark ink: EU eyebrow pill, 76px two-line headline with one sheen word, slate-300 subcopy, glowing CTA plus dark secondary, teal-check reassurances, radial teal glows and a browser-frame product card breaking out onto the white page.",
+          "variants": [
+            "hero-with-product-frame",
+            "final-cta-band"
+          ],
+          "path": "styles/torvany/components/hero.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Torvany text inputs: label + hint field, inset slate ring that turns into a 2px teal ring on focus.",
+          "variants": [
+            "default",
+            "with-hint",
+            "leading-icon",
+            "trailing-action",
+            "password",
+            "search-kbd",
+            "error",
+            "disabled",
+            "sm",
+            "md"
+          ],
+          "path": "styles/torvany/components/input.html"
+        },
+        {
+          "name": "loading",
+          "purpose": "Torvany loading states: the lucide Loader2 spinner (inline, in buttons, on dark), skeleton pulse for list and board routes, and AI typing dots.",
+          "variants": [
+            "spinner-sizes",
+            "spinner-inline",
+            "button-loading",
+            "spinner-on-dark",
+            "skeleton-list",
+            "skeleton-board",
+            "typing-dots-dark",
+            "typing-dots-light"
+          ],
+          "path": "styles/torvany/components/loading.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Torvany dialog on the native <dialog> element: white 16px-radius panel on a blurred slate backdrop, header, scrolling body and slate-50 footer.",
+          "variants": [
+            "default",
+            "confirm-delete",
+            "form",
+            "size-sm",
+            "size-md"
+          ],
+          "path": "styles/torvany/components/modal.html"
+        },
+        {
+          "name": "nav",
+          "purpose": "Torvany marketing header (light and over-dark) and the app shell with a 240px sidebar and 56px top bar.",
+          "variants": [
+            "header-light",
+            "header-over-dark",
+            "header-scroll-demo",
+            "app-sidebar",
+            "app-topbar",
+            "view-switcher"
+          ],
+          "path": "styles/torvany/components/nav.html"
+        },
+        {
+          "name": "pricing",
+          "purpose": "Torvany pricing section: billing segmented toggle (Monthly / Annual with a green \"Save 20%\" pill), founder-price note and three plan cards, the featured Pro plan on dark ink.",
+          "variants": [
+            "billing-toggle",
+            "founder-note",
+            "plan-free",
+            "plan-featured-dark",
+            "plan-business",
+            "cta-glow",
+            "cta-ring"
+          ],
+          "path": "styles/torvany/components/pricing.html"
+        },
+        {
+          "name": "progress",
+          "purpose": "Torvany progress: the app's 6px determinate bar, the marketing Gantt bars that grow in with scaleX, and the New project wizard stepper with sliding step panels.",
+          "variants": [
+            "app-bar",
+            "checklist",
+            "subtasks",
+            "upload",
+            "workload-levels",
+            "marketing-bars",
+            "stepper",
+            "stepper-done",
+            "wizard-live"
+          ],
+          "path": "styles/torvany/components/progress.html"
+        },
+        {
+          "name": "radio",
+          "purpose": "Torvany radio buttons and selectable radio cards (project templates, visibility).",
+          "variants": [
+            "unchecked",
+            "checked",
+            "disabled",
+            "focus",
+            "vertical-group",
+            "inline-group",
+            "radio-card",
+            "radio-card-disabled"
+          ],
+          "path": "styles/torvany/components/radio.html"
+        },
+        {
+          "name": "select",
+          "purpose": "Torvany selects: a native select styled like the input, and a custom listbox with a pop-in menu (status, priority, assignee).",
+          "variants": [
+            "native",
+            "native-error",
+            "native-disabled",
+            "native-sm",
+            "listbox",
+            "listbox-open",
+            "status-dots",
+            "priority",
+            "assignee"
+          ],
+          "path": "styles/torvany/components/select.html"
+        },
+        {
+          "name": "table",
+          "purpose": "Torvany list view: tasks grouped by status in ring cards, with done toggle, mono key, priority tag, comment count, due date and assignee, plus a column-header data table in the same style.",
+          "variants": [
+            "grouped-list",
+            "collapsed-group",
+            "done-row",
+            "selected-row",
+            "overdue",
+            "due-today",
+            "subtask",
+            "empty-group",
+            "data-table"
+          ],
+          "path": "styles/torvany/components/table.html"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Torvany tabs: the compact Board / List / Timeline view switcher with cross-fading panels, the project view tabs with a teal underline, and the slate sub-tabs used in settings.",
+          "variants": [
+            "view-switcher",
+            "view-switcher-panels",
+            "underline-tabs",
+            "underline-with-plan-badge",
+            "sub-tabs"
+          ],
+          "path": "styles/torvany/components/tabs.html"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Torvany multi-line text fields with the input ring logic, a character counter and a comment composer.",
+          "variants": [
+            "default",
+            "counter",
+            "error",
+            "disabled",
+            "comment-composer"
+          ],
+          "path": "styles/torvany/components/textarea.html"
+        },
+        {
+          "name": "toast",
+          "purpose": "Torvany slate-900 toasts stacked at the bottom of the screen, plus the site's one-time \"no tracking cookies\" privacy notice.",
+          "variants": [
+            "success",
+            "success-with-action",
+            "error",
+            "stack",
+            "privacy-notice"
+          ],
+          "path": "styles/torvany/components/toast.html"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Torvany toggles: on/off switch for settings, the segmented pill toggle (Monthly / Annual) and the Board / List / Timeline view switcher.",
+          "variants": [
+            "switch-sm",
+            "switch-md",
+            "switch-on",
+            "switch-off",
+            "switch-disabled",
+            "switch-with-description",
+            "segmented-billing",
+            "segmented-currency",
+            "view-switcher"
+          ],
+          "path": "styles/torvany/components/toggle.html"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Torvany dark tooltip: notes behind an info icon or a dotted text link, shown on hover, keyboard focus or tap.",
+          "variants": [
+            "info-icon",
+            "text-link",
+            "open",
+            "long-note",
+            "on-button"
+          ],
+          "path": "styles/torvany/components/tooltip.html"
         }
       ]
     },

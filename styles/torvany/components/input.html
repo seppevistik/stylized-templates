@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+component: input
+purpose: Torvany text inputs: label + hint field, inset slate ring that turns into a 2px teal ring on focus.
+variants: default, with-hint, leading-icon, trailing-action, password, search-kbd, error, disabled, sm, md
+notes: Ring change (1px slate-300 to 2px inset brand-500, no outline) transitions box-shadow over 150ms cubic-bezier(.4,0,.2,1); the app's Tailwind ring swap is instant-ish, the 150ms ring transition is inferred. Trailing action icon fades slate-500 to slate-800 over 150ms. Sizes sm 32px / md 40px (the app's inputClass is py-2, i.e. 36px). Reduced motion sets durations to 1ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-6); max-width: 960px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+
+  /* Field: label / control / hint-or-error, 6px apart (space-y-1.5). */
+  .field { display: flex; flex-direction: column; gap: var(--space-1-5); }
+  .label { display: block; font-size: var(--font-size-sm); line-height: 20px; font-weight: var(--font-weight-medium); color: var(--color-slate-700); }
+  .hint { margin: 0; font-size: var(--font-size-xs); line-height: 16px; color: var(--color-slate-500); }
+  .error { margin: 0; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-red-600); }
+
+  /* inputClass: rounded-lg, no border, white, px-3 py-2, 14px slate-900, shadow-sm + 1px inset slate-300 ring. */
+  .input {
+    display: block; width: 100%; height: var(--size-control); margin: 0; padding: var(--space-2) var(--space-3);
+    font: inherit; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-slate-900);
+    background: var(--color-white); border: 0; border-radius: var(--radius-lg); outline: none;
+    box-shadow: var(--shadow-ring-input), var(--shadow-sm);
+    transition: box-shadow var(--motion-duration-fast) var(--motion-ease), background-color var(--motion-duration-fast) var(--motion-ease);
+  }
+  .input::placeholder { color: var(--color-slate-400); }
+  .input:focus { outline: none; box-shadow: var(--shadow-ring-input-focus), var(--shadow-sm); }
+  .input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--color-red-400), var(--shadow-sm); }
+  .input[aria-invalid="true"]:focus { box-shadow: inset 0 0 0 2px var(--color-red-500), var(--shadow-sm); }
+  .input:disabled { cursor: not-allowed; background: var(--color-slate-50); color: var(--color-slate-500); }
+  .input-sm { height: var(--size-control-sm); padding: var(--space-1-5) 10px; font-size: var(--font-size-ui); line-height: 20px; }
+  .is-focus { box-shadow: var(--shadow-ring-input-focus), var(--shadow-sm); }
+
+  /* Adornments */
+  .wrap { position: relative; }
+  .wrap .lead { position: absolute; left: var(--space-3); top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--color-slate-400); pointer-events: none; }
+  .wrap.has-lead .input { padding-left: 36px; }
+  .wrap.has-action .input { padding-right: var(--space-10); }
+  .wrap.has-kbd .input { padding-right: 52px; }
+  .action { position: absolute; top: 0; bottom: 0; right: 0; display: flex; align-items: center; justify-content: center; width: var(--space-10); padding: 0; border: 0; background: transparent; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; color: var(--color-slate-500); cursor: pointer; transition: color var(--motion-duration-fast) var(--motion-ease); }
+  .action:hover { color: var(--color-slate-800); }
+  .action:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  .kbd { position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-1-5); font-family: var(--font-mono); font-size: 11px; line-height: 1; color: var(--color-slate-500); background: var(--color-white); border-radius: var(--radius-md); box-shadow: var(--shadow-ring); pointer-events: none; }
+  svg.i { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .action svg { width: 16px; height: 16px; }
+
+  .btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-2); height: var(--size-control); padding: 0 var(--space-4); font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; color: var(--color-white); background: var(--color-brand-600); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .btn:hover { background: var(--color-brand-700); }
+  .btn:active { background: var(--color-brand-900); }
+  .btn:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  .btn-sm { height: var(--size-control-sm); padding: 0 10px; gap: var(--space-1-5); }
+  .w-sm { width: 220px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+<h2>Field</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="name">Project name</label>
+    <input class="input" id="name" type="text" placeholder="Website redesign">
+    <p class="hint">Shown in the sidebar and on every task key.</p>
+  </div>
+  <div class="field">
+    <label class="label" for="key">Project key</label>
+    <input class="input is-focus" id="key" type="text" value="WEB" style="font-family: var(--font-mono)">
+    <p class="hint">Focus state: 2px inset brand-500 ring.</p>
+  </div>
+  <div class="field">
+    <label class="label" for="email">Invite by email</label>
+    <input class="input" id="email" type="email" placeholder="name@company.com">
+  </div>
+</div>
+
+<h2>Adornments</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="assignee">Assignee</label>
+    <div class="wrap has-lead">
+      <svg class="i lead" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <input class="input" id="assignee" type="text" placeholder="Search people">
+    </div>
+  </div>
+  <div class="field">
+    <label class="label" for="pw">Password</label>
+    <div class="wrap has-action">
+      <input class="input" id="pw" type="password" value="correct-horse" autocomplete="off">
+      <button class="action" type="button" id="pw-toggle" aria-label="Show characters" aria-pressed="false">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <p class="hint">At least 10 characters.</p>
+  </div>
+  <div class="field">
+    <label class="label" for="search">Search</label>
+    <div class="wrap has-lead has-kbd">
+      <svg class="i lead" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="input" id="search" type="search" placeholder="Search tasks, e.g. WEB-12">
+      <kbd class="kbd">⌘K</kbd>
+    </div>
+  </div>
+</div>
+
+<h2>States</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="slug">Workspace URL</label>
+    <input class="input" id="slug" type="text" value="acme team" aria-invalid="true" aria-describedby="slug-error">
+    <p class="error" id="slug-error">Use lowercase letters, numbers and dashes.</p>
+  </div>
+  <div class="field">
+    <label class="label" for="owner">Owner</label>
+    <input class="input" id="owner" type="text" value="Ana Lopez" disabled>
+    <p class="hint">Only admins can change the owner.</p>
+  </div>
+</div>
+
+<h2>Sizes</h2>
+<div class="row">
+  <div class="field w-sm">
+    <label class="label" for="s-md">Medium 40</label>
+    <input class="input" id="s-md" type="text" placeholder="Task title">
+  </div>
+  <button class="btn" type="button">Add task</button>
+  <div class="field w-sm">
+    <label class="label" for="s-sm">Small 32</label>
+    <div class="wrap has-lead">
+      <svg class="i lead" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
+      <input class="input input-sm" id="s-sm" type="text" placeholder="Filter">
+    </div>
+  </div>
+  <button class="btn btn-sm" type="button">Apply</button>
+</div>
+
+<script>
+  const pw = document.getElementById('pw');
+  const t = document.getElementById('pw-toggle');
+  const eye = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const eyeOff = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>';
+  t.addEventListener('click', () => {
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    t.setAttribute('aria-pressed', String(show));
+    t.setAttribute('aria-label', show ? 'Hide characters' : 'Show characters');
+    t.innerHTML = show ? eyeOff : eye;
+  });
+  document.getElementById('key').addEventListener('focus', e => e.target.classList.remove('is-focus'));
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('search').focus(); }
+  });
+</script>
+</body>
+</html>

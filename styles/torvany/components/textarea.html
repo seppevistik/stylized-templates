@@ -1,0 +1,132 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Torvany multi-line text fields with the input ring logic, a character counter and a comment composer.
+variants: default, counter, error, disabled, comment-composer
+notes: Same ring as inputs (1px inset slate-300 + shadow-sm, focus 2px inset brand-500, no outline); box-shadow transition 150ms cubic-bezier(.4,0,.2,1) is inferred (the app swaps rings without a transition class). min-height 96px, resize vertical. Counter turns red-600 over the limit. Composer "Comment" button uses transition-colors 150ms. Reduced motion sets durations to 1ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-6); max-width: 960px; }
+
+  .field { display: flex; flex-direction: column; gap: var(--space-1-5); }
+  .label { display: block; font-size: var(--font-size-sm); line-height: 20px; font-weight: var(--font-weight-medium); color: var(--color-slate-700); }
+  .meta { display: flex; justify-content: space-between; gap: var(--space-3); }
+  .hint { margin: 0; font-size: var(--font-size-xs); line-height: 16px; color: var(--color-slate-500); }
+  .error { margin: 0; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-red-600); }
+  .count { margin: 0 0 0 auto; font-size: var(--font-size-xs); line-height: 16px; color: var(--color-slate-500); font-variant-numeric: tabular-nums; }
+  .count.over { color: var(--color-red-600); font-weight: var(--font-weight-medium); }
+
+  .textarea {
+    display: block; width: 100%; min-height: 96px; margin: 0; padding: var(--space-2) var(--space-3); resize: vertical;
+    font: inherit; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-slate-900);
+    background: var(--color-white); border: 0; border-radius: var(--radius-lg); outline: none;
+    box-shadow: var(--shadow-ring-input), var(--shadow-sm);
+    transition: box-shadow var(--motion-duration-fast) var(--motion-ease);
+  }
+  .textarea::placeholder { color: var(--color-slate-400); }
+  .textarea:focus { outline: none; box-shadow: var(--shadow-ring-input-focus), var(--shadow-sm); }
+  .textarea[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--color-red-400), var(--shadow-sm); }
+  .textarea[aria-invalid="true"]:focus { box-shadow: inset 0 0 0 2px var(--color-red-500), var(--shadow-sm); }
+  .textarea:disabled { cursor: not-allowed; resize: none; background: var(--color-slate-50); color: var(--color-slate-500); }
+
+  /* Comment composer: avatar + textarea + primary sm button. */
+  .composer { display: flex; gap: var(--space-3); max-width: 640px; padding: var(--space-4); background: var(--color-white); border-radius: var(--radius-xl); box-shadow: var(--shadow-ring); }
+  .avatar { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--color-brand-600); color: var(--color-white); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); }
+  .composer .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+  .composer .textarea { min-height: 72px; }
+  .composer .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .composer .bar .hint kbd { font-family: var(--font-mono); font-size: 11px; color: var(--color-slate-500); padding: 0 var(--space-1); border-radius: var(--radius-sm); box-shadow: var(--shadow-ring); }
+  .btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-1-5); height: var(--size-control-sm); padding: 0 10px; font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; color: var(--color-white); background: var(--color-brand-600); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .btn:hover { background: var(--color-brand-700); }
+  .btn:active { background: var(--color-brand-900); }
+  .btn:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  .btn:disabled { cursor: not-allowed; background: color-mix(in srgb, var(--color-brand-600) 50%, transparent); box-shadow: none; }
+  .comment { display: flex; gap: var(--space-3); max-width: 640px; margin-top: var(--space-3); padding: 0 var(--space-4); }
+  .comment .avatar { background: var(--color-indigo-500); width: 24px; height: 24px; font-size: var(--font-size-2xs); }
+  .comment p { margin: 0; color: var(--color-slate-600); }
+  .comment b { color: var(--color-slate-900); font-weight: var(--font-weight-semibold); }
+  .comment time { color: var(--color-slate-400); font-size: var(--font-size-xs); margin-left: var(--space-1-5); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+<h2>Textarea</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="desc">Description</label>
+    <textarea class="textarea" id="desc" placeholder="What needs to happen for WEB-12 to be done?"></textarea>
+    <p class="hint">Markdown is supported.</p>
+  </div>
+  <div class="field">
+    <label class="label" for="summary">Sprint goal</label>
+    <textarea class="textarea" id="summary" maxlength="200" data-limit="140">Ship the new pricing page and the onboarding checklist for Website redesign.</textarea>
+    <div class="meta"><p class="hint">Shown on the sprint board.</p><p class="count" id="summary-count" aria-live="polite"></p></div>
+  </div>
+</div>
+
+<h2>States</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="reason">Reason for blocking</label>
+    <textarea class="textarea" id="reason" aria-invalid="true" aria-describedby="reason-error"></textarea>
+    <p class="error" id="reason-error">Add a short reason so the team knows what to unblock.</p>
+  </div>
+  <div class="field">
+    <label class="label" for="locked">Archived note</label>
+    <textarea class="textarea" id="locked" disabled>This project was archived on 12 Dec. Notes are read-only.</textarea>
+    <p class="hint">Restore the project to edit.</p>
+  </div>
+</div>
+
+<h2>Comment composer</h2>
+<form class="composer" id="composer">
+  <span class="avatar" aria-hidden="true">AL</span>
+  <div class="body">
+    <label class="label" for="comment" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Add a comment</label>
+    <textarea class="textarea" id="comment" placeholder="Add a comment…"></textarea>
+    <div class="bar">
+      <p class="hint"><kbd>⌘</kbd> <kbd>Enter</kbd> to send</p>
+      <button class="btn" type="submit" id="send" disabled>Comment</button>
+    </div>
+  </div>
+</form>
+<div id="thread"></div>
+
+<script>
+  const s = document.getElementById('summary'), sc = document.getElementById('summary-count');
+  const lim = +s.dataset.limit;
+  const upd = () => { sc.textContent = s.value.length + ' / ' + lim; sc.classList.toggle('over', s.value.length > lim); };
+  s.addEventListener('input', upd); upd();
+
+  const c = document.getElementById('comment'), send = document.getElementById('send'), f = document.getElementById('composer');
+  c.addEventListener('input', () => { send.disabled = !c.value.trim(); });
+  c.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); f.requestSubmit(); } });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = c.value.trim(); if (!text) return;
+    const row = document.createElement('div'); row.className = 'comment';
+    row.innerHTML = '<span class="avatar" aria-hidden="true">AL</span><p><b>Ana Lopez</b><time>just now</time><br></p>';
+    row.querySelector('p').append(text);
+    document.getElementById('thread').append(row);
+    c.value = ''; send.disabled = true;
+  });
+</script>
+</body>
+</html>

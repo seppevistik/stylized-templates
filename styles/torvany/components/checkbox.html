@@ -1,0 +1,133 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Torvany checkboxes with a teal check, indeterminate and disabled states, descriptions, and a task checklist.
+variants: unchecked, checked, indeterminate, disabled, with-description, group, task-checklist
+notes: Box is a styled native input (16px, radius sm 4px, 1px inset slate-300 ring); checked/indeterminate fill brand-600 with a white glyph. Fill and ring change over 150ms cubic-bezier(.4,0,.2,1) (inferred: the app uses a native accent-brand-600 checkbox). Focus-visible outline 2px brand-500 offset 2px. Checklist items (20px box as in the app) turn slate-400 + line-through with a 150ms color transition; the done counter turns emerald-700 when complete. Reduced motion sets durations to 1ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+  .stack { display: flex; flex-direction: column; gap: var(--space-4); max-width: 520px; }
+  .panel { max-width: 520px; padding: var(--space-5); background: var(--color-white); border-radius: var(--radius-xl); box-shadow: var(--shadow-ring); }
+
+  .cb {
+    appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 16px; height: 16px; margin: 0; cursor: pointer;
+    background: var(--color-white) center / 12px 12px no-repeat; border: 0; border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-ring-input);
+    transition: background-color var(--motion-duration-fast) var(--motion-ease), box-shadow var(--motion-duration-fast) var(--motion-ease);
+  }
+  .cb:hover { box-shadow: inset 0 0 0 1px var(--color-slate-400); }
+  .cb:checked, .cb:indeterminate { background-color: var(--color-brand-600); box-shadow: inset 0 0 0 1px var(--color-brand-600); }
+  .cb:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+  .cb:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E"); }
+  .cb:checked:hover, .cb:indeterminate:hover { background-color: var(--color-brand-700); box-shadow: inset 0 0 0 1px var(--color-brand-700); }
+  .cb:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  .cb:disabled { cursor: not-allowed; background-color: var(--color-slate-50); box-shadow: inset 0 0 0 1px var(--color-slate-200); }
+  .cb:disabled:checked, .cb:disabled:indeterminate { background-color: color-mix(in srgb, var(--color-brand-600) 50%, transparent); box-shadow: none; }
+  .cb.lg { width: 20px; height: 20px; background-size: 14px 14px; }
+  .cb.focus-demo { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+
+  .opt { display: inline-flex; align-items: flex-start; gap: var(--space-3); cursor: pointer; }
+  .opt .cb { margin-top: 2px; }
+  .opt .t { display: block; font-size: var(--font-size-sm); line-height: 20px; font-weight: var(--font-weight-medium); color: var(--color-slate-700); }
+  .opt .d { display: block; font-size: var(--font-size-ui); line-height: 18px; color: var(--color-slate-500); }
+  .opt.is-disabled { cursor: not-allowed; }
+  .opt.is-disabled .t { color: var(--color-slate-400); }
+  .opt + .opt { margin-top: 0; }
+  .divided .opt { padding-top: var(--space-4); border-top: 1px solid var(--color-slate-100); }
+  .divided .opt:first-child { padding-top: 0; border-top: 0; }
+
+  /* Task checklist */
+  .cl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+  .cl-title { margin: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-slate-900); }
+  .chip { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); color: var(--color-slate-500); font-variant-numeric: tabular-nums; transition: color var(--motion-duration-fast) var(--motion-ease); }
+  .chip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .chip.complete { color: var(--color-emerald-700); font-weight: var(--font-weight-medium); }
+  .bar { height: 6px; margin-bottom: var(--space-3); border-radius: var(--radius-full); background: var(--color-slate-100); overflow: hidden; }
+  .bar > span { display: block; height: 100%; width: 0; background: var(--color-brand-600); border-radius: inherit; transition: width var(--motion-duration-progress) var(--motion-ease); }
+  .bar.complete > span { background: var(--color-emerald-500); }
+  .items { margin: 0; padding: 0; list-style: none; }
+  .item { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1); border-radius: var(--radius-lg); transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .item:hover { background: var(--color-slate-50); }
+  .item label { flex: 1; min-width: 0; padding: var(--space-1) var(--space-2); font-size: var(--font-size-sm); line-height: 20px; color: var(--color-slate-800); cursor: pointer; text-decoration: line-through; text-decoration-color: transparent; transition: color var(--motion-duration-fast) var(--motion-ease), text-decoration-color var(--motion-duration-fast) var(--motion-ease); }
+  .item .cb:checked + label { color: var(--color-slate-400); text-decoration-color: var(--color-slate-300); }
+  .key { font-family: var(--font-mono); font-size: 11px; color: var(--color-slate-400); }
+  .av { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--radius-full); color: var(--color-white); font-size: var(--font-size-2xs); font-weight: var(--font-weight-semibold); background: var(--color-indigo-500); }
+  .av.b { background: var(--color-brand-600); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+<h2>States</h2>
+<div class="row">
+  <label class="opt"><input class="cb" type="checkbox"><span class="t">Unchecked</span></label>
+  <label class="opt"><input class="cb" type="checkbox" checked><span class="t">Checked</span></label>
+  <label class="opt"><input class="cb" type="checkbox" id="ind"><span class="t">Indeterminate</span></label>
+  <label class="opt"><input class="cb focus-demo" type="checkbox" checked id="fd"><span class="t">Focus</span></label>
+  <label class="opt is-disabled"><input class="cb" type="checkbox" disabled><span class="t">Disabled</span></label>
+  <label class="opt is-disabled"><input class="cb" type="checkbox" disabled checked><span class="t">Disabled checked</span></label>
+</div>
+
+<h2>With description</h2>
+<div class="panel stack divided">
+  <label class="opt"><input class="cb" type="checkbox" id="all"><span><span class="t">Email me about all activity</span><span class="d">Assignments, mentions and status changes in projects you follow.</span></span></label>
+  <label class="opt"><input class="cb sub" type="checkbox" checked><span><span class="t">Mentions</span><span class="d">When someone @mentions you in a comment or description.</span></span></label>
+  <label class="opt"><input class="cb sub" type="checkbox"><span><span class="t">Due soon</span><span class="d">A reminder the day before a task assigned to you is due.</span></span></label>
+  <label class="opt"><input class="cb sub" type="checkbox" checked><span><span class="t">Weekly digest</span><span class="d">A Monday summary of Website redesign and your other projects.</span></span></label>
+</div>
+
+<h2>Task checklist</h2>
+<div class="panel" id="checklist">
+  <div class="cl-head">
+    <p class="cl-title">Checklist <span class="key">WEB-12</span></p>
+    <span class="chip" id="cl-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg><span id="cl-count"></span></span>
+  </div>
+  <div class="bar" id="cl-bar"><span></span></div>
+  <ul class="items">
+    <li class="item"><input class="cb lg" type="checkbox" id="c1" checked><label for="c1">Audit the current navigation</label><span class="av">SK</span></li>
+    <li class="item"><input class="cb lg" type="checkbox" id="c2" checked><label for="c2">Draft new homepage wireframes</label><span class="av b">AL</span></li>
+    <li class="item"><input class="cb lg" type="checkbox" id="c3"><label for="c3">Review copy with marketing</label><span class="av">SK</span></li>
+    <li class="item"><input class="cb lg" type="checkbox" id="c4"><label for="c4">Hand off designs for WEB-14</label></li>
+  </ul>
+</div>
+
+<script>
+  document.getElementById('ind').indeterminate = true;
+  document.getElementById('fd').addEventListener('blur', e => e.target.classList.remove('focus-demo'));
+
+  const all = document.getElementById('all'), subs = [...document.querySelectorAll('.cb.sub')];
+  const sync = () => { const n = subs.filter(s => s.checked).length; all.checked = n === subs.length; all.indeterminate = n > 0 && n < subs.length; };
+  subs.forEach(s => s.addEventListener('change', sync));
+  all.addEventListener('change', () => { subs.forEach(s => { s.checked = all.checked; }); sync(); });
+  sync();
+
+  const boxes = [...document.querySelectorAll('#checklist .cb')];
+  const chip = document.getElementById('cl-chip'), count = document.getElementById('cl-count'), bar = document.getElementById('cl-bar');
+  const upd = () => {
+    const n = boxes.filter(b => b.checked).length, done = n === boxes.length;
+    count.textContent = n + '/' + boxes.length;
+    chip.classList.toggle('complete', done); bar.classList.toggle('complete', done);
+    bar.firstElementChild.style.width = (n / boxes.length * 100) + '%';
+  };
+  boxes.forEach(b => b.addEventListener('change', upd));
+  bar.firstElementChild.style.transition = 'none'; upd(); bar.offsetWidth; bar.firstElementChild.style.transition = '';
+</script>
+</body>
+</html>

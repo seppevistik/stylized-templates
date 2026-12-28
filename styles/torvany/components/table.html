@@ -1,0 +1,234 @@
+<!doctype html>
+<!--
+component: table
+purpose: Torvany list view: tasks grouped by status in ring cards, with done toggle, mono key, priority tag, comment count, due date and assignee, plus a column-header data table in the same style.
+variants: grouped-list, collapsed-group, done-row, selected-row, overdue, due-today, subtask, empty-group, data-table
+notes: Ported from project/list-view.tsx and bits.tsx. Each group is a white radius-2xl card with shadow-sm and a 1px slate-200 ring; the header row is slate-50 at 60% with a chevron (rotates -90deg when collapsed, 150ms), a 10px status dot, a 14px 600 slate-700 label and a 12px tabular count. Rows are 10px/16px padded, 12px gap, slate-100 dividers, slate-50 on hover, brand-50 when selected. Done toggle is a 20px circle in slate-300 (emerald-500 on hover, CircleCheck emerald-500 when done; done titles are slate-500 with a slate-300 line-through). Fixed columns: key 64px, priority 88px, chips 112px, due 96px, avatar 24px; key and chips hide below 640px, priority below 768px. Due tones: overdue red-600 500, today amber-700 500, tomorrow amber-700, otherwise slate-500. Priority tags follow STYLE.md Rules (Low = slate; the app source uses sky for Low). The data-table variant (a column header in 12px 500 slate-500 on the same slate-50/60 band) is inferred, not from the app. Demo: click a group header to collapse it, click the circle to toggle done, Cmd/Ctrl-click a title to select the row. Reduced motion sets durations to 1ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  svg.i { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.s5 { width: 20px; height: 20px; }
+  svg.i.s35 { width: 14px; height: 14px; }
+  button { margin: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .list { display: flex; flex-direction: column; gap: var(--space-4); max-width: 960px; }
+
+  /* Group card */
+  .group { overflow: hidden; background: var(--color-white); border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+  .group-head { display: flex; width: 100%; align-items: center; gap: var(--space-2); padding: 10px var(--space-4); text-align: left; background: rgba(248, 250, 252, 0.6); border-bottom: 1px solid var(--color-slate-100); }
+  .group-head:focus-visible { outline-offset: -2px; border-radius: 0; }
+  .group-head .chev { color: var(--color-slate-500); transition: transform var(--motion-duration-fast) var(--motion-ease); }
+  .group-head[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+  .group-head[aria-expanded="false"] { border-bottom-color: transparent; }
+  .group-head h3 { margin: 0; font-size: var(--font-size-sm); line-height: 20px; font-weight: var(--font-weight-semibold); color: var(--color-slate-700); }
+  .group-head .count { font-size: var(--font-size-xs); line-height: 16px; font-variant-numeric: tabular-nums; color: var(--color-slate-500); }
+  .group-body[hidden] { display: none; }
+  .dot { width: 10px; height: 10px; flex-shrink: 0; border-radius: var(--radius-full); }
+  .dot.todo { background: var(--color-slate-400); }
+  .dot.progress { background: var(--color-amber-400); }
+  .dot.done { background: var(--color-emerald-500); }
+
+  /* Rows */
+  .rows { margin: 0; padding: 0; list-style: none; }
+  .rows > li + li { border-top: 1px solid var(--color-slate-100); }
+  .task { display: flex; align-items: center; gap: var(--space-3); padding: 10px var(--space-4); transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .task:hover { background: var(--color-slate-50); }
+  .task.selected { background: var(--color-brand-50); }
+  .task.nested { padding-left: 44px; }
+  .empty { padding: var(--space-3) var(--space-4); font-size: var(--font-size-sm); color: var(--color-slate-500); }
+  .check { display: inline-flex; color: var(--color-slate-300); transition: color var(--motion-duration-fast) var(--motion-ease); }
+  .check:hover { color: var(--color-emerald-500); }
+  .check .on { display: none; color: var(--color-emerald-500); }
+  .task.is-done .check .on { display: block; }
+  .task.is-done .check .off { display: none; }
+  .open { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--space-3); text-align: left; }
+  .key { display: none; width: 64px; flex-shrink: 0; font-family: var(--font-mono); font-size: var(--font-size-xs); line-height: 16px; color: var(--color-slate-600); }
+  .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-slate-900); }
+  .task.is-done .title { color: var(--color-slate-500); text-decoration: line-through; text-decoration-color: var(--color-slate-300); }
+  .parent { display: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-xs); color: var(--color-slate-500); }
+  .col-pri { display: none; width: 88px; flex-shrink: 0; }
+  .col-chips { display: none; width: 112px; flex-shrink: 0; justify-content: flex-end; gap: var(--space-2); }
+  .col-due { display: none; width: 96px; flex-shrink: 0; justify-content: flex-end; }
+  .col-av { width: 24px; flex-shrink: 0; }
+  @media (min-width: 640px) { .key { display: block; } .col-chips, .col-due { display: flex; } }
+  @media (min-width: 768px) { .col-pri { display: block; } .parent { display: inline; } }
+
+  /* Chips (bits.tsx) */
+  .tag { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-0-5) var(--space-1-5); font-size: 11px; line-height: 16px; font-weight: var(--font-weight-semibold); white-space: nowrap; border-radius: var(--radius-md); }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+  .tag.urgent { color: var(--color-red-700); background: var(--color-red-50); box-shadow: inset 0 0 0 1px var(--color-red-200); }
+  .tag.urgent::before { background: var(--color-red-500); }
+  .tag.high { color: var(--color-orange-700); background: var(--color-orange-50); box-shadow: inset 0 0 0 1px var(--color-orange-200); }
+  .tag.high::before { background: var(--color-orange-500); }
+  .tag.medium { color: var(--color-amber-700); background: var(--color-amber-50); box-shadow: inset 0 0 0 1px var(--color-amber-200); }
+  .tag.medium::before { background: var(--color-amber-400); }
+  .tag.low { color: var(--color-slate-700); background: var(--color-slate-50); box-shadow: inset 0 0 0 1px var(--color-slate-200); }
+  .tag.low::before { background: var(--color-slate-300); }
+  .tag.blocked { color: var(--color-red-700); background: var(--color-red-50); box-shadow: inset 0 0 0 1px var(--color-red-200); }
+  .tag.blocked::before { display: none; }
+  .tag.blocked svg.i { width: 12px; height: 12px; }
+  .meta { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); line-height: 16px; font-variant-numeric: tabular-nums; color: var(--color-slate-500); white-space: nowrap; }
+  .due { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); line-height: 16px; color: var(--color-slate-500); white-space: nowrap; }
+  .due.overdue { color: var(--color-red-600); font-weight: var(--font-weight-medium); }
+  .due.today { color: var(--color-amber-700); font-weight: var(--font-weight-medium); }
+  .due.soon { color: var(--color-amber-700); }
+  .av { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: var(--radius-full); font-size: var(--font-size-2xs); font-weight: var(--font-weight-semibold); color: var(--color-white); user-select: none; }
+  .av.a { background: var(--color-brand-600); } .av.b { background: var(--color-indigo-500); } .av.c { background: var(--color-pink-500); } .av.d { background: var(--color-accent-500); } .av.e { background: var(--color-violet-500); }
+  .quick { border-top: 1px solid var(--color-slate-100); padding: var(--space-1-5) var(--space-2); }
+  .quick button { display: inline-flex; align-items: center; gap: var(--space-1-5); padding: var(--space-1-5) var(--space-2); font-size: var(--font-size-sm); line-height: 20px; color: var(--color-slate-500); border-radius: var(--radius-lg); transition: background-color var(--motion-duration-fast) var(--motion-ease), color var(--motion-duration-fast) var(--motion-ease); }
+  .quick button:hover { color: var(--color-slate-900); background: var(--color-slate-100); }
+
+  /* Data table (inferred: same card, rows and chips with a column header) */
+  .table-card { max-width: 960px; overflow-x: auto; background: var(--color-white); border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); line-height: 20px; }
+  th { padding: 10px var(--space-4); font-size: var(--font-size-xs); line-height: 16px; font-weight: var(--font-weight-medium); text-align: left; white-space: nowrap; color: var(--color-slate-500); background: rgba(248, 250, 252, 0.6); border-bottom: 1px solid var(--color-slate-100); }
+  td { padding: 10px var(--space-4); color: var(--color-slate-900); white-space: nowrap; border-top: 1px solid var(--color-slate-100); }
+  tbody tr:first-child td { border-top: 0; }
+  tbody tr { transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  tbody tr:hover { background: var(--color-slate-50); }
+  td.k { font-family: var(--font-mono); font-size: var(--font-size-xs); color: var(--color-slate-600); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .status { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-slate-700); }
+  .status .dot { width: 8px; height: 8px; }
+  .person { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-slate-700); }
+  .person .av { width: 20px; height: 20px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol>
+  <symbol id="circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="sub" viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+</svg>
+
+<h2>List view (grouped by status)</h2>
+<div class="list">
+  <section class="group" aria-label="In progress">
+    <button class="group-head" type="button" aria-expanded="true"><svg class="i chev" aria-hidden="true"><use href="#chev"/></svg><span class="dot progress" aria-hidden="true"></span><h3>In progress</h3><span class="count">4</span></button>
+    <div class="group-body">
+      <ul class="rows">
+        <li class="task">
+          <button class="check" type="button" aria-label="Mark WEB-14 done"><svg class="i s5 off"><use href="#circle"/></svg><svg class="i s5 on"><use href="#circle-check"/></svg></button>
+          <button class="open" type="button"><span class="key">WEB-14</span><span class="title">Redesign pricing page hero</span></button>
+          <span class="col-pri"><span class="tag high">High</span></span>
+          <span class="col-chips"><span class="meta"><svg class="i s35" aria-hidden="true"><use href="#sub"/></svg>2/5</span><span class="meta" title="3 comments"><svg class="i s35" aria-hidden="true"><use href="#msg"/></svg>3</span></span>
+          <span class="col-due"><span class="due today"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Today</span></span>
+          <span class="col-av"><span class="av a" title="Ana Lopez">AL</span></span>
+        </li>
+        <li class="task nested">
+          <button class="check" type="button" aria-label="Mark WEB-15 done"><svg class="i s5 off"><use href="#circle"/></svg><svg class="i s5 on"><use href="#circle-check"/></svg></button>
+          <button class="open" type="button"><span class="key">WEB-15</span><span class="title">Export hero illustrations at 2x</span></button>
+          <span class="col-pri"><span class="tag low">Low</span></span>
+          <span class="col-chips"></span>
+          <span class="col-due"><span class="due soon"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Tomorrow</span></span>
+          <span class="col-av"><span class="av c" title="Sara Kim">SK</span></span>
+        </li>
+        <li class="task selected">
+          <button class="check" type="button" aria-label="Mark API-31 done"><svg class="i s5 off"><use href="#circle"/></svg><svg class="i s5 on"><use href="#circle-check"/></svg></button>
+          <button class="open" type="button"><span class="key">API-31</span><span class="title">Rate-limit the public webhooks endpoint</span><span class="tag blocked"><svg class="i" aria-hidden="true"><use href="#lock"/></svg>Blocked</span></button>
+          <span class="col-pri"><span class="tag urgent">Urgent</span></span>
+          <span class="col-chips"><span class="meta" title="8 comments"><svg class="i s35" aria-hidden="true"><use href="#msg"/></svg>8</span></span>
+          <span class="col-due"><span class="due overdue"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Yesterday</span></span>
+          <span class="col-av"><span class="av b" title="Jonas Meyer">JM</span></span>
+        </li>
+        <li class="task">
+          <button class="check" type="button" aria-label="Mark WEB-9 done"><svg class="i s5 off"><use href="#circle"/></svg><svg class="i s5 on"><use href="#circle-check"/></svg></button>
+          <button class="open" type="button"><span class="key">WEB-9</span><span class="title">Write onboarding checklist copy</span><span class="parent">↳ Launch onboarding v2</span></button>
+          <span class="col-pri"><span class="tag medium">Medium</span></span>
+          <span class="col-chips"><span class="meta" title="1 comment"><svg class="i s35" aria-hidden="true"><use href="#msg"/></svg>1</span></span>
+          <span class="col-due"><span class="due"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Jan 14</span></span>
+          <span class="col-av"><span class="av d" title="Tom Baker">TB</span></span>
+        </li>
+      </ul>
+      <div class="quick"><button type="button"><svg class="i" aria-hidden="true"><use href="#plus"/></svg>Add task</button></div>
+    </div>
+  </section>
+
+  <section class="group" aria-label="Done">
+    <button class="group-head" type="button" aria-expanded="true"><svg class="i chev" aria-hidden="true"><use href="#chev"/></svg><span class="dot done" aria-hidden="true"></span><h3>Done</h3><span class="count">2</span></button>
+    <div class="group-body">
+      <ul class="rows">
+        <li class="task is-done">
+          <button class="check" type="button" aria-label="Mark WEB-6 not done"><svg class="i s5 off"><use href="#circle"/></svg><svg class="i s5 on"><use href="#circle-check"/></svg></button>
+          <button class="open" type="button"><span class="key">WEB-6</span><span class="title">Set up analytics-free page metrics</span></button>
+          <span class="col-pri"><span class="tag high">High</span></span>
+          <span class="col-chips"><span class="meta" title="4 comments"><svg class="i s35" aria-hidden="true"><use href="#msg"/></svg>4</span></span>
+          <span class="col-due"><span class="due"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Dec 20</span></span>
+          <span class="col-av"><span class="av e" title="Mila Visser">MV</span></span>
+        </li>
+        <li class="task is-done">
+          <button class="check" type="button" aria-label="Mark WEB-4 not done"><svg class="i s5 off"><use href="#circle"/></svg><svg class="i s5 on"><use href="#circle-check"/></svg></button>
+          <button class="open" type="button"><span class="key">WEB-4</span><span class="title">Migrate blog to the new CMS</span></button>
+          <span class="col-pri"></span>
+          <span class="col-chips"></span>
+          <span class="col-due"><span class="due"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Dec 18</span></span>
+          <span class="col-av"><span class="av a" title="Ana Lopez">AL</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="group" aria-label="To do">
+    <button class="group-head" type="button" aria-expanded="false"><svg class="i chev" aria-hidden="true"><use href="#chev"/></svg><span class="dot todo" aria-hidden="true"></span><h3>To do</h3><span class="count">0</span></button>
+    <div class="group-body" hidden>
+      <ul class="rows"><li class="empty">No tasks here yet.</li></ul>
+      <div class="quick"><button type="button"><svg class="i" aria-hidden="true"><use href="#plus"/></svg>Add task</button></div>
+    </div>
+  </section>
+</div>
+
+<h2>Data table</h2>
+<div class="table-card">
+  <table>
+    <thead>
+      <tr><th scope="col">Key</th><th scope="col">Task</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Assignee</th><th scope="col">Due</th><th scope="col" class="num">Estimate</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">WEB-14</td><td>Redesign pricing page hero</td><td><span class="status"><span class="dot progress"></span>In progress</span></td><td><span class="tag high">High</span></td><td><span class="person"><span class="av a">AL</span>Ana Lopez</span></td><td><span class="due today"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Today</span></td><td class="num">6h</td></tr>
+      <tr><td class="k">API-31</td><td>Rate-limit the public webhooks endpoint</td><td><span class="status"><span class="dot todo"></span>To do</span></td><td><span class="tag urgent">Urgent</span></td><td><span class="person"><span class="av b">JM</span>Jonas Meyer</span></td><td><span class="due overdue"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Yesterday</span></td><td class="num">3h</td></tr>
+      <tr><td class="k">WEB-9</td><td>Write onboarding checklist copy</td><td><span class="status"><span class="dot progress"></span>In progress</span></td><td><span class="tag medium">Medium</span></td><td><span class="person"><span class="av d">TB</span>Tom Baker</span></td><td><span class="due"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Jan 14</span></td><td class="num">2h</td></tr>
+      <tr><td class="k">WEB-6</td><td>Set up analytics-free page metrics</td><td><span class="status"><span class="dot done"></span>Done</span></td><td><span class="tag low">Low</span></td><td><span class="person"><span class="av e">MV</span>Mila Visser</span></td><td><span class="due"><svg class="i s35" aria-hidden="true"><use href="#cal"/></svg>Dec 20</span></td><td class="num">4h</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  document.querySelectorAll('.group-head').forEach((h) => h.addEventListener('click', () => {
+    const open = h.getAttribute('aria-expanded') !== 'true';
+    h.setAttribute('aria-expanded', String(open));
+    h.nextElementSibling.hidden = !open;
+  }));
+  document.querySelectorAll('.task .check').forEach((b) => b.addEventListener('click', () => {
+    const row = b.closest('.task'), done = row.classList.toggle('is-done');
+    const key = row.querySelector('.key').textContent;
+    b.setAttribute('aria-label', (done ? 'Mark ' + key + ' not done' : 'Mark ' + key + ' done'));
+  }));
+  document.querySelectorAll('.task .open').forEach((b) => b.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey) b.closest('.task').classList.toggle('selected');
+  }));
+</script>
+</body>
+</html>

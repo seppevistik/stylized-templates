@@ -1,0 +1,211 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Torvany slate-900 toasts stacked at the bottom of the screen, plus the site's one-time "no tracking cookies" privacy notice.
+variants: success, success-with-action, error, stack, privacy-notice
+notes: Toasts are ported from toast.tsx: each enters with pop-in (translateY(6px) scale(.98) + opacity 0 to none) over 150ms ease-out and leaves instantly when removed (as in the app). Auto-dismiss is 3s for success, 6s for errors and for toasts with an action; at most four show (oldest dropped). Region is fixed at the bottom (16px), centred on phones, right-aligned from 640px, 8px apart. The privacy notice is ported from site/components/privacy-notice.tsx: it enters with privacy-notice-in (opacity 0 translateY(20px) to none) over 400ms ease-out only under prefers-reduced-motion: no-preference; the site shows it 1200ms after load, the demo button shows it at once. Static examples on load are in-flow copies without the entry animation. Reduced motion sets durations to 1ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-2); height: var(--size-control); padding: 0 var(--space-4); margin: 0; font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap; color: var(--color-slate-700); background: var(--color-white); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-ring-input), var(--shadow-sm); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .btn:hover { background: var(--color-slate-50); }
+  .btn:focus-visible, .toast button:focus-visible, .notice a:focus-visible, .notice button:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+
+  /* Toast (toast.tsx) */
+  .toast-region { position: fixed; left: 0; right: 0; bottom: var(--toast-bottom, var(--space-4)); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); pointer-events: none; }
+  @media (min-width: 640px) { .toast-region { align-items: flex-end; padding: 0 var(--space-6); } }
+  .toast { pointer-events: auto; display: flex; width: 100%; max-width: 384px; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--font-size-sm); line-height: 20px; color: var(--color-white); background: var(--color-slate-900); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+  .toast-region .toast { animation: pop-in var(--motion-duration-fast) var(--motion-ease-out); }
+  .toast .icon { width: 16px; height: 16px; flex-shrink: 0; margin-top: var(--space-0-5); }
+  .toast .ok { color: var(--color-emerald-400); }
+  .toast .err { color: var(--color-red-400); }
+  .toast .msg { flex: 1; }
+  .toast button { margin: 0; padding: 0; font: inherit; background: none; border: 0; cursor: pointer; }
+  .toast .action { flex-shrink: 0; margin: calc(var(--space-0-5) * -1) 0; padding: var(--space-0-5) var(--space-2); font-weight: var(--font-weight-semibold); color: var(--color-brand-200); border-radius: var(--radius-md); transition: color var(--motion-duration-fast) var(--motion-ease), background-color var(--motion-duration-fast) var(--motion-ease); }
+  .toast .action:hover { color: var(--color-white); background: rgba(255, 255, 255, 0.1); }
+  .toast .dismiss { display: inline-flex; color: var(--color-slate-400); border-radius: var(--radius-sm); transition: color var(--motion-duration-fast) var(--motion-ease); }
+  .toast .dismiss:hover { color: var(--color-white); }
+  .toast .dismiss svg { width: 16px; height: 16px; }
+  @keyframes pop-in { from { transform: translateY(6px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Static stack preview */
+  .screen { position: relative; min-height: 260px; padding: var(--space-6); background: var(--color-white); border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring); overflow: hidden; }
+  .screen .lines span { display: block; height: 10px; margin-bottom: var(--space-3); background: var(--color-slate-100); border-radius: var(--radius-full); }
+  .screen .stack { position: absolute; right: var(--space-6); bottom: var(--space-4); left: var(--space-6); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+  .single { display: flex; flex-direction: column; gap: var(--space-3); max-width: 384px; }
+
+  /* Privacy notice (site/components/privacy-notice.tsx) */
+  .notice { position: fixed; left: var(--space-3); right: var(--space-3); bottom: var(--space-3); z-index: 40; padding: 18px; color: var(--color-slate-900); background: var(--color-white); border-radius: var(--radius-2xl); box-shadow: 0 0 0 1px rgba(15, 23, 43, 0.05), 0 12px 40px rgba(11, 17, 32, 0.35); }
+  @media (min-width: 640px) { .notice { left: var(--space-6); right: auto; bottom: var(--space-6); width: 360px; border-radius: 14px; padding: var(--space-5); } }
+  @media (prefers-reduced-motion: no-preference) { .notice.live { animation: privacy-notice-in 400ms ease-out; } }
+  @keyframes privacy-notice-in { from { opacity: 0; transform: translateY(20px); } }
+  .notice .top { display: flex; align-items: flex-start; gap: var(--space-3); }
+  .notice .cookie { width: 46px; height: 46px; flex-shrink: 0; }
+  .notice .cookie * { stroke-linecap: butt; }
+  .notice .t { margin: 0; font-size: var(--font-size-base); line-height: 24px; font-weight: var(--font-weight-semibold); }
+  .notice .b { margin: var(--space-1) 0 0; font-size: var(--font-size-sm); line-height: 24px; color: var(--color-slate-700); }
+  .notice .actions { display: flex; flex-direction: column-reverse; align-items: stretch; gap: var(--space-3); margin-top: var(--space-4); font-size: 13px; text-align: center; }
+  @media (min-width: 640px) { .notice .actions { flex-direction: row; align-items: center; justify-content: space-between; text-align: left; } }
+  .notice a { font-weight: var(--font-weight-semibold); color: var(--color-brand-700); text-decoration: underline; text-underline-offset: 2px; border-radius: var(--radius-sm); }
+  .notice a:hover { color: var(--color-brand-800); }
+  .notice button { margin: 0; padding: var(--space-3) var(--space-4); font: inherit; font-size: 15px; line-height: 20px; font-weight: var(--font-weight-semibold); color: var(--color-white); background: var(--color-brand-600); border: 0; border-radius: var(--radius-lg); cursor: pointer; }
+  @media (min-width: 640px) { .notice button { padding: var(--space-2) var(--space-4); font-size: var(--font-size-sm); } }
+  .notice button:hover { background: var(--color-brand-700); }
+  .page-frame { position: relative; height: 340px; background: var(--color-ink); border-radius: var(--radius-2xl); overflow: hidden; }
+  .page-frame .hero { padding: var(--space-10) var(--space-8); }
+  .page-frame .hero b { display: block; max-width: 520px; font-size: var(--font-size-4xl); line-height: 1.1; font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-display); color: var(--color-white); }
+  .page-frame .hero span { display: block; margin-top: var(--space-3); max-width: 420px; font-size: var(--font-size-base); line-height: var(--line-height-relaxed); color: var(--color-slate-300); }
+  .page-frame .notice { position: absolute; left: var(--space-6); bottom: var(--space-6); right: auto; width: 360px; border-radius: 14px; padding: var(--space-5); }
+  .page-frame .notice .actions { flex-direction: row; align-items: center; justify-content: space-between; text-align: left; }
+  .page-frame .notice button { padding: var(--space-2) var(--space-4); font-size: var(--font-size-sm); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+<h2>Variants</h2>
+<div class="single">
+  <div class="toast" role="status">
+    <svg class="icon ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+    <span class="msg">Task WEB-14 moved to In progress</span>
+    <button class="dismiss" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="toast" role="status">
+    <svg class="icon ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+    <span class="msg">3 tasks moved to the trash</span>
+    <button class="action" type="button">Undo</button>
+    <button class="dismiss" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="toast" role="alert">
+    <svg class="icon err" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <span class="msg">Couldn't save the sprint. Check your connection and try again.</span>
+    <button class="dismiss" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+</div>
+
+<h2>Stack (bottom-right from 640px)</h2>
+<div class="screen" aria-hidden="true">
+  <div class="lines"><span style="width:38%"></span><span style="width:72%"></span><span style="width:64%"></span><span style="width:50%"></span></div>
+  <div class="stack">
+    <div class="toast"><svg class="icon ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="msg">Invite sent to 2 people</span><button class="dismiss" type="button" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="toast"><svg class="icon ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="msg">Sprint 12 started</span><button class="action" type="button" tabindex="-1">View</button><button class="dismiss" type="button" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  </div>
+</div>
+
+<h2>Live</h2>
+<div class="row">
+  <button class="btn" type="button" data-toast="success">Success toast</button>
+  <button class="btn" type="button" data-toast="action">With Undo action</button>
+  <button class="btn" type="button" data-toast="error">Error toast</button>
+</div>
+
+<h2>Privacy notice (static)</h2>
+<div class="page-frame">
+  <div class="hero" aria-hidden="true"><b>Plan work your team actually finishes</b><span>Boards, lists and timelines in one calm workspace.</span></div>
+  <div class="notice" role="region" aria-label="No tracking cookies here">
+    <div class="top">
+      <svg class="cookie" viewBox="-3 -3 46 46" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="cka"><polygon points="0,0 0,40 1.56,38.23 3.69,37.02 4.99,34.99 6.35,33.02 8.29,31.62 10.48,30.48 11.57,28.24 13.17,26.51 14.93,24.93 17.04,23.71 18.36,21.69 19.54,19.54 21.73,18.4 23.57,16.9 25.04,15.04 26.31,12.98 28.31,11.64 30.44,10.44 31.6,8.26 33.14,6.47 34.96,4.96 36.98,3.65 38.24,1.57 40,0"/></clipPath>
+          <clipPath id="ckb"><polygon points="40,40 0,40 1.56,38.23 3.69,37.02 4.99,34.99 6.35,33.02 8.29,31.62 10.48,30.48 11.57,28.24 13.17,26.51 14.93,24.93 17.04,23.71 18.36,21.69 19.54,19.54 21.73,18.4 23.57,16.9 25.04,15.04 26.31,12.98 28.31,11.64 30.44,10.44 31.6,8.26 33.14,6.47 34.96,4.96 36.98,3.65 38.24,1.57 40,0"/></clipPath>
+          <clipPath id="ckc"><circle cx="20" cy="20" r="17.7"/></clipPath>
+          <g id="ckhalf">
+            <circle cx="20" cy="20" r="17" fill="#f2c27a" stroke="#df8b17" stroke-width="1.4"/>
+            <circle cx="20" cy="20" r="13" fill="#f7d39a" stroke="none" opacity=".55"/>
+            <g fill="#8a4f0a" stroke="none">
+              <circle cx="13" cy="15" r="2.6"/><circle cx="24" cy="12" r="2"/><circle cx="25" cy="25" r="2.8"/><circle cx="14" cy="26" r="1.8"/>
+              <path d="M19.2 18.4l2.2-.6.6 2-1.6 1.4-1.6-.8z"/><circle cx="29.5" cy="17" r="1.5"/><circle cx="18" cy="31" r="1.6"/>
+            </g>
+            <polyline points="0,40 1.56,38.23 3.69,37.02 4.99,34.99 6.35,33.02 8.29,31.62 10.48,30.48 11.57,28.24 13.17,26.51 14.93,24.93 17.04,23.71 18.36,21.69 19.54,19.54 21.73,18.4 23.57,16.9 25.04,15.04 26.31,12.98 28.31,11.64 30.44,10.44 31.6,8.26 33.14,6.47 34.96,4.96 36.98,3.65 38.24,1.57 40,0" fill="none" stroke="#e9b36a" stroke-width="1.2" stroke-linejoin="round"/>
+          </g>
+        </defs>
+        <g transform="translate(-1.8 -1.8) rotate(-4 14 14)"><g clip-path="url(#cka)"><g clip-path="url(#ckc)"><use href="#ckhalf"/></g></g></g>
+        <g transform="translate(1.8 1.8) rotate(4 26 26)"><g clip-path="url(#ckb)"><g clip-path="url(#ckc)"><use href="#ckhalf"/></g></g></g>
+        <g stroke="none">
+          <path d="M0 0l2.1-.7 1 1.5-.6 1.6-1.9.4-1-1.3z" transform="translate(19.6 18.8) rotate(20) scale(.6)" fill="#f2c27a"/>
+          <path d="M0 0l1.6.2.5 1.3-1.2.9-1.3-.6z" transform="translate(12.2 26.6) rotate(70) scale(.45)" fill="#df8b17"/>
+          <path d="M0 0l1.2-.4.6.9-.7.8-1-.3z" transform="translate(27.4 11.8) rotate(-30) scale(.49)" fill="#f2c27a"/>
+          <path d="M0 0l1.6.2.5 1.3-1.2.9-1.3-.6z" transform="translate(23.2 16.4) rotate(110) scale(.34)" fill="#f7d39a"/>
+        </g>
+      </svg>
+      <div>
+        <p class="t">No tracking cookies here</p>
+        <p class="b">This is the bit where we'd usually ask you to accept cookies. We don't track you, so there's nothing to accept.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a href="#">How we handle data</a>
+      <button type="button" tabindex="-1">Nice, got it</button>
+    </div>
+  </div>
+</div>
+<div class="row" style="margin-top: var(--space-3)">
+  <button class="btn" type="button" id="show-notice">Show live notice</button>
+</div>
+
+<div class="toast-region" id="toasts" aria-live="polite"></div>
+
+<script>
+  const region = document.getElementById('toasts');
+  const icons = {
+    success: '<svg class="icon ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+    error: '<svg class="icon err" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>'
+  };
+  const x = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const samples = {
+    success: { kind: 'success', message: 'Changes saved' },
+    action: { kind: 'success', message: 'Task moved to the trash', action: 'Undo' },
+    error: { kind: 'error', message: "Couldn't upload the file. It's larger than 25 MB." }
+  };
+  function push({ kind, message, action }) {
+    // Keep the newest four, like setToasts((t) => [...t.slice(-3), next]).
+    while (region.children.length > 3) region.firstElementChild.remove();
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    t.innerHTML = icons[kind] + '<span class="msg"></span>' + (action ? '<button class="action" type="button"></button>' : '') + '<button class="dismiss" type="button" aria-label="Dismiss">' + x + '</button>';
+    t.querySelector('.msg').textContent = message;
+    if (action) {
+      const a = t.querySelector('.action');
+      a.textContent = action;
+      a.addEventListener('click', () => { t.remove(); push({ kind: 'success', message: 'Restored' }); });
+    }
+    t.querySelector('.dismiss').addEventListener('click', () => t.remove());
+    region.appendChild(t);
+    setTimeout(() => t.remove(), kind === 'error' || action ? 6000 : 3000);
+  }
+  document.querySelectorAll('[data-toast]').forEach((b) => b.addEventListener('click', () => push(samples[b.dataset.toast])));
+
+  // Live privacy notice: a fixed copy of the static one, entering with privacy-notice-in.
+  const staticNotice = document.querySelector('.page-frame .notice');
+  document.getElementById('show-notice').addEventListener('click', () => {
+    if (document.querySelector('.notice.live')) return;
+    const n = staticNotice.cloneNode(true);
+    n.classList.add('live');
+    n.querySelectorAll('[tabindex]').forEach((el) => el.removeAttribute('tabindex'));
+    const close = () => n.remove();
+    n.querySelector('button').addEventListener('click', close);
+    n.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); close(); });
+    document.body.appendChild(n);
+  });
+</script>
+</body>
+</html>

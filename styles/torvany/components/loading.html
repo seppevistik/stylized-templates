@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Torvany loading states: the lucide Loader2 spinner (inline, in buttons, on dark), skeleton pulse for list and board routes, and AI typing dots.
+variants: spinner-sizes, spinner-inline, button-loading, spinner-on-dark, skeleton-list, skeleton-board, typing-dots-dark, typing-dots-light
+notes: Spinner is lucide Loader2 (a 3/4 arc with round caps, 16px by default) on spin 1s linear infinite; under reduced motion it slows to 3s instead of stopping, as in button.html, so the busy state stays visible. Skeletons are ported from the list and board loading.tsx routes: slate-200 blocks (radius lg for 32px toolbar pills, radius sm for 16px text bars, full for 20px circles) on Tailwind's animate-pulse (opacity 1 to .5 and back, 2s cubic-bezier(.4,0,.6,1) infinite); board columns are slate-100 at 80% radius 2xl with white radius-xl ring cards. Containers carry role="status" aria-busy="true". Typing dots are ported from landing-motion.tsx: three 6px slate-400 dots, 4px apart, in a white/5 radius-xl bubble on ink, animating lp-dot (50%: translateY(-3px), opacity .4) over 1s ease-in-out infinite, staggered 150ms; the light bubble (slate-100) is inferred. Reduced motion sets durations to 1ms and holds the pulse and dots still with animation: none.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Spinner (Loader2, animate-spin) */
+  .spin { width: 16px; height: 16px; flex-shrink: 0; animation: spin var(--motion-duration-loop) linear infinite; }
+  .spin.s5 { width: 20px; height: 20px; }
+  .spin.s6 { width: 24px; height: 24px; }
+  .spin.s8 { width: 32px; height: 32px; }
+  .spin.brand { color: var(--color-brand-600); }
+  .spin.muted { color: var(--color-slate-400); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .inline { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); line-height: 20px; color: var(--color-slate-500); }
+
+  .btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-2); height: var(--size-control); padding: 0 var(--space-4); margin: 0; font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap; border: 0; border-radius: var(--radius-lg); cursor: not-allowed; }
+  .btn.primary { color: var(--color-white); background: color-mix(in srgb, var(--color-brand-600) 50%, transparent); }
+  .btn.secondary { color: var(--color-slate-400); background: var(--color-white); box-shadow: var(--shadow-ring-input); }
+  .btn.sm { height: var(--size-control-sm); padding: 0 10px; gap: var(--space-1-5); }
+
+  .panel { display: flex; align-items: center; justify-content: center; gap: var(--space-3); min-width: 240px; padding: var(--space-6); border-radius: var(--radius-2xl); }
+  .panel.light { flex-direction: column; color: var(--color-slate-500); background: var(--color-white); box-shadow: var(--shadow-ring); }
+  .panel.dark { color: var(--color-slate-300); background: var(--color-ink); box-shadow: var(--shadow-ring-dark); }
+  .panel.dark .spin { color: var(--color-brand-400); }
+
+  /* Skeleton pulse (animate-pulse) */
+  .sk { background: var(--color-slate-200); animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+  .frame { max-width: 960px; overflow: hidden; background: var(--color-slate-50); border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring); }
+  .toolbar { display: flex; align-items: center; gap: var(--space-2); padding: 10px var(--space-6); background: var(--color-white); border-bottom: 1px solid var(--color-slate-200); }
+  .toolbar .sk { height: 32px; border-radius: var(--radius-lg); }
+  .toolbar .end { margin-left: auto; }
+  .page { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); }
+  .group { overflow: hidden; background: var(--color-white); border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+  .group .head { height: 40px; background: rgba(248, 250, 252, 0.6); border-bottom: 1px solid var(--color-slate-100); }
+  .group .line { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-slate-100); }
+  .group .line:last-child { border-bottom: 0; }
+  .group .line .c { width: 20px; height: 20px; flex-shrink: 0; border-radius: var(--radius-full); }
+  .group .line .t { height: 16px; border-radius: var(--radius-sm); }
+  .board { display: flex; gap: var(--space-3); padding: var(--space-6); overflow: hidden; }
+  .col { display: flex; flex-direction: column; gap: var(--space-2); width: 288px; flex-shrink: 0; padding: var(--space-2); background: rgba(241, 245, 249, 0.8); border-radius: var(--radius-2xl); }
+  .col .label { width: 96px; height: 16px; margin: var(--space-1-5) var(--space-2); border-radius: var(--radius-sm); }
+  .col .card { height: 96px; background: var(--color-white); border-radius: var(--radius-xl); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+
+  /* Typing dots (lp-dot) */
+  .chat { display: flex; flex-direction: column; gap: var(--space-2); width: 320px; padding: var(--space-5); border-radius: var(--radius-2xl); }
+  .chat.dark { background: var(--color-ink); box-shadow: var(--shadow-ring-dark); }
+  .chat.light { background: var(--color-white); box-shadow: var(--shadow-ring); }
+  .chat .who { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); line-height: 16px; font-weight: var(--font-weight-medium); }
+  .chat.dark .who { color: var(--color-slate-300); }
+  .chat.light .who { color: var(--color-slate-500); }
+  .chat .who svg { width: 14px; height: 14px; color: var(--color-brand-400); }
+  .chat.light .who svg { color: var(--color-brand-600); }
+  .dots { display: flex; width: max-content; gap: var(--space-1); padding: 10px var(--space-3); border-radius: var(--radius-xl); }
+  .chat.dark .dots { background: rgba(255, 255, 255, 0.05); }
+  .chat.light .dots { background: var(--color-slate-100); }
+  .dots span { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--color-slate-400); animation: lp-dot var(--motion-duration-loop) ease-in-out infinite; }
+  .dots span:nth-child(2) { animation-delay: 150ms; }
+  .dots span:nth-child(3) { animation-delay: 300ms; }
+  @keyframes lp-dot { 50% { transform: translateY(-3px); opacity: 0.4; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+    .spin { animation: spin 3s linear infinite !important; }
+    .sk, .dots span { animation: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></symbol>
+  <symbol id="sparkles" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/></symbol>
+</svg>
+
+<h2>Spinner</h2>
+<div class="row">
+  <svg class="spin" aria-hidden="true"><use href="#loader"/></svg>
+  <svg class="spin s5 brand" aria-hidden="true"><use href="#loader"/></svg>
+  <svg class="spin s6 muted" aria-hidden="true"><use href="#loader"/></svg>
+  <svg class="spin s8 brand" aria-hidden="true"><use href="#loader"/></svg>
+  <span class="inline" role="status"><svg class="spin" aria-hidden="true"><use href="#loader"/></svg>Loading tasks…</span>
+</div>
+
+<h2>In buttons</h2>
+<div class="row">
+  <button class="btn primary" type="button" disabled><svg class="spin" aria-hidden="true"><use href="#loader"/></svg>Saving…</button>
+  <button class="btn secondary" type="button" disabled><svg class="spin" aria-hidden="true"><use href="#loader"/></svg>Importing…</button>
+  <button class="btn primary sm" type="button" disabled><svg class="spin" aria-hidden="true"><use href="#loader"/></svg>Invite</button>
+</div>
+
+<h2>Panels</h2>
+<div class="row">
+  <div class="panel light" role="status"><svg class="spin s6 brand" aria-hidden="true"><use href="#loader"/></svg>Preparing your export</div>
+  <div class="panel dark" role="status"><svg class="spin s5" aria-hidden="true"><use href="#loader"/></svg>Connecting to your calendar…</div>
+</div>
+
+<h2>Skeleton: list</h2>
+<div class="frame" role="status" aria-busy="true" aria-label="Loading list">
+  <div class="toolbar"><div class="sk" style="width:160px"></div><div class="sk" style="width:144px"></div><div class="sk end" style="width:112px"></div></div>
+  <div class="page">
+    <div class="group">
+      <div class="head"></div>
+      <div class="line"><div class="sk c"></div><div class="sk t" style="width:40%"></div></div>
+      <div class="line"><div class="sk c"></div><div class="sk t" style="width:57%"></div></div>
+      <div class="line"><div class="sk c"></div><div class="sk t" style="width:74%"></div></div>
+      <div class="line"><div class="sk c"></div><div class="sk t" style="width:56%"></div></div>
+    </div>
+    <div class="group">
+      <div class="head"></div>
+      <div class="line"><div class="sk c"></div><div class="sk t" style="width:40%"></div></div>
+      <div class="line"><div class="sk c"></div><div class="sk t" style="width:57%"></div></div>
+      <div class="line"><div class="sk c"></div><div class="sk t" style="width:74%"></div></div>
+    </div>
+  </div>
+</div>
+
+<h2>Skeleton: board</h2>
+<div class="frame" role="status" aria-busy="true" aria-label="Loading board">
+  <div class="toolbar"><div class="sk" style="width:160px"></div><div class="sk end" style="width:112px"></div></div>
+  <div class="board">
+    <div class="col"><div class="sk label"></div><div class="sk card"></div><div class="sk card"></div><div class="sk card"></div><div class="sk card"></div></div>
+    <div class="col"><div class="sk label"></div><div class="sk card"></div><div class="sk card"></div></div>
+    <div class="col"><div class="sk label"></div><div class="sk card"></div><div class="sk card"></div><div class="sk card"></div></div>
+  </div>
+</div>
+
+<h2>Typing dots</h2>
+<div class="row" style="align-items: flex-start">
+  <div class="chat dark">
+    <span class="who"><svg aria-hidden="true"><use href="#sparkles"/></svg>Drafting task description</span>
+    <span class="dots" role="status" aria-label="Writing"><span></span><span></span><span></span></span>
+  </div>
+  <div class="chat light">
+    <span class="who"><svg aria-hidden="true"><use href="#sparkles"/></svg>Summarising comments</span>
+    <span class="dots" role="status" aria-label="Writing"><span></span><span></span><span></span></span>
+  </div>
+</div>
+</body>
+</html>

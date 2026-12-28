@@ -1,0 +1,283 @@
+<!doctype html>
+<!--
+component: nav
+purpose: Torvany marketing header (light and over-dark) and the app shell with a 240px sidebar and 56px top bar.
+variants: header-light, header-over-dark, header-scroll-demo, app-sidebar, app-topbar, view-switcher
+notes: Header is 64px, white with a slate-100 bottom border; over the ink hero it switches to ink with a white/8% border and slate-300 items via `transition: background-color .3s, border-color .3s` (site `.lp-hdr`). The demo flips it from the scroll position of its own scroll box, or with the toggle button. Logo is a text wordmark with a CSS ring 'o' (teal ring, amber quarter arc), standing in for the site's SVG. Sidebar link sizing (px 10, py 6, active brand-50 / brand-700) follows the app's sidebar-nav.tsx; the counts, the "Pro plan" line and the project colours are inferred. Hover changes are 150ms colour transitions. Reduced motion sets durations to 1ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nav</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-slate-50); color: var(--color-slate-900); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; }
+  h2 { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-brand-700); margin: var(--space-8) 0 var(--space-3); }
+  h2::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+  h2:first-child { margin-top: 0; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  .i { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i-sm { width: 14px; height: 14px; }
+  .frame { overflow: hidden; border-radius: var(--radius-2xl); background: var(--color-white); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+
+  /* Wordmark: "t" + ring "o" + "rvany". Ring is teal with an amber quarter arc (top to right). */
+  .logo { display: inline-flex; align-items: baseline; font-size: 27px; font-weight: var(--font-weight-semibold); line-height: 1; letter-spacing: -0.045em; color: var(--color-slate-900); border-radius: var(--radius-lg); transition: color var(--motion-duration-base); }
+  .logo .o { position: relative; display: inline-block; width: 0.56em; height: 0.56em; margin: 0 0.035em 0 0.02em; border: 0.125em solid var(--color-brand-600); border-radius: var(--radius-full); transition: border-color var(--motion-duration-base); }
+  .logo .o::after { content: ""; position: absolute; inset: -0.125em; border: 0.125em solid transparent; border-top-color: var(--color-accent-400); border-radius: var(--radius-full); transform: rotate(45deg); }
+
+  /* Marketing header */
+  .hdr { position: relative; z-index: 2; background: var(--color-white); border-bottom: 1px solid var(--color-slate-100); transition: background-color 0.3s, border-color 0.3s; }
+  .hdr-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-4); height: var(--size-header); max-width: 1152px; margin: 0 auto; padding: 0 var(--space-6); }
+  .hdr-nav { display: flex; align-items: center; gap: var(--space-1); }
+  .hdr-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+  .hdr-item { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; color: var(--color-slate-600); white-space: nowrap; transition: color var(--motion-duration-fast) var(--motion-ease), background-color var(--motion-duration-fast) var(--motion-ease); }
+  .hdr-item:hover { color: var(--color-slate-900); }
+  .lang { height: var(--size-control-header); padding: 0 10px; }
+  .lang:hover { background: var(--color-slate-100); }
+  .lang .chev { color: var(--color-slate-400); }
+  .hdr-cta { display: inline-flex; align-items: center; height: var(--size-control-header); padding: 0 var(--space-4); border-radius: var(--radius-lg); background: var(--color-brand-600); color: var(--color-white); font-weight: var(--font-weight-medium); box-shadow: var(--shadow-brand); white-space: nowrap; transition: background-color var(--motion-duration-fast) var(--motion-ease), color var(--motion-duration-fast) var(--motion-ease); }
+  .hdr-cta:hover { background: var(--color-brand-700); }
+  /* Over the dark hero (site [data-header=over]) */
+  .over .hdr { background: var(--color-ink); border-color: var(--color-border-dark); }
+  .over .hdr-item { color: var(--color-slate-300); }
+  .over .hdr-item:hover { color: var(--color-white); background: var(--color-border-dark); }
+  .over .lang .chev { color: var(--color-slate-400); }
+  .over .logo { color: var(--color-white); }
+  .over .logo .o { border-color: var(--color-brand-400); }
+  .over .hdr-cta { background: var(--color-brand-400); color: var(--color-ink); }
+  .over .hdr-cta:hover { background: var(--color-brand-300); }
+
+  .ink-strip { height: 72px; background: var(--color-ink); background-image: radial-gradient(circle at 50% -60%, rgba(45, 212, 191, 0.16), rgba(242, 169, 59, 0.06) 45%, transparent 70%); }
+  .scroll-demo { position: relative; height: 300px; overflow-y: auto; border-radius: var(--radius-2xl); box-shadow: var(--shadow-ring); background: var(--color-white); }
+  .scroll-demo .hdr { position: sticky; top: 0; }
+  .scroll-hero { display: grid; place-items: center; height: 240px; margin-top: calc(var(--size-header) * -1); padding-top: var(--size-header); background: var(--color-ink); color: var(--color-white); font-size: var(--font-size-4xl); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-display); }
+  .scroll-body { padding: var(--space-8) var(--space-6) 320px; color: var(--color-slate-600); font-size: var(--font-size-base); }
+  .demo-bar { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); color: var(--color-slate-500); font-size: var(--font-size-ui); }
+  .btn-sec { display: inline-flex; align-items: center; height: var(--size-control-sm); padding: 0 10px; border-radius: var(--radius-lg); background: var(--color-white); color: var(--color-slate-700); font-weight: var(--font-weight-medium); box-shadow: var(--shadow-ring-input), var(--shadow-sm); transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .btn-sec:hover { background: var(--color-slate-50); }
+
+  /* App shell */
+  .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 600px; }
+  .side { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-3); overflow: hidden; background: var(--color-white); border-right: 1px solid var(--color-slate-200); }
+  .ws { display: flex; align-items: center; gap: 10px; width: 100%; padding: var(--space-2); border-radius: var(--radius-lg); text-align: left; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .ws:hover { background: var(--color-slate-100); }
+  .ws-mark { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-lg); background: var(--color-slate-900); color: var(--color-white); font-weight: var(--font-weight-semibold); }
+  .ws-name { display: block; font-weight: var(--font-weight-semibold); line-height: 20px; }
+  .ws-plan { display: block; font-size: var(--font-size-xs); line-height: 16px; color: var(--color-slate-500); }
+  .ws .i { margin-left: auto; color: var(--color-slate-500); }
+  .search { display: flex; align-items: center; gap: var(--space-2); height: var(--size-control-sm); padding: 0 10px; border-radius: var(--radius-lg); color: var(--color-slate-500); box-shadow: var(--shadow-ring-input); font-size: var(--font-size-ui); }
+  .search kbd { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--color-slate-400); }
+  .nav-list { display: flex; flex-direction: column; gap: var(--space-0-5); margin: 0; padding: 0; list-style: none; }
+  .nav-link { display: flex; align-items: center; gap: 10px; padding: var(--space-1-5) 10px; border-radius: var(--radius-lg); font-size: var(--font-size-sm); line-height: 20px; color: var(--color-slate-600); transition: background-color var(--motion-duration-fast) var(--motion-ease), color var(--motion-duration-fast) var(--motion-ease); }
+  .nav-link:hover { background: var(--color-slate-100); color: var(--color-slate-900); }
+  .nav-link[aria-current="page"] { background: var(--color-brand-50); color: var(--color-brand-700); font-weight: var(--font-weight-medium); }
+  .nav-link[aria-current="page"] .i { color: var(--color-brand-600); }
+  .count { margin-left: auto; font-size: var(--font-size-xs); color: var(--color-slate-400); font-variant-numeric: tabular-nums; }
+  .count-red { margin-left: auto; padding: 0 6px; border-radius: var(--radius-full); background: var(--color-red-600); color: var(--color-white); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: 16px; }
+  .sec-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-1); padding: 0 10px; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--color-slate-500); }
+  .sec-label button { display: grid; place-items: center; padding: var(--space-1); border-radius: var(--radius-sm); color: var(--color-slate-400); }
+  .sec-label button:hover { background: var(--color-slate-200); color: var(--color-slate-700); }
+  .sq { width: 10px; height: 10px; flex-shrink: 0; border-radius: 3px; }
+  .sub { margin: var(--space-0-5) 0 var(--space-1-5) 17px; padding: 0 0 0 10px; border-left: 1px solid var(--color-slate-200); list-style: none; display: flex; flex-direction: column; gap: var(--space-0-5); }
+  .sub a { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); font-size: var(--font-size-ui); color: var(--color-slate-600); transition: background-color var(--motion-duration-fast) var(--motion-ease), color var(--motion-duration-fast) var(--motion-ease); }
+  .sub a:hover { background: var(--color-slate-100); color: var(--color-slate-900); }
+  .sub a[aria-current="page"] { background: var(--color-brand-50); color: var(--color-brand-700); font-weight: var(--font-weight-medium); }
+  .side-foot { margin-top: auto; padding-top: var(--space-2); }
+
+  .main { display: flex; flex-direction: column; min-width: 0; background: var(--color-slate-50); }
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-4); height: 56px; padding: 0 var(--space-6); background: rgba(255, 255, 255, 0.8); border-bottom: 1px solid var(--color-slate-200); }
+  .crumb { display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--font-size-sm); color: var(--color-slate-500); }
+  .crumb .sep { color: var(--color-slate-300); }
+  .crumb .here { display: flex; align-items: center; gap: var(--space-1-5); color: var(--color-slate-900); font-weight: var(--font-weight-medium); white-space: nowrap; }
+  .views { display: flex; gap: var(--space-1); }
+  .view { display: inline-flex; align-items: center; gap: var(--space-1-5); padding: var(--space-1-5) 10px; border-radius: var(--radius-md); font-size: var(--font-size-ui); font-weight: var(--font-weight-medium); color: var(--color-slate-500); transition: background-color var(--motion-duration-fast) var(--motion-ease), color var(--motion-duration-fast) var(--motion-ease); }
+  .view:hover { background: var(--color-slate-50); color: var(--color-slate-700); }
+  .view[aria-selected="true"] { background: var(--color-brand-50); color: var(--color-brand-700); }
+  .top-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }
+  .stack { display: flex; }
+  .av { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-full); color: var(--color-white); font-size: 9px; font-weight: var(--font-weight-bold); box-shadow: 0 0 0 2px var(--color-white); }
+  .stack .av + .av { margin-left: -6px; }
+  .btn { display: inline-flex; align-items: center; gap: var(--space-1-5); height: var(--size-control-sm); padding: 0 10px; border-radius: var(--radius-lg); background: var(--color-brand-600); color: var(--color-white); font-weight: var(--font-weight-medium); box-shadow: var(--shadow-sm); white-space: nowrap; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
+  .btn:hover { background: var(--color-brand-700); }
+  .btn:active { background: var(--color-brand-900); }
+  .canvas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); padding: var(--space-6); }
+  .col { border-radius: var(--radius-xl); background: var(--color-slate-100); padding: var(--space-3); }
+  .col p { display: flex; align-items: center; gap: var(--space-1-5); margin: 0 0 var(--space-2); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-slate-700); }
+  .dot { width: 8px; height: 8px; border-radius: var(--radius-full); }
+  .stub { height: 64px; margin-top: var(--space-2); border-radius: var(--radius-lg); background: var(--color-white); box-shadow: var(--shadow-ring), var(--shadow-sm); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; animation-delay: 0s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<h2>Marketing header (light)</h2>
+<div class="frame">
+  <header class="hdr">
+    <div class="hdr-in">
+      <a class="logo" href="#" aria-label="Torvany home">t<span class="o" aria-hidden="true"></span>rvany</a>
+      <nav class="hdr-nav" aria-label="Site">
+        <a class="hdr-item" href="#">Features</a>
+        <a class="hdr-item" href="#">Solutions</a>
+        <a class="hdr-item" href="#">Pricing</a>
+        <a class="hdr-item" href="#">Blog</a>
+      </nav>
+      <div class="hdr-right">
+        <button class="hdr-item lang" type="button" aria-label="Language: English"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>EN<svg class="i i-sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <a class="hdr-item" href="#">Log in</a>
+        <a class="hdr-cta" href="#">Start free</a>
+      </div>
+    </div>
+  </header>
+</div>
+
+<h2>Marketing header (over dark hero)</h2>
+<div class="frame over">
+  <header class="hdr">
+    <div class="hdr-in">
+      <a class="logo" href="#" aria-label="Torvany home">t<span class="o" aria-hidden="true"></span>rvany</a>
+      <nav class="hdr-nav" aria-label="Site">
+        <a class="hdr-item" href="#">Features</a>
+        <a class="hdr-item" href="#">Solutions</a>
+        <a class="hdr-item" href="#">Pricing</a>
+        <a class="hdr-item" href="#">Blog</a>
+      </nav>
+      <div class="hdr-right">
+        <button class="hdr-item lang" type="button" aria-label="Language: English"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>EN<svg class="i i-sm chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <a class="hdr-item" href="#">Log in</a>
+        <a class="hdr-cta" href="#">Start free</a>
+      </div>
+    </div>
+  </header>
+  <div class="ink-strip"></div>
+</div>
+
+<h2>Header transition demo (scroll the box)</h2>
+<div class="scroll-demo over" id="scrollDemo">
+  <header class="hdr">
+    <div class="hdr-in">
+      <a class="logo" href="#" aria-label="Torvany home">t<span class="o" aria-hidden="true"></span>rvany</a>
+      <nav class="hdr-nav" aria-label="Site">
+        <a class="hdr-item" href="#">Features</a>
+        <a class="hdr-item" href="#">Solutions</a>
+        <a class="hdr-item" href="#">Pricing</a>
+        <a class="hdr-item" href="#">Blog</a>
+      </nav>
+      <div class="hdr-right">
+        <a class="hdr-item" href="#">Log in</a>
+        <a class="hdr-cta" href="#">Start free</a>
+      </div>
+    </div>
+  </header>
+  <div class="scroll-hero" id="scrollHero">Ink hero</div>
+  <div class="scroll-body">Light content below the hero. Once the hero scrolls out from under the header, the header fades back to white over 0.3s.</div>
+</div>
+<div class="demo-bar"><button class="btn-sec" type="button" id="toggleOver" aria-pressed="true">Toggle over-dark</button><span id="overState">Header: over dark</span></div>
+
+<h2>App shell: sidebar and top bar</h2>
+<div class="frame">
+  <div class="app">
+    <aside class="side" aria-label="Workspace">
+      <button class="ws" type="button" aria-haspopup="menu">
+        <span class="ws-mark" aria-hidden="true">A</span>
+        <span><span class="ws-name">Acme</span><span class="ws-plan">Pro plan · 12 members</span></span>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+      </button>
+      <div class="search"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search<kbd>⌘K</kbd></div>
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</a></li>
+        <li><a class="nav-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344"/><path d="m9 11 3 3L22 4"/></svg>My tasks<span class="count">8</span></a></li>
+        <li><a class="nav-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Inbox<span class="count-red">3</span></a></li>
+        <li><a class="nav-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Goals</a></li>
+      </ul>
+      <div>
+        <div class="sec-label">Projects<button type="button" aria-label="New project"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#" aria-current="page"><span class="sq" style="background: var(--color-brand-600)"></span>Website redesign<span class="count">14</span></a>
+            <ul class="sub">
+              <li><a href="#" aria-current="page"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>Board</a></li>
+              <li><a href="#"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/></svg>List</a></li>
+              <li><a href="#"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10"/><path d="M6 12h9"/><path d="M11 18h7"/></svg>Timeline</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="#"><span class="sq" style="background: var(--color-indigo-500)"></span>Mobile app<span class="count">22</span></a></li>
+          <li><a class="nav-link" href="#"><span class="sq" style="background: var(--color-accent-400)"></span>Q4 campaign<span class="count">9</span></a></li>
+          <li><a class="nav-link" href="#"><span class="sq" style="background: var(--color-pink-500)"></span>Client onboarding<span class="count">5</span></a></li>
+        </ul>
+      </div>
+      <div class="side-foot">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Members</a></li>
+          <li><a class="nav-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>Settings</a></li>
+        </ul>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="#">Acme</a><span class="sep">/</span><span class="here"><span class="sq" style="background: var(--color-brand-600)"></span>Website redesign</span></nav>
+        <div class="views" role="tablist" aria-label="Project views">
+          <button class="view" type="button" role="tab" aria-selected="true"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>Board</button>
+          <button class="view" type="button" role="tab" aria-selected="false" tabindex="-1"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/></svg>List</button>
+          <button class="view" type="button" role="tab" aria-selected="false" tabindex="-1"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10"/><path d="M6 12h9"/><path d="M11 18h7"/></svg>Timeline</button>
+        </div>
+        <div class="top-right">
+          <div class="stack" aria-label="4 members online">
+            <span class="av" style="background: var(--color-brand-600)">SK</span>
+            <span class="av" style="background: var(--color-indigo-500)">MP</span>
+            <span class="av" style="background: var(--color-pink-500)">DU</span>
+            <span class="av" style="background: var(--color-accent-500)">LM</span>
+          </div>
+          <button class="btn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New task</button>
+        </div>
+      </div>
+      <div class="canvas" aria-hidden="true">
+        <div class="col"><p><span class="dot" style="background: var(--color-slate-400)"></span>To do</p><div class="stub"></div><div class="stub"></div></div>
+        <div class="col"><p><span class="dot" style="background: var(--color-amber-400)"></span>In progress</p><div class="stub"></div><div class="stub"></div><div class="stub"></div></div>
+        <div class="col"><p><span class="dot" style="background: var(--color-emerald-500)"></span>Done</p><div class="stub"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Over-dark header: driven by the scroll box (hero under header) or the toggle.
+  const demo = document.getElementById('scrollDemo');
+  const hero = document.getElementById('scrollHero');
+  const toggle = document.getElementById('toggleOver');
+  const state = document.getElementById('overState');
+  let manual = null;
+  function setOver(on) {
+    demo.classList.toggle('over', on);
+    toggle.setAttribute('aria-pressed', String(on));
+    state.textContent = on ? 'Header: over dark' : 'Header: light';
+  }
+  demo.addEventListener('scroll', () => {
+    manual = null;
+    const headerH = 64;
+    setOver(hero.offsetTop + hero.offsetHeight - demo.scrollTop > headerH);
+  });
+  toggle.addEventListener('click', () => { manual = !demo.classList.contains('over'); setOver(manual); });
+
+  // View switcher: roving tabindex with arrow keys.
+  document.querySelectorAll('[role="tablist"]').forEach((list) => {
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const select = (t) => { tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; }); t.focus(); };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
+        if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+      });
+    });
+  });
+</script>
+</body>
+</html>
