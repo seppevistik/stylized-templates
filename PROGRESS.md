@@ -35,6 +35,8 @@ Files: `scripts/lib/tokens.mjs`, `tests/tokens.test.mjs` (plan lines 321–425).
 Acceptance criteria: `flattenTokens` (skips `$` keys, a token is an object with `$value`), `cssVarName` (`--` + path joined by `-`),
 `cssCustomProperties` (declarations only, usages are ignored), `missingCssVars` (in token order).
 Test steps: test fails with `Cannot find module`, then implement, `npm test` passes, then commit `feat: add DTCG token helpers`.
+Notes (survey 2): 4 new tests, so expect 13/13 total. Task 4 (validator) consumes `missingCssVars`, so this blocks Tasks 4–6.
+`Object.entries` puts integer-like keys first. The plan accepts that, and its fixture keeps `space.4` in a separate group.
 
 ## Done: Task 1 — Project scaffold + frontmatter parser
 
