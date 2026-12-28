@@ -1,0 +1,240 @@
+<!doctype html>
+<!--
+component: card
+purpose: Flat Wise cards in the forest-green neutral tint: content card, balance cards, list-group card, promo cards and selectable cards.
+variants: neutral, interactive, balance, list-group, promo-green, promo-yellow, selectable, selected
+notes: Interactive and list rows change background over 150ms ease-in-out. Promo cards follow PromoCard.css: the card transitions transform 0.5s ease-in-out, hover scales the illustration to 1.1 (0.5s ease-in-out), press scales the card to 98% and nudges the illustration down 8px, and focus-visible draws a 4px outline at 4px offset. The source's hover glow is left out because the Rules keep cards flat. Selected cards get a 4px forest-green ring and a 40px check. All motion is disabled under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-32) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--size-24); max-width: 1120px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; }
+  .ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Buttons (from button.html) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4); min-height: var(--control-medium); padding: var(--size-8) var(--size-12); font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body); white-space: nowrap; color: var(--color-interactive-control); background: var(--color-interactive-accent); border: 0; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .btn:hover { color: var(--color-interactive-control-hover); background: var(--color-interactive-accent-hover); }
+  .btn:active { background: var(--color-interactive-accent-active); }
+  .btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .btn-secondary { color: var(--color-interactive-primary); background: var(--color-interactive-neutral); }
+  .btn-secondary:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn-secondary:active { color: var(--color-interactive-primary-active); background: var(--color-interactive-neutral-active); }
+  .btn-sm { min-height: var(--control-small); padding: var(--size-5) var(--size-12); }
+  .btn .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+  .link { color: var(--color-content-link); font-weight: var(--font-weight-semibold); text-decoration: underline; text-underline-offset: 3px; transition: color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .link:hover { color: var(--color-content-link-hover); }
+  .link:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); border-radius: var(--size-4); }
+
+  /* Base card: neutral tint, radius-large, 24px padding, no border or shadow. */
+  .card { position: relative; display: flex; flex-direction: column; gap: var(--size-16); padding: var(--size-24); background: var(--color-background-neutral); border-radius: var(--radius-large); color: var(--color-content-primary); text-decoration: none; }
+  .card-title { margin: 0; font-size: var(--font-size-title-body); line-height: var(--line-height-title-body); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-title-body); }
+  .card-text { color: var(--color-content-secondary); font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); }
+
+  .card-interactive { cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .card-interactive:hover { background: var(--color-background-neutral-hover); }
+  .card-interactive:active { background: var(--color-background-neutral-active); }
+  .card-interactive:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .card-interactive .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--size-16); }
+  .card-interactive .chev { color: var(--color-interactive-primary); }
+
+  /* Avatars and abstract "flag" circles (stripes, not real flags). */
+  .avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size-48); height: var(--size-48); border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-interactive-primary); font-size: 22px; font-weight: var(--font-weight-semibold); line-height: 1; }
+  .avatar .ic { width: 24px; height: 24px; }
+  .avatar-32 { width: var(--size-32); height: var(--size-32); font-size: var(--font-size-body); }
+  .flag { box-shadow: inset 0 0 0 1px var(--color-border-neutral); }
+  .flag-a { background: linear-gradient(180deg, var(--color-forest-green) 0 50%, var(--color-bright-green) 50% 100%); }
+  .flag-b { background: linear-gradient(90deg, var(--color-bright-blue) 0 33.3%, var(--color-contrast) 33.3% 66.6%, var(--color-bright-orange) 66.6% 100%); }
+  .flag-c { background: linear-gradient(180deg, var(--color-negative) 0 50%, var(--color-contrast) 50% 100%); }
+
+  /* Balance card */
+  .balance { min-height: 220px; justify-content: space-between; }
+  .balance-head { display: flex; align-items: center; gap: var(--size-12); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); }
+  .amount { font-size: var(--font-size-title-screen); line-height: var(--line-height-title-screen); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-title-screen); font-variant-numeric: tabular-nums; }
+  .amount .cur { color: var(--color-content-secondary); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--size-8); }
+
+  /* List-group card */
+  .list-card { padding: var(--size-8); gap: 0; max-width: 560px; }
+  .list-card ul { list-style: none; margin: 0; padding: 0; }
+  .list-card li + li .row::before { content: ""; position: absolute; top: 0; left: var(--size-16); right: var(--size-16); height: 1px; background: var(--color-border-neutral); }
+  .row { position: relative; display: flex; align-items: center; gap: var(--size-16); min-height: var(--control-2x-large); padding: var(--size-12) var(--size-16); border-radius: var(--radius-medium); color: inherit; text-decoration: none; transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .row:hover { background: var(--color-background-neutral-hover); }
+  .row:active { background: var(--color-background-neutral-active); }
+  .row:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: calc(var(--ring-width) * -1); }
+  .row:hover::before, .row:focus-visible::before, li:has(.row:hover) + li .row::before { opacity: 0; }
+  .row .avatar { background: var(--color-background-screen); }
+  .row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .row-title { font-weight: var(--font-weight-semibold); }
+  .row-sub { color: var(--color-content-secondary); font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); }
+  .row .chev { color: var(--color-content-secondary); }
+
+  /* Promo card (PromoCard.css) */
+  .promo { --img-scale: 1; --img-translate: 0px; overflow: hidden; min-height: 380px; cursor: pointer; transform: scale(1); transition: transform var(--motion-duration-progress) var(--motion-ease-in-out); }
+  .promo-green { background: var(--color-bright-green); }
+  .promo-yellow { background: var(--color-bright-yellow); }
+  .promo .display { margin: 0; font-family: var(--font-display); font-size: var(--font-size-display-small); line-height: 0.9; font-weight: 900; text-transform: uppercase; color: var(--color-forest-green); letter-spacing: -0.01em; }
+  .promo-yellow .display { color: var(--color-dark-gold); }
+  .promo .card-text { color: var(--color-forest-green); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); }
+  .promo-yellow .card-text { color: var(--color-dark-gold); }
+  .promo-art { position: relative; margin-top: auto; height: 150px; transform: scale(var(--img-scale)) translateY(var(--img-translate)); transition: transform var(--motion-duration-progress) var(--motion-ease-in-out); }
+  .promo-art .disc { position: absolute; left: 50%; bottom: -70px; width: 220px; height: 220px; margin-left: -110px; border-radius: var(--radius-full); background: var(--color-forest-green); }
+  .promo-art .disc::after { content: ""; position: absolute; inset: 44px; border-radius: inherit; background: var(--color-bright-green); }
+  .promo-art .dot { position: absolute; width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--color-contrast); top: 8px; left: 18%; }
+  .promo-yellow .promo-art .disc { background: var(--color-bright-orange); }
+  .promo-yellow .promo-art .disc::after { background: var(--color-bright-pink); }
+  .promo-yellow .promo-art .dot { background: var(--color-dark-gold); left: auto; right: 16%; }
+  .promo-indicator { position: absolute; right: var(--size-8); bottom: var(--size-8); display: grid; place-items: center; width: var(--size-56); height: var(--size-56); border-radius: var(--radius-full); background: var(--color-interactive-accent); color: var(--color-interactive-control); z-index: 1; }
+  .promo-green .promo-indicator { background: var(--color-forest-green); color: var(--color-bright-green); }
+  .promo:hover { --img-scale: 1.1; }
+  .promo:active { --img-scale: 1.1; --img-translate: var(--size-8); transform: scale(98%); }
+  .promo:focus-visible { --img-scale: 1.1; outline: var(--size-4) solid var(--color-content-primary); outline-offset: var(--size-4); }
+
+  /* Selectable card (PromoCard --checked) */
+  .select-card { cursor: pointer; text-align: left; font: inherit; border: 0; transform: scale(1); transition: transform var(--motion-duration-progress) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .select-card:hover:not([aria-checked="true"]) { background: var(--color-background-neutral-hover); }
+  .select-card:active:not([aria-checked="true"]) { background: var(--color-background-neutral-active); transform: scale(98%); }
+  .select-card:focus-visible { outline: var(--size-4) solid var(--color-content-primary); outline-offset: var(--size-4); }
+  .select-card[aria-checked="true"] { box-shadow: 0 0 0 var(--size-4) var(--color-interactive-primary); }
+  .select-card .check { position: absolute; top: var(--size-8); right: var(--size-8); display: none; place-items: center; width: var(--size-40); height: var(--size-40); border-radius: var(--radius-full); background: var(--color-interactive-primary); color: var(--color-interactive-accent); }
+  .select-card[aria-checked="true"] .check { display: grid; }
+  .select-card .avatar { background: var(--color-background-screen); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .row, .promo, .promo-art, .select-card, .btn, .link { transition: none; }
+    .promo:active, .select-card:active:not([aria-checked="true"]) { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<h2>Neutral and interactive</h2>
+<div class="grid">
+  <div class="card">
+    <h3 class="card-title">Your account details</h3>
+    <p class="card-text">Share these details to get paid into your balance like a local. Placeholder copy for a static content card.</p>
+    <a class="link" href="#">See account details</a>
+  </div>
+  <a class="card card-interactive" href="#">
+    <div class="card-head">
+      <h3 class="card-title">Set up a direct debit</h3>
+      <svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </div>
+    <p class="card-text">The whole card is a link. Hover tints the fill, focus draws a 2px ring.</p>
+  </a>
+  <a class="card card-interactive" href="#">
+    <span class="avatar" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></span>
+    <div>
+      <h3 class="card-title">Open a new balance</h3>
+      <p class="card-text">Hold and convert 40+ currencies.</p>
+    </div>
+  </a>
+</div>
+
+<h2>Balance cards</h2>
+<div class="grid">
+  <div class="card balance">
+    <div class="balance-head"><span class="avatar avatar-32 flag flag-a" aria-hidden="true"></span>GBP balance</div>
+    <div class="amount">2,450.18 <span class="cur">GBP</span></div>
+    <div class="actions">
+      <button class="btn btn-secondary btn-sm" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+      <button class="btn btn-secondary btn-sm" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Send</button>
+      <button class="btn btn-secondary btn-sm" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Convert</button>
+    </div>
+  </div>
+  <div class="card balance">
+    <div class="balance-head"><span class="avatar avatar-32 flag flag-b" aria-hidden="true"></span>EUR balance</div>
+    <div class="amount">812.40 <span class="cur">EUR</span></div>
+    <div class="actions">
+      <button class="btn btn-secondary btn-sm" type="button">Add</button>
+      <button class="btn btn-secondary btn-sm" type="button">Send</button>
+    </div>
+  </div>
+  <div class="card balance">
+    <div class="balance-head"><span class="avatar avatar-32 flag flag-c" aria-hidden="true"></span>USD balance</div>
+    <div class="amount">0.00 <span class="cur">USD</span></div>
+    <div class="actions">
+      <button class="btn btn-secondary btn-sm" type="button">Add money</button>
+    </div>
+  </div>
+</div>
+
+<h2>List-group card</h2>
+<div class="card list-card">
+  <ul>
+    <li><a class="row" href="#">
+      <span class="avatar" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>
+      <span class="row-body"><span class="row-title">Cards</span><span class="row-sub">Manage your physical and digital cards</span></span>
+      <svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a></li>
+    <li><a class="row" href="#">
+      <span class="avatar" aria-hidden="true">AS</span>
+      <span class="row-body"><span class="row-title">Ana Silva</span><span class="row-sub">EUR account ending 4821</span></span>
+      <svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a></li>
+    <li><a class="row" href="#">
+      <span class="avatar" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/></svg></span>
+      <span class="row-body"><span class="row-title">Security and privacy</span><span class="row-sub">Passcode, 2-step verification, devices</span></span>
+      <svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a></li>
+    <li><a class="row" href="#">
+      <span class="avatar" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+      <span class="row-body"><span class="row-title">Notifications</span><span class="row-sub">Email, push and text messages</span></span>
+      <svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a></li>
+  </ul>
+</div>
+
+<h2>Promo cards (hover zooms the art, press scales the card to 98%)</h2>
+<div class="grid grid-2">
+  <a class="card promo promo-green" href="#">
+    <p class="display">Spend abroad like a local</p>
+    <p class="card-text">One card for 150+ countries. Placeholder promo copy.</p>
+    <div class="promo-art" aria-hidden="true"><span class="disc"></span><span class="dot"></span></div>
+    <span class="promo-indicator" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </a>
+  <a class="card promo promo-yellow" href="#">
+    <p class="display">Earn on your balance</p>
+    <p class="card-text">Placeholder copy for a secondary marketing tile.</p>
+    <div class="promo-art" aria-hidden="true"><span class="disc"></span><span class="dot"></span></div>
+    <span class="promo-indicator" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </a>
+</div>
+
+<h2>Selectable cards (click to choose)</h2>
+<div class="grid" role="radiogroup" aria-label="Account type" id="select-group">
+  <button class="card select-card" type="button" role="radio" aria-checked="true">
+    <span class="check" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+    <span class="avatar" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+    <span><span class="card-title" style="display:block">Personal</span><span class="card-text">Send, spend and receive as an individual.</span></span>
+  </button>
+  <button class="card select-card" type="button" role="radio" aria-checked="false">
+    <span class="check" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+    <span class="avatar" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+    <span><span class="card-title" style="display:block">Business</span><span class="card-text">Pay suppliers and get paid by customers.</span></span>
+  </button>
+</div>
+
+<script>
+  // Single-choice selectable cards.
+  const group = document.getElementById('select-group');
+  group.addEventListener('click', (e) => {
+    const card = e.target.closest('.select-card');
+    if (!card) return;
+    group.querySelectorAll('.select-card').forEach((c) => c.setAttribute('aria-checked', String(c === card)));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Wise loading states: coin-flip loader, process indicator with success tick, skeleton list rows and loading buttons.
+variants: coin-small, coin-large, coin-with-label, process, process-success, skeleton-rows, button-loading
+notes: Coin replays Wise Loader.css @keyframes spin over 3.2s infinite: each quarter narrows inline-size to a 0.1rem edge (ease-in) with a stacked box-shadow for thickness, swaps the face at 12.5/37.5/62.5/87.5% via background-position-x with steps(1, end), then widens (ease-out). Faces are a self-drawn SVG strip (no Wise sprite). Asset fades in over 300ms loader ease. Reduced motion: faces swap in place (swap-currencies-reduced-motion, steps(1, end), 6.4s), no flip. Process arc rotates 1.4s linear with the Wise process-chase-circle-sm dash keyframes (1.5s ease-out); success closes the circle then draws the tick (process-width 0.3s 1.2s, process-height 0.3s 1.5s). Skeleton pulses opacity 1 to 0.5 to 1 over 1.4s ease-in-out, off under reduced motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-24); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4);
+    min-height: var(--control-medium); padding: var(--size-8) var(--size-12);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body); white-space: nowrap;
+    color: var(--color-interactive-control); background: var(--color-interactive-accent);
+    border: 0; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; user-select: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .btn:hover { color: var(--color-interactive-control-hover); background: var(--color-interactive-accent-hover); }
+  .btn:active { color: var(--color-interactive-control-active); background: var(--color-interactive-accent-active); }
+  .btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .btn-secondary { color: var(--color-interactive-primary); background: var(--color-interactive-neutral); }
+  .btn-secondary:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn-secondary:active { color: var(--color-interactive-primary-active); background: var(--color-interactive-neutral-active); }
+  .btn-lg { min-height: var(--control-large); padding: var(--size-12) var(--size-16); font-size: var(--font-size-body-large); letter-spacing: var(--letter-spacing-body-large); }
+  .btn[aria-busy="true"] { cursor: progress; }
+
+  .panel { border-radius: var(--radius-large); background: var(--color-background-neutral); padding: var(--size-24); }
+  .caption { margin: 0; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+
+  /* (a) Coin-flip loader, after Wise Loader.css */
+  .loader { display: flex; flex-direction: column; align-items: center; gap: var(--size-16); width: 190px; text-align: center; }
+  .coin {
+    --coin-colour: var(--color-forest-green);
+    --coin-size: 4.5rem;
+    overflow: hidden; border-radius: 50%; backface-visibility: hidden;
+    width: var(--coin-size); height: var(--coin-size); margin: 0.5rem;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    opacity: 0; transition: opacity 300ms var(--motion-ease-loader);
+  }
+  .coin.is-visible { opacity: 1; }
+  .coin::before {
+    content: ""; display: block; position: relative;
+    inline-size: var(--coin-size); block-size: var(--coin-size); border-radius: 50%;
+    background-color: var(--color-bright-green);
+    /* Four self-drawn faces in a strip: $ £ € ¥ */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23163300' stroke-opacity='0.22' stroke-width='3'%3E%3Ccircle cx='50' cy='50' r='42'/%3E%3Ccircle cx='150' cy='50' r='42'/%3E%3Ccircle cx='250' cy='50' r='42'/%3E%3Ccircle cx='350' cy='50' r='42'/%3E%3C/g%3E%3Cg fill='%23163300' font-family='Helvetica, Arial, sans-serif' font-weight='700' font-size='54' text-anchor='middle'%3E%3Ctext x='50' y='69'%3E$%3C/text%3E%3Ctext x='150' y='69'%3E%C2%A3%3C/text%3E%3Ctext x='250' y='69'%3E%E2%82%AC%3C/text%3E%3Ctext x='350' y='69'%3E%C2%A5%3C/text%3E%3C/g%3E%3C/svg%3E");
+    background-size: 400% 100%; background-repeat: no-repeat; background-position-x: 0%;
+    animation-name: spin; animation-duration: var(--motion-duration-coin); animation-delay: 0s; animation-iteration-count: infinite;
+  }
+  .coin-sm {
+    --coin-size: 3rem;
+    --coin-edge-width-offset: translateX(0.275rem);
+    --coin-edge-width-negative-offset: translateX(-0.275rem);
+    --box-shadow-forwards: 0.025rem 0 0 var(--coin-colour), 0.05rem 0 0 var(--coin-colour), 0.075rem 0 0 var(--coin-colour), 0.1rem 0 0 var(--coin-colour), 0.125rem 0 0 var(--coin-colour), 0.15rem 0 0 var(--coin-colour), 0.175rem 0 0 var(--coin-colour), 0.2rem 0 0 var(--coin-colour), 0.225rem 0 0 var(--coin-colour), 0.25rem 0 0 var(--coin-colour), 0.275rem 0 0 var(--coin-colour), 0.3rem 0 0 var(--coin-colour), 0.325rem 0 0 var(--coin-colour), 0.35rem 0 0 var(--coin-colour), 0.375rem 0 0 var(--coin-colour), 0.4rem 0 0 var(--coin-colour), 0.425rem 0 0 var(--coin-colour), 0.45rem 0 0 var(--coin-colour), 0.475rem 0 0 var(--coin-colour);
+    --box-shadow-backwards: -0.025rem 0 0 var(--coin-colour), -0.05rem 0 0 var(--coin-colour), -0.075rem 0 0 var(--coin-colour), -0.1rem 0 0 var(--coin-colour), -0.125rem 0 0 var(--coin-colour), -0.15rem 0 0 var(--coin-colour), -0.175rem 0 0 var(--coin-colour), -0.2rem 0 0 var(--coin-colour), -0.225rem 0 0 var(--coin-colour), -0.25rem 0 0 var(--coin-colour), -0.275rem 0 0 var(--coin-colour), -0.3rem 0 0 var(--coin-colour), -0.325rem 0 0 var(--coin-colour), -0.35rem 0 0 var(--coin-colour), -0.375rem 0 0 var(--coin-colour), -0.4rem 0 0 var(--coin-colour), -0.425rem 0 0 var(--coin-colour), -0.45rem 0 0 var(--coin-colour), -0.475rem 0 0 var(--coin-colour);
+  }
+  .coin-md {
+    --coin-size: 4.5rem;
+    --coin-edge-width-offset: translateX(0.375rem);
+    --coin-edge-width-negative-offset: translateX(-0.375rem);
+    --box-shadow-forwards: 0.025rem 0 0 var(--coin-colour), 0.05rem 0 0 var(--coin-colour), 0.075rem 0 0 var(--coin-colour), 0.1rem 0 0 var(--coin-colour), 0.125rem 0 0 var(--coin-colour), 0.15rem 0 0 var(--coin-colour), 0.175rem 0 0 var(--coin-colour), 0.2rem 0 0 var(--coin-colour), 0.225rem 0 0 var(--coin-colour), 0.25rem 0 0 var(--coin-colour), 0.275rem 0 0 var(--coin-colour), 0.3rem 0 0 var(--coin-colour), 0.325rem 0 0 var(--coin-colour), 0.35rem 0 0 var(--coin-colour), 0.375rem 0 0 var(--coin-colour), 0.4rem 0 0 var(--coin-colour), 0.425rem 0 0 var(--coin-colour), 0.45rem 0 0 var(--coin-colour), 0.475rem 0 0 var(--coin-colour), 0.5rem 0 0 var(--coin-colour), 0.525rem 0 0 var(--coin-colour), 0.55rem 0 0 var(--coin-colour), 0.575rem 0 0 var(--coin-colour), 0.6rem 0 0 var(--coin-colour), 0.625rem 0 0 var(--coin-colour), 0.65rem 0 0 var(--coin-colour);
+    --box-shadow-backwards: -0.025rem 0 0 var(--coin-colour), -0.05rem 0 0 var(--coin-colour), -0.075rem 0 0 var(--coin-colour), -0.1rem 0 0 var(--coin-colour), -0.125rem 0 0 var(--coin-colour), -0.15rem 0 0 var(--coin-colour), -0.175rem 0 0 var(--coin-colour), -0.2rem 0 0 var(--coin-colour), -0.225rem 0 0 var(--coin-colour), -0.25rem 0 0 var(--coin-colour), -0.275rem 0 0 var(--coin-colour), -0.3rem 0 0 var(--coin-colour), -0.325rem 0 0 var(--coin-colour), -0.35rem 0 0 var(--coin-colour), -0.375rem 0 0 var(--coin-colour), -0.4rem 0 0 var(--coin-colour), -0.425rem 0 0 var(--coin-colour), -0.45rem 0 0 var(--coin-colour), -0.475rem 0 0 var(--coin-colour), -0.5rem 0 0 var(--coin-colour), -0.525rem 0 0 var(--coin-colour), -0.55rem 0 0 var(--coin-colour), -0.575rem 0 0 var(--coin-colour), -0.6rem 0 0 var(--coin-colour), -0.625rem 0 0 var(--coin-colour), -0.65rem 0 0 var(--coin-colour);
+  }
+  .coin.is-static::before { animation-play-state: paused; animation-delay: -0.35s; }
+
+  @keyframes spin {
+    0%    { inline-size: var(--coin-size); box-shadow: 0 0 0 var(--coin-colour); transform: translateX(0); background-position-x: 0%; animation-timing-function: ease-in; }
+    12%   { inline-size: 0.1rem; box-shadow: var(--box-shadow-backwards); transform: var(--coin-edge-width-offset); background-position-x: 0%; }
+    12.5% { inline-size: 0.1rem; box-shadow: var(--box-shadow-backwards); transform: var(--coin-edge-width-offset); background-position-x: 33.33%; animation-timing-function: steps(1, end); }
+    13%   { inline-size: 0.1rem; box-shadow: var(--box-shadow-forwards); transform: var(--coin-edge-width-negative-offset); background-position-x: 33.33%; animation-timing-function: ease-out; }
+    25%   { inline-size: var(--coin-size); box-shadow: 0 0 0 var(--coin-colour); transform: translateX(0); background-position-x: 33.33%; animation-timing-function: ease-in; }
+    37%   { inline-size: 0.1rem; box-shadow: var(--box-shadow-backwards); transform: var(--coin-edge-width-offset); background-position-x: 33.33%; }
+    37.5% { inline-size: 0.1rem; box-shadow: var(--box-shadow-backwards); transform: var(--coin-edge-width-offset); background-position-x: 66.66%; animation-timing-function: steps(1, end); }
+    38%   { inline-size: 0.1rem; box-shadow: var(--box-shadow-forwards); transform: var(--coin-edge-width-negative-offset); background-position-x: 66.66%; animation-timing-function: ease-out; }
+    50%   { inline-size: var(--coin-size); box-shadow: 0 0 0 var(--coin-colour); transform: translateX(0); background-position-x: 66.66%; animation-timing-function: ease-in; }
+    62%   { inline-size: 0.1rem; box-shadow: var(--box-shadow-backwards); transform: var(--coin-edge-width-offset); background-position-x: 66.66%; }
+    62.5% { inline-size: 0.1rem; box-shadow: var(--box-shadow-backwards); transform: var(--coin-edge-width-offset); background-position-x: 100%; animation-timing-function: steps(1, end); }
+    63%   { inline-size: 0.1rem; box-shadow: var(--box-shadow-forwards); transform: var(--coin-edge-width-negative-offset); background-position-x: 100%; animation-timing-function: ease-out; }
+    75%   { inline-size: var(--coin-size); box-shadow: 0 0 0 var(--coin-colour); transform: translateX(0); background-position-x: 100%; animation-timing-function: ease-in; }
+    87%   { inline-size: 0.1rem; box-shadow: var(--box-shadow-backwards); transform: var(--coin-edge-width-offset); background-position-x: 100%; }
+    87.5% { inline-size: 0.1rem; box-shadow: var(--box-shadow-backwards); transform: var(--coin-edge-width-offset); background-position-x: 0%; animation-timing-function: steps(1, end); }
+    88%   { inline-size: 0.1rem; box-shadow: var(--box-shadow-forwards); transform: var(--coin-edge-width-negative-offset); background-position-x: 0%; animation-timing-function: ease-out; }
+    100%  { inline-size: var(--coin-size); box-shadow: 0 0 0 var(--coin-colour); transform: translateX(0); background-position-x: 0%; animation-timing-function: ease-in; }
+  }
+  @keyframes swap-currencies-reduced-motion {
+    0%   { background-position-x: 0%; }
+    25%  { background-position-x: 33.33%; }
+    50%  { background-position-x: 66.66%; }
+    75%  { background-position-x: 100%; }
+    100% { background-position-x: 0%; }
+  }
+
+  /* (b) Process indicator (neptune process.css, size sm = 48px, r = 22) */
+  .process { position: relative; display: block; width: 48px; height: 48px; flex: none; }
+  .process svg { display: block; width: 100%; height: 100%; animation: rotating var(--motion-duration-chase) linear infinite; }
+  .process-circle {
+    fill: none; stroke: var(--color-content-primary); stroke-width: 2.4px; stroke-linecap: round;
+    transform-box: view-box; transform-origin: center center;
+    stroke-dashoffset: 144.51326207px; stroke-dasharray: 144.51326207px;
+    transition: stroke 1s 0.2s linear;
+    animation: process-chase-circle-sm 1.5s ease-out infinite;
+  }
+  .process-icon-container { position: absolute; display: none; transform: rotate(45deg); width: 10.5px; height: 21px; left: 18px; top: 25%; }
+  .process-icon-horizontal, .process-icon-vertical { position: absolute; display: block; width: 0; height: 0; background: var(--color-positive); }
+  .process-icon-horizontal { bottom: 0; left: 0; height: 3px; }
+  .process-icon-vertical { top: 100%; right: 0; width: 3px; }
+  .process.is-success svg { animation: none; }
+  .process.is-success .process-circle { stroke: var(--color-positive); animation: process-success-circle-sm 1.5s ease-out 1ms 1 forwards; }
+  .process.is-success .process-icon-container { display: inline-block; }
+  .process.is-success .process-icon-horizontal { animation: process-width 0.3s 1.2s ease forwards; }
+  .process.is-success .process-icon-vertical { animation: process-height 0.3s 1.5s ease forwards; }
+
+  /* Settled: jump the success animations to their end state (static preview). */
+  .process.is-settled .process-circle, .process.is-settled .process-icon-horizontal, .process.is-settled .process-icon-vertical { animation-duration: 0s; animation-delay: 0s; }
+  @keyframes rotating { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes process-chase-circle-sm {
+    0%   { stroke-dashoffset: 432.5397862px; stroke-dasharray: 144.51326207px; }
+    25%  { stroke-dashoffset: 143.51326207px; stroke-dasharray: 72.25663103px; }
+    75%  { stroke-dashoffset: 143.51326207px; stroke-dasharray: 108.38494655px; }
+    100% { stroke-dashoffset: 143.51326207px; stroke-dasharray: 144.51326207px; }
+  }
+  @keyframes process-success-circle-sm {
+    0%   { transform: rotate(0deg); stroke-dashoffset: 143.51326207px; stroke-dasharray: 144.51326207px; }
+    100% { transform: rotate(360deg); stroke-dashoffset: 0; stroke-dasharray: 144.51326207px; }
+  }
+  @keyframes process-width { to { width: 100%; } }
+  @keyframes process-height { to { top: 0; height: 100%; } }
+
+  /* Button spinner (from button.html) */
+  .spin { width: 20px; height: 20px; animation: rotating var(--motion-duration-chase) linear infinite; }
+  .spin circle { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 38 63; }
+
+  /* (c) Skeleton rows */
+  .skeleton-list { max-width: 600px; margin: 0; padding: 0; list-style: none; }
+  .sk-row { display: flex; align-items: center; gap: var(--size-16); min-height: 72px; padding: var(--size-12) var(--size-16); }
+  .sk-row + .sk-row { border-top: 1px solid var(--color-border-neutral); }
+  .sk { display: block; background: var(--color-background-neutral); border-radius: var(--radius-small); animation: pulse var(--motion-duration-chase) var(--motion-ease-in-out) infinite; }
+  .sk-avatar { flex: none; width: var(--size-48); height: var(--size-48); border-radius: var(--radius-full); }
+  .sk-text { flex: 1; display: flex; flex-direction: column; gap: var(--size-8); }
+  .sk-line { height: 14px; width: 55%; }
+  .sk-line.short { height: 12px; width: 35%; }
+  .sk-amount { flex: none; width: 72px; height: 14px; }
+  .sk-line[data-w="45"] { width: 45%; }
+  .sk-line[data-w="28"] { width: 28%; }
+  .sk-line[data-w="62"] { width: 62%; }
+  .sk-amount[data-w="56"] { width: 56px; }
+  .spin[data-size="sm"] { width: 16px; height: 16px; }
+  .sk-row:nth-child(2) .sk { animation-delay: 0.1s; }
+  .sk-row:nth-child(3) .sk { animation-delay: 0.2s; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .coin { transition: none; }
+    .coin::before { animation-name: swap-currencies-reduced-motion; animation-timing-function: steps(1, end); animation-duration: calc(var(--motion-duration-coin) * 2); }
+    .process svg, .spin { animation-duration: calc(var(--motion-duration-chase) * 2); }
+    .process-circle { animation-duration: 3s; }
+    .sk { animation: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Coin-flip loader</h2>
+<div class="row">
+  <div class="loader"><div class="coin coin-sm" role="progressbar" aria-label="Loading"></div><p class="caption">Small 3rem</p></div>
+  <div class="loader"><div class="coin coin-md" role="progressbar" aria-label="Loading"></div><p class="caption">Large 4.5rem</p></div>
+  <div class="loader"><div class="coin coin-md" role="progressbar" aria-label="Loading your balances"></div><p class="caption">Loading your balances</p></div>
+  <div class="loader"><div class="coin coin-md is-static" aria-hidden="true"></div><p class="caption">Mid-flip (paused frame)</p></div>
+</div>
+
+<h2>Process indicator</h2>
+<div class="row">
+  <span class="process" role="progressbar" aria-label="Processing"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="process-circle" cx="50%" cy="50%" r="22"/></svg></span>
+  <span class="process is-success is-settled" id="proc" role="img" aria-label="Done"><span class="process-icon-container"><span class="process-icon-horizontal"></span><span class="process-icon-vertical"></span></span><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="process-circle" cx="50%" cy="50%" r="22"/></svg></span>
+  <button class="btn btn-secondary" type="button" id="replay">Replay success</button>
+</div>
+
+<h2>Skeleton rows</h2>
+<ul class="skeleton-list" aria-busy="true" aria-label="Loading transactions">
+  <li class="sk-row"><span class="sk sk-avatar"></span><span class="sk-text"><span class="sk sk-line"></span><span class="sk sk-line short"></span></span><span class="sk sk-amount"></span></li>
+  <li class="sk-row"><span class="sk sk-avatar"></span><span class="sk-text"><span class="sk sk-line" data-w="45"></span><span class="sk sk-line short" data-w="28"></span></span><span class="sk sk-amount" data-w="56"></span></li>
+  <li class="sk-row"><span class="sk sk-avatar"></span><span class="sk-text"><span class="sk sk-line" data-w="62"></span><span class="sk sk-line short"></span></span><span class="sk sk-amount"></span></li>
+</ul>
+
+<h2>Button loading</h2>
+<div class="row">
+  <button class="btn btn-lg" type="button" id="pay" aria-busy="false">Pay 250.00 GBP</button>
+  <button class="btn btn-secondary btn-lg" type="button" aria-busy="true" aria-label="Loading"><svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg></button>
+  <button class="btn btn-secondary" type="button" aria-busy="true" aria-label="Loading"><svg class="spin" viewBox="0 0 24 24" aria-hidden="true" data-size="sm"><circle cx="12" cy="12" r="10"/></svg></button>
+</div>
+
+<script>
+  // Fade the coins in (Wise tw-loader-asset--visible).
+  requestAnimationFrame(() => document.querySelectorAll('.coin').forEach(c => c.classList.add('is-visible')));
+
+  // Replay the success morph: remove the class, flush, add it back.
+  const proc = document.getElementById('proc');
+  document.getElementById('replay').addEventListener('click', () => {
+    proc.classList.remove('is-success', 'is-settled');
+    void proc.offsetWidth;
+    setTimeout(() => proc.classList.add('is-success'), 900);
+  });
+
+  // Click "Pay" to see the loading state for 1.5s.
+  const pay = document.getElementById('pay');
+  const label = pay.textContent;
+  pay.addEventListener('click', () => {
+    if (pay.getAttribute('aria-busy') === 'true') return;
+    pay.setAttribute('aria-busy', 'true');
+    pay.style.width = pay.offsetWidth + 'px';
+    pay.innerHTML = '<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>';
+    setTimeout(() => { pay.textContent = label; pay.style.width = ''; pay.setAttribute('aria-busy', 'false'); }, 1500);
+  });
+</script>
+</body>
+</html>

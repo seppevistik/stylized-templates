@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+component: input
+purpose: Wise 48px text inputs with an inset box-shadow ring, label, hint, validation prompt, prefix icon, addons and a search pill.
+variants: default, hover, focus, with-hint, error, disabled, prefix-icon, addon-start, addon-end, search-pill
+notes: ring is box-shadow inset (1px interactive-secondary at rest, interactive-secondary-hover on hover, 2px interactive-primary on focus, 2px negative on error); transition color, opacity, box-shadow 300ms ease-in-out. Addon icons change color over 150ms ease-out. Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-of-type { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--size-24); max-width: 980px; }
+
+  /* Field: label, control, validation */
+  .field { display: flex; flex-direction: column; min-width: 0; }
+  .label { font-size: var(--font-size-body); line-height: 20px; font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); color: var(--color-content-primary); }
+  .label .optional { font-weight: var(--font-weight-regular); color: var(--color-content-secondary); margin-left: var(--size-4); }
+  .desc { font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .control { margin-top: var(--size-4); }
+  .hint { margin-top: var(--size-4); font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .prompt { display: inline-flex; align-items: flex-start; gap: 6px; align-self: flex-start; margin-top: var(--size-4); padding: var(--size-4) var(--size-8); border-radius: var(--radius-small); font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); color: var(--color-negative); background: var(--color-negative-secondary); }
+  .prompt svg { flex: none; width: 16px; height: 16px; margin-top: 2px; fill: currentColor; }
+
+  /* Input */
+  .input {
+    --ring: var(--ring-input-rest); --ring-color: var(--color-interactive-secondary);
+    display: block; width: 100%; height: var(--control-large); margin: 0; padding: 0 var(--size-16);
+    font: inherit; font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large);
+    color: var(--color-content-primary); background: var(--color-background-screen);
+    border: 0; border-radius: var(--radius-small); outline: none;
+    box-shadow: inset 0 0 0 var(--ring) var(--ring-color);
+    transition-property: color, opacity, box-shadow; transition-duration: var(--motion-duration-modal); transition-timing-function: var(--motion-ease-in-out);
+    -webkit-appearance: none; appearance: none;
+  }
+  .input::placeholder { color: var(--color-content-tertiary); }
+  .input:hover:enabled, .input.is-hover { --ring-color: var(--color-interactive-secondary-hover); }
+  .input:focus:enabled, .input.is-focus { --ring: var(--ring-width); --ring-color: var(--color-interactive-primary); }
+  .input[aria-invalid="true"] { --ring: var(--ring-width); --ring-color: var(--color-negative) !important; }
+  .input:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Input group with addons (overlaid in one grid cell) */
+  .group { display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; }
+  .group > * { grid-column: 1; grid-row: 1; }
+  .addon {
+    z-index: 1; pointer-events: none; display: inline-flex; align-items: center; padding: 0 var(--size-16);
+    color: var(--color-interactive-secondary);
+    transition-property: color, opacity; transition-duration: var(--motion-duration-fast); transition-timing-function: var(--motion-ease-out);
+  }
+  .addon svg { width: 24px; height: 24px; fill: currentColor; }
+  .addon-start { justify-self: start; padding-right: var(--size-8); }
+  .addon-end { justify-self: end; padding-left: var(--size-8); }
+  .addon-text { font-weight: var(--font-weight-semibold); color: var(--color-content-secondary); }
+  .group:has(> .input:hover) .addon:not(.addon-text) { color: var(--color-interactive-secondary-hover); }
+  .group:has(> .input:focus) .addon:not(.addon-text) { color: var(--color-interactive-primary); }
+  .group .has-start { padding-left: var(--size-48); }
+  .group .has-start-text { padding-left: 40px; }
+  .group .has-end { padding-right: 72px; }
+  .group:has(> .input:disabled) .addon { opacity: 0.45; }
+
+  /* Search pill */
+  .input.search {
+    --ring-color: transparent; border-radius: var(--radius-full); background: var(--color-background-neutral);
+    transition-property: color, opacity, box-shadow, background-color;
+  }
+  .input.search:hover:enabled { --ring-color: transparent; background: var(--color-background-neutral-hover); }
+  .input.search:focus:enabled, .input.search.is-focus { --ring: var(--ring-width); --ring-color: var(--color-interactive-primary); background: var(--color-background-screen); }
+  .input.search::-webkit-search-cancel-button { display: none; }
+  .group:has(> .search) .addon { color: var(--color-content-secondary); }
+  .group:has(> .input:focus) .addon:not(.addon-text), .group:has(> .input.is-focus) .addon:not(.addon-text) { color: var(--color-interactive-primary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .input, .addon { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>States</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="i-default">Full name</label>
+    <div class="control"><input class="input" id="i-default" type="text" placeholder="Jane Smith" autocomplete="off"></div>
+  </div>
+  <div class="field">
+    <label class="label" for="i-hover">Email (hover)</label>
+    <div class="control"><input class="input is-hover" id="i-hover" type="email" value="jane@example.com"></div>
+  </div>
+  <div class="field">
+    <label class="label" for="i-focus">Reference (focus)</label>
+    <div class="control"><input class="input is-focus" id="i-focus" type="text" value="Rent for March"></div>
+  </div>
+</div>
+
+<h2>Hint, error and disabled</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="i-hint">Sort code <span class="optional">(optional)</span></label>
+    <div class="control"><input class="input" id="i-hint" type="text" inputmode="numeric" placeholder="40-30-20" aria-describedby="i-hint-msg"></div>
+    <div class="hint" id="i-hint-msg">6 digits, found on your bank card.</div>
+  </div>
+  <div class="field">
+    <label class="label" for="i-error">IBAN</label>
+    <div class="control"><input class="input" id="i-error" type="text" value="DE89 3704 0044" aria-invalid="true" aria-describedby="i-error-msg"></div>
+    <div class="prompt" id="i-error-msg" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm0 13.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5ZM12 6a1 1 0 0 0-1 1v6a1 1 0 1 0 2 0V7a1 1 0 0 0-1-1Z"/></svg><span>Please enter a valid IBAN.</span></div>
+  </div>
+  <div class="field">
+    <label class="label" for="i-disabled">Account holder</label>
+    <div class="control"><input class="input" id="i-disabled" type="text" value="Jane Smith" disabled></div>
+  </div>
+</div>
+
+<h2>Prefix icon and addons</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="i-icon">Recipient email</label>
+    <div class="control group">
+      <span class="addon addon-start" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5.5h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Zm1 2.2v8.8h16V7.7l-7.4 5.2a1 1 0 0 1-1.2 0L4 7.7ZM18.3 7.5H5.7L12 11.9l6.3-4.4Z"/></svg></span>
+      <input class="input has-start" id="i-icon" type="email" placeholder="name@example.com">
+    </div>
+  </div>
+  <div class="field">
+    <label class="label" for="i-tag">Wisetag</label>
+    <div class="control group">
+      <span class="addon addon-start addon-text" aria-hidden="true">@</span>
+      <input class="input has-start-text" id="i-tag" type="text" value="janesmith">
+    </div>
+  </div>
+  <div class="field">
+    <label class="label" for="i-amount">Monthly limit</label>
+    <div class="control group">
+      <input class="input has-end" id="i-amount" type="text" inputmode="decimal" value="2,000.00" style="font-variant-numeric: tabular-nums">
+      <span class="addon addon-end addon-text" aria-hidden="true">GBP</span>
+    </div>
+  </div>
+</div>
+
+<h2>Search pill</h2>
+<div class="grid">
+  <div class="field">
+    <div class="group">
+      <span class="addon addon-start" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.92 12.1l4.29 4.3a1 1 0 0 1-1.42 1.4l-4.29-4.28A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg></span>
+      <input class="input search has-start" type="search" placeholder="Search recipients" aria-label="Search recipients">
+    </div>
+  </div>
+  <div class="field">
+    <div class="group">
+      <span class="addon addon-start" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.92 12.1l4.29 4.3a1 1 0 0 1-1.42 1.4l-4.29-4.28A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg></span>
+      <input class="input search is-focus has-start" type="search" value="Euro" aria-label="Search currencies (focus)">
+    </div>
+  </div>
+</div>
+</body>
+</html>

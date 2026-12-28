@@ -1,0 +1,276 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Wise modal dialog on a dimmer, plus a bottom sheet, with Esc, dimmer-click and close-button dismissal.
+variants: dialog, dialog-with-footer, bottom-sheet, static-preview
+notes: Dimmer opacity 0 to 1 over 350ms cubic-bezier(0, 0.94, 0.62, 1). Dialog enters from translateY(-25%) and opacity 0 to translate(0) over 300ms ease-out and reverses on exit, then hides (transitionend plus a timeout fallback). Bottom sheet slides from translateY(100%) over 300ms ease-out. Close button hover bg fades over 100ms ease. Reduced motion keeps opacity fades only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  body.no-scroll { overflow: hidden; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-12); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4);
+    min-height: var(--control-medium); padding: var(--size-8) var(--size-12);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body); white-space: nowrap;
+    color: var(--color-interactive-control); background: var(--color-interactive-accent);
+    border: 0; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; user-select: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .btn:hover { color: var(--color-interactive-control-hover); background: var(--color-interactive-accent-hover); }
+  .btn:active { color: var(--color-interactive-control-active); background: var(--color-interactive-accent-active); }
+  .btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .btn-secondary { color: var(--color-interactive-primary); background: var(--color-interactive-neutral); }
+  .btn-secondary:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn-secondary:active { color: var(--color-interactive-primary-active); background: var(--color-interactive-neutral-active); }
+  .btn-tertiary { color: var(--color-content-link); background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+  .btn-tertiary:hover { color: var(--color-content-link-hover); background: var(--color-background-screen-hover); }
+  .btn-lg { min-height: var(--control-large); padding: var(--size-12) var(--size-16); font-size: var(--font-size-body-large); letter-spacing: var(--letter-spacing-body-large); }
+  .btn-block { width: 100%; }
+
+  /* Close button: 40px circle, hover bg over 100ms ease. */
+  .close-btn {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: var(--control-medium); height: var(--control-medium); padding: 0; border: 0; border-radius: var(--radius-full);
+    background: transparent; color: var(--color-interactive-primary); cursor: pointer;
+    transition: background-color var(--motion-duration-close) var(--motion-ease);
+  }
+  .close-btn svg { width: 24px; height: 24px; }
+  .close-btn:hover { color: var(--color-interactive-primary-hover); background: var(--color-background-neutral-hover); }
+  .close-btn:active { color: var(--color-interactive-primary-active); background: var(--color-background-neutral-active); }
+  .close-btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+
+  /* Dialog */
+  .modal-dialog {
+    position: relative; width: 100%; max-width: 600px; margin: 0 auto;
+    background: var(--color-background-elevated); border-radius: var(--radius-xlarge);
+    display: flex; flex-direction: column;
+  }
+  .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--size-16); padding: var(--size-24); }
+  .modal-title { margin: 0; max-width: 85%; font-size: var(--font-size-title-section); line-height: var(--line-height-title-section); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-title-section); color: var(--color-content-primary); padding-top: var(--size-4); }
+  .modal-header .close-btn { margin: calc(var(--size-8) * -1) calc(var(--size-8) * -1) 0 0; }
+  .modal-body { padding: 0 var(--size-24); color: var(--color-content-secondary); }
+  .modal-body p { margin: 0 0 var(--size-16); }
+  .modal-body p:last-child { margin-bottom: 0; }
+  .modal-body strong { color: var(--color-content-primary); font-weight: var(--font-weight-semibold); }
+  .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--size-16); padding: var(--size-24); }
+  .modal-footer.stacked { flex-direction: column; }
+  .modal-dialog.no-footer .modal-body { padding-bottom: var(--size-24); }
+
+  .summary { list-style: none; margin: 0 0 var(--size-16); padding: 0; border-radius: var(--radius-medium); background: var(--color-background-neutral); }
+  .summary li { display: flex; justify-content: space-between; gap: var(--size-16); padding: var(--size-12) var(--size-16); font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); }
+  .summary li + li { border-top: 1px solid var(--color-border-neutral); }
+  .summary .amt { font-variant-numeric: tabular-nums; color: var(--color-content-primary); font-weight: var(--font-weight-semibold); }
+
+  /* Static demo frames (preview) */
+  .stage { position: relative; border-radius: var(--radius-large); background: var(--color-dimmer); padding: var(--size-40); overflow: hidden; }
+  .stage-sheet { display: flex; align-items: flex-end; padding: var(--size-40) var(--size-40) 0; min-height: 340px; }
+
+  /* Bottom sheet */
+  .sheet {
+    width: 100%; max-width: 600px; margin: 0 auto;
+    background: var(--color-background-elevated); border-radius: var(--radius-xlarge) var(--radius-xlarge) 0 0;
+    box-shadow: var(--shadow-overlay); padding: var(--size-8) var(--size-24) var(--size-24);
+  }
+  .sheet-handle { display: block; width: var(--size-40); height: var(--size-4); margin: 0 auto var(--size-8); border-radius: var(--radius-full); background: var(--color-interactive-secondary); opacity: 0.5; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: var(--size-16); margin-bottom: var(--size-8); }
+  .sheet-title { margin: 0; font-size: var(--font-size-title-subsection); line-height: var(--line-height-title-subsection); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-title-subsection); }
+  .sheet-list { list-style: none; margin: 0 0 var(--size-16); padding: 0; }
+  .sheet-list button {
+    width: 100%; display: flex; align-items: center; gap: var(--size-16); padding: var(--size-12) var(--size-8);
+    font: inherit; color: var(--color-content-primary); text-align: left; background: transparent; border: 0; border-radius: var(--radius-medium); cursor: pointer;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .sheet-list button:hover { background: var(--color-background-screen-hover); }
+  .sheet-list button:active { background: var(--color-background-screen-active); }
+  .sheet-list button:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: calc(var(--ring-width) * -1); }
+  .icon-circle { flex: none; width: var(--size-48); height: var(--size-48); border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-interactive-primary); display: grid; place-items: center; }
+  .icon-circle svg { width: 24px; height: 24px; }
+  .sheet-list .t { display: block; font-weight: var(--font-weight-semibold); }
+  .sheet-list .s { display: block; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+
+  /* Live overlays */
+  .dimmer {
+    position: fixed; inset: 0; z-index: 1050; background: var(--color-dimmer);
+    opacity: 0; transition: opacity var(--motion-duration-slide) var(--motion-ease-slide);
+    overflow-y: auto; display: flex; align-items: center; justify-content: center; padding: var(--size-40);
+  }
+  .dimmer[hidden] { display: none; }
+  .dimmer.is-open { opacity: 1; }
+  .dimmer .modal-dialog {
+    opacity: 0; transform: translateY(-25%);
+    transition: transform var(--motion-duration-modal) var(--motion-ease-out), opacity var(--motion-duration-modal) var(--motion-ease-out);
+  }
+  .dimmer.is-open .modal-dialog { opacity: 1; transform: translate(0); }
+
+  .dimmer-sheet { align-items: flex-end; padding: 0; }
+  .dimmer-sheet .sheet { transform: translateY(100%); transition: transform var(--motion-duration-modal) var(--motion-ease-out); }
+  .dimmer-sheet.is-open .sheet { transform: translateY(0); }
+
+  @media (max-width: 599px) {
+    .dimmer { padding: var(--size-16); }
+    .dimmer-sheet { padding: 0; }
+    .modal-header { padding: var(--size-16); }
+    .modal-body { padding: 0 var(--size-16); }
+    .modal-footer { padding: var(--size-16); flex-direction: column; }
+    .stage { padding: var(--size-16); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .close-btn, .sheet-list button { transition: none; }
+    .dimmer .modal-dialog { transform: none; transition: opacity var(--motion-duration-modal) var(--motion-ease-out); }
+    .dimmer-sheet .sheet { transform: none; opacity: 0; transition: opacity var(--motion-duration-modal) var(--motion-ease-out); }
+    .dimmer-sheet.is-open .sheet { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<h2>Dialog (static preview on dimmer)</h2>
+<div class="stage">
+  <div class="modal-dialog" role="dialog" aria-modal="false" aria-labelledby="static-title">
+    <div class="modal-header">
+      <h3 class="modal-title" id="static-title">Confirm your transfer</h3>
+      <button class="close-btn" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <ul class="summary">
+        <li><span>You send</span><span class="amt">1,000.00 GBP</span></li>
+        <li><span>Total fees</span><span class="amt">4.14 GBP</span></li>
+        <li><span>Recipient gets</span><span class="amt">1,159.36 EUR</span></li>
+      </ul>
+      <p>The money should arrive <strong>in seconds</strong>. You can cancel for free until it's sent.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-lg" type="button">Edit details</button>
+      <button class="btn btn-lg" type="button">Confirm and send</button>
+    </div>
+  </div>
+</div>
+
+<h2>Bottom sheet (static preview)</h2>
+<div class="stage stage-sheet">
+  <div class="sheet" role="dialog" aria-modal="false" aria-labelledby="static-sheet-title">
+    <span class="sheet-handle" aria-hidden="true"></span>
+    <div class="sheet-head">
+      <h3 class="sheet-title" id="static-sheet-title">Add money</h3>
+      <button class="close-btn" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+    <ul class="sheet-list">
+      <li><button type="button"><span class="icon-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/></svg></span><span><span class="t">Debit card</span><span class="s">Arrives instantly</span></span></button></li>
+      <li><button type="button"><span class="icon-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l8-5 8 5M5 10v8M9 10v8M15 10v8M19 10v8M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><span><span class="t">Bank transfer</span><span class="s">Usually arrives within a day</span></span></button></li>
+    </ul>
+  </div>
+</div>
+
+<h2>Live</h2>
+<div class="row">
+  <button class="btn btn-secondary btn-lg" type="button" data-open="modal-confirm">Open modal</button>
+  <button class="btn btn-secondary btn-lg" type="button" data-open="modal-info">Open info modal</button>
+  <button class="btn btn-secondary btn-lg" type="button" data-open="sheet-add">Open bottom sheet</button>
+</div>
+
+<div class="dimmer" id="modal-confirm" hidden>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="mc-title">
+    <div class="modal-header">
+      <h3 class="modal-title" id="mc-title">Cancel this transfer?</h3>
+      <button class="close-btn" type="button" aria-label="Close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p>We'll refund <strong>1,004.14 GBP</strong> to your account. This usually takes 1 to 2 working days.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary btn-lg" type="button" data-close>Keep transfer</button>
+      <button class="btn btn-lg" type="button" data-close>Yes, cancel it</button>
+    </div>
+  </div>
+</div>
+
+<div class="dimmer" id="modal-info" hidden>
+  <div class="modal-dialog no-footer" role="dialog" aria-modal="true" aria-labelledby="mi-title">
+    <div class="modal-header">
+      <h3 class="modal-title" id="mi-title">How our fees work</h3>
+      <button class="close-btn" type="button" aria-label="Close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p>We use the mid-market exchange rate and show every fee upfront. No hidden markup on the rate.</p>
+      <p>Fees vary by currency and payment method. You'll always see the total before you confirm.</p>
+    </div>
+  </div>
+</div>
+
+<div class="dimmer dimmer-sheet" id="sheet-add" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sa-title">
+    <span class="sheet-handle" aria-hidden="true"></span>
+    <div class="sheet-head">
+      <h3 class="sheet-title" id="sa-title">Add money</h3>
+      <button class="close-btn" type="button" aria-label="Close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+    <ul class="sheet-list">
+      <li><button type="button" data-close><span class="icon-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/></svg></span><span><span class="t">Debit card</span><span class="s">Arrives instantly</span></span></button></li>
+      <li><button type="button" data-close><span class="icon-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l8-5 8 5M5 10v8M9 10v8M15 10v8M19 10v8M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><span><span class="t">Bank transfer</span><span class="s">Usually arrives within a day</span></span></button></li>
+    </ul>
+    <button class="btn btn-lg btn-block" type="button" data-close>Continue</button>
+  </div>
+</div>
+
+<script>
+  // Open: unhide, force a style flush, then add .is-open so transitions run.
+  // Close: remove .is-open, hide after transitionend or a timeout fallback.
+  const EXIT_MS = 400;
+  let openEl = null, returnFocus = null;
+
+  function open(id, trigger) {
+    if (openEl) close(openEl, true);
+    const el = document.getElementById(id);
+    returnFocus = trigger || document.activeElement;
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add('is-open');
+    document.body.classList.add('no-scroll');
+    openEl = el;
+    const f = el.querySelector('[data-close].close-btn') || el.querySelector('button');
+    if (f) f.focus({ preventScroll: true });
+  }
+
+  function close(el, instant) {
+    if (!el || !el.classList.contains('is-open')) return;
+    el.classList.remove('is-open');
+    if (openEl === el) openEl = null;
+    document.body.classList.remove('no-scroll');
+    const panel = el.querySelector('.modal-dialog, .sheet');
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      panel.removeEventListener('transitionend', onEnd);
+      if (!el.classList.contains('is-open')) el.hidden = true;
+    };
+    const onEnd = (e) => { if (e.target === panel) finish(); };
+    if (instant) { finish(); return; }
+    panel.addEventListener('transitionend', onEnd);
+    setTimeout(finish, EXIT_MS);
+    if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open, b)));
+  document.querySelectorAll('.dimmer').forEach(d => {
+    d.addEventListener('click', (e) => {
+      if (e.target === d || e.target.closest('[data-close]')) close(d);
+    });
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openEl) close(openEl); });
+</script>
+</body>
+</html>

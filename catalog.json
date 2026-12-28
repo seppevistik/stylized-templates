@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T13:53:22.255Z",
+  "generated": "2026-12-28T14:01:31.480Z",
   "styles": [
     {
       "slug": "github-light",
@@ -854,6 +854,387 @@
             "active"
           ],
           "path": "styles/instagram-light/components/tab-bar.html"
+        }
+      ]
+    },
+    {
+      "slug": "wise-light",
+      "name": "Wise Light",
+      "description": "Friendly fintech UI in Wise's personal light theme, with a white canvas, bright-green pill buttons with forest-green text, heavy uppercase display type, generous 16–32px radii, and soft decelerating slide motion.",
+      "tags": [
+        "light",
+        "fintech",
+        "money",
+        "friendly",
+        "bold",
+        "green",
+        "rounded"
+      ],
+      "mood": [
+        "optimistic",
+        "clear",
+        "confident",
+        "approachable"
+      ],
+      "use_cases": [
+        "fintech app",
+        "money transfer",
+        "banking dashboard",
+        "payments checkout",
+        "pricing calculator",
+        "marketing landing page"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "Inter",
+        "Wise Sans"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://wise.com (Wise design system: @transferwise/neptune-tokens personal theme and @transferwise/components CSS). Visual style only, no logos, flags artwork or brand marks.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/wise-light/STYLE.md",
+        "tokens": "styles/wise-light/tokens.json",
+        "tokens_css": "styles/wise-light/tokens.css",
+        "preview": "styles/wise-light/preview.png"
+      },
+      "components": [
+        {
+          "name": "alert",
+          "purpose": "Wise InfoPrompt alerts in positive, negative, warning and neutral sentiments with status icon, title, body, action and dismiss, plus a field-level inline prompt.",
+          "variants": [
+            "positive",
+            "negative",
+            "warning",
+            "neutral",
+            "with-title",
+            "with-action",
+            "dismissible",
+            "inline-field"
+          ],
+          "path": "styles/wise-light/components/alert.html"
+        },
+        {
+          "name": "avatar",
+          "purpose": "Wise AvatarView circles in seven sizes, with initials, icons, abstract currency marks, images, badges, dots, groups and selection.",
+          "variants": [
+            "sizes-16-72",
+            "initials",
+            "icon",
+            "bordered",
+            "currency-mark",
+            "bright-fill",
+            "image",
+            "badge-status",
+            "badge-currency",
+            "notification-dot",
+            "online-dot",
+            "selected",
+            "group-horizontal",
+            "group-overflow",
+            "diagonal-pair",
+            "interactive"
+          ],
+          "path": "styles/wise-light/components/avatar.html"
+        },
+        {
+          "name": "badge",
+          "purpose": "Wise status pills in sentiment pairs, count badges, avatar dots and selectable or removable chips.",
+          "variants": [
+            "positive",
+            "negative",
+            "warning",
+            "neutral",
+            "accent",
+            "small",
+            "with-icon",
+            "count",
+            "count-on-button",
+            "notification-dot",
+            "online-dot",
+            "chip-filter",
+            "chip-selected",
+            "chip-removable"
+          ],
+          "path": "styles/wise-light/components/badge.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Wise pill buttons for primary, secondary, tertiary and negative actions.",
+          "variants": [
+            "primary",
+            "secondary",
+            "tertiary",
+            "negative",
+            "large",
+            "medium",
+            "small",
+            "icon-leading",
+            "icon-only",
+            "avatar-leading",
+            "loading",
+            "disabled"
+          ],
+          "path": "styles/wise-light/components/button.html"
+        },
+        {
+          "name": "card",
+          "purpose": "Flat Wise cards in the forest-green neutral tint: content card, balance cards, list-group card, promo cards and selectable cards.",
+          "variants": [
+            "neutral",
+            "interactive",
+            "balance",
+            "list-group",
+            "promo-green",
+            "promo-yellow",
+            "selectable",
+            "selected"
+          ],
+          "path": "styles/wise-light/components/card.html"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Wise 24px checkboxes with forest-green checked fill, labels, descriptions, indeterminate, error and disabled states.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "indeterminate",
+            "with-description",
+            "hover",
+            "error",
+            "error-checked",
+            "disabled",
+            "disabled-checked",
+            "select-all-group"
+          ],
+          "path": "styles/wise-light/components/checkbox.html"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Wise action menu popover with leading icons, descriptions, dividers and a destructive item, opened from a secondary button or a circular more button.",
+          "variants": [
+            "static-open",
+            "button-trigger",
+            "icon-trigger",
+            "with-description",
+            "divider",
+            "destructive",
+            "right-aligned"
+          ],
+          "path": "styles/wise-light/components/dropdown.html"
+        },
+        {
+          "name": "footer",
+          "purpose": "Wise marketing footer with link columns, a legal paragraph, a language pill and circular social buttons, plus a compact app footer.",
+          "variants": [
+            "multi-column",
+            "legal-bar",
+            "language-pill",
+            "social-buttons",
+            "compact"
+          ],
+          "path": "styles/wise-light/components/footer.html"
+        },
+        {
+          "name": "hero",
+          "purpose": "Wise marketing heroes: a huge uppercase forest-green headline with a send-money calculator teaser, and a full-bleed bright-green stats band.",
+          "variants": [
+            "hero-calculator",
+            "hero-band-bright-green",
+            "stats"
+          ],
+          "path": "styles/wise-light/components/hero.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Wise 48px text inputs with an inset box-shadow ring, label, hint, validation prompt, prefix icon, addons and a search pill.",
+          "variants": [
+            "default",
+            "hover",
+            "focus",
+            "with-hint",
+            "error",
+            "disabled",
+            "prefix-icon",
+            "addon-start",
+            "addon-end",
+            "search-pill"
+          ],
+          "path": "styles/wise-light/components/input.html"
+        },
+        {
+          "name": "loading",
+          "purpose": "Wise loading states: coin-flip loader, process indicator with success tick, skeleton list rows and loading buttons.",
+          "variants": [
+            "coin-small",
+            "coin-large",
+            "coin-with-label",
+            "process",
+            "process-success",
+            "skeleton-rows",
+            "button-loading"
+          ],
+          "path": "styles/wise-light/components/loading.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Wise modal dialog on a dimmer, plus a bottom sheet, with Esc, dimmer-click and close-button dismissal.",
+          "variants": [
+            "dialog",
+            "dialog-with-footer",
+            "bottom-sheet",
+            "static-preview"
+          ],
+          "path": "styles/wise-light/components/modal.html"
+        },
+        {
+          "name": "money-input",
+          "purpose": "Wise send-money calculator with two currency amount fields, fee breakdown with a connector line, delivery estimate and actions, plus the expressive money input.",
+          "variants": [
+            "calculator",
+            "amount-field-focus",
+            "currency-selector-pill",
+            "currency-popover",
+            "fee-breakdown",
+            "expressive-money-input"
+          ],
+          "path": "styles/wise-light/components/money-input.html"
+        },
+        {
+          "name": "nav",
+          "purpose": "Wise navigation: white marketing top bar with pill tabs and a green Sign up, a 280px app sidebar, and a mobile bottom tab bar.",
+          "variants": [
+            "top-nav",
+            "segment-pills",
+            "sidebar",
+            "sidebar-account",
+            "bottom-nav"
+          ],
+          "path": "styles/wise-light/components/nav.html"
+        },
+        {
+          "name": "progress",
+          "purpose": "Wise progress bar with title and caption, and the send-flow stepper (Amount, You, Recipient, Review, Pay).",
+          "variants": [
+            "progress-bar",
+            "progress-forest",
+            "progress-with-title",
+            "stepper",
+            "stepper-interactive"
+          ],
+          "path": "styles/wise-light/components/progress.html"
+        },
+        {
+          "name": "radio",
+          "purpose": "Wise 24px radio buttons with a forest-green dot, a radio group, and radio option rows with avatar, title and description.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "hover",
+            "disabled",
+            "disabled-checked",
+            "error",
+            "radio-group",
+            "option-rows",
+            "option-row-disabled"
+          ],
+          "path": "styles/wise-light/components/radio.html"
+        },
+        {
+          "name": "select",
+          "purpose": "Wise select input: an input-styled trigger that opens a popover listbox, plus a currency selector with circular flag avatars.",
+          "variants": [
+            "trigger",
+            "trigger-placeholder",
+            "trigger-error",
+            "trigger-disabled",
+            "open-list",
+            "currency-selector",
+            "interactive"
+          ],
+          "path": "styles/wise-light/components/select.html"
+        },
+        {
+          "name": "table",
+          "purpose": "Wise money tables: a date-grouped transaction list, a fee breakdown summary, and a sortable business payments table.",
+          "variants": [
+            "transaction-list",
+            "incoming",
+            "outgoing",
+            "pending",
+            "fee-summary",
+            "data-table",
+            "sortable",
+            "status-badges"
+          ],
+          "path": "styles/wise-light/components/table.html"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Wise tabs with a sliding forest-green underline, plus chip filter tabs and full-width stretched tabs.",
+          "variants": [
+            "auto-width",
+            "stretched",
+            "chips-filter"
+          ],
+          "path": "styles/wise-light/components/tabs.html"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Wise multi-line text area with the inset ring, label, character counter, error prompt and disabled state.",
+          "variants": [
+            "default",
+            "focus",
+            "with-counter",
+            "near-limit",
+            "error",
+            "disabled"
+          ],
+          "path": "styles/wise-light/components/textarea.html"
+        },
+        {
+          "name": "toast",
+          "purpose": "Wise snackbar: dark bottom-center message with optional icon, action link and dismiss.",
+          "variants": [
+            "plain",
+            "with-action",
+            "with-icon",
+            "long-text",
+            "dismissible",
+            "live"
+          ],
+          "path": "styles/wise-light/components/toast.html"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Wise Switch with a sliding white thumb and check icon, switch list rows, and a segmented control with a sliding highlight.",
+          "variants": [
+            "switch-off",
+            "switch-on",
+            "switch-disabled",
+            "switch-disabled-on",
+            "switch-list",
+            "segmented-control-2",
+            "segmented-control-3"
+          ],
+          "path": "styles/wise-light/components/toggle.html"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Dark Wise tooltip in four placements, the elevated source tooltip, and a click-to-open popover with title, body, link and close.",
+          "variants": [
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "elevated",
+            "popover",
+            "live-hover",
+            "live-focus"
+          ],
+          "path": "styles/wise-light/components/tooltip.html"
         }
       ]
     }

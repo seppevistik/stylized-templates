@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Wise multi-line text area with the inset ring, label, character counter, error prompt and disabled state.
+variants: default, focus, with-counter, near-limit, error, disabled
+notes: same ring as input (1px interactive-secondary rest, secondary-hover on hover, 2px interactive-primary focus, 2px negative error); transition color, opacity, box-shadow 300ms ease-in-out. Counter is 14px content-tertiary, right-aligned, and turns negative when over the limit. Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-of-type { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--size-24); max-width: 980px; }
+
+  .field { display: flex; flex-direction: column; min-width: 0; }
+  .label { font-size: var(--font-size-body); line-height: 20px; font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); color: var(--color-content-primary); }
+  .desc { font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .control { margin-top: var(--size-4); }
+  .validation { display: flex; align-items: flex-start; gap: var(--size-8); margin-top: var(--size-4); }
+  .counter { min-width: 55px; margin-left: auto; padding: var(--size-4) 0; text-align: end; font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); color: var(--color-content-tertiary); font-variant-numeric: tabular-nums; transition: color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .counter.over { color: var(--color-negative); }
+  .prompt { display: inline-flex; align-items: flex-start; gap: 6px; padding: var(--size-4) var(--size-8); border-radius: var(--radius-small); font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); color: var(--color-negative); background: var(--color-negative-secondary); }
+  .prompt svg { flex: none; width: 16px; height: 16px; margin-top: 2px; fill: currentColor; }
+
+  .textarea {
+    --ring: var(--ring-input-rest); --ring-color: var(--color-interactive-secondary);
+    display: block; width: 100%; min-height: var(--size-96); margin: 0; padding: var(--size-12) var(--size-16);
+    font: inherit; font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large);
+    color: var(--color-content-primary); background: var(--color-background-screen);
+    border: 0; border-radius: var(--radius-small); outline: none; resize: vertical;
+    box-shadow: inset 0 0 0 var(--ring) var(--ring-color);
+    transition-property: color, opacity, box-shadow; transition-duration: var(--motion-duration-modal); transition-timing-function: var(--motion-ease-in-out);
+  }
+  .textarea::placeholder { color: var(--color-content-tertiary); }
+  .textarea:hover:enabled { --ring-color: var(--color-interactive-secondary-hover); }
+  .textarea:focus:enabled, .textarea.is-focus { --ring: var(--ring-width); --ring-color: var(--color-interactive-primary); }
+  .textarea[aria-invalid="true"] { --ring: var(--ring-width); --ring-color: var(--color-negative) !important; }
+  .textarea:disabled { opacity: 0.45; cursor: not-allowed; resize: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .textarea, .counter { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Default and focus</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="t-default">Note to recipient</label>
+    <div class="control"><textarea class="textarea" id="t-default" rows="3" placeholder="Add a short message"></textarea></div>
+  </div>
+  <div class="field">
+    <label class="label" for="t-focus">Reason for transfer (focus)</label>
+    <div class="control"><textarea class="textarea is-focus" id="t-focus" rows="3">Paying back for the Lisbon trip, flights and the apartment.</textarea></div>
+  </div>
+</div>
+
+<h2>Character counter</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="t-count">Payment reference</label>
+    <span class="desc">Your recipient will see this on their statement.</span>
+    <div class="control"><textarea class="textarea" id="t-count" rows="3" maxlength="140" data-max="140" aria-describedby="t-count-c">Invoice 2041, design work for February</textarea></div>
+    <div class="validation"><span class="counter" id="t-count-c" data-for="t-count">0/140</span></div>
+  </div>
+  <div class="field">
+    <label class="label" for="t-over">Message</label>
+    <span class="desc">Keep it under 60 characters.</span>
+    <div class="control"><textarea class="textarea" id="t-over" rows="3" data-max="60" aria-describedby="t-over-c t-over-m">Thanks for dinner on Saturday, here is my half plus the taxi home.</textarea></div>
+    <div class="validation"><span class="prompt" id="t-over-m" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm0 13.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5ZM12 6a1 1 0 0 0-1 1v6a1 1 0 1 0 2 0V7a1 1 0 0 0-1-1Z"/></svg><span>Message is too long.</span></span><span class="counter" id="t-over-c" data-for="t-over">0/60</span></div>
+  </div>
+</div>
+
+<h2>Error and disabled</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="t-error">Describe the issue</label>
+    <div class="control"><textarea class="textarea" id="t-error" rows="3" aria-invalid="true" aria-describedby="t-error-m"></textarea></div>
+    <div class="validation"><span class="prompt" id="t-error-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm0 13.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5ZM12 6a1 1 0 0 0-1 1v6a1 1 0 1 0 2 0V7a1 1 0 0 0-1-1Z"/></svg><span>Please tell us what happened.</span></span></div>
+  </div>
+  <div class="field">
+    <label class="label" for="t-disabled">Business description</label>
+    <div class="control"><textarea class="textarea" id="t-disabled" rows="3" disabled>Independent design studio based in Bristol.</textarea></div>
+  </div>
+</div>
+
+<script>
+  // Live character counters; over-limit fields get the error ring and prompt.
+  document.querySelectorAll('.counter[data-for]').forEach((counter) => {
+    const ta = document.getElementById(counter.dataset.for);
+    const max = Number(ta.dataset.max);
+    const prompt = ta.closest('.field').querySelector('.prompt');
+    const update = () => {
+      const n = ta.value.length;
+      const over = n > max;
+      counter.textContent = n + '/' + max;
+      counter.classList.toggle('over', over);
+      if (prompt) { prompt.hidden = !over; ta.setAttribute('aria-invalid', String(over)); }
+    };
+    ta.addEventListener('input', update);
+    update();
+  });
+</script>
+</body>
+</html>

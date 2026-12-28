@@ -1,0 +1,190 @@
+<!doctype html>
+<!--
+component: dropdown
+purpose: Wise action menu popover with leading icons, descriptions, dividers and a destructive item, opened from a secondary button or a circular more button.
+variants: static-open, button-trigger, icon-trigger, with-description, divider, destructive, right-aligned
+notes: Menu uses the Wise .dropdown-menu / Panel motion: opacity 0 to 1 and translateY(-10px) scale(0.95) to none over 0.2s cubic-bezier(0.6, 0.2, 0.1, 1); visibility flips after 0.2s on close. Items change background over 150ms ease-in-out. Click toggles; Esc, outside click and Tab close; arrow keys, Home and End move focus. Reduced motion: opacity only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dropdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  :root {
+    /* Wise dropdown-menu / Panel motion (neptune dropdowns.css, components common/Panel). No token exists. */
+    --panel-duration: 200ms;
+    --panel-ease: cubic-bezier(0.6, 0.2, 0.1, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4);
+    min-height: var(--control-medium); padding: var(--size-8) var(--size-12);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body); white-space: nowrap;
+    color: var(--color-interactive-primary); background: var(--color-interactive-neutral);
+    border: 0; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; user-select: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .btn:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn:active, .btn[aria-expanded="true"] { color: var(--color-interactive-primary-active); background: var(--color-interactive-neutral-active); }
+  .btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .btn svg { width: 16px; height: 16px; }
+  .btn .chev { transition: transform var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .btn-icon { width: var(--control-medium); padding: 0; }
+  .btn-icon svg { width: 24px; height: 24px; }
+
+  .col { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+  .col.end { align-items: flex-end; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--size-32); }
+  .anchor { position: relative; display: inline-flex; }
+  .caption { margin: 0 0 var(--size-12); font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); color: var(--color-content-tertiary); }
+
+  /* Menu */
+  .menu {
+    min-width: 240px; max-width: 320px; margin: 0; padding: var(--size-8); list-style: none;
+    background: var(--color-background-elevated); border-radius: var(--radius-medium); box-shadow: var(--shadow-overlay);
+  }
+  .menu.static { margin-top: var(--size-8); }
+  .menu li { margin: 0; }
+  .menu-item {
+    width: 100%; display: flex; align-items: center; gap: var(--size-16);
+    padding: var(--size-12) var(--size-16); border: 0; border-radius: var(--radius-small);
+    font: inherit; text-align: left; color: var(--color-content-primary); background: transparent; cursor: pointer;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .menu-item svg { flex: none; width: 24px; height: 24px; color: var(--color-interactive-primary); }
+  .menu-item:hover, .menu-item:focus-visible { background: var(--color-background-screen-hover); }
+  .menu-item:active { background: var(--color-background-screen-active); }
+  .menu-item:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: calc(var(--ring-width) * -1); }
+  .menu-item .t { display: block; }
+  .menu-item .s { display: block; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .menu-item.negative, .menu-item.negative svg { color: var(--color-negative); }
+  .menu-item.negative:hover, .menu-item.negative:focus-visible { background: var(--color-negative-secondary); }
+  .menu-item.negative:active { background: var(--color-negative-secondary-hover); }
+  .menu-item[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+  .menu-item[aria-disabled="true"]:hover { background: transparent; }
+  .menu-divider { height: 1px; margin: var(--size-8) 0; background: var(--color-border-neutral); }
+
+  /* Live menus */
+  .menu.live {
+    position: absolute; top: calc(100% + var(--size-8)); left: 0; z-index: 1000;
+    opacity: 0; visibility: hidden; transform: translateY(-10px) scale(0.95); transform-origin: top left;
+    transition: opacity var(--panel-duration) var(--panel-ease), transform var(--panel-duration) var(--panel-ease), visibility 0s linear var(--panel-duration);
+  }
+  .menu.live.right { left: auto; right: 0; transform-origin: top right; }
+  .menu.live.is-open {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity var(--panel-duration) var(--panel-ease), transform var(--panel-duration) var(--panel-ease), visibility 0s linear 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .btn .chev, .menu-item { transition: none; }
+    .menu.live, .menu.live.is-open { transform: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Action menu</h2>
+<div class="grid">
+  <div class="col">
+    <p class="caption">Static open state</p>
+    <button class="btn" type="button" aria-haspopup="menu" aria-expanded="true">Manage <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+    <ul class="menu static" role="menu" aria-label="Manage balance">
+      <li role="none"><button class="menu-item" role="menuitem" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="t">Send</span></button></li>
+      <li role="none"><button class="menu-item" role="menuitem" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><span class="t">Add money</span></button></li>
+      <li role="none"><button class="menu-item" role="menuitem" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4l3 3-3 3M20 7H7M7 20l-3-3 3-3M4 17h13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span><span class="t">Convert</span><span class="s">Between your balances</span></span></button></li>
+      <li role="none"><button class="menu-item" role="menuitem" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="t">Statements</span><span class="s">Download as PDF or CSV</span></span></button></li>
+      <li role="separator" class="menu-divider"></li>
+      <li role="none"><button class="menu-item negative" role="menuitem" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="t">Close balance</span></button></li>
+    </ul>
+  </div>
+
+  <div class="col">
+    <p class="caption">Live: button trigger</p>
+    <div class="anchor" data-dropdown>
+      <button class="btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-a">Options <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+      <ul class="menu live" role="menu" id="menu-a" aria-label="Transfer options">
+        <li role="none"><button class="menu-item" role="menuitem" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/><path d="M14 4v6h6" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg><span class="t">Get receipt</span></button></li>
+        <li role="none"><button class="menu-item" role="menuitem" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="t">Repeat transfer</span></button></li>
+        <li role="none"><button class="menu-item" role="menuitem" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="12" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="19" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke="currentColor" stroke-width="2"/></svg><span class="t">Share tracking link</span></button></li>
+        <li role="separator" class="menu-divider"></li>
+        <li role="none"><button class="menu-item negative" role="menuitem" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="t">Cancel transfer</span></button></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col end">
+    <p class="caption">Live: circular more button, right-aligned</p>
+    <div class="anchor" data-dropdown>
+      <button class="btn btn-icon" type="button" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>
+      <ul class="menu live right" role="menu" id="menu-b" aria-label="Card actions">
+        <li role="none"><button class="menu-item" role="menuitem" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg><span><span class="t">Freeze card</span><span class="s">Unfreeze any time</span></span></button></li>
+        <li role="none"><button class="menu-item" role="menuitem" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="t">Show PIN</span></button></li>
+        <li role="none"><button class="menu-item" role="menuitem" type="button" tabindex="-1" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg><span class="t">Edit limits</span></button></li>
+        <li role="separator" class="menu-divider"></li>
+        <li role="none"><button class="menu-item negative" role="menuitem" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg><span class="t">Report lost or stolen</span></button></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  const dropdowns = [...document.querySelectorAll('[data-dropdown]')];
+  const items = (menu) => [...menu.querySelectorAll('.menu-item:not([aria-disabled="true"])')];
+
+  function setOpen(dd, open, focusFirst) {
+    const btn = dd.querySelector('[aria-haspopup]');
+    const menu = dd.querySelector('.menu');
+    if (open) dropdowns.forEach(o => { if (o !== dd) setOpen(o, false); });
+    menu.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (open && focusFirst) { const list = items(menu); (focusFirst === 'last' ? list[list.length - 1] : list[0]).focus(); }
+  }
+
+  dropdowns.forEach(dd => {
+    const btn = dd.querySelector('[aria-haspopup]');
+    const menu = dd.querySelector('.menu');
+    btn.addEventListener('click', (e) => {
+      const open = !menu.classList.contains('is-open');
+      // detail === 0 means keyboard activation: move focus into the menu.
+      setOpen(dd, open, open && e.detail === 0 ? 'first' : false);
+    });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(dd, true, 'first'); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setOpen(dd, true, 'last'); }
+    });
+    menu.addEventListener('keydown', (e) => {
+      const list = items(menu);
+      const i = list.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); setOpen(dd, false); btn.focus(); }
+      else if (e.key === 'Tab') { setOpen(dd, false); }
+    });
+    menu.addEventListener('click', (e) => {
+      const it = e.target.closest('.menu-item');
+      if (!it || it.getAttribute('aria-disabled') === 'true') return;
+      setOpen(dd, false); btn.focus();
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    dropdowns.forEach(dd => { if (!dd.contains(e.target)) setOpen(dd, false); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') dropdowns.forEach(dd => setOpen(dd, false));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<!--
+component: footer
+purpose: Wise marketing footer with link columns, a legal paragraph, a language pill and circular social buttons, plus a compact app footer.
+variants: multi-column, legal-bar, language-pill, social-buttons, compact
+notes: Footer links are content-secondary. On hover they turn content-primary and an underline fades in, both over 150ms ease-in-out (color and text-decoration-color). The language pill and the 40px social circles change background from background-neutral to neutral-hover over 150ms ease-in-out. No transforms. Transitions are off under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>footer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 0; background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: 0; padding: var(--size-32) var(--size-32) var(--size-12); }
+  p { margin: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  a:focus-visible, button:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+
+  .logo { display: inline-flex; align-items: center; gap: var(--size-8); color: var(--color-interactive-primary); text-decoration: none; font-weight: var(--font-weight-display); font-size: var(--font-size-title-subsection); letter-spacing: -0.03em; line-height: 1; border-radius: var(--size-4); }
+  .logo svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+  .footer { border-top: 1px solid var(--color-border-neutral); background: var(--color-background-screen); }
+  .footer-inner { max-width: 1280px; margin: 0 auto; padding: var(--size-56) var(--size-32) var(--size-40); }
+  .top { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: var(--size-32); }
+  .brand p { margin-top: var(--size-16); max-width: 260px; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .col h3 { margin: 0 0 var(--size-16); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body-large); color: var(--color-content-primary); }
+  .col li + li { margin-top: var(--size-12); }
+  .flink { color: var(--color-content-secondary); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; border-radius: var(--size-4); transition: color var(--motion-duration-fast) var(--motion-ease-in-out), text-decoration-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .flink:hover { color: var(--color-content-primary); text-decoration-color: currentColor; }
+
+  .bottom { display: grid; grid-template-columns: 1fr auto; gap: var(--size-32) var(--size-48); align-items: start; margin-top: var(--size-56); padding-top: var(--size-32); border-top: 1px solid var(--color-border-neutral); }
+  .legal { max-width: 760px; font-size: var(--font-size-nav); line-height: 1.5; color: var(--color-content-tertiary); }
+  .legal + .legal { margin-top: var(--size-8); }
+  .legal a { color: var(--color-content-link); font-weight: var(--font-weight-semibold); text-underline-offset: 2px; }
+  .tools { display: flex; align-items: center; gap: var(--size-16); }
+  .lang { display: inline-flex; align-items: center; gap: var(--size-8); min-height: var(--control-medium); padding: var(--size-8) var(--size-12) var(--size-8) var(--size-12); border: 0; border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-content-primary); font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); cursor: pointer; white-space: nowrap; transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .lang:hover { background: var(--color-background-neutral-hover); }
+  .lang:active { background: var(--color-background-neutral-active); }
+  .lang svg { width: 20px; height: 20px; color: var(--color-interactive-primary); }
+  .lang svg:last-child { width: 16px; height: 16px; stroke-width: 2.4; }
+  .social { display: flex; gap: var(--size-8); }
+  .social a { display: inline-grid; place-items: center; width: var(--control-medium); height: var(--control-medium); border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-interactive-primary); transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .social a:hover { background: var(--color-background-neutral-hover); }
+  .social a:active { background: var(--color-background-neutral-active); }
+  .social svg { width: 20px; height: 20px; }
+
+  /* Compact app footer */
+  .compact { max-width: 1280px; margin: 0 auto var(--size-32); padding: 0 var(--size-32); }
+  .compact-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--size-16); padding: var(--size-16) var(--size-24); border-radius: var(--radius-large); background: var(--color-background-neutral); }
+  .compact ul { display: flex; flex-wrap: wrap; gap: var(--size-24); }
+  .compact .flink { font-size: var(--font-size-body); line-height: var(--line-height-body); }
+  .compact .legal { color: var(--color-content-secondary); }
+
+  @media (max-width: 960px) {
+    .top { grid-template-columns: repeat(2, 1fr); }
+    .bottom { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flink, .lang, .social a { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<h2>Multi-column footer</h2>
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="top">
+      <div class="brand">
+        <a class="logo" href="#" aria-label="Acme home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25 24 8M11 8h13v13"/></svg>Acme</a>
+        <p>Placeholder tagline: money for here, there and everywhere you go.</p>
+      </div>
+      <nav class="col" aria-label="Company">
+        <h3>Company and team</h3>
+        <ul>
+          <li><a class="flink" href="#">About us</a></li>
+          <li><a class="flink" href="#">Careers</a></li>
+          <li><a class="flink" href="#">Press</a></li>
+          <li><a class="flink" href="#">Investors</a></li>
+        </ul>
+      </nav>
+      <nav class="col" aria-label="Products">
+        <h3>Products</h3>
+        <ul>
+          <li><a class="flink" href="#">Send money</a></li>
+          <li><a class="flink" href="#">Debit card</a></li>
+          <li><a class="flink" href="#">Business account</a></li>
+          <li><a class="flink" href="#">Developer API</a></li>
+        </ul>
+      </nav>
+      <nav class="col" aria-label="Resources">
+        <h3>Resources</h3>
+        <ul>
+          <li><a class="flink" href="#">Pricing</a></li>
+          <li><a class="flink" href="#">Currency converter</a></li>
+          <li><a class="flink" href="#">Blog</a></li>
+          <li><a class="flink" href="#">Help centre</a></li>
+        </ul>
+      </nav>
+      <nav class="col" aria-label="Legal">
+        <h3>Legal and privacy</h3>
+        <ul>
+          <li><a class="flink" href="#">Terms</a></li>
+          <li><a class="flink" href="#">Privacy notice</a></li>
+          <li><a class="flink" href="#">Cookie policy</a></li>
+          <li><a class="flink" href="#">Complaints</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="bottom">
+      <div>
+        <p class="legal">© 2026 Acme Payments Ltd. Placeholder legal copy: Acme Payments Ltd is authorised by the relevant financial regulator for the issuing of electronic money. Registered office: 1 Example Street, Sample City, EX1 2MP. Company number 00000000.</p>
+        <p class="legal">Exchange rates shown are for illustration. <a href="#">Read our full terms</a>.</p>
+      </div>
+      <div class="tools">
+        <button class="lang" type="button" aria-label="Change language, English (UK) selected">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></svg>
+          English (UK)
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="social">
+          <a href="#" aria-label="Blog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg></a>
+          <a href="#" aria-label="Photos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
+          <a href="#" aria-label="Videos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3V9Z"/></svg></a>
+          <a href="#" aria-label="Newsletter"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<h2>Compact app footer</h2>
+<footer class="compact">
+  <div class="compact-inner">
+    <ul>
+      <li><a class="flink" href="#">Help</a></li>
+      <li><a class="flink" href="#">Terms</a></li>
+      <li><a class="flink" href="#">Privacy</a></li>
+      <li><a class="flink" href="#">Security</a></li>
+    </ul>
+    <p class="legal">© 2026 Acme Payments Ltd. Placeholder legal line.</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+</script>
+</body>
+</html>

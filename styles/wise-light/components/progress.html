@@ -1,0 +1,176 @@
+<!doctype html>
+<!--
+component: progress
+purpose: Wise progress bar with title and caption, and the send-flow stepper (Amount, You, Recipient, Review, Pay).
+variants: progress-bar, progress-forest, progress-with-title, stepper, stepper-interactive
+notes: Progress fill animates width over 0.5s ease after a 0.2s delay (Wise Progress.css, only when motion is allowed). Stepper bar is a 4px interactive-secondary track with a forest-green fill ringed by a 4px screen-colored border; its width animates over 0.6s ease-in-out and labels change color over 0.6s ease-in-out (completed labels 0.15s). Reduced motion: no transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  :root {
+    /* Wise Stepper bar motion (Stepper.css). No token exists. */
+    --stepper-duration: 600ms;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-12); }
+  .col { max-width: 600px; display: flex; flex-direction: column; gap: var(--size-24); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4);
+    min-height: var(--control-medium); padding: var(--size-8) var(--size-12);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body); white-space: nowrap;
+    color: var(--color-interactive-primary); background: var(--color-interactive-neutral);
+    border: 0; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; user-select: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .btn:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn:active { color: var(--color-interactive-primary-active); background: var(--color-interactive-neutral-active); }
+  .btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-tertiary { color: var(--color-content-link); background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+  .btn-tertiary:hover { color: var(--color-content-link-hover); background: var(--color-background-screen-hover); }
+
+  /* Progress bar (Wise Progress.css) */
+  .progress { position: relative; width: 100%; height: var(--size-8); border-radius: var(--radius-small); background: var(--color-background-neutral); overflow: hidden; }
+  .progress-value { display: block; height: 100%; width: 0; border-radius: var(--radius-small); background: var(--color-interactive-accent); }
+  .progress.forest .progress-value { background: var(--color-interactive-primary); }
+  @media (prefers-reduced-motion: no-preference) {
+    .progress-value { transition: width var(--motion-duration-progress) var(--motion-ease); transition-delay: var(--motion-duration-progress-delay); }
+  }
+  .pb-title { margin: 0 0 var(--size-4); font-size: var(--font-size-title-body); line-height: var(--line-height-title-body); letter-spacing: var(--letter-spacing-title-body); font-weight: var(--font-weight-semibold); color: var(--color-content-primary); }
+  .pb-caption { margin: var(--size-4) 0 0; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-semibold); color: var(--color-content-primary); font-variant-numeric: tabular-nums; }
+  .pb-sub { font-weight: var(--font-weight-regular); color: var(--color-content-secondary); }
+
+  /* Stepper (Wise Stepper.css + neptune progress-bars.css) */
+  .flow { max-width: 600px; padding: var(--size-16) var(--size-40) var(--size-24); border-radius: var(--radius-large); background: var(--color-background-screen); box-shadow: inset 0 0 0 1px var(--color-border-neutral); }
+  .stepper { --bar-h: 4px; --bar-border: 4px; --bar-shift: calc(var(--bar-border) * 2); width: 100%; padding-bottom: var(--size-24); }
+  .stepper .track {
+    height: var(--bar-h); overflow: hidden;
+    margin: calc((var(--size-24) - var(--bar-h)) / 2) 0;
+    background: var(--color-interactive-secondary);
+    border-radius: calc(var(--bar-border) + var(--bar-h));
+  }
+  .stepper .bar {
+    float: left; position: relative; top: calc(-1 * var(--bar-border)); left: calc(-1 * var(--bar-shift));
+    height: calc(var(--bar-h) + var(--bar-border) * 2);
+    background: var(--color-interactive-primary);
+    border: var(--bar-border) solid var(--color-background-screen); border-radius: inherit;
+    transition: width var(--stepper-duration) var(--motion-ease-in-out);
+    will-change: width;
+  }
+  .steps { position: relative; margin: 0; padding: var(--size-8) 0 0; list-style: none; height: calc(var(--size-24) + var(--size-8)); }
+  .step { position: absolute; top: var(--size-8); }
+  .step-label {
+    position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
+    font: inherit; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body);
+    color: var(--color-content-secondary); background: none; border: 0; padding: 0; border-radius: 2px;
+    transition: color var(--stepper-duration) var(--motion-ease-in-out);
+  }
+  .step.is-active .step-label { color: var(--color-content-primary); font-weight: var(--font-weight-semibold); cursor: default; }
+  .step.is-done .step-label { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; transition: color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .step.is-done .step-label:hover { color: var(--color-content-primary); }
+  .step-label:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .stepper .bar, .step-label, .step.is-done .step-label { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Progress bar</h2>
+<div class="col">
+  <div class="progress" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" data-progress><span class="progress-value" data-start="25"></span></div>
+  <div class="progress forest" role="progressbar" aria-label="Verification" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70" data-progress><span class="progress-value" data-start="70"></span></div>
+</div>
+
+<h2>With title and caption</h2>
+<div class="col">
+  <div>
+    <p class="pb-title">Verifying your identity</p>
+    <div class="progress" role="progressbar" aria-label="Verifying your identity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" id="pb"><span class="progress-value" data-start="40"></span></div>
+    <p class="pb-caption"><span id="pb-text">Step 2 of 5</span> <span class="pb-sub">· usually takes 2 minutes</span></p>
+  </div>
+  <div class="row">
+    <button class="btn" type="button" id="pb-back">Back</button>
+    <button class="btn" type="button" id="pb-next">Next step</button>
+    <button class="btn btn-tertiary" type="button" id="pb-reset">Reset</button>
+  </div>
+</div>
+
+<h2>Send-flow stepper</h2>
+<div class="flow">
+  <div class="stepper" id="stepper">
+    <div class="track"><div class="bar"></div></div>
+    <ol class="steps"></ol>
+  </div>
+  <div class="row">
+    <button class="btn" type="button" id="st-back">Back</button>
+    <button class="btn" type="button" id="st-next">Continue</button>
+  </div>
+</div>
+
+<script>
+  // Progress bars: set initial widths without animating, then enable stepping.
+  document.querySelectorAll('.progress-value[data-start]').forEach(v => { v.style.transition = 'none'; v.style.width = v.dataset.start + '%'; void v.offsetWidth; v.style.transition = ''; });
+
+  const STEPS = 5;
+  let pbStep = 2;
+  const pb = document.getElementById('pb');
+  function renderPb() {
+    const pct = (pbStep / STEPS) * 100;
+    pb.querySelector('.progress-value').style.width = pct + '%';
+    pb.setAttribute('aria-valuenow', String(Math.round(pct)));
+    document.getElementById('pb-text').textContent = pbStep === STEPS ? 'All done' : 'Step ' + pbStep + ' of ' + STEPS;
+    document.getElementById('pb-back').disabled = pbStep === 0;
+    document.getElementById('pb-next').disabled = pbStep === STEPS;
+  }
+  document.getElementById('pb-back').onclick = () => { pbStep = Math.max(0, pbStep - 1); renderPb(); };
+  document.getElementById('pb-next').onclick = () => { pbStep = Math.min(STEPS, pbStep + 1); renderPb(); };
+  document.getElementById('pb-reset').onclick = () => { pbStep = 0; renderPb(); };
+  renderPb();
+
+  // Stepper: width = completed% + shift + border (Wise Stepper.tsx getProgressWidth).
+  const labels = ['Amount', 'You', 'Recipient', 'Review', 'Pay'];
+  let active = 2;
+  const stepper = document.getElementById('stepper');
+  const list = stepper.querySelector('.steps');
+  const bar = stepper.querySelector('.bar');
+  const stepPct = 1 / (labels.length - 1);
+  labels.forEach((label, i) => {
+    const li = document.createElement('li');
+    li.className = 'step';
+    li.style.left = (i * stepPct * 100) + '%';
+    li.innerHTML = '<button class="step-label" type="button"></button>';
+    li.firstChild.textContent = label;
+    li.firstChild.addEventListener('click', () => { if (i < active) { active = i; renderStepper(); } });
+    list.appendChild(li);
+  });
+  function renderStepper() {
+    bar.style.width = 'calc(' + (active * stepPct * 100) + '% + var(--bar-shift) + var(--bar-border))';
+    [...list.children].forEach((li, i) => {
+      li.classList.toggle('is-active', i === active);
+      li.classList.toggle('is-done', i < active);
+      const b = li.firstChild;
+      b.tabIndex = i < active ? 0 : -1;
+      if (i === active) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    document.getElementById('st-back').disabled = active === 0;
+    document.getElementById('st-next').disabled = active === labels.length - 1;
+  }
+  document.getElementById('st-back').onclick = () => { active = Math.max(0, active - 1); renderStepper(); };
+  document.getElementById('st-next').onclick = () => { active = Math.min(labels.length - 1, active + 1); renderStepper(); };
+  bar.style.transition = 'none'; renderStepper(); void bar.offsetWidth; bar.style.transition = '';
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Wise 24px checkboxes with forest-green checked fill, labels, descriptions, indeterminate, error and disabled states.
+variants: unchecked, checked, indeterminate, with-description, hover, error, error-checked, disabled, disabled-checked, select-all-group
+notes: ring is an inset box-shadow (1px interactive-secondary, hover secondary-hover); checked fills interactive-primary with a white tick. box-shadow, background-color and tick opacity transition 150ms ease-in-out. Native input stays in the DOM for a11y and keyboard (Space). Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-of-type { margin-top: 0; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--size-8) var(--size-24); max-width: 1040px; align-items: start; }
+  .stack { display: flex; flex-direction: column; }
+
+  /* Row */
+  .cb { position: relative; display: flex; align-items: flex-start; gap: var(--size-16); padding: var(--size-12) var(--size-16); border-radius: var(--radius-medium); cursor: pointer; }
+  .cb input { position: absolute; top: var(--size-12); left: var(--size-16); width: 24px; height: 24px; margin: 0; opacity: 0; cursor: inherit; }
+  .cb .text { display: flex; flex-direction: column; min-width: 0; padding-top: 0; }
+  .cb .title { font-size: var(--font-size-body-large); line-height: 24px; font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body-large); color: var(--color-content-primary); }
+  .cb .desc { font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .cb.disabled { cursor: not-allowed; }
+  .cb.disabled .box, .cb.disabled .text { opacity: 0.45; }
+
+  /* Box */
+  .box {
+    --ring-color: var(--color-interactive-secondary);
+    flex: none; position: relative; display: grid; place-items: center; width: 24px; height: 24px;
+    border-radius: var(--radius-checkbox); background: var(--color-background-screen);
+    box-shadow: inset 0 0 0 var(--ring-input-rest) var(--ring-color);
+    transition: box-shadow var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+    pointer-events: none;
+  }
+  .box svg, .box .dash { grid-area: 1 / 1; opacity: 0; transition: opacity var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .box svg { width: 20px; height: 20px; fill: var(--color-contrast); }
+  .box .dash { width: 12px; height: 2px; border-radius: 1px; background: var(--color-background-screen); }
+
+  .cb:not(.disabled):hover .box, .cb.is-hover .box { --ring-color: var(--color-interactive-secondary-hover); }
+  .cb input:checked + .box, .cb input:indeterminate + .box { --ring-color: var(--color-interactive-primary); background: var(--color-interactive-primary); }
+  .cb input:checked:not(:indeterminate) + .box svg { opacity: 1; }
+  .cb input:indeterminate + .box .dash { opacity: 1; }
+  .cb:not(.disabled):hover input:checked + .box, .cb:not(.disabled):hover input:indeterminate + .box { --ring-color: var(--color-interactive-primary-hover); background: var(--color-interactive-primary-hover); }
+  .cb:not(.disabled):active input:checked + .box, .cb:not(.disabled):active input:indeterminate + .box { --ring-color: var(--color-interactive-primary-active); background: var(--color-interactive-primary-active); }
+  .cb input:focus-visible + .box { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+
+  /* Error */
+  .cb.error .box { --ring-color: var(--color-negative) !important; box-shadow: inset 0 0 0 var(--ring-width) var(--ring-color); }
+  .cb.error input:checked + .box, .cb.error input:indeterminate + .box { background: var(--color-negative) !important; }
+  .prompt { display: inline-flex; align-items: flex-start; gap: 6px; margin: var(--size-4) var(--size-16) 0; padding: var(--size-4) var(--size-8); border-radius: var(--radius-small); font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); color: var(--color-negative); background: var(--color-negative-secondary); align-self: flex-start; }
+  .prompt svg { flex: none; width: 16px; height: 16px; margin-top: 2px; fill: currentColor; }
+
+  /* Group in a neutral card */
+  .card { max-width: 520px; padding: var(--size-8) 0; border-radius: var(--radius-large); background: var(--color-background-neutral); }
+  .card .cb { border-radius: 0; }
+  .card .child { padding-left: var(--size-56); }
+  .card .child input { left: var(--size-56); }
+  .card .sep { height: 1px; margin: var(--size-4) var(--size-16); background: var(--color-border-neutral); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .box, .box svg, .box .dash { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tick" viewBox="0 0 24 24"><path d="M19.7 6.3a1 1 0 0 1 0 1.4l-10 10a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4L9 15.58l9.3-9.3a1 1 0 0 1 1.4 0Z"/></symbol>
+</svg>
+
+<h2>Basic</h2>
+<div class="cols">
+  <div class="stack">
+    <label class="cb"><input type="checkbox"><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">Unchecked</span></span></label>
+    <label class="cb"><input type="checkbox" checked><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">Checked</span></span></label>
+  </div>
+  <div class="stack">
+    <label class="cb is-hover"><input type="checkbox"><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">Hover</span></span></label>
+    <label class="cb"><input type="checkbox" class="js-indeterminate"><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">Indeterminate</span></span></label>
+  </div>
+</div>
+
+<h2>With description</h2>
+<div class="cols">
+  <div class="stack">
+    <label class="cb"><input type="checkbox" checked><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">Email me about transfers</span><span class="desc">We'll let you know when money arrives or leaves your account.</span></span></label>
+    <label class="cb"><input type="checkbox"><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">Rate alerts</span><span class="desc">Get a notification when GBP to EUR hits your target rate.</span></span></label>
+  </div>
+</div>
+
+<h2>Error and disabled</h2>
+<div class="cols">
+  <div class="stack">
+    <label class="cb error"><input type="checkbox" aria-invalid="true" aria-describedby="terms-msg"><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">I accept the Terms of Use</span></span></label>
+    <span class="prompt" id="terms-msg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm0 13.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5ZM12 6a1 1 0 0 0-1 1v6a1 1 0 1 0 2 0V7a1 1 0 0 0-1-1Z"/></svg><span>You need to accept to continue.</span></span>
+    <label class="cb error"><input type="checkbox" checked aria-invalid="true"><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">Error, checked</span></span></label>
+  </div>
+  <div class="stack">
+    <label class="cb disabled"><input type="checkbox" disabled><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">Disabled</span><span class="desc">Not available on this plan.</span></span></label>
+    <label class="cb disabled"><input type="checkbox" checked disabled><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">Disabled, checked</span></span></label>
+  </div>
+</div>
+
+<h2>Select all group</h2>
+<div class="card" id="group">
+  <label class="cb"><input type="checkbox" id="all"><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">All balances</span><span class="desc">Include every currency in the statement.</span></span></label>
+  <div class="sep" aria-hidden="true"></div>
+  <label class="cb child"><input type="checkbox" class="item" checked><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">GBP balance</span></span></label>
+  <label class="cb child"><input type="checkbox" class="item" checked><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">EUR balance</span></span></label>
+  <label class="cb child"><input type="checkbox" class="item"><span class="box"><svg aria-hidden="true"><use href="#tick"/></svg><span class="dash"></span></span><span class="text"><span class="title">USD balance</span></span></label>
+</div>
+
+<script>
+  document.querySelectorAll('.js-indeterminate').forEach((el) => { el.indeterminate = true; });
+  // Select-all parent reflects children: all, none or indeterminate.
+  const all = document.getElementById('all');
+  const items = [...document.querySelectorAll('#group .item')];
+  const sync = () => {
+    const n = items.filter((i) => i.checked).length;
+    all.checked = n === items.length;
+    all.indeterminate = n > 0 && n < items.length;
+  };
+  items.forEach((i) => i.addEventListener('change', sync));
+  all.addEventListener('change', () => { items.forEach((i) => { i.checked = all.checked; }); sync(); });
+  sync();
+</script>
+</body>
+</html>

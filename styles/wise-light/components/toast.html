@@ -1,0 +1,189 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Wise snackbar: dark bottom-center message with optional icon, action link and dismiss.
+variants: plain, with-action, with-icon, long-text, dismissible, live
+notes: Enter from translateY(80px) scale(0.5) and opacity 0 with transition opacity 150ms linear, transform 300ms cubic-bezier(0, 0, 0, 1). Exit back to translateY(80px) scale(0.5) with opacity 50ms linear 50ms delay, transform 150ms cubic-bezier(1, 0, 1, 1). Auto-dismiss after 4.5s; a new snackbar replaces the current one. Reduced motion: no transform, instant opacity, still removed by timeout.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-12); }
+  .stack { display: flex; flex-direction: column; align-items: flex-start; gap: var(--size-12); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4);
+    min-height: var(--control-medium); padding: var(--size-8) var(--size-12);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body); white-space: nowrap;
+    color: var(--color-interactive-control); background: var(--color-interactive-accent);
+    border: 0; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; user-select: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .btn:hover { color: var(--color-interactive-control-hover); background: var(--color-interactive-accent-hover); }
+  .btn:active { color: var(--color-interactive-control-active); background: var(--color-interactive-accent-active); }
+  .btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .btn-secondary { color: var(--color-interactive-primary); background: var(--color-interactive-neutral); }
+  .btn-secondary:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn-secondary:active { color: var(--color-interactive-primary-active); background: var(--color-interactive-neutral-active); }
+
+  /* Snackbar */
+  .snackbar {
+    display: flex; align-items: flex-start; gap: var(--size-8);
+    width: max-content; max-width: min(480px, 100%);
+    padding: var(--size-12); border-radius: var(--radius-medium);
+    background: var(--color-content-primary); color: var(--color-contrast);
+    box-shadow: var(--shadow-overlay);
+    font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body);
+  }
+  .snackbar-media { flex: none; display: flex; align-items: center; min-height: var(--size-32); color: var(--color-interactive-contrast); }
+  .snackbar-media svg { width: var(--size-24); height: var(--size-24); }
+  .snackbar-content { display: flex; align-items: flex-start; gap: var(--size-8); flex: 1 0 0; min-width: 0; min-height: var(--size-32); }
+  .snackbar-message { flex: 1 0 0; min-width: 0; align-self: center; padding: var(--size-5) 0; }
+  .snackbar-action {
+    flex-shrink: 0; padding: var(--size-5) var(--size-4); margin: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-checkbox);
+    font: inherit; font-weight: var(--font-weight-semibold); color: var(--color-interactive-contrast);
+    text-decoration: underline; text-underline-offset: 3px;
+    transition: color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .snackbar-action:hover { color: var(--color-interactive-contrast-hover); }
+  .snackbar-action:active { color: var(--color-interactive-contrast-active); }
+  .snackbar-action:focus-visible, .snackbar-dismiss:focus-visible { outline: var(--ring-width) solid var(--color-contrast); outline-offset: var(--ring-offset); }
+  .snackbar-dismiss {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: var(--size-32); height: var(--size-32); padding: 0; border: 0; border-radius: var(--radius-full);
+    background: transparent; color: var(--color-contrast); cursor: pointer;
+    transition: background-color var(--motion-duration-close) var(--motion-ease);
+  }
+  .snackbar-dismiss:hover { background: rgba(255, 255, 255, 0.12); }
+  .snackbar-dismiss svg { width: 20px; height: 20px; }
+
+  /* Live region: fixed bottom-center, takes no layout height. */
+  .snackbar-region {
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 1060;
+    display: grid; justify-items: center; align-items: end; pointer-events: none;
+    padding: 0 var(--size-16) calc(var(--size-24) + env(safe-area-inset-bottom));
+  }
+  .snackbar-region .snackbar { pointer-events: auto; grid-area: 1 / 1; }
+  .snackbar.is-enter { opacity: 0; transform: translateY(80px) scale(0.5); }
+  .snackbar.is-enter-active {
+    opacity: 1; transform: translateY(0) scale(1);
+    transition: opacity var(--motion-duration-fast) linear, transform var(--motion-duration-snackbar-enter) var(--motion-ease-snackbar-enter);
+  }
+  .snackbar.is-exit-active {
+    opacity: 0; transform: translateY(80px) scale(0.5);
+    transition: opacity 50ms linear 50ms, transform var(--motion-duration-snackbar-exit) var(--motion-ease-snackbar-exit);
+  }
+
+  @media (max-width: 599px) {
+    .snackbar-region { padding-bottom: calc(var(--size-16) + env(safe-area-inset-bottom)); }
+    .snackbar-dismiss { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .snackbar-action, .snackbar-dismiss { transition: none; }
+    .snackbar.is-enter, .snackbar.is-enter-active { opacity: 1; transform: none; transition: none; }
+    .snackbar.is-exit-active { opacity: 0; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Plain</h2>
+<div class="snackbar" role="status">
+  <div class="snackbar-content"><span class="snackbar-message">Account details copied</span></div>
+</div>
+
+<h2>With action</h2>
+<div class="snackbar" role="status">
+  <div class="snackbar-content">
+    <span class="snackbar-message">Recipient deleted</span>
+    <button class="snackbar-action" type="button">Undo</button>
+  </div>
+</div>
+
+<h2>With icon</h2>
+<div class="snackbar" role="status">
+  <span class="snackbar-media" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#163300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>
+  <div class="snackbar-content"><span class="snackbar-message">Your transfer is on its way</span></div>
+</div>
+
+<h2>Long text with action and dismiss</h2>
+<div class="snackbar" role="status">
+  <div class="snackbar-content">
+    <span class="snackbar-message">We've sent a verification code to the phone number ending in 4821. It may take up to a minute to arrive.</span>
+    <button class="snackbar-action" type="button">Resend</button>
+  </div>
+  <button class="snackbar-dismiss" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+</div>
+
+<h2>Live (bottom-center, auto-dismiss 4.5s, new replaces old)</h2>
+<div class="row">
+  <button class="btn btn-secondary" type="button" data-toast="plain">Show snackbar</button>
+  <button class="btn btn-secondary" type="button" data-toast="action">With Undo</button>
+  <button class="btn btn-secondary" type="button" data-toast="icon">With icon</button>
+  <button class="btn btn-secondary" type="button" data-toast="long">Long text</button>
+</div>
+
+<div class="snackbar-region" id="region" aria-live="polite"></div>
+
+<script>
+  const ENTER_MS = 300, EXIT_MS = 150, DURATION = 4500;
+  const region = document.getElementById('region');
+  const ICON = '<span class="snackbar-media" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#163300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>';
+  const X = '<button class="snackbar-dismiss" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>';
+  const VARIANTS = {
+    plain: { text: 'Account details copied' },
+    action: { text: 'Recipient deleted', action: 'Undo' },
+    icon: { text: 'Your transfer is on its way', icon: true },
+    long: { text: "We've sent a verification code to the phone number ending in 4821. It may take up to a minute to arrive.", action: 'Resend' }
+  };
+  let current = null;
+
+  function dismiss(el) {
+    if (!el || el.dataset.state === 'exit') return;
+    el.dataset.state = 'exit';
+    clearTimeout(el._timer);
+    el.classList.remove('is-enter', 'is-enter-active');
+    el.classList.add('is-exit-active');
+    if (current === el) current = null;
+    // Remove after exit; timeout fallback so removal never depends on transitionend.
+    setTimeout(() => el.remove(), EXIT_MS + 100);
+  }
+
+  function show(v) {
+    if (current) dismiss(current);
+    const el = document.createElement('div');
+    el.className = 'snackbar is-enter';
+    el.setAttribute('role', 'status');
+    el.innerHTML = (v.icon ? ICON : '') +
+      '<div class="snackbar-content"><span class="snackbar-message"></span>' +
+      (v.action ? '<button class="snackbar-action" type="button"></button>' : '') + '</div>' + X;
+    el.querySelector('.snackbar-message').textContent = v.text;
+    if (v.action) {
+      const a = el.querySelector('.snackbar-action');
+      a.textContent = v.action;
+      a.addEventListener('click', () => { dismiss(el); if (v.action === 'Undo') setTimeout(() => show({ text: 'Recipient restored', icon: true }), EXIT_MS); });
+    }
+    el.querySelector('.snackbar-dismiss').addEventListener('click', () => dismiss(el));
+    region.appendChild(el);
+    void el.offsetWidth;
+    el.classList.add('is-enter-active');
+    el.addEventListener('mouseenter', () => clearTimeout(el._timer));
+    el.addEventListener('mouseleave', () => { el._timer = setTimeout(() => dismiss(el), DURATION); });
+    el._timer = setTimeout(() => dismiss(el), DURATION);
+    current = el;
+  }
+  document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => show(VARIANTS[b.dataset.toast])));
+</script>
+</body>
+</html>

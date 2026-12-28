@@ -1,0 +1,240 @@
+<!doctype html>
+<!--
+component: table
+purpose: Wise money tables: a date-grouped transaction list, a fee breakdown summary, and a sortable business payments table.
+variants: transaction-list, incoming, outgoing, pending, fee-summary, data-table, sortable, status-badges
+notes: Transaction rows are 72px tall with a rounded radius-medium hover fill (background-screen-hover) that runs 8px past the row edges and changes over 150ms ease-in-out. Data table rows use the same hover. Sortable headers set aria-sort and flip a chevron, and the chevron rotates over 150ms ease-in-out. Amounts use tabular numerals. Transitions are off under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-40) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cols { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 440px); gap: var(--size-56); align-items: start; }
+
+  /* Transaction list */
+  .tx { max-width: 600px; padding: 0 var(--size-8); }
+  .tx-group + .tx-group { margin-top: var(--size-16); }
+  .tx-date { margin: 0; padding: var(--size-8) 0; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-semibold); color: var(--color-content-secondary); }
+  .tx-list { list-style: none; margin: 0; padding: 0; }
+  .tx-row { position: relative; display: flex; align-items: center; gap: var(--size-16); min-height: var(--control-2x-large); padding: var(--size-12) 0; color: inherit; text-decoration: none; }
+  .tx-row::before { content: ""; position: absolute; inset: 0 calc(var(--size-8) * -1); border-radius: var(--radius-medium); background: transparent; transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .tx-row:hover::before { background: var(--color-background-screen-hover); }
+  .tx-row:active::before { background: var(--color-background-screen-active); }
+  .tx-row:focus-visible { outline: none; }
+  .tx-row:focus-visible::before { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: calc(var(--ring-width) * -1); }
+  .tx-row > * { position: relative; }
+  .tx-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .tx-title { font-weight: var(--font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tx-sub, .tx-sub-amt { font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .tx-amounts { display: flex; flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; }
+  .tx-amt { font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+  .tx-amt.in { color: var(--color-positive); }
+  .tx-amt.void { color: var(--color-content-secondary); text-decoration: line-through; }
+  .tx-sub-amt { font-variant-numeric: tabular-nums; }
+
+  .av { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size-48); height: var(--size-48); border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-interactive-primary); font-size: 22px; font-weight: var(--font-weight-semibold); line-height: 1; letter-spacing: 0; }
+  .av > svg { width: 24px; height: 24px; }
+  .av-32 { width: var(--size-32); height: var(--size-32); font-size: var(--font-size-body); }
+  .fill-orange { background: var(--color-bright-orange); color: var(--color-dark-maroon); }
+  .fill-blue { background: var(--color-bright-blue); color: var(--color-forest-green); }
+  .fill-pink { background: var(--color-bright-pink); color: var(--color-dark-purple); }
+  .fill-yellow { background: var(--color-bright-yellow); color: var(--color-dark-gold); }
+  .badge { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 16px; height: 16px; border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--color-background-screen); }
+  .badge svg { width: 10px; height: 10px; stroke-width: 3.2; }
+  .badge.positive { background: var(--color-positive); color: var(--color-contrast); }
+  .badge.warning { background: var(--color-warning); color: var(--color-warning-content); }
+  .badge.negative { background: var(--color-negative); color: var(--color-contrast); }
+  .mark-a { background: linear-gradient(180deg, var(--color-forest-green) 0 50%, var(--color-bright-green) 50% 100%); box-shadow: 0 0 0 2px var(--color-background-screen), inset 0 0 0 1px var(--color-border-neutral); }
+  .mark-b { background: linear-gradient(90deg, var(--color-bright-blue) 0 33.3%, var(--color-contrast) 33.3% 66.6%, var(--color-bright-orange) 66.6% 100%); box-shadow: 0 0 0 2px var(--color-background-screen), inset 0 0 0 1px var(--color-border-neutral); }
+
+  /* Fee summary */
+  .summary { margin: 0; padding: 0; }
+  .summary div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--size-16); padding: var(--size-12) 0; }
+  .summary div + div { border-top: 1px solid var(--color-border-neutral); }
+  .summary dt { color: var(--color-content-secondary); font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); }
+  .summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--font-weight-medium); }
+  .summary .minus { color: var(--color-content-secondary); }
+  .summary .total dt, .summary .total dd { color: var(--color-content-primary); font-weight: var(--font-weight-semibold); font-size: var(--font-size-title-body); line-height: var(--line-height-title-body); letter-spacing: var(--letter-spacing-title-body); }
+  .summary .total { border-top-color: var(--color-content-primary); }
+  .summary .info { display: inline-flex; align-items: center; gap: var(--size-4); }
+  .summary .info svg { width: 16px; height: 16px; color: var(--color-interactive-primary); }
+  .note { margin: var(--size-12) 0 0; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .note a { color: var(--color-content-link); font-weight: var(--font-weight-semibold); text-underline-offset: 3px; }
+
+  /* Data table */
+  .table-wrap { max-width: 1040px; border: 1px solid var(--color-border-neutral); border-radius: var(--radius-medium); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: var(--size-12) var(--size-16); text-align: left; vertical-align: middle; }
+  thead th { padding-block: var(--size-8); font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-medium); color: var(--color-content-secondary); white-space: nowrap; border-bottom: 1px solid var(--color-border-neutral); }
+  tbody tr + tr td { border-top: 1px solid var(--color-border-neutral); }
+  tbody tr { transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  tbody tr:hover { background: var(--color-background-screen-hover); }
+  td { font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); }
+  .right { text-align: right; }
+  .sort { display: inline-flex; align-items: center; gap: var(--size-4); margin: 0 calc(var(--size-8) * -1); padding: var(--size-4) var(--size-8); border: 0; border-radius: var(--radius-full); background: transparent; font: inherit; color: inherit; cursor: pointer; transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .sort:hover { background: var(--color-background-screen-hover); color: var(--color-content-primary); }
+  .sort:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: 0; }
+  .sort svg { width: 16px; height: 16px; opacity: 0; transition: transform var(--motion-duration-fast) var(--motion-ease-in-out); }
+  th[aria-sort] .sort { color: var(--color-interactive-primary); font-weight: var(--font-weight-semibold); }
+  th[aria-sort] .sort svg { opacity: 1; }
+  th[aria-sort="descending"] .sort svg { transform: rotate(180deg); }
+  .who { display: flex; align-items: center; gap: var(--size-12); }
+  .who-name { font-weight: var(--font-weight-semibold); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); }
+  .who-sub { color: var(--color-content-secondary); font-size: var(--font-size-nav); line-height: 1.5; letter-spacing: 0; }
+  .muted { color: var(--color-content-secondary); }
+  .amount { font-weight: var(--font-weight-semibold); font-size: var(--font-size-body-large); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .amount .cur { color: var(--color-content-secondary); font-weight: var(--font-weight-medium); }
+  .pill { display: inline-flex; align-items: center; padding: var(--size-4) var(--size-10); border-radius: var(--radius-full); font-size: var(--font-size-nav); line-height: 1.5; font-weight: var(--font-weight-semibold); letter-spacing: 0; white-space: nowrap; }
+  .pill.positive { background: var(--color-positive-secondary); color: var(--color-positive); }
+  .pill.warning { background: var(--color-warning-secondary); color: var(--color-warning-content); }
+  .pill.negative { background: var(--color-negative-secondary); color: var(--color-negative); }
+  .pill.neutral { background: var(--color-background-neutral); color: var(--color-content-primary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tx-row::before, tbody tr, .sort, .sort svg { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cols">
+<section>
+<h2>Transactions, grouped by date</h2>
+<div class="tx">
+  <div class="tx-group">
+    <h3 class="tx-date">Today</h3>
+    <ul class="tx-list">
+      <li><a class="tx-row" href="#">
+        <span class="av" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span class="badge mark-b"></span></span>
+        <span class="tx-body"><span class="tx-title">To Ana Silva</span><span class="tx-sub">Sent · 2 Jan</span></span>
+        <span class="tx-amounts"><span class="tx-amt">250.00 GBP</span><span class="tx-sub-amt">290.20 EUR</span></span>
+      </a></li>
+      <li><a class="tx-row" href="#">
+        <span class="av" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span class="badge mark-a"></span></span>
+        <span class="tx-body"><span class="tx-title">From Leo Martin</span><span class="tx-sub">Received · 2 Jan</span></span>
+        <span class="tx-amounts"><span class="tx-amt in">+ 120.00 EUR</span><span class="tx-sub-amt">103.37 GBP</span></span>
+      </a></li>
+      <li><a class="tx-row" href="#">
+        <span class="av" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span class="badge warning"><svg class="ic" viewBox="0 0 24 24"><path d="M12 7v5l3 2"/></svg></span></span>
+        <span class="tx-body"><span class="tx-title">To Kofi Owusu</span><span class="tx-sub">Waiting for your money · 2 Jan</span></span>
+        <span class="tx-amounts"><span class="tx-amt">1,000.00 GBP</span><span class="tx-sub-amt">1,156.03 EUR</span></span>
+      </a></li>
+    </ul>
+  </div>
+  <div class="tx-group">
+    <h3 class="tx-date">Yesterday</h3>
+    <ul class="tx-list">
+      <li><a class="tx-row" href="#">
+        <span class="av fill-orange" aria-hidden="true">NC</span>
+        <span class="tx-body"><span class="tx-title">Northside Café</span><span class="tx-sub">Card · 1 Jan</span></span>
+        <span class="tx-amounts"><span class="tx-amt">4.80 GBP</span></span>
+      </a></li>
+      <li><a class="tx-row" href="#">
+        <span class="av" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span>
+        <span class="tx-body"><span class="tx-title">GBP to EUR</span><span class="tx-sub">Converted · 1 Jan</span></span>
+        <span class="tx-amounts"><span class="tx-amt">200.00 GBP</span><span class="tx-sub-amt">232.16 EUR</span></span>
+      </a></li>
+      <li><a class="tx-row" href="#">
+        <span class="av fill-blue" aria-hidden="true">MR<span class="badge negative"><svg class="ic" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></span></span>
+        <span class="tx-body"><span class="tx-title">To Maya Rao</span><span class="tx-sub">Cancelled · 1 Jan</span></span>
+        <span class="tx-amounts"><span class="tx-amt void">75.00 GBP</span></span>
+      </a></li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section>
+<h2>Fee breakdown</h2>
+<dl class="summary">
+  <div><dt>You send</dt><dd>1,000.00 GBP</dd></div>
+  <div><dt><span class="info">Our fee <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span></dt><dd class="minus">− 4.12 GBP</dd></div>
+  <div><dt>Total we'll convert</dt><dd>995.88 GBP</dd></div>
+  <div><dt>Guaranteed rate (24h)</dt><dd>1.16082</dd></div>
+  <div><dt>Should arrive</dt><dd>by Wednesday</dd></div>
+  <div class="total"><dt>Recipient gets</dt><dd>1,156.03 EUR</dd></div>
+</dl>
+<p class="note">You could save up to 18.40 GBP compared with a typical bank. <a href="#">How we calculate this</a></p>
+</section>
+</div>
+
+<h2>Business payments (click a header to sort)</h2>
+<div class="table-wrap">
+<table id="payments">
+  <thead>
+    <tr>
+      <th scope="col" aria-sort="descending"><button class="sort" type="button" data-key="date" data-type="num">Date<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></th>
+      <th scope="col"><button class="sort" type="button" data-key="who" data-type="text">Recipient<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></th>
+      <th scope="col">Reference</th>
+      <th scope="col"><button class="sort" type="button" data-key="status" data-type="text">Status<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></th>
+      <th scope="col" class="right"><button class="sort" type="button" data-key="amount" data-type="num">Amount<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr data-date="20260102" data-who="Brightline Studio" data-status="Completed" data-amount="4250">
+      <td class="muted num">2 Jan 2026</td>
+      <td><span class="who"><span class="av av-32 fill-yellow" aria-hidden="true">BS</span><span><span class="who-name">Brightline Studio</span><br><span class="who-sub">EUR · ending 4821</span></span></span></td>
+      <td class="muted">INV-1042</td>
+      <td><span class="pill positive">Completed</span></td>
+      <td class="right"><span class="amount">4,250.00 <span class="cur">EUR</span></span></td>
+    </tr>
+    <tr data-date="20260101" data-who="Harbor Logistics" data-status="Pending" data-amount="12800">
+      <td class="muted num">1 Jan 2026</td>
+      <td><span class="who"><span class="av av-32 fill-blue" aria-hidden="true">HL</span><span><span class="who-name">Harbor Logistics</span><br><span class="who-sub">USD · ending 0937</span></span></span></td>
+      <td class="muted">PO-2210</td>
+      <td><span class="pill warning">Pending</span></td>
+      <td class="right"><span class="amount">12,800.00 <span class="cur">USD</span></span></td>
+    </tr>
+    <tr data-date="20251230" data-who="Atlas Print Co" data-status="Failed" data-amount="640.5">
+      <td class="muted num">30 Dec 2025</td>
+      <td><span class="who"><span class="av av-32 fill-pink" aria-hidden="true">AP</span><span><span class="who-name">Atlas Print Co</span><br><span class="who-sub">GBP · ending 5518</span></span></span></td>
+      <td class="muted">INV-0988</td>
+      <td><span class="pill negative">Failed</span></td>
+      <td class="right"><span class="amount">640.50 <span class="cur">GBP</span></span></td>
+    </tr>
+    <tr data-date="20251228" data-who="Cedar & Co" data-status="Scheduled" data-amount="2100">
+      <td class="muted num">28 Dec 2025</td>
+      <td><span class="who"><span class="av av-32 fill-orange" aria-hidden="true">CC</span><span><span class="who-name">Cedar &amp; Co</span><br><span class="who-sub">AUD · ending 7720</span></span></span></td>
+      <td class="muted">Retainer Dec</td>
+      <td><span class="pill neutral">Scheduled</span></td>
+      <td class="right"><span class="amount">2,100.00 <span class="cur">AUD</span></span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<script>
+  document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  // Sortable headers: clicking toggles direction on the active column; new columns start ascending.
+  const table = document.getElementById('payments');
+  const tbody = table.tBodies[0];
+  table.querySelectorAll('.sort').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const th = btn.closest('th');
+      const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      table.querySelectorAll('th[aria-sort]').forEach((h) => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', dir);
+      const { key, type } = btn.dataset;
+      const rows = [...tbody.rows].sort((a, b) => {
+        const x = a.dataset[key], y = b.dataset[key];
+        const c = type === 'num' ? Number(x) - Number(y) : x.localeCompare(y);
+        return dir === 'ascending' ? c : -c;
+      });
+      rows.forEach((r) => tbody.appendChild(r));
+    });
+  });
+</script>
+</body>
+</html>

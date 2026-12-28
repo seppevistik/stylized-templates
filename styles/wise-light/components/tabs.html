@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+component: tabs
+purpose: Wise tabs with a sliding forest-green underline, plus chip filter tabs and full-width stretched tabs.
+variants: auto-width, stretched, chips-filter
+notes: From Tabs.css (personal theme). Tab text is content-secondary 400; the selected tab is interactive-primary 600, and color changes over 150ms ease-in-out. The 2px interactive-primary underline (radius 2px, sitting 1px over the hairline) slides with transform translateX plus width over 350ms cubic-bezier(0, 0.94, 0.62, 1). It is placed without a transition on load, on resize and after fonts load. Panels fade in over 150ms, which is inferred. Chips follow Chip.css: a 32px pill with a 16px radius and a 1px interactive-secondary border; the selected chip is a forest-green fill with bright-green text; color, border and background change over 150ms ease-in-out. Arrow keys, Home and End move between tabs. Reduced motion turns off the slide and fades.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-40) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .wrap { max-width: 720px; }
+  .wrap-narrow { max-width: 480px; }
+
+  /* Tabs */
+  .tabs { position: relative; }
+  .tab-list { position: relative; display: flex; margin: 0; padding: 0; border-bottom: 1px solid var(--color-border-neutral); }
+  .tab { display: inline-flex; align-items: center; justify-content: center; min-height: var(--control-medium); padding: 0 var(--size-24); margin: 0; border: 0; background: transparent; cursor: pointer; font-family: inherit; font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); font-weight: var(--font-weight-regular); color: var(--color-content-secondary); outline: none; white-space: nowrap; transition: color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .tab[aria-selected="true"] { color: var(--color-interactive-primary); font-weight: var(--font-weight-semibold); }
+  .tab:hover:not(:disabled) { color: var(--color-interactive-primary-hover); }
+  .tab:disabled { cursor: not-allowed; opacity: 0.45; }
+  /* Reserve the bold width so the weight change never shifts the row. */
+  .tab-label { display: inline-flex; flex-direction: column; border-radius: 2px; }
+  .tab-label::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: var(--font-weight-semibold); }
+  .tab:focus-visible .tab-label { color: var(--color-interactive-primary-hover); outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .tabs-stretched .tab { flex: 1 1 0; padding: var(--size-8); }
+
+  .tab-line { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; border-radius: 2px; background: var(--color-interactive-primary); pointer-events: none; transform: translateX(0); transition: transform var(--motion-duration-slide) var(--motion-ease-slide), width var(--motion-duration-slide) var(--motion-ease-slide); }
+  .tab-line.is-instant { transition: none; }
+
+  .panel { padding: var(--size-24) var(--size-8); animation: panel-in var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .panel[hidden] { display: none; }
+  .panel:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); border-radius: var(--radius-small); }
+  @keyframes panel-in { from { opacity: 0; } to { opacity: 1; } }
+  .panel-title { font-size: var(--font-size-title-body); line-height: var(--line-height-title-body); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-title-body); margin-bottom: var(--size-8); }
+  .muted { color: var(--color-content-secondary); font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); }
+  .amount { font-size: var(--font-size-title-screen); line-height: var(--line-height-title-screen); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-title-screen); font-variant-numeric: tabular-nums; }
+  .amount span { color: var(--color-content-secondary); }
+
+  /* Chips (Chip.css, personal theme) */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--size-8); }
+  .chip { display: inline-flex; align-items: center; min-height: var(--control-small); padding: 0 var(--size-16); border: 1px solid var(--color-interactive-secondary); border-radius: var(--radius-medium); background: transparent; color: var(--color-interactive-primary); font-family: inherit; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-semibold); cursor: pointer; user-select: none; transition: color var(--motion-duration-fast) var(--motion-ease-in-out), border-color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .chip:hover { color: var(--color-interactive-primary-hover); background: var(--color-background-screen-hover); border-color: var(--color-interactive-secondary-hover); }
+  .chip:active { color: var(--color-interactive-primary-active); background: var(--color-background-screen-active); border-color: var(--color-interactive-secondary-active); }
+  .chip[aria-checked="true"] { color: var(--color-interactive-contrast); background: var(--color-interactive-primary); border-color: var(--color-interactive-primary); }
+  .chip[aria-checked="true"]:hover { color: var(--color-interactive-contrast-hover); background: var(--color-interactive-primary-hover); border-color: var(--color-interactive-primary-hover); }
+  .chip:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+
+  .list { list-style: none; margin: var(--size-16) 0 0; padding: 0; }
+  .list li { display: flex; align-items: center; gap: var(--size-16); min-height: var(--control-2x-large); padding: var(--size-12) 0; }
+  .list li + li { border-top: 1px solid var(--color-border-neutral); }
+  .list li[hidden] { display: none; }
+  .avatar { display: inline-grid; place-items: center; flex: none; width: var(--size-48); height: var(--size-48); border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-interactive-primary); font-size: 22px; font-weight: var(--font-weight-semibold); line-height: 1; }
+  .avatar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .body { flex: 1; display: flex; flex-direction: column; }
+  .title { font-weight: var(--font-weight-semibold); }
+  .amt { font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .amt.in { color: var(--color-positive); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab, .tab-line, .chip { transition: none; }
+    .panel { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<h2>Tabs (auto width, sliding underline)</h2>
+<div class="tabs wrap" data-tabs>
+  <div class="tab-list" role="tablist" aria-label="Balance">
+    <button class="tab" role="tab" id="a-t1" aria-controls="a-p1" aria-selected="false" tabindex="-1"><span class="tab-label" data-label="Overview">Overview</span></button>
+    <button class="tab" role="tab" id="a-t2" aria-controls="a-p2" aria-selected="true" tabindex="0"><span class="tab-label" data-label="Transactions">Transactions</span></button>
+    <button class="tab" role="tab" id="a-t3" aria-controls="a-p3" aria-selected="false" tabindex="-1"><span class="tab-label" data-label="Statements">Statements</span></button>
+    <button class="tab" role="tab" id="a-t4" aria-controls="a-p4" aria-selected="false" tabindex="-1"><span class="tab-label" data-label="Details">Details</span></button>
+    <span class="tab-line is-instant" aria-hidden="true"></span>
+  </div>
+  <div class="panel" role="tabpanel" id="a-p1" aria-labelledby="a-t1" tabindex="0" hidden>
+    <p class="muted">Total balance</p>
+    <p class="amount">3,262.58 <span>GBP</span></p>
+  </div>
+  <div class="panel" role="tabpanel" id="a-p2" aria-labelledby="a-t2" tabindex="0">
+    <p class="panel-title">Recent transactions</p>
+    <p class="muted">3 payments this week. Switch tabs with a click or the arrow keys.</p>
+  </div>
+  <div class="panel" role="tabpanel" id="a-p3" aria-labelledby="a-t3" tabindex="0" hidden>
+    <p class="panel-title">Statements</p>
+    <p class="muted">Download monthly statements as PDF or CSV.</p>
+  </div>
+  <div class="panel" role="tabpanel" id="a-p4" aria-labelledby="a-t4" tabindex="0" hidden>
+    <p class="panel-title">Account details</p>
+    <p class="muted">Account number, sort code and bank address.</p>
+  </div>
+</div>
+
+<h2>Stretched tabs (full width)</h2>
+<div class="tabs tabs-stretched wrap-narrow" data-tabs>
+  <div class="tab-list" role="tablist" aria-label="Transfer type">
+    <button class="tab" role="tab" id="b-t1" aria-controls="b-p1" aria-selected="true" tabindex="0"><span class="tab-label" data-label="Send">Send</span></button>
+    <button class="tab" role="tab" id="b-t2" aria-controls="b-p2" aria-selected="false" tabindex="-1"><span class="tab-label" data-label="Request">Request</span></button>
+    <button class="tab" role="tab" id="b-t3" aria-controls="b-p3" aria-selected="false" tabindex="-1" disabled><span class="tab-label" data-label="Convert">Convert</span></button>
+    <span class="tab-line is-instant" aria-hidden="true"></span>
+  </div>
+  <div class="panel" role="tabpanel" id="b-p1" aria-labelledby="b-t1" tabindex="0"><p class="muted">Send money to someone in another country.</p></div>
+  <div class="panel" role="tabpanel" id="b-p2" aria-labelledby="b-t2" tabindex="0" hidden><p class="muted">Share a payment link to get paid.</p></div>
+  <div class="panel" role="tabpanel" id="b-p3" aria-labelledby="b-t3" tabindex="0" hidden><p class="muted">Convert between balances.</p></div>
+</div>
+
+<h2>Chip filter tabs</h2>
+<div class="wrap" id="filter">
+  <div class="chips" role="radiogroup" aria-label="Filter transactions">
+    <button class="chip" type="button" role="radio" aria-checked="true" tabindex="0" data-filter="all">All</button>
+    <button class="chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-filter="out">Sent</button>
+    <button class="chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-filter="in">Received</button>
+    <button class="chip" type="button" role="radio" aria-checked="false" tabindex="-1" data-filter="card">Card</button>
+  </div>
+  <ul class="list">
+    <li data-type="out"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="body"><span class="title">To Ana Silva</span><span class="muted">Sent · 2 Jan</span></span><span class="amt">250.00 GBP</span></li>
+    <li data-type="in"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="body"><span class="title">From Leo Martin</span><span class="muted">Received · 1 Jan</span></span><span class="amt in">+ 120.00 EUR</span></li>
+    <li data-type="card"><span class="avatar" aria-hidden="true">NC</span><span class="body"><span class="title">Northside Café</span><span class="muted">Card · 31 Dec</span></span><span class="amt">4.80 GBP</span></li>
+  </ul>
+</div>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Sliding-underline tabs.
+  document.querySelectorAll('[data-tabs]').forEach((root) => {
+    const list = root.querySelector('[role="tablist"]');
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const line = list.querySelector('.tab-line');
+
+    function place(animate) {
+      const tab = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+      if (!tab) return;
+      if (!animate || reduced.matches) line.classList.add('is-instant');
+      line.style.width = tab.offsetWidth + 'px';
+      line.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+      if (!animate || reduced.matches) { void line.offsetWidth; line.classList.remove('is-instant'); }
+    }
+
+    function select(tab, focus) {
+      if (tab.disabled) return;
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+      place(true);
+    }
+
+    list.addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t) select(t, false); });
+    list.addEventListener('keydown', (e) => {
+      const enabled = tabs.filter((t) => !t.disabled);
+      const i = enabled.indexOf(document.activeElement);
+      if (i < 0) return;
+      let next;
+      if (e.key === 'ArrowRight') next = enabled[(i + 1) % enabled.length];
+      else if (e.key === 'ArrowLeft') next = enabled[(i - 1 + enabled.length) % enabled.length];
+      else if (e.key === 'Home') next = enabled[0];
+      else if (e.key === 'End') next = enabled[enabled.length - 1];
+      if (next) { e.preventDefault(); select(next, true); }
+    });
+
+    place(false);
+    new ResizeObserver(() => place(false)).observe(list);
+    if (document.fonts) document.fonts.ready.then(() => place(false));
+  });
+
+  // Single-select chip filter (radio group with roving tabindex).
+  const filter = document.getElementById('filter');
+  const chips = [...filter.querySelectorAll('.chip')];
+  function pick(chip, focus) {
+    chips.forEach((c) => { const on = c === chip; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; });
+    if (focus) chip.focus();
+    const f = chip.dataset.filter;
+    filter.querySelectorAll('.list li').forEach((li) => { li.hidden = f !== 'all' && li.dataset.type !== f; });
+  }
+  filter.addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) pick(c, false); });
+  filter.addEventListener('keydown', (e) => {
+    const i = chips.indexOf(document.activeElement);
+    if (i < 0) return;
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (d) { e.preventDefault(); pick(chips[(i + d + chips.length) % chips.length], true); }
+  });
+</script>
+</body>
+</html>

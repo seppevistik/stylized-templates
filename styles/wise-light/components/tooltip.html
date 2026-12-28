@@ -1,0 +1,195 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Dark Wise tooltip in four placements, the elevated source tooltip, and a click-to-open popover with title, body, link and close.
+variants: top, bottom, left, right, elevated, popover, live-hover, live-focus
+notes: Tooltip shows instantly on hover or focus and hides after a 0.15s delay (Wise tw-tooltip-disappear: 0s duration, 0.15s delay, fill both, visibility only). Popover uses the Wise Panel motion: opacity plus translateY(-10px) scale(0.95) to none over 0.2s cubic-bezier(0.6, 0.2, 0.1, 1), visibility delayed 0.2s on close. Reduced motion drops the popover transform.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  :root {
+    /* Wise Panel (popover) motion, from @transferwise/components common/Panel. No token exists. */
+    --panel-duration: 200ms;
+    --panel-ease: cubic-bezier(0.6, 0.2, 0.1, 1);
+    --tooltip-hide-delay: 150ms;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-12); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4);
+    min-height: var(--control-medium); padding: var(--size-8) var(--size-12);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body); white-space: nowrap;
+    color: var(--color-interactive-control); background: var(--color-interactive-accent);
+    border: 0; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; user-select: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .btn-secondary { color: var(--color-interactive-primary); background: var(--color-interactive-neutral); }
+  .btn-secondary:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn-secondary:active { color: var(--color-interactive-primary-active); background: var(--color-interactive-neutral-active); }
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: var(--size-32); height: var(--size-32); padding: 0; border: 0; border-radius: var(--radius-full);
+    background: transparent; color: var(--color-interactive-primary); cursor: pointer; transition: background-color var(--motion-duration-close) var(--motion-ease);
+  }
+  .icon-btn:hover { background: var(--color-background-neutral-hover); }
+  .icon-btn:active { background: var(--color-background-neutral-active); }
+  .icon-btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .icon-btn svg { width: 24px; height: 24px; }
+  .link { color: var(--color-content-link); font-weight: var(--font-weight-semibold); text-decoration: underline; text-underline-offset: 3px; border-radius: var(--radius-checkbox); }
+  .link:hover { color: var(--color-content-link-hover); }
+  .link:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+
+  /* Tooltip */
+  .tip-wrap { position: relative; display: inline-flex; }
+  .tooltip {
+    position: absolute; z-index: 1070; width: max-content; max-width: 240px;
+    padding: var(--size-8) var(--size-12); border-radius: var(--radius-small);
+    background: var(--color-content-primary); color: var(--color-contrast);
+    font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-regular);
+    text-align: start; pointer-events: none; user-select: none;
+  }
+  .tooltip::after { content: ""; position: absolute; width: 0; height: 0; border: 5px solid transparent; }
+  .tooltip.top { bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 8px; }
+  .tooltip.top::after { top: 100%; left: 50%; margin-left: -5px; border-top-color: var(--color-content-primary); border-bottom-width: 0; }
+  .tooltip.bottom { top: 100%; left: 50%; transform: translateX(-50%); margin-top: 8px; }
+  .tooltip.bottom::after { bottom: 100%; left: 50%; margin-left: -5px; border-bottom-color: var(--color-content-primary); border-top-width: 0; }
+  .tooltip.left { right: 100%; top: 50%; transform: translateY(-50%); margin-right: 8px; }
+  .tooltip.left::after { left: 100%; top: 50%; margin-top: -5px; border-left-color: var(--color-content-primary); border-right-width: 0; }
+  .tooltip.right { left: 100%; top: 50%; transform: translateY(-50%); margin-left: 8px; }
+  .tooltip.right::after { right: 100%; top: 50%; margin-top: -5px; border-right-color: var(--color-content-primary); border-left-width: 0; }
+
+  /* Elevated tooltip: the Wise source .tooltip-inner (white, 16px padding, max 200px, soft shadow). */
+  .tooltip.elevated { max-width: 200px; min-width: 120px; padding: var(--size-16); background: var(--color-background-elevated); color: var(--color-content-primary); box-shadow: var(--shadow-overlay); }
+  .tooltip.elevated.top::after { border-top-color: var(--color-background-elevated); }
+
+  /* Live: visibility only. Instant show; hide after 0.15s (tw-tooltip-disappear). */
+  .tooltip.live { visibility: hidden; }
+  .tooltip.live.is-open { visibility: visible; animation: none; }
+  .tooltip.live.is-closing { animation: tw-tooltip-disappear 0s var(--tooltip-hide-delay) both; }
+  @keyframes tw-tooltip-disappear { from { visibility: visible; } to { visibility: hidden; } }
+
+  .placements { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--size-16); }
+  .cell { display: flex; align-items: center; justify-content: center; min-height: 150px; border-radius: var(--radius-large); background: var(--color-background-neutral); padding: var(--size-24); }
+  .cell.l { justify-content: flex-end; padding-right: var(--size-40); }
+  .cell.r { justify-content: flex-start; padding-left: var(--size-40); }
+  .cell.t { align-items: flex-end; }
+  .cell.b { align-items: flex-start; }
+  .live-row { padding-top: 72px; gap: var(--size-24); }
+  .info { display: inline-flex; align-items: center; gap: var(--size-4); font-size: var(--font-size-body); color: var(--color-content-secondary); }
+
+  /* Popover (Panel) */
+  .popover {
+    position: relative; width: 276px; max-width: 100%;
+    padding: var(--size-24); border-radius: var(--radius-medium);
+    background: var(--color-background-elevated); box-shadow: var(--shadow-overlay); color: var(--color-content-secondary);
+    font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); text-align: start;
+  }
+  .popover-arrow { position: absolute; width: 14px; height: 14px; top: -7px; left: 24px; }
+  .popover-arrow::before { content: ""; position: absolute; inset: 0; transform: rotate(45deg); background: var(--color-background-elevated); }
+  .popover-title { margin: 0 var(--size-32) var(--size-8) 0; color: var(--color-content-primary); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); font-weight: var(--font-weight-semibold); }
+  .popover p { margin: 0 0 var(--size-12); }
+  .popover .icon-btn { position: absolute; top: var(--size-12); right: var(--size-12); }
+  .pop-cell { display: flex; flex-direction: column; align-items: flex-start; gap: var(--size-12); }
+  .pop-anchor { position: relative; }
+  .popover.live {
+    position: absolute; top: calc(100% + 12px); left: 0; z-index: 1060;
+    opacity: 0; visibility: hidden; transform: translateY(-10px) scale(0.95); transform-origin: 31px 0;
+    transition: opacity var(--panel-duration) var(--panel-ease), transform var(--panel-duration) var(--panel-ease), visibility 0s linear var(--panel-duration);
+  }
+  .popover.live.is-open {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity var(--panel-duration) var(--panel-ease), transform var(--panel-duration) var(--panel-ease), visibility 0s linear 0s;
+  }
+  .pop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--size-24); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .icon-btn { transition: none; }
+    .popover.live, .popover.live.is-open { transform: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Placements</h2>
+<div class="placements">
+  <div class="cell t"><span class="tip-wrap"><button class="btn btn-secondary" type="button" aria-describedby="t1">Top</button><span class="tooltip top" role="tooltip" id="t1">Arrives in seconds</span></span></div>
+  <div class="cell b"><span class="tip-wrap"><button class="btn btn-secondary" type="button" aria-describedby="t2">Bottom</button><span class="tooltip bottom" role="tooltip" id="t2">Mid-market rate, no markup</span></span></div>
+  <div class="cell l"><span class="tip-wrap"><button class="btn btn-secondary" type="button" aria-describedby="t3">Left</button><span class="tooltip left" role="tooltip" id="t3">Copy details</span></span></div>
+  <div class="cell r"><span class="tip-wrap"><button class="btn btn-secondary" type="button" aria-describedby="t4">Right</button><span class="tooltip right" role="tooltip" id="t4">Locked for 24 hours</span></span></div>
+</div>
+
+<h2>Multi-line and elevated (source style)</h2>
+<div class="placements">
+  <div class="cell t"><span class="tip-wrap"><button class="icon-btn" type="button" aria-label="About fees" aria-describedby="t5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.75" r="1.25" fill="currentColor"/></svg></button><span class="tooltip top" role="tooltip" id="t5">Our fee covers the cost of moving your money, and it's always shown upfront.</span></span></div>
+  <div class="cell t"><span class="tip-wrap"><button class="btn btn-secondary" type="button" aria-describedby="t6">Elevated</button><span class="tooltip top elevated" role="tooltip" id="t6">Your balance is held with a regulated bank.</span></span></div>
+</div>
+
+<h2>Live: hover or focus (instant show, hides after 0.15s)</h2>
+<div class="row live-row">
+  <span class="tip-wrap" data-tip><button class="btn btn-secondary" type="button" aria-describedby="l1">Hover me</button><span class="tooltip top live" role="tooltip" id="l1">Instant on, 0.15s off</span></span>
+  <span class="tip-wrap info" data-tip>Exchange rate <button class="icon-btn" type="button" aria-label="About the rate" aria-describedby="l2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.75" r="1.25" fill="currentColor"/></svg></button><span class="tooltip top live" role="tooltip" id="l2">1 GBP = 1.1594 EUR, the real mid-market rate.</span></span>
+  <span class="tip-wrap" data-tip><a class="link" href="#" aria-describedby="l3">Guaranteed rate</a><span class="tooltip top live" role="tooltip" id="l3">Locked for 24 hours</span></span>
+</div>
+
+<h2>Popover</h2>
+<div class="pop-grid">
+  <div class="pop-cell">
+    <button class="btn btn-secondary" type="button">Why this fee?</button>
+    <div class="popover" role="dialog" aria-labelledby="p1-title">
+      <span class="popover-arrow" aria-hidden="true"></span>
+      <h3 class="popover-title" id="p1-title">Fixed fee</h3>
+      <p>A fixed 0.39 GBP fee applies to every transfer, plus a small percentage of the amount.</p>
+      <a class="link" href="#">See pricing</a>
+      <button class="icon-btn" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+  </div>
+  <div class="pop-cell">
+    <div class="pop-anchor">
+      <button class="btn btn-secondary" type="button" id="pop-trigger" aria-expanded="false" aria-controls="pop-live">Click for popover</button>
+      <div class="popover live" role="dialog" aria-labelledby="p2-title" id="pop-live">
+        <span class="popover-arrow" aria-hidden="true"></span>
+        <h3 class="popover-title" id="p2-title">Arrives by Friday</h3>
+        <p>Bank transfers take up to 2 working days. Pay by card to send it in seconds.</p>
+        <a class="link" href="#">Change payment method</a>
+        <button class="icon-btn" type="button" aria-label="Close" data-pop-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tooltips: instant show; on leave switch to .is-closing, whose 0s animation with 0.15s delay hides it.
+  document.querySelectorAll('[data-tip]').forEach(wrap => {
+    const tip = wrap.querySelector('.tooltip');
+    const show = () => { tip.classList.remove('is-closing'); tip.classList.add('is-open'); };
+    const hide = () => { if (!tip.classList.contains('is-open')) return; tip.classList.remove('is-open'); tip.classList.add('is-closing'); };
+    wrap.addEventListener('mouseenter', show);
+    wrap.addEventListener('mouseleave', () => { if (!wrap.contains(document.activeElement)) hide(); });
+    wrap.addEventListener('focusin', show);
+    wrap.addEventListener('focusout', hide);
+    wrap.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  });
+
+  // Popover: click toggles; outside click, close button or Esc closes.
+  const trigger = document.getElementById('pop-trigger');
+  const pop = document.getElementById('pop-live');
+  const setPop = (open) => { pop.classList.toggle('is-open', open); trigger.setAttribute('aria-expanded', String(open)); };
+  trigger.addEventListener('click', () => setPop(!pop.classList.contains('is-open')));
+  pop.querySelector('[data-pop-close]').addEventListener('click', () => { setPop(false); trigger.focus(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.pop-anchor')) setPop(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('is-open')) { setPop(false); trigger.focus(); } });
+  document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>
+</body>
+</html>

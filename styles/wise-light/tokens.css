@@ -1,0 +1,166 @@
+/* Mirror of tokens.json. Wise (personal theme), light only. */
+:root {
+  --color-bright-green: #9fe870;
+  --color-forest-green: #163300;
+  --color-bright-yellow: #ffeb69;
+  --color-bright-orange: #ffc091;
+  --color-bright-blue: #a0e1e1;
+  --color-bright-pink: #ffd7ef;
+  --color-dark-purple: #260a2f;
+  --color-dark-gold: #3a341c;
+  --color-dark-charcoal: #21231d;
+  --color-dark-maroon: #320707;
+  --color-content-primary: #0e0f0c;
+  --color-content-secondary: #454745;
+  --color-content-tertiary: #6a6c6a;
+  --color-content-link: #163300;
+  --color-content-link-hover: #0d1f00;
+  --color-content-link-active: #0e0f0c;
+  --color-interactive-primary: #163300;
+  --color-interactive-primary-hover: #0d1f00;
+  --color-interactive-primary-active: #0e0f0c;
+  --color-interactive-secondary: #868685;
+  --color-interactive-secondary-hover: #6c6c6b;
+  --color-interactive-secondary-active: #525251;
+  --color-interactive-accent: #9fe870;
+  --color-interactive-accent-hover: #80e142;
+  --color-interactive-accent-active: #65cf21;
+  --color-interactive-control: #163300;
+  --color-interactive-control-hover: #0d1f00;
+  --color-interactive-control-active: #0e0f0c;
+  --color-interactive-contrast: #9fe870;
+  --color-interactive-contrast-hover: #cdffad;
+  --color-interactive-contrast-active: #ecffe0;
+  --color-interactive-neutral: #e2f6d5;
+  --color-interactive-neutral-hover: #d3f2c0;
+  --color-interactive-neutral-active: #c5edab;
+  --color-border-neutral: #0e0f0c1f;
+  --color-border-overlay: #0e0f0c1f;
+  --color-background-screen: #ffffff;
+  --color-background-screen-hover: #16330014;
+  --color-background-screen-active: #16330021;
+  --color-background-elevated: #ffffff;
+  --color-background-neutral: #16330014;
+  --color-background-neutral-hover: #16330021;
+  --color-background-neutral-active: #1633002e;
+  --color-background-overlay: #16330014;
+  --color-dimmer: rgba(14, 15, 12, 0.6);
+  --color-negative: #cb272f;
+  --color-negative-hover: #b8232b;
+  --color-negative-active: #a72027;
+  --color-negative-secondary: #fbeaea;
+  --color-negative-secondary-hover: #f9e1e1;
+  --color-positive: #054d28;
+  --color-positive-hover: #043a1e;
+  --color-positive-active: #022614;
+  --color-positive-secondary: #e2f6d5;
+  --color-warning: #ffd11a;
+  --color-warning-secondary: #fff7d7;
+  --color-warning-content: #4a3b1c;
+  --color-contrast: #ffffff;
+  --color-dark: #121511;
+
+  --font-display: "Wise Sans", Inter, Helvetica, Arial, sans-serif;
+  --font-regular: Inter, Helvetica, Arial, sans-serif;
+
+  --font-size-display-large: 64px;
+  --font-size-display-medium: 52px;
+  --font-size-display-small: 40px;
+  --font-size-display-number: 100px;
+  --font-size-title-screen: 30px;
+  --font-size-title-section: 26px;
+  --font-size-title-subsection: 22px;
+  --font-size-title-body: 18px;
+  --font-size-title-group: 14px;
+  --font-size-body-large: 16px;
+  --font-size-body: 14px;
+  --font-size-nav: 12px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-display: 800;
+
+  --line-height-display: 0.85;
+  --line-height-title-screen: 1.15;
+  --line-height-title-section: 1.22;
+  --line-height-title-subsection: 1.25;
+  --line-height-title-body: 1.35;
+  --line-height-title-group: 1.4;
+  --line-height-body-large: 1.5;
+  --line-height-body: 1.55;
+
+  --letter-spacing-title-screen: -0.021em;
+  --letter-spacing-title-section: -0.02em;
+  --letter-spacing-title-subsection: -0.018em;
+  --letter-spacing-title-body: -0.014em;
+  --letter-spacing-title-group: -0.018em;
+  --letter-spacing-body-large: -0.011em;
+  --letter-spacing-body: -0.006em;
+
+  --size-4: 4px;
+  --size-5: 5px;
+  --size-8: 8px;
+  --size-10: 10px;
+  --size-12: 12px;
+  --size-14: 14px;
+  --size-16: 16px;
+  --size-24: 24px;
+  --size-32: 32px;
+  --size-40: 40px;
+  --size-48: 48px;
+  --size-56: 56px;
+  --size-64: 64px;
+  --size-72: 72px;
+  --size-96: 96px;
+  --size-128: 128px;
+
+  --control-x-small: 24px;
+  --control-small: 32px;
+  --control-medium: 40px;
+  --control-large: 48px;
+  --control-x-large: 56px;
+  --control-2x-large: 72px;
+
+  --space-small: 16px;
+  --space-medium: 32px;
+  --space-large: 40px;
+  --space-x-large: 56px;
+  --space-content-horizontal: 16px;
+
+  --radius-small: 10px;
+  --radius-medium: 16px;
+  --radius-large: 24px;
+  --radius-xlarge: 32px;
+  --radius-full: 9999px;
+  --radius-checkbox: 4px;
+
+  --ring-width: 2px;
+  --ring-width-thick: 3px;
+  --ring-offset: 2px;
+  --ring-input-rest: 1px;
+
+  --shadow-overlay: 0px 0px 40px 0px rgba(69, 71, 69, 0.2);
+  --shadow-card-hover: 0px 8px 24px 0px rgba(14, 15, 12, 0.08);
+
+  --motion-duration-close: 100ms;
+  --motion-duration-fast: 150ms;
+  --motion-duration-progress-delay: 200ms;
+  --motion-duration-modal: 300ms;
+  --motion-duration-snackbar-enter: 300ms;
+  --motion-duration-snackbar-exit: 150ms;
+  --motion-duration-slide: 350ms;
+  --motion-duration-expressive: 400ms;
+  --motion-duration-progress: 500ms;
+  --motion-duration-chase: 1400ms;
+  --motion-duration-coin: 3200ms;
+  --motion-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --motion-ease-out: cubic-bezier(0, 0, 0.58, 1);
+  --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-linear: cubic-bezier(0, 0, 1, 1);
+  --motion-ease-slide: cubic-bezier(0, 0.94, 0.62, 1);
+  --motion-ease-snackbar-enter: cubic-bezier(0, 0, 0, 1);
+  --motion-ease-snackbar-exit: cubic-bezier(1, 0, 1, 1);
+  --motion-ease-expressive: cubic-bezier(0.3, 0, 0.1, 1);
+  --motion-ease-loader: cubic-bezier(0.24, 0, 0.3, 1);
+}

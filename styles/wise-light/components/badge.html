@@ -1,0 +1,163 @@
+<!doctype html>
+<!--
+component: badge
+purpose: Wise status pills in sentiment pairs, count badges, avatar dots and selectable or removable chips.
+variants: positive, negative, warning, neutral, accent, small, with-icon, count, count-on-button, notification-dot, online-dot, chip-filter, chip-selected, chip-removable
+notes: Pills and count badges are static. Chips follow Chip.css (personal theme): a 32px pill with a 16px radius and a 1px interactive-secondary border, forest-green 600 text, and a screen-hover fill on hover. The selected chip is a forest-green fill with bright-green text. Color, border-color and background-color change over 150ms ease-in-out. Removing a chip removes it at once with no exit animation. Transitions are off under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-32) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-12); }
+  .ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Status pill */
+  .pill { display: inline-flex; align-items: center; gap: var(--size-4); padding: var(--size-4) var(--size-10); border-radius: var(--radius-full); font-size: var(--font-size-body); line-height: 1.43; font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); white-space: nowrap; }
+  .pill .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+  .pill-sm { padding: 2px var(--size-8); font-size: var(--font-size-nav); line-height: 1.5; letter-spacing: 0; }
+  .pill-sm .ic { width: 12px; height: 12px; stroke-width: 3; }
+  .positive { background: var(--color-positive-secondary); color: var(--color-positive); }
+  .negative { background: var(--color-negative-secondary); color: var(--color-negative); }
+  .warning { background: var(--color-warning-secondary); color: var(--color-warning-content); }
+  .neutral { background: var(--color-background-neutral); color: var(--color-content-primary); }
+  .accent { background: var(--color-interactive-accent); color: var(--color-interactive-control); }
+
+  /* Count badge */
+  .count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-full); background: var(--color-negative); color: var(--color-contrast); font-size: var(--font-size-nav); line-height: 1; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .count-neutral { background: var(--color-interactive-primary); color: var(--color-interactive-contrast); }
+  .icon-btn { position: relative; display: inline-grid; place-items: center; width: var(--control-medium); height: var(--control-medium); border: 0; border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-interactive-primary); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .icon-btn:hover { background: var(--color-background-neutral-hover); }
+  .icon-btn:active { background: var(--color-background-neutral-active); }
+  .icon-btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .icon-btn .ic { width: 20px; height: 20px; }
+  .icon-btn .count { position: absolute; top: -4px; right: -6px; box-shadow: 0 0 0 2px var(--color-background-screen); }
+  .inline-label { display: inline-flex; align-items: center; gap: var(--size-8); font-weight: var(--font-weight-semibold); }
+
+  /* Avatar dots (Dot.css: 48px avatar -> 14px dot, 2px cut-out) */
+  .avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size-48); height: var(--size-48); border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-interactive-primary); font-size: 22px; line-height: 1; font-weight: var(--font-weight-semibold); }
+  .avatar-32 { width: var(--size-32); height: var(--size-32); font-size: var(--font-size-body); }
+  .dot { position: absolute; top: 0; right: 0; width: 14px; height: 14px; border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--color-background-screen); }
+  .avatar-32 .dot { width: 10px; height: 10px; }
+  .dot-notification { background: var(--color-negative); }
+  .dot-online { background: var(--color-interactive-accent); top: auto; bottom: 0; }
+
+  /* Chips (Chip.css, personal theme) */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--size-8); }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: var(--size-4); min-height: var(--control-small); padding: 0 var(--size-16); border: 1px solid var(--color-interactive-secondary); border-radius: var(--radius-medium); background: transparent; color: var(--color-interactive-primary); font-family: inherit; font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-semibold); cursor: pointer; user-select: none; transition: color var(--motion-duration-fast) var(--motion-ease-in-out), border-color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .chip:hover { color: var(--color-interactive-primary-hover); background: var(--color-background-screen-hover); border-color: var(--color-interactive-secondary-hover); }
+  .chip:active { color: var(--color-interactive-primary-active); background: var(--color-background-screen-active); border-color: var(--color-interactive-secondary-active); }
+  .chip[aria-checked="true"], .chip-removable { color: var(--color-interactive-contrast); background: var(--color-interactive-primary); border-color: var(--color-interactive-primary); }
+  .chip[aria-checked="true"]:hover, .chip-removable:hover { color: var(--color-interactive-contrast-hover); background: var(--color-interactive-primary-hover); border-color: var(--color-interactive-primary-hover); }
+  .chip[aria-checked="true"]:active, .chip-removable:active { color: var(--color-interactive-contrast-active); background: var(--color-interactive-primary-active); border-color: var(--color-interactive-primary-active); }
+  .chip:focus-visible, .chip:has(:focus-visible) { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .chip:disabled { cursor: not-allowed; opacity: 0.45; }
+  .chip-removable { padding-inline-end: var(--size-8); cursor: default; }
+  .chip-removable .x { display: inline-grid; place-items: center; width: var(--size-24); height: var(--size-24); margin-inline-start: var(--size-4); padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: inherit; cursor: pointer; outline: none; }
+  .chip-removable .x .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+  .chip .mini-flag { width: 16px; height: 16px; border-radius: var(--radius-full); margin-inline-start: calc(var(--size-8) * -1); box-shadow: inset 0 0 0 1px var(--color-border-neutral); }
+  .flag-a { background: linear-gradient(180deg, var(--color-forest-green) 0 50%, var(--color-bright-green) 50% 100%); }
+  .flag-b { background: linear-gradient(90deg, var(--color-bright-blue) 0 33.3%, var(--color-contrast) 33.3% 66.6%, var(--color-bright-orange) 66.6% 100%); }
+  .flag-c { background: linear-gradient(180deg, var(--color-negative) 0 50%, var(--color-contrast) 50% 100%); }
+  .reset { font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); color: var(--color-content-link); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .reset:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); border-radius: var(--size-4); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip, .icon-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<h2>Status pills</h2>
+<div class="row">
+  <span class="pill positive">Completed</span>
+  <span class="pill negative">Cancelled</span>
+  <span class="pill warning">Pending</span>
+  <span class="pill neutral">Draft</span>
+  <span class="pill accent">New</span>
+</div>
+
+<h2>With icons</h2>
+<div class="row">
+  <span class="pill positive"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Paid</span>
+  <span class="pill negative"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>Action needed</span>
+  <span class="pill warning"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Waiting for you</span>
+  <span class="pill neutral"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Frozen</span>
+</div>
+
+<h2>Small</h2>
+<div class="row">
+  <span class="pill pill-sm positive">Received</span>
+  <span class="pill pill-sm negative">Failed</span>
+  <span class="pill pill-sm warning">In review</span>
+  <span class="pill pill-sm neutral">Scheduled</span>
+  <span class="pill pill-sm accent">Beta</span>
+</div>
+
+<h2>Count badges</h2>
+<div class="row">
+  <span class="count" aria-label="3 unread">3</span>
+  <span class="count" aria-label="12 unread">12</span>
+  <span class="count" aria-label="99 or more">99+</span>
+  <span class="count count-neutral">5</span>
+  <span class="inline-label">Requests <span class="count" aria-label="2 new">2</span></span>
+  <button class="icon-btn" type="button" aria-label="Notifications, 4 unread"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="count" aria-hidden="true">4</span></button>
+</div>
+
+<h2>Avatar dots</h2>
+<div class="row">
+  <span class="avatar" aria-label="Jordan Doe, new activity">JD<span class="dot dot-notification"></span></span>
+  <span class="avatar" aria-label="Ana Silva, online">AS<span class="dot dot-online"></span></span>
+  <span class="avatar avatar-32" aria-label="Leo Martin, new activity">LM<span class="dot dot-notification"></span></span>
+</div>
+
+<h2>Filter chips (multi-select)</h2>
+<div class="chips" role="group" aria-label="Currencies" id="filters">
+  <button class="chip" type="button" role="checkbox" aria-checked="true">GBP</button>
+  <button class="chip" type="button" role="checkbox" aria-checked="false">EUR</button>
+  <button class="chip" type="button" role="checkbox" aria-checked="true">USD</button>
+  <button class="chip" type="button" role="checkbox" aria-checked="false">AUD</button>
+  <button class="chip" type="button" role="checkbox" aria-checked="false" disabled>JPY</button>
+</div>
+
+<h2>Removable chips</h2>
+<div class="row">
+  <div class="chips" id="removable" aria-label="Applied filters" role="group">
+    <span class="chip chip-removable"><span class="mini-flag flag-a" aria-hidden="true"></span>GBP<button class="x" type="button" aria-label="Remove GBP"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+    <span class="chip chip-removable"><span class="mini-flag flag-b" aria-hidden="true"></span>EUR<button class="x" type="button" aria-label="Remove EUR"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+    <span class="chip chip-removable">Last 30 days<button class="x" type="button" aria-label="Remove Last 30 days"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+    <span class="chip chip-removable">Card payments<button class="x" type="button" aria-label="Remove Card payments"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+  </div>
+  <button class="reset" type="button" id="reset">Reset</button>
+</div>
+
+<script>
+  document.getElementById('filters').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (chip && !chip.disabled) chip.setAttribute('aria-checked', String(chip.getAttribute('aria-checked') !== 'true'));
+  });
+  const removable = document.getElementById('removable');
+  const initial = removable.innerHTML;
+  removable.addEventListener('click', (e) => {
+    const x = e.target.closest('.x');
+    if (!x) return;
+    const chip = x.closest('.chip');
+    const next = chip.nextElementSibling || chip.previousElementSibling;
+    chip.remove();
+    (next ? next.querySelector('.x') : document.getElementById('reset')).focus();
+  });
+  document.getElementById('reset').addEventListener('click', () => { removable.innerHTML = initial; });
+</script>
+</body>
+</html>

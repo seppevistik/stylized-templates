@@ -1,0 +1,127 @@
+<!doctype html>
+<!--
+component: button
+purpose: Wise pill buttons for primary, secondary, tertiary and negative actions.
+variants: primary, secondary, tertiary, negative, large, medium, small, icon-leading, icon-only, avatar-leading, loading, disabled
+notes: color and background-color transition 150ms ease-in-out only; no scale, border or shadow. Loading swaps the label for a 1.4s linear process spinner and keeps width.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-12); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4);
+    min-height: var(--control-medium); padding: var(--size-8) var(--size-12);
+    font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body); white-space: nowrap;
+    color: var(--color-interactive-control); background: var(--color-interactive-accent);
+    border: 0; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; user-select: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .btn svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  .btn:hover { color: var(--color-interactive-control-hover); background: var(--color-interactive-accent-hover); }
+  .btn:active { color: var(--color-interactive-control-active); background: var(--color-interactive-accent-active); }
+  .btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+
+  .btn-secondary { color: var(--color-interactive-primary); background: var(--color-interactive-neutral); }
+  .btn-secondary:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn-secondary:active { color: var(--color-interactive-primary-active); background: var(--color-interactive-neutral-active); }
+
+  .btn-tertiary { color: var(--color-content-link); background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+  .btn-tertiary:hover { color: var(--color-content-link-hover); background: var(--color-background-screen-hover); }
+  .btn-tertiary:active { color: var(--color-content-link-active); background: var(--color-background-screen-active); }
+
+  .btn-negative { color: var(--color-contrast); background: var(--color-negative); }
+  .btn-negative:hover { color: var(--color-contrast); background: var(--color-negative-hover); }
+  .btn-negative:active { color: var(--color-contrast); background: var(--color-negative-active); }
+  .btn-negative-secondary { color: var(--color-negative); background: var(--color-negative-secondary); }
+  .btn-negative-secondary:hover { color: var(--color-negative-hover); background: var(--color-negative-secondary-hover); }
+
+  .btn-lg { min-height: var(--control-large); padding: var(--size-12) var(--size-16); font-size: var(--font-size-body-large); letter-spacing: var(--letter-spacing-body-large); }
+  .btn-sm { min-height: var(--control-small); padding: var(--size-5) var(--size-12); }
+  .btn-block { width: 100%; max-width: 360px; }
+  .btn-icon { width: var(--control-medium); padding: 0; }
+  .btn-icon.btn-lg { width: var(--control-large); }
+  .btn-icon svg { width: 20px; height: 20px; }
+
+  .btn-avatar { padding-inline-start: var(--size-4); gap: var(--size-8); }
+  .btn-avatar .avatar { width: var(--size-32); height: var(--size-32); border-radius: var(--radius-full); background: var(--color-bright-orange); color: var(--color-dark-maroon); display: grid; place-items: center; font-size: var(--font-size-nav); font-weight: var(--font-weight-semibold); box-shadow: 0 0 0 1px var(--color-border-neutral); }
+
+  .btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; opacity: 0.45; }
+  .btn:disabled:hover { color: var(--color-interactive-control); background: var(--color-interactive-accent); }
+  .btn-secondary:disabled:hover { color: var(--color-interactive-primary); background: var(--color-interactive-neutral); }
+
+  /* Loading: process indicator (arc rotates 1.4s linear infinite). */
+  .btn[aria-busy="true"] { cursor: progress; }
+  .process { width: 20px; height: 20px; animation: rotating var(--motion-duration-chase) linear infinite; }
+  .process circle { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 38 63; }
+  @keyframes rotating { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .process { animation-duration: calc(var(--motion-duration-chase) * 2); }
+  }
+</style>
+</head>
+<body>
+<h2>Priorities</h2>
+<div class="row">
+  <button class="btn btn-lg" type="button">Send money</button>
+  <button class="btn btn-secondary btn-lg" type="button">Add money</button>
+  <button class="btn btn-tertiary btn-lg" type="button">Learn more</button>
+  <button class="btn btn-negative btn-lg" type="button">Cancel transfer</button>
+  <button class="btn btn-negative-secondary btn-lg" type="button">Freeze card</button>
+</div>
+
+<h2>Sizes</h2>
+<div class="row">
+  <button class="btn btn-lg" type="button">Large</button>
+  <button class="btn" type="button">Medium</button>
+  <button class="btn btn-sm" type="button">Small</button>
+  <button class="btn btn-secondary btn-sm" type="button">Small secondary</button>
+</div>
+
+<h2>With icons and avatars</h2>
+<div class="row">
+  <button class="btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a1 1 0 0 1 1-1h12.09l-4.3-4.29a1 1 0 1 1 1.42-1.42l6 6a1 1 0 0 1 0 1.42l-6 6a1 1 0 0 1-1.42-1.42l4.3-4.29H4.5a1 1 0 0 1-1-1Z"/></svg>Send</button>
+  <button class="btn btn-secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a1 1 0 0 1 1 1v6h6a1 1 0 1 1 0 2h-6v6a1 1 0 1 1-2 0v-6H5a1 1 0 1 1 0-2h6V5a1 1 0 0 1 1-1Z"/></svg>Add</button>
+  <button class="btn btn-secondary btn-avatar" type="button"><span class="avatar" aria-hidden="true">EUR</span>Euro balance</button>
+  <button class="btn btn-secondary btn-icon" type="button" aria-label="Request"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20a1 1 0 0 1-1-1V7.41l-4.29 4.3a1 1 0 1 1-1.42-1.42l6-6a1 1 0 0 1 1.42 0l6 6a1 1 0 0 1-1.42 1.42L13 7.4V19a1 1 0 0 1-1 1Z"/></svg></button>
+  <button class="btn btn-icon btn-lg" type="button" aria-label="Convert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.3 3.3a1 1 0 0 1 1.4 0l3 3a1 1 0 0 1 0 1.4l-3 3a1 1 0 0 1-1.4-1.4L17.58 8H5a1 1 0 0 1 0-2h12.59L16.3 4.7a1 1 0 0 1 0-1.4ZM7.7 13.3a1 1 0 0 1 0 1.4L6.42 16H19a1 1 0 1 1 0 2H6.41l1.3 1.3a1 1 0 0 1-1.42 1.4l-3-3a1 1 0 0 1 0-1.4l3-3a1 1 0 0 1 1.42 0Z"/></svg></button>
+</div>
+
+<h2>States</h2>
+<div class="row">
+  <button class="btn btn-lg" type="button" id="pay" aria-busy="false">Pay 250.00 GBP</button>
+  <button class="btn btn-lg" type="button" aria-busy="true" aria-label="Loading"><svg class="process" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg></button>
+  <button class="btn btn-lg" type="button" disabled>Continue</button>
+  <button class="btn btn-secondary btn-lg" type="button" disabled>Disabled</button>
+</div>
+
+<h2>Block</h2>
+<div class="row"><button class="btn btn-lg btn-block" type="button">Confirm and send</button></div>
+
+<script>
+  // Click "Pay" to see the loading state for 1.5s.
+  const pay = document.getElementById('pay');
+  const label = pay.textContent;
+  pay.addEventListener('click', () => {
+    if (pay.getAttribute('aria-busy') === 'true') return;
+    pay.setAttribute('aria-busy', 'true');
+    pay.style.width = pay.offsetWidth + 'px';
+    pay.innerHTML = '<svg class="process" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>';
+    setTimeout(() => { pay.textContent = label; pay.style.width = ''; pay.setAttribute('aria-busy', 'false'); }, 1500);
+  });
+</script>
+</body>
+</html>

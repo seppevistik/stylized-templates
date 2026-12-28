@@ -1,0 +1,277 @@
+<!doctype html>
+<!--
+component: money-input
+purpose: Wise send-money calculator with two currency amount fields, fee breakdown with a connector line, delivery estimate and actions, plus the expressive money input.
+variants: calculator, amount-field-focus, currency-selector-pill, currency-popover, fee-breakdown, expressive-money-input
+notes: amount fields use the input ring (box-shadow 300ms ease-in-out); currency pill background 150ms ease-in-out and chevron rotates over 350ms --motion-ease-slide. Typing either amount recalculates the other (fee 0.369% so 1000 GBP shows 3.69 GBP, rate 1.1612). Expressive amount font-size shrinks with digit count over 400ms --motion-ease-expressive (also height). Reduced motion removes transitions. Flags are currency-symbol avatars, not artwork.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>money-input</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-of-type { margin-top: 0; }
+  .wrap { display: flex; flex-wrap: wrap; gap: var(--size-32); align-items: flex-start; }
+
+  /* Calculator card */
+  .calc { width: 100%; max-width: 520px; padding: var(--size-24); border-radius: var(--radius-large); background: var(--color-background-neutral); }
+
+  /* Amount field */
+  .amount {
+    --ring: var(--ring-input-rest); --ring-color: var(--color-interactive-secondary);
+    position: relative; display: flex; align-items: center; gap: var(--size-12); min-height: var(--control-2x-large); padding: var(--size-8) var(--size-8) var(--size-8) var(--size-16);
+    border-radius: var(--radius-small); background: var(--color-background-screen);
+    box-shadow: inset 0 0 0 var(--ring) var(--ring-color);
+    transition-property: color, opacity, box-shadow; transition-duration: var(--motion-duration-modal); transition-timing-function: var(--motion-ease-in-out);
+  }
+  .amount:hover { --ring-color: var(--color-interactive-secondary-hover); }
+  .amount:focus-within { --ring: var(--ring-width); --ring-color: var(--color-interactive-primary); }
+  .amount .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .amount label { font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .amount input {
+    width: 100%; margin: 0; padding: 0; border: 0; outline: none; background: transparent;
+    font: inherit; font-size: var(--font-size-title-screen); line-height: var(--line-height-title-screen); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-title-screen);
+    color: var(--color-content-primary); font-variant-numeric: tabular-nums;
+  }
+
+  /* Currency selector pill */
+  .cur {
+    all: unset; box-sizing: border-box; flex: none; display: inline-flex; align-items: center; gap: var(--size-8); height: var(--control-large); padding: 0 var(--size-12) 0 var(--size-8);
+    border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-content-primary); cursor: pointer;
+    font-size: var(--font-size-body-large); font-weight: var(--font-weight-semibold);
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .cur:hover { background: var(--color-background-neutral-hover); }
+  .cur:active { background: var(--color-background-neutral-active); }
+  .cur:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .cur .chev { width: 16px; height: 16px; fill: var(--color-interactive-primary); transition: transform var(--motion-duration-slide) var(--motion-ease-slide); }
+  .cur[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .flag { flex: none; display: grid; place-items: center; width: var(--size-32); height: var(--size-32); border-radius: var(--radius-full); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); letter-spacing: 0; box-shadow: inset 0 0 0 1px var(--color-border-neutral); }
+  .flag.sm { width: var(--size-24); height: var(--size-24); font-size: var(--font-size-nav); }
+  .flag-gbp { background: var(--color-bright-pink); color: var(--color-dark-maroon); }
+  .flag-eur { background: var(--color-bright-blue); color: var(--color-forest-green); }
+  .flag-usd { background: var(--color-bright-yellow); color: var(--color-dark-gold); }
+  .flag-pln { background: var(--color-interactive-neutral); color: var(--color-forest-green); }
+
+  /* Currency popover */
+  .menu { position: absolute; z-index: 5; top: calc(100% + var(--size-8)); right: 0; width: 260px; padding: var(--size-8); border-radius: var(--radius-medium); background: var(--color-background-elevated); box-shadow: var(--shadow-overlay); opacity: 0; visibility: hidden; transition: opacity var(--motion-duration-fast) var(--motion-ease-in-out), visibility 0s linear var(--motion-duration-fast); }
+  .menu.open { opacity: 1; visibility: visible; transition: opacity var(--motion-duration-fast) var(--motion-ease-in-out), visibility 0s; }
+  .menu [role="option"] { display: flex; align-items: center; gap: var(--size-8); padding: var(--size-12) var(--size-16); border-radius: var(--radius-small); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .menu [role="option"]:hover, .menu [role="option"].active { background: var(--color-background-screen-hover); }
+  .menu [role="option"] .t { flex: 1; display: flex; flex-direction: column; }
+  .menu [role="option"] b { font-weight: var(--font-weight-semibold); }
+  .menu [role="option"] small { font-size: var(--font-size-body); line-height: 20px; color: var(--color-content-secondary); }
+  .menu [role="option"] svg { width: 24px; height: 24px; fill: var(--color-interactive-primary); visibility: hidden; }
+  .menu [role="option"][aria-selected="true"] svg { visibility: visible; }
+
+  /* Fee breakdown with connector */
+  .breakdown { position: relative; margin: 0; padding: var(--size-8) 0; list-style: none; }
+  .breakdown::before { content: ""; position: absolute; top: 0; bottom: 0; left: 27px; width: 2px; background: var(--color-background-neutral-active); border-radius: 1px; }
+  .breakdown li { position: relative; display: flex; align-items: center; gap: var(--size-12); min-height: 40px; padding-left: var(--size-16); font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); }
+  .node { flex: none; display: grid; place-items: center; width: var(--size-24); height: var(--size-24); border-radius: var(--radius-full); background: var(--color-background-screen); color: var(--color-interactive-primary); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1; }
+  .breakdown .val { min-width: 100px; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+  .breakdown .lbl { color: var(--color-content-secondary); }
+  .breakdown .lbl a { color: var(--color-content-link); font-weight: var(--font-weight-semibold); text-decoration: underline; text-underline-offset: 3px; }
+
+  .eta { margin: var(--size-16) 0 var(--size-24); font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+  .eta strong { color: var(--color-positive); font-weight: var(--font-weight-semibold); }
+  .actions { display: flex; flex-direction: column; gap: var(--size-12); }
+
+  /* Buttons (from button.html) */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4); width: 100%;
+    min-height: var(--control-large); padding: var(--size-12) var(--size-16);
+    font: inherit; font-size: var(--font-size-body-large); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body-large); white-space: nowrap;
+    color: var(--color-interactive-control); background: var(--color-interactive-accent);
+    border: 0; border-radius: var(--radius-full); cursor: pointer;
+    transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .btn:hover { color: var(--color-interactive-control-hover); background: var(--color-interactive-accent-hover); }
+  .btn:active { color: var(--color-interactive-control-active); background: var(--color-interactive-accent-active); }
+  .btn:focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .btn-secondary { color: var(--color-interactive-primary); background: var(--color-interactive-neutral); }
+  .btn-secondary:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn-secondary:active { color: var(--color-interactive-primary-active); background: var(--color-interactive-neutral-active); }
+
+  /* Expressive money input */
+  .xmi { width: 100%; max-width: 520px; padding: var(--size-24); border-radius: var(--radius-large); background: var(--color-background-neutral); }
+  .xmi-label { display: block; margin-bottom: var(--size-8); font-size: var(--font-size-body); line-height: 20px; font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); color: var(--color-content-primary); }
+  .xmi-row { display: flex; align-items: center; }
+  .xmi .cur { margin-right: var(--size-24); background: var(--color-background-screen); }
+  .xmi .cur:hover { background: var(--color-background-screen-hover); }
+  .xmi-amount {
+    --fs: var(--font-size-display-number);
+    flex: 1; min-width: 0; display: flex; justify-content: flex-end; overflow: hidden;
+    height: calc(var(--fs) * 1.1); font-size: var(--fs); line-height: 1.1;
+    font-family: var(--font-display); font-weight: var(--font-weight-display); letter-spacing: -0.02em; color: var(--color-interactive-primary);
+    transition: font-size var(--motion-duration-expressive) var(--motion-ease-expressive), height var(--motion-duration-expressive) var(--motion-ease-expressive), color var(--motion-duration-expressive) var(--motion-ease);
+  }
+  .xmi-amount input { flex-grow: 1; min-width: 0; width: 100%; margin: 0; padding: 0; border: 0; outline: none; background: transparent; font: inherit; color: inherit; letter-spacing: inherit; line-height: inherit; text-align: end; font-variant-numeric: tabular-nums; }
+  .xmi-amount input::placeholder { color: var(--color-content-tertiary); }
+  .xmi-amount.empty { color: var(--color-content-tertiary); }
+  .xmi-hint { margin-top: var(--size-8); text-align: end; font-size: var(--font-size-body); line-height: 20px; color: var(--color-content-secondary); }
+  .xmi-hint b { color: var(--color-content-primary); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .amount, .cur, .cur .chev, .menu, .menu.open, .menu [role="option"], .btn, .xmi-amount { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 16 16"><path d="M2.3 5.3a1 1 0 0 1 1.4 0L8 9.58l4.3-4.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 0-1.42Z"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="M19.7 6.3a1 1 0 0 1 0 1.4l-10 10a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4L9 15.58l9.3-9.3a1 1 0 0 1 1.4 0Z"/></symbol>
+</svg>
+
+<div class="wrap">
+<section>
+<h2>Send money calculator</h2>
+<div class="calc">
+  <div class="amount">
+    <div class="col">
+      <label for="send">You send exactly</label>
+      <input id="send" type="text" inputmode="decimal" autocomplete="off" value="1,000.00">
+    </div>
+    <button class="cur" type="button" aria-label="Source currency: GBP" tabindex="0"><span class="flag flag-gbp" aria-hidden="true">£</span>GBP<svg class="chev" aria-hidden="true"><use href="#chev"/></svg></button>
+  </div>
+
+  <ul class="breakdown" aria-label="Fee breakdown">
+    <li><span class="node" aria-hidden="true">&minus;</span><span class="val" id="fee">3.69 GBP</span><span class="lbl">Total fees</span></li>
+    <li><span class="node" aria-hidden="true">=</span><span class="val" id="convert">996.31 GBP</span><span class="lbl">Total amount we'll convert</span></li>
+    <li><span class="node" aria-hidden="true">&times;</span><span class="val" id="rate">1.1612</span><span class="lbl"><a href="#rate">Guaranteed rate (24 hrs)</a></span></li>
+  </ul>
+
+  <div class="amount" id="recv-field">
+    <div class="col">
+      <label for="recv">Recipient gets</label>
+      <input id="recv" type="text" inputmode="decimal" autocomplete="off" value="1,156.92">
+    </div>
+    <button class="cur" id="recv-cur" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="recv-menu" aria-label="Target currency: EUR"><span class="flag flag-eur" aria-hidden="true">€</span><span class="code">EUR</span><svg class="chev" aria-hidden="true"><use href="#chev"/></svg></button>
+    <div class="menu" id="recv-menu" role="listbox" aria-label="Target currency">
+      <div role="option" aria-selected="true" data-code="EUR" data-rate="1.1612" data-flag="flag-eur" data-sym="€"><span class="flag sm flag-eur" aria-hidden="true">€</span><span class="t"><b>EUR</b><small>Euro</small></span><svg aria-hidden="true"><use href="#tick"/></svg></div>
+      <div role="option" aria-selected="false" data-code="USD" data-rate="1.2675" data-flag="flag-usd" data-sym="$"><span class="flag sm flag-usd" aria-hidden="true">$</span><span class="t"><b>USD</b><small>US dollar</small></span><svg aria-hidden="true"><use href="#tick"/></svg></div>
+      <div role="option" aria-selected="false" data-code="PLN" data-rate="4.9826" data-flag="flag-pln" data-sym="zł"><span class="flag sm flag-pln" aria-hidden="true">zł</span><span class="t"><b>PLN</b><small>Polish złoty</small></span><svg aria-hidden="true"><use href="#tick"/></svg></div>
+    </div>
+  </div>
+
+  <p class="eta">Should arrive <strong>by Friday</strong></p>
+  <div class="actions">
+    <button class="btn" type="button">Send money</button>
+    <button class="btn btn-secondary" type="button">Compare price</button>
+  </div>
+</div>
+</section>
+
+<section>
+<h2>Expressive money input</h2>
+<div class="xmi">
+  <label class="xmi-label" for="xmi-input">How much do you want to add?</label>
+  <div class="xmi-row">
+    <button class="cur" type="button" aria-label="Currency: GBP"><span class="flag flag-gbp" aria-hidden="true">£</span>GBP<svg class="chev" aria-hidden="true"><use href="#chev"/></svg></button>
+    <div class="xmi-amount" id="xmi-amount"><input id="xmi-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="250"></div>
+  </div>
+  <div class="xmi-hint">Balance after top up <b id="xmi-after">1,490.56 GBP</b></div>
+</div>
+<div class="xmi" style="margin-top: var(--size-16)">
+  <label class="xmi-label" for="xmi-input-2">Long amount</label>
+  <div class="xmi-row">
+    <button class="cur" type="button" aria-label="Currency: EUR"><span class="flag flag-eur" aria-hidden="true">€</span>EUR<svg class="chev" aria-hidden="true"><use href="#chev"/></svg></button>
+    <div class="xmi-amount" id="xmi-amount-2"><input id="xmi-input-2" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="1,250,000.50"></div>
+  </div>
+</div>
+</section>
+</div>
+
+<script>
+  const FEE_PCT = 0.00369; const FEE_FIXED = 0;
+  let rate = 1.1612; let code = 'EUR';
+  const fmt = (n) => n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const parse = (s) => { const n = parseFloat(String(s).replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
+  const send = document.getElementById('send');
+  const recv = document.getElementById('recv');
+  const out = { fee: document.getElementById('fee'), convert: document.getElementById('convert'), rate: document.getElementById('rate') };
+  const clean = (el) => { el.value = el.value.replace(/[^0-9.,]/g, ''); };
+
+  const fromSend = () => {
+    const s = parse(send.value);
+    const fee = s > 0 ? s * FEE_PCT + FEE_FIXED : 0;
+    const conv = Math.max(0, s - fee);
+    out.fee.textContent = fmt(fee) + ' GBP';
+    out.convert.textContent = fmt(conv) + ' GBP';
+    out.rate.textContent = rate.toFixed(4);
+    if (document.activeElement !== recv) recv.value = fmt(conv * rate);
+  };
+  const fromRecv = () => {
+    const r = parse(recv.value);
+    const conv = r / rate;
+    const s = conv > 0 ? (conv + FEE_FIXED) / (1 - FEE_PCT) : 0;
+    send.value = fmt(s);
+    fromSend();
+  };
+  send.addEventListener('input', () => { clean(send); fromSend(); });
+  recv.addEventListener('input', () => { clean(recv); fromRecv(); });
+  send.addEventListener('blur', () => { send.value = fmt(parse(send.value)); });
+  recv.addEventListener('blur', () => { recv.value = fmt(parse(recv.value)); });
+
+  // Recipient currency popover
+  const curBtn = document.getElementById('recv-cur');
+  const menu = document.getElementById('recv-menu');
+  const opts = [...menu.querySelectorAll('[role="option"]')];
+  let act = 0;
+  const setOpen = (o) => { curBtn.setAttribute('aria-expanded', String(o)); menu.classList.toggle('open', o); if (o) { act = opts.findIndex((x) => x.getAttribute('aria-selected') === 'true'); mark(); } };
+  const mark = () => opts.forEach((x, i) => x.classList.toggle('active', i === act));
+  const pick = (o) => {
+    opts.forEach((x) => x.setAttribute('aria-selected', String(x === o)));
+    rate = parseFloat(o.dataset.rate); code = o.dataset.code;
+    const f = curBtn.querySelector('.flag'); f.className = 'flag ' + o.dataset.flag; f.textContent = o.dataset.sym;
+    curBtn.querySelector('.code').textContent = code; curBtn.setAttribute('aria-label', 'Target currency: ' + code);
+    setOpen(false); curBtn.focus(); fromSend();
+  };
+  curBtn.addEventListener('click', () => setOpen(curBtn.getAttribute('aria-expanded') !== 'true'));
+  curBtn.addEventListener('keydown', (e) => {
+    const open = curBtn.getAttribute('aria-expanded') === 'true';
+    if (e.key === 'Escape' && open) { e.preventDefault(); setOpen(false); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) setOpen(true); else { act = Math.min(opts.length - 1, act + 1); mark(); } }
+    else if (e.key === 'ArrowUp' && open) { e.preventDefault(); act = Math.max(0, act - 1); mark(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && open) { e.preventDefault(); pick(opts[act]); }
+  });
+  opts.forEach((o) => o.addEventListener('click', () => pick(o)));
+  document.addEventListener('pointerdown', (e) => { if (!document.getElementById('recv-field').contains(e.target)) setOpen(false); });
+  fromSend();
+
+  // Expressive money input: font-size steps down as the amount gets longer.
+  const SIZES = [
+    [5, 'var(--font-size-display-number)'],
+    [7, 'var(--font-size-display-large)'],
+    [9, 'var(--font-size-display-medium)'],
+    [Infinity, 'var(--font-size-display-small)'],
+  ];
+  document.querySelectorAll('.xmi-amount').forEach((box) => {
+    const input = box.querySelector('input');
+    const size = () => {
+      const len = input.value.replace(/[^0-9]/g, '').length || 1;
+      box.style.setProperty('--fs', SIZES.find(([max]) => len <= max)[1]);
+      box.classList.toggle('empty', !input.value);
+    };
+    input.addEventListener('input', () => {
+      const raw = input.value.replace(/[^0-9.]/g, '');
+      const [int, dec] = raw.split('.');
+      const intFmt = (int || '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      input.value = dec !== undefined ? intFmt + '.' + dec.slice(0, 2) : intFmt;
+      size();
+      const after = document.getElementById('xmi-after');
+      if (after && box.id === 'xmi-amount') after.textContent = fmt(1240.56 + parse(input.value)) + ' GBP';
+    });
+    size();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<!--
+component: nav
+purpose: Wise navigation: white marketing top bar with pill tabs and a green Sign up, a 280px app sidebar, and a mobile bottom tab bar.
+variants: top-nav, segment-pills, sidebar, sidebar-account, bottom-nav
+notes: Links, pills and nav items change color and background over 150ms ease-in-out (hover bg background-screen-hover). Selected pills and sidebar items use background-neutral with forest-green 600 text; the selected bottom-nav item turns forest green and fills its icon. No transforms. Transitions are removed under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nav</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-32) 0 var(--size-12); }
+  h2:first-child { margin-top: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* Demo frame only: shows where each nav sits. Not part of the component. */
+  .frame { border: 1px solid var(--color-border-neutral); border-radius: var(--radius-medium); overflow: hidden; background: var(--color-background-screen); }
+  .t { transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  :is(a, button):focus-visible { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+
+  /* Buttons (from button.html) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4); min-height: var(--control-medium); padding: var(--size-8) var(--size-16); font: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 1.5; letter-spacing: var(--letter-spacing-body); white-space: nowrap; color: var(--color-interactive-control); background: var(--color-interactive-accent); border: 0; border-radius: var(--radius-full); cursor: pointer; text-decoration: none; transition: color var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .btn:hover { color: var(--color-interactive-control-hover); background: var(--color-interactive-accent-hover); }
+  .btn:active { background: var(--color-interactive-accent-active); }
+  .btn-secondary { color: var(--color-interactive-primary); background: var(--color-interactive-neutral); }
+  .btn-secondary:hover { color: var(--color-interactive-primary-hover); background: var(--color-interactive-neutral-hover); }
+  .btn-secondary:active { background: var(--color-interactive-neutral-active); }
+
+  /* Neutral logo placeholder: rounded arrow mark + "Acme". */
+  .logo { display: inline-flex; align-items: center; gap: var(--size-8); color: var(--color-interactive-primary); text-decoration: none; font-weight: var(--font-weight-display); font-size: var(--font-size-title-subsection); letter-spacing: -0.03em; line-height: 1; border-radius: var(--size-4); }
+  .logo svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Marketing top nav (72px, white) */
+  .topnav { display: flex; align-items: center; gap: var(--size-24); height: var(--control-2x-large); padding: 0 var(--size-24); background: var(--color-background-screen); }
+  .pills, .links, .nav-end { display: flex; align-items: center; gap: var(--size-4); }
+  .links { margin-left: auto; }
+  .nav-end { gap: var(--size-8); }
+  .pill { display: inline-flex; align-items: center; gap: var(--size-4); min-height: var(--control-medium); padding: var(--size-8) var(--size-16); border-radius: var(--radius-full); color: var(--color-content-primary); font-size: var(--font-size-body-large); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body-large); text-decoration: none; white-space: nowrap; background: transparent; border: 0; font-family: inherit; cursor: pointer; }
+  .pill:hover { background: var(--color-background-screen-hover); }
+  .pill:active { background: var(--color-background-screen-active); }
+  .pill[aria-current="page"] { background: var(--color-background-neutral); color: var(--color-interactive-primary); }
+  .pill[aria-current="page"]:hover { background: var(--color-background-neutral-hover); }
+  .pill .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+  .lang { color: var(--color-interactive-primary); padding-inline: var(--size-12); }
+  .lang .ic { width: 20px; height: 20px; stroke-width: 2; }
+
+  /* App sidebar (280px) */
+  .app { display: grid; grid-template-columns: 280px 1fr; height: 560px; }
+  .sidebar { display: flex; flex-direction: column; gap: var(--size-24); padding: var(--size-24) var(--size-16); border-right: 1px solid var(--color-border-neutral); }
+  .sidebar .logo { margin: var(--size-8) var(--size-16) var(--size-8); align-self: flex-start; }
+  .side-list { display: flex; flex-direction: column; gap: var(--size-4); }
+  .side-item { display: flex; align-items: center; gap: var(--size-16); height: var(--control-large); padding: 0 var(--size-16); border-radius: var(--radius-full); color: var(--color-content-primary); text-decoration: none; font-weight: var(--font-weight-medium); }
+  .side-item:hover { background: var(--color-background-screen-hover); }
+  .side-item:active { background: var(--color-background-screen-active); }
+  .side-item[aria-current="page"] { background: var(--color-background-neutral); color: var(--color-interactive-primary); font-weight: var(--font-weight-semibold); }
+  .side-item .count { margin-left: auto; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-full); background: var(--color-negative); color: var(--color-contrast); font-size: var(--font-size-nav); font-weight: var(--font-weight-semibold); line-height: 1; }
+  .account { margin-top: auto; display: flex; align-items: center; gap: var(--size-12); padding: var(--size-8) var(--size-12) var(--size-8) var(--size-8); border-radius: var(--radius-full); color: inherit; text-decoration: none; }
+  .account:hover { background: var(--color-background-screen-hover); }
+  .avatar { display: inline-grid; place-items: center; flex: none; width: var(--size-40); height: var(--size-40); border-radius: var(--radius-full); background: var(--color-bright-orange); color: var(--color-dark-maroon); font-size: 18px; font-weight: var(--font-weight-semibold); line-height: 1; }
+  .account-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .account-name { font-weight: var(--font-weight-semibold); font-size: var(--font-size-body); line-height: var(--line-height-body); }
+  .account-sub { font-size: var(--font-size-nav); line-height: 1.5; color: var(--color-content-secondary); }
+  .account .ic { color: var(--color-content-secondary); width: 20px; height: 20px; }
+  .main { padding: var(--size-40) var(--size-40); display: flex; flex-direction: column; gap: var(--size-24); min-width: 0; }
+  .main h3 { margin: 0; font-size: var(--font-size-title-screen); line-height: var(--line-height-title-screen); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-title-screen); }
+  .placeholder { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--size-16); }
+  .placeholder div { height: 148px; border-radius: var(--radius-large); background: var(--color-background-neutral); }
+  .placeholder .wide { grid-column: 1 / -1; height: 180px; }
+
+  /* Mobile bottom nav */
+  .phone { width: 390px; }
+  .phone-screen { height: 220px; padding: var(--size-24) var(--space-content-horizontal); }
+  .phone-screen div { height: 100%; border-radius: var(--radius-large); background: var(--color-background-neutral); }
+  .bottomnav { display: grid; grid-template-columns: repeat(5, 1fr); padding: var(--size-8) var(--size-4) var(--size-12); border-top: 1px solid var(--color-border-neutral); background: var(--color-background-screen); }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: var(--size-4); padding: var(--size-4) 0; border: 0; background: transparent; font-family: inherit; color: var(--color-content-secondary); font-size: var(--font-size-nav); line-height: 1.5; font-weight: var(--font-weight-medium); letter-spacing: 0; cursor: pointer; border-radius: var(--radius-medium); }
+  .tab:hover { color: var(--color-content-primary); }
+  .tab .shape { fill: none; transition: fill var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .tab .detail { transition: stroke var(--motion-duration-fast) var(--motion-ease-in-out); }
+  .tab[aria-current="page"] { color: var(--color-interactive-primary); font-weight: var(--font-weight-semibold); }
+  .tab[aria-current="page"] .shape { fill: currentColor; }
+  .tab[aria-current="page"] .detail { stroke: var(--color-background-screen); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .t, .btn, .tab .shape, .tab .detail { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<h2>Marketing top nav</h2>
+<div class="frame">
+  <nav class="topnav" aria-label="Main">
+    <a class="logo" href="#" aria-label="Acme home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25 24 8M11 8h13v13"/></svg>Acme</a>
+    <ul class="pills" data-group>
+      <li><a class="pill t" href="#" aria-current="page">Personal</a></li>
+      <li><a class="pill t" href="#">Business</a></li>
+      <li><a class="pill t" href="#">Platform</a></li>
+    </ul>
+    <ul class="links">
+      <li><button class="pill t" type="button" aria-expanded="false">Features<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>
+      <li><a class="pill t" href="#">Pricing</a></li>
+      <li><a class="pill t" href="#">Help</a></li>
+    </ul>
+    <div class="nav-end">
+      <button class="pill lang t" type="button" aria-label="Language: English"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></svg>EN</button>
+      <a class="btn btn-secondary" href="#">Log in</a>
+      <a class="btn" href="#">Sign up</a>
+    </div>
+  </nav>
+</div>
+
+<h2>App sidebar</h2>
+<div class="frame app">
+  <nav class="sidebar" aria-label="App">
+    <a class="logo" href="#" aria-label="Acme home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25 24 8M11 8h13v13"/></svg>Acme</a>
+    <ul class="side-list" data-group>
+      <li><a class="side-item t" href="#" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>Home</a></li>
+      <li><a class="side-item t" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Cards</a></li>
+      <li><a class="side-item t" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 14.5A7 7 0 0 1 22 21"/></svg>Recipients</a></li>
+      <li><a class="side-item t" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Payments<span class="count" aria-label="2 pending">2</span></a></li>
+      <li><a class="side-item t" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Insights</a></li>
+    </ul>
+    <a class="account t" href="#">
+      <span class="avatar" aria-hidden="true">JD</span>
+      <span class="account-body"><span class="account-name">Jordan Doe</span><span class="account-sub">Personal account</span></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>
+  </nav>
+  <main class="main">
+    <h3>Home</h3>
+    <div class="placeholder" aria-hidden="true"><div></div><div></div><div></div><div class="wide"></div></div>
+  </main>
+</div>
+
+<h2>Mobile bottom nav</h2>
+<div class="frame phone">
+  <div class="phone-screen" aria-hidden="true"><div></div></div>
+  <nav class="bottomnav" aria-label="Mobile" data-group>
+    <button class="tab" type="button" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="shape" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5Z"/><path class="detail" d="M10 21v-5h4v5"/></svg>Home</button>
+    <button class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="shape" x="3" y="5" width="18" height="14" rx="2"/><path class="detail" d="M3 10h18M7 15h4"/></svg>Cards</button>
+    <button class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="shape" cx="12" cy="8" r="4"/><path class="shape" d="M4 21a8 8 0 0 1 16 0Z"/></svg>Recipients</button>
+    <button class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="shape" cx="12" cy="12" r="9"/><path class="detail" d="M7.5 10h8l-2-2M16.5 14h-8l2 2"/></svg>Payments</button>
+    <button class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="shape" cx="12" cy="12" r="9"/><circle class="detail" cx="12" cy="10" r="3"/><path class="detail" d="M6.7 18.4a6 6 0 0 1 10.6 0"/></svg>Account</button>
+  </nav>
+</div>
+
+<script>
+  // Selecting an item moves aria-current within its group (demo only; links don't navigate).
+  document.querySelectorAll('[data-group]').forEach((group) => {
+    group.addEventListener('click', (e) => {
+      const item = e.target.closest('a, button');
+      if (!item || !group.contains(item)) return;
+      e.preventDefault();
+      group.querySelectorAll('[aria-current]').forEach((el) => el.removeAttribute('aria-current'));
+      item.setAttribute('aria-current', 'page');
+    });
+  });
+  document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+component: radio
+purpose: Wise 24px radio buttons with a forest-green dot, a radio group, and radio option rows with avatar, title and description.
+variants: unchecked, checked, hover, disabled, disabled-checked, error, radio-group, option-rows, option-row-disabled
+notes: ring is an inset box-shadow (1px interactive-secondary, checked interactive-primary); the 12px forest-green dot fades and scales in over 150ms ease-in-out. Option rows change background over 150ms ease-in-out on hover; selection changes only the radio. Native inputs keep arrow-key navigation. Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--size-32); background: var(--color-background-screen); color: var(--color-content-primary); font-family: var(--font-regular); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); letter-spacing: var(--letter-spacing-body-large); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-title-group); line-height: var(--line-height-title-group); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-title-group); color: var(--color-content-secondary); margin: var(--size-24) 0 var(--size-12); }
+  h2:first-of-type { margin-top: 0; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--size-8) var(--size-24); max-width: 1040px; align-items: start; }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0 var(--size-16); margin-bottom: var(--size-4); font-size: var(--font-size-body); line-height: 20px; font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); color: var(--color-content-primary); }
+
+  /* Radio control */
+  .rb { position: relative; display: flex; align-items: flex-start; gap: var(--size-16); padding: var(--size-12) var(--size-16); cursor: pointer; }
+  .rb input, .opt input { position: absolute; width: 24px; height: 24px; margin: 0; opacity: 0; cursor: inherit; }
+  .rb input { top: var(--size-12); left: var(--size-16); }
+  .rb .title { font-size: var(--font-size-body-large); line-height: 24px; font-weight: var(--font-weight-semibold); }
+  .rb .text { display: flex; flex-direction: column; }
+  .desc { font-size: var(--font-size-body); line-height: 20px; letter-spacing: var(--letter-spacing-body); color: var(--color-content-secondary); }
+
+  .dot {
+    --ring-color: var(--color-interactive-secondary); --ring: var(--ring-input-rest);
+    flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-full);
+    background: var(--color-background-screen); box-shadow: inset 0 0 0 var(--ring) var(--ring-color);
+    transition: box-shadow var(--motion-duration-fast) var(--motion-ease-in-out); pointer-events: none;
+  }
+  .dot::after {
+    content: ""; width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--color-interactive-primary);
+    opacity: 0; transform: scale(0.5);
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-in-out), transform var(--motion-duration-fast) var(--motion-ease-in-out), background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  input:checked + .dot { --ring-color: var(--color-interactive-primary); }
+  input:checked + .dot::after { opacity: 1; transform: scale(1); }
+  .rb:not(.disabled):hover .dot, .is-hover .dot, .opt:not(.disabled):hover .dot { --ring-color: var(--color-interactive-secondary-hover); }
+  .rb:not(.disabled):hover input:checked + .dot, .opt:not(.disabled):hover input:checked + .dot { --ring-color: var(--color-interactive-primary); }
+  .rb:not(.disabled):hover input:checked + .dot::after, .opt:not(.disabled):hover input:checked + .dot::after { background: var(--color-interactive-primary-hover); }
+  input:focus-visible + .dot { outline: var(--ring-width) solid var(--color-content-primary); outline-offset: var(--ring-offset); }
+  .error .dot { --ring: var(--ring-width); --ring-color: var(--color-negative) !important; }
+  .error input:checked + .dot::after { background: var(--color-negative); }
+  .disabled { cursor: not-allowed; }
+  .rb.disabled .dot, .rb.disabled .text { opacity: 0.45; }
+
+  /* Radio option rows */
+  .options { display: flex; flex-direction: column; gap: var(--size-4); max-width: 560px; }
+  .opt {
+    position: relative; display: flex; align-items: center; gap: var(--size-16); min-height: var(--size-72); padding: var(--size-16);
+    border-radius: var(--radius-medium); cursor: pointer;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-in-out);
+  }
+  .opt:not(.disabled):hover, .opt.is-hover { background: var(--color-background-screen-hover); }
+  .opt input { right: var(--size-16); top: 50%; margin-top: -12px; }
+  .opt .avatar { flex: none; display: grid; place-items: center; width: var(--size-48); height: var(--size-48); border-radius: var(--radius-full); background: var(--color-background-neutral); color: var(--color-interactive-primary); }
+  .opt .avatar svg { width: 24px; height: 24px; fill: currentColor; }
+  .opt .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .opt .title { font-size: var(--font-size-body-large); line-height: 24px; font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body-large); }
+  .opt.disabled > :not(input) { opacity: 0.45; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot, .dot::after, .opt { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>States</h2>
+<div class="cols">
+  <div>
+    <label class="rb"><input type="radio" name="s1"><span class="dot"></span><span class="text"><span class="title">Unchecked</span></span></label>
+    <label class="rb"><input type="radio" name="s2" checked><span class="dot"></span><span class="text"><span class="title">Checked</span></span></label>
+    <label class="rb is-hover"><input type="radio" name="s3"><span class="dot"></span><span class="text"><span class="title">Hover</span></span></label>
+  </div>
+  <div>
+    <label class="rb disabled"><input type="radio" name="s4" disabled><span class="dot"></span><span class="text"><span class="title">Disabled</span></span></label>
+    <label class="rb disabled"><input type="radio" name="s5" checked disabled><span class="dot"></span><span class="text"><span class="title">Disabled, checked</span></span></label>
+    <label class="rb error"><input type="radio" name="s6" aria-invalid="true"><span class="dot"></span><span class="text"><span class="title">Error</span></span></label>
+  </div>
+</div>
+
+<h2>Radio group</h2>
+<div class="cols">
+  <fieldset>
+    <legend>How often do you send money?</legend>
+    <label class="rb"><input type="radio" name="freq" value="once"><span class="dot"></span><span class="text"><span class="title">Just once</span></span></label>
+    <label class="rb"><input type="radio" name="freq" value="monthly" checked><span class="dot"></span><span class="text"><span class="title">Every month</span><span class="desc">We'll remind you a day before.</span></span></label>
+    <label class="rb"><input type="radio" name="freq" value="weekly"><span class="dot"></span><span class="text"><span class="title">Every week</span></span></label>
+  </fieldset>
+</div>
+
+<h2>Radio option rows</h2>
+<fieldset class="options">
+  <legend>Choose how to pay</legend>
+  <label class="opt">
+    <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 21.5 8v1.5h-19V8L12 2.5Zm0 2.3L6.6 8h10.8L12 4.8ZM4 11h2v7H4v-7Zm4.67 0h2v7h-2v-7Zm4.66 0h2v7h-2v-7ZM18 11h2v7h-2v-7ZM2.5 19.5h19v2h-19v-2Z"/></svg></span>
+    <span class="text"><span class="title">Bank transfer</span><span class="desc">Free, should arrive by Friday</span></span>
+    <input type="radio" name="pay" value="bank" checked><span class="dot"></span>
+  </label>
+  <label class="opt">
+    <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4.5h16A2.5 2.5 0 0 1 22.5 7v10a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 17V7A2.5 2.5 0 0 1 4 4.5Zm-.5 6V17c0 .28.22.5.5.5h16a.5.5 0 0 0 .5-.5v-6.5h-17Zm0-2h17V7a.5.5 0 0 0-.5-.5H4a.5.5 0 0 0-.5.5v1.5ZM6 14h4v1.5H6V14Z"/></svg></span>
+    <span class="text"><span class="title">Debit card</span><span class="desc">2.16 GBP fee, arrives in seconds</span></span>
+    <input type="radio" name="pay" value="debit"><span class="dot"></span>
+  </label>
+  <label class="opt is-hover">
+    <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm0 2a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Zm1 2.5v1.1c1.3.25 2.3 1.05 2.5 2.4h-2c-.1-.5-.6-.8-1.5-.8-1 0-1.4.4-1.4.85 0 .5.4.7 1.8 1 2.1.45 3.3 1.15 3.3 2.8 0 1.4-1.1 2.3-2.7 2.55V17h-2v-1.1c-1.55-.25-2.6-1.15-2.75-2.6h2c.15.6.75 1 1.75 1 1.1 0 1.6-.4 1.6-.95 0-.55-.45-.8-1.95-1.1-1.95-.4-3.1-1.15-3.1-2.7 0-1.3 1-2.25 2.45-2.5V7h2Z"/></svg></span>
+    <span class="text"><span class="title">Wise balance</span><span class="desc">Use 1,240.56 GBP from your account (hover)</span></span>
+    <input type="radio" name="pay" value="balance"><span class="dot"></span>
+  </label>
+  <label class="opt disabled">
+    <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 2.5h10A2.5 2.5 0 0 1 19.5 5v14a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19V5A2.5 2.5 0 0 1 7 2.5Zm0 2a.5.5 0 0 0-.5.5v14c0 .28.22.5.5.5h10a.5.5 0 0 0 .5-.5V5a.5.5 0 0 0-.5-.5H7Zm3 12.5h4v1.5h-4V17Z"/></svg></span>
+    <span class="text"><span class="title">Mobile wallet</span><span class="desc">Not available for this currency</span></span>
+    <input type="radio" name="pay" value="wallet" disabled><span class="dot"></span>
+  </label>
+</fieldset>
+</body>
+</html>
