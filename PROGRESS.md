@@ -79,6 +79,12 @@ Task 12 creates a **public** GitHub repo `seppevistik/stylized-templates`, pushe
 asking the user first. Autonomous turns must **not** run any Task 12 command. Finish Tasks 1–11 locally, then stop
 and report, asking the user to confirm publishing.
 
+Read-only preflight (2026-12-28, after b785e40): `gh` is authenticated as `seppevistik` (via GH_TOKEN).
+`seppevistik/stylized-templates` does **not** exist yet. Local branch is `main`, with no remote. Tasks 1–11 are committed and the tree is clean.
+Once confirmed, run plan Steps 2–5 (plan lines 2120–2148): `gh repo create --public --source . --remote origin --push`,
+enable Pages (`build_type=workflow`), re-run CI with `workflow_dispatch` and watch it, then curl the raw `catalog.json` and report the Pages URL.
+Open question for the user: this `PROGRESS.md` (internal build notes) would be published too. Keep it, or delete it before pushing?
+
 ## Done: Task 7 — Static file server (plan lines 1264–1415)
 
 Files: `scripts/serve.mjs`, `tests/serve.test.mjs`. Task 8 (screenshots) imports `createStaticServer`.
