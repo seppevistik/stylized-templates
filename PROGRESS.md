@@ -3,7 +3,7 @@
 Plan: `docs/superpowers/plans/2026-12-28-style-library.md`
 Spec: `docs/superpowers/specs/2026-12-28-style-library-design.md`
 
-## Status (last survey 2026-12-28, after commit 4666748)
+## Status (last survey 2026-12-28, after commit bd222a5)
 
 Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 available.
 
@@ -48,25 +48,28 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
   800px tall with about 700px blank. That goes against the spec's "full height" and wastes the preview. The viewport height is now 100.
   Checked: the template preview is 1280x103, and a 2-component stack (button + 400px block) is 1280x567 with nothing cut off.
 
-## Next: Task 9 — Gallery (plan lines 1542–1807)
+- 2026-12-28 (after Task 10): `npm test` passes 45/45, `npm run check` passes with 0 styles, and `node --check` is clean
+  (including `gallery.js`). `index.html`, `gallery.js`, `CLAUDE.md`, `README.md` and `SKILL.md` match the plan byte-for-byte.
+  `gallery.css` differs only by the intended `object-position: left top`. Browser checks against the real (empty) catalog:
+  it shows "No styles yet. Add one with /add-style.", `#/style/nope` shows "Unknown style" with a back link, and there are 0 page errors.
+  The skill's `npx playwright screenshot --full-page` exists in Playwright 1.66. The docs' commands and headings match the tooling.
+  No defects found.
 
-Files: `index.html` (plan 1560–1572), `gallery/gallery.js` (1578–1705), `gallery/gallery.css` (1711–1757). Copy verbatim.
-Acceptance criteria (spec "Gallery" + plan interfaces):
-- Plain JS and CSS, no build step. All URLs are relative (it must work under the Pages subpath and the preview proxy).
-- The `#/` route (or no hash) is a list of cards (preview, name, description, tags) with a search filter on name, tags, mood and use case.
-  When nothing matches it shows `.empty` with "No styles match."
-- The `#/style/<slug>` route is a detail page: each component in an iframe with a link to its source file and a "copy HTML" button.
-Test steps (no unit tests, checked in a real browser):
-1. Write the 3 files.
-2. With the uncommitted `styles/style-slug/` present, run `npm run build`, then start `node scripts/serve.mjs` in the background
-   (directly, not via `npm`, so the kill hits node). Run the plan's Playwright snippet (lines 1768–1786).
-   Expect `empty text: No styles match.` and `page errors: 0`.
-3. Read `/tmp/gallery-list.png` (one "Style Name" card with its preview) and `/tmp/gallery-detail.png` (a "button" section
-   whose iframe shows 3 buttons, not clipped). Also try "copy HTML" and the source link if possible.
-4. Cleanup (plan Step 5): `rm -rf styles/style-slug`, remove the empty `styles/`, then `git checkout -- catalog.json`
-   (not a rebuild, which would change the timestamp). `npm run check` should then show 0 styles, with no `styles/` dir.
-5. Commit `feat: add static gallery` (index.html + gallery/).
-Optional: start the server on 8021 and signal the preview so the operator can view it.
+## Next: Task 11 — CI workflow (plan lines 2033–2106)
+
+File: `.github/workflows/ci.yml` (plan lines 2046–2091, verbatim).
+Acceptance criteria: on push to `main`, PRs, and manual dispatch, the `check` job runs `npm test` and `npm run check`
+on Node 22 with no `npm install` (built-ins only). The `deploy` job runs only on `main` (not PRs), needs `check`, and uploads the
+repo root as the Pages artifact (`node_modules` is not checked out, and `.git` is excluded by upload-pages-artifact).
+Test steps: run the plan's `node -e` regex check and expect `ok`. Also parse it with a real YAML parser if one is available
+without adding a dependency (e.g. `python3 -c 'import yaml'`). Then commit `ci: add test, check, and Pages deploy workflow`.
+Full validation happens only on the first push (Task 12).
+
+## Task 12 — BLOCKED ON EXPLICIT USER CONFIRMATION
+
+Task 12 creates a **public** GitHub repo `seppevistik/stylized-templates`, pushes, and enables Pages. The plan requires
+asking the user first. Autonomous turns must **not** run any Task 12 command. Finish Tasks 1–11 locally, then stop
+and report, asking the user to confirm publishing.
 
 ## Done: Task 7 — Static file server (plan lines 1264–1415)
 
