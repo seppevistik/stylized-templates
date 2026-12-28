@@ -87,8 +87,10 @@ export function makeStyle(root, slug = 'test-style', overrides = {}) {
     if (content !== null) writeFileSync(join(dir, name), content);
   }
   const components = pick('components', { button: VALID_BUTTON_HTML });
+  if (overrides.componentPreviews !== false) mkdirSync(join(dir, 'previews'), { recursive: true });
   for (const [name, html] of Object.entries(components)) {
     writeFileSync(join(dir, 'components', `${name}.html`), html);
+    if (overrides.componentPreviews !== false) writeFileSync(join(dir, 'previews', `${name}.png`), 'fake-png');
   }
   return dir;
 }

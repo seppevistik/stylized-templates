@@ -129,3 +129,4 @@ Component recipes (from @carbon/styles):
 - progress: progress bar (determinate/indeterminate) and progress indicator steps.
 - accordion: accordion with chevron rotation.
 - breadcrumb: breadcrumb and page header.
+- form: realistic "Create deployment" form combining input, select, radio, number, date, checkbox, toggle and a full-bleed button set; default, invalid-on-submit, submitting.

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T14:53:53.717Z",
+  "generated": "2026-12-28T15:26:27.341Z",
   "styles": [
     {
       "slug": "atlassian-light",
@@ -42,7 +42,8 @@
         "style": "styles/atlassian-light/STYLE.md",
         "tokens": "styles/atlassian-light/tokens.json",
         "tokens_css": "styles/atlassian-light/tokens.css",
-        "preview": "styles/atlassian-light/preview.png"
+        "preview": "styles/atlassian-light/preview.png",
+        "brief": "styles/atlassian-light/BRIEF.md"
       },
       "components": [
         {
@@ -69,7 +70,8 @@
             "avatar-group",
             "more-indicator"
           ],
-          "path": "styles/atlassian-light/components/avatar.html"
+          "path": "styles/atlassian-light/components/avatar.html",
+          "preview": "styles/atlassian-light/previews/avatar.png"
         },
         {
           "name": "badge",
@@ -95,7 +97,8 @@
             "tag-color",
             "tag-link"
           ],
-          "path": "styles/atlassian-light/components/badge.html"
+          "path": "styles/atlassian-light/components/badge.html",
+          "preview": "styles/atlassian-light/previews/badge.png"
         },
         {
           "name": "board",
@@ -110,7 +113,8 @@
             "create-issue",
             "wip-limit-exceeded"
           ],
-          "path": "styles/atlassian-light/components/board.html"
+          "path": "styles/atlassian-light/components/board.html",
+          "preview": "styles/atlassian-light/previews/board.png"
         },
         {
           "name": "breadcrumbs",
@@ -123,7 +127,8 @@
             "page-header",
             "page-header-bottom-bar"
           ],
-          "path": "styles/atlassian-light/components/breadcrumbs.html"
+          "path": "styles/atlassian-light/components/breadcrumbs.html",
+          "preview": "styles/atlassian-light/previews/breadcrumbs.png"
         },
         {
           "name": "button",
@@ -142,7 +147,8 @@
             "loading",
             "disabled"
           ],
-          "path": "styles/atlassian-light/components/button.html"
+          "path": "styles/atlassian-light/components/button.html",
+          "preview": "styles/atlassian-light/previews/button.png"
         },
         {
           "name": "card",
@@ -156,7 +162,8 @@
             "stat-card",
             "empty-state"
           ],
-          "path": "styles/atlassian-light/components/card.html"
+          "path": "styles/atlassian-light/components/card.html",
+          "preview": "styles/atlassian-light/previews/card.png"
         },
         {
           "name": "checkbox",
@@ -173,7 +180,8 @@
             "checkbox-group",
             "select-all"
           ],
-          "path": "styles/atlassian-light/components/checkbox.html"
+          "path": "styles/atlassian-light/components/checkbox.html",
+          "preview": "styles/atlassian-light/previews/checkbox.png"
         },
         {
           "name": "dropdown",
@@ -196,7 +204,8 @@
             "static-open",
             "live"
           ],
-          "path": "styles/atlassian-light/components/dropdown.html"
+          "path": "styles/atlassian-light/components/dropdown.html",
+          "preview": "styles/atlassian-light/previews/dropdown.png"
         },
         {
           "name": "footer",
@@ -208,7 +217,8 @@
             "legal-row",
             "compact-app-footer"
           ],
-          "path": "styles/atlassian-light/components/footer.html"
+          "path": "styles/atlassian-light/components/footer.html",
+          "preview": "styles/atlassian-light/previews/footer.png"
         },
         {
           "name": "input",
@@ -230,7 +240,8 @@
             "read-only",
             "monospace"
           ],
-          "path": "styles/atlassian-light/components/input.html"
+          "path": "styles/atlassian-light/components/input.html",
+          "preview": "styles/atlassian-light/previews/input.png"
         },
         {
           "name": "loading",
@@ -249,7 +260,8 @@
             "skeleton-table",
             "skeleton-page-header"
           ],
-          "path": "styles/atlassian-light/components/loading.html"
+          "path": "styles/atlassian-light/components/loading.html",
+          "preview": "styles/atlassian-light/previews/loading.png"
         },
         {
           "name": "modal",
@@ -264,7 +276,8 @@
             "scrolling-body",
             "static-inline"
           ],
-          "path": "styles/atlassian-light/components/modal.html"
+          "path": "styles/atlassian-light/components/modal.html",
+          "preview": "styles/atlassian-light/previews/modal.png"
         },
         {
           "name": "nav",
@@ -278,7 +291,8 @@
             "side-nav-selected",
             "side-nav-collapsed"
           ],
-          "path": "styles/atlassian-light/components/nav.html"
+          "path": "styles/atlassian-light/components/nav.html",
+          "preview": "styles/atlassian-light/previews/nav.png"
         },
         {
           "name": "progress",
@@ -292,7 +306,8 @@
             "progress-tracker",
             "tracker-with-disabled-step"
           ],
-          "path": "styles/atlassian-light/components/progress.html"
+          "path": "styles/atlassian-light/components/progress.html",
+          "preview": "styles/atlassian-light/previews/progress.png"
         },
         {
           "name": "radio",
@@ -307,7 +322,8 @@
             "with-descriptions",
             "horizontal"
           ],
-          "path": "styles/atlassian-light/components/radio.html"
+          "path": "styles/atlassian-light/components/radio.html",
+          "preview": "styles/atlassian-light/previews/radio.png"
         },
         {
           "name": "section-message",
@@ -325,7 +341,8 @@
             "banner-error",
             "banner-announcement"
           ],
-          "path": "styles/atlassian-light/components/section-message.html"
+          "path": "styles/atlassian-light/components/section-message.html",
+          "preview": "styles/atlassian-light/previews/section-message.png"
         },
         {
           "name": "select",
@@ -341,7 +358,8 @@
             "invalid",
             "disabled"
           ],
-          "path": "styles/atlassian-light/components/select.html"
+          "path": "styles/atlassian-light/components/select.html",
+          "preview": "styles/atlassian-light/previews/select.png"
         },
         {
           "name": "table",
@@ -356,7 +374,8 @@
             "bulk-actions",
             "pagination"
           ],
-          "path": "styles/atlassian-light/components/table.html"
+          "path": "styles/atlassian-light/components/table.html",
+          "preview": "styles/atlassian-light/previews/table.png"
         },
         {
           "name": "tabs",
@@ -366,7 +385,8 @@
             "with-count",
             "disabled-tab"
           ],
-          "path": "styles/atlassian-light/components/tabs.html"
+          "path": "styles/atlassian-light/components/tabs.html",
+          "preview": "styles/atlassian-light/previews/tabs.png"
         },
         {
           "name": "textarea",
@@ -383,7 +403,8 @@
             "read-only",
             "monospace"
           ],
-          "path": "styles/atlassian-light/components/textarea.html"
+          "path": "styles/atlassian-light/components/textarea.html",
+          "preview": "styles/atlassian-light/previews/textarea.png"
         },
         {
           "name": "toast",
@@ -403,7 +424,8 @@
             "auto-dismiss",
             "flag-group"
           ],
-          "path": "styles/atlassian-light/components/toast.html"
+          "path": "styles/atlassian-light/components/toast.html",
+          "preview": "styles/atlassian-light/previews/toast.png"
         },
         {
           "name": "toggle",
@@ -418,7 +440,8 @@
             "with-label",
             "settings-list"
           ],
-          "path": "styles/atlassian-light/components/toggle.html"
+          "path": "styles/atlassian-light/components/toggle.html",
+          "preview": "styles/atlassian-light/previews/toggle.png"
         },
         {
           "name": "tooltip",
@@ -433,7 +456,8 @@
             "keyboard-shortcut",
             "live-hover-focus"
           ],
-          "path": "styles/atlassian-light/components/tooltip.html"
+          "path": "styles/atlassian-light/components/tooltip.html",
+          "preview": "styles/atlassian-light/previews/tooltip.png"
         }
       ]
     },
@@ -478,7 +502,8 @@
         "style": "styles/carbon-g100/STYLE.md",
         "tokens": "styles/carbon-g100/tokens.json",
         "tokens_css": "styles/carbon-g100/tokens.css",
-        "preview": "styles/carbon-g100/preview.png"
+        "preview": "styles/carbon-g100/preview.png",
+        "brief": "styles/carbon-g100/BRIEF.md"
       },
       "components": [
         {
@@ -493,7 +518,8 @@
             "disabled",
             "open-by-default"
           ],
-          "path": "styles/carbon-g100/components/accordion.html"
+          "path": "styles/carbon-g100/components/accordion.html",
+          "preview": "styles/carbon-g100/previews/accordion.png"
         },
         {
           "name": "avatar",
@@ -516,7 +542,8 @@
             "presence-busy",
             "presence-offline"
           ],
-          "path": "styles/carbon-g100/components/avatar.html"
+          "path": "styles/carbon-g100/components/avatar.html",
+          "preview": "styles/carbon-g100/previews/avatar.png"
         },
         {
           "name": "badge",
@@ -546,7 +573,8 @@
             "badge-dot",
             "badge-count"
           ],
-          "path": "styles/carbon-g100/components/badge.html"
+          "path": "styles/carbon-g100/components/badge.html",
+          "preview": "styles/carbon-g100/previews/badge.png"
         },
         {
           "name": "breadcrumb",
@@ -561,7 +589,8 @@
             "page-header-tabs",
             "footer"
           ],
-          "path": "styles/carbon-g100/components/breadcrumb.html"
+          "path": "styles/carbon-g100/components/breadcrumb.html",
+          "preview": "styles/carbon-g100/previews/breadcrumb.png"
         },
         {
           "name": "button",
@@ -584,7 +613,8 @@
             "loading",
             "disabled"
           ],
-          "path": "styles/carbon-g100/components/button.html"
+          "path": "styles/carbon-g100/components/button.html",
+          "preview": "styles/carbon-g100/previews/button.png"
         },
         {
           "name": "card",
@@ -601,7 +631,8 @@
             "grid",
             "layered"
           ],
-          "path": "styles/carbon-g100/components/card.html"
+          "path": "styles/carbon-g100/components/card.html",
+          "preview": "styles/carbon-g100/previews/card.png"
         },
         {
           "name": "checkbox",
@@ -618,7 +649,8 @@
             "read-only",
             "select-all"
           ],
-          "path": "styles/carbon-g100/components/checkbox.html"
+          "path": "styles/carbon-g100/components/checkbox.html",
+          "preview": "styles/carbon-g100/previews/checkbox.png"
         },
         {
           "name": "dropdown",
@@ -634,7 +666,8 @@
             "static-open",
             "live"
           ],
-          "path": "styles/carbon-g100/components/dropdown.html"
+          "path": "styles/carbon-g100/components/dropdown.html",
+          "preview": "styles/carbon-g100/previews/dropdown.png"
         },
         {
           "name": "form",
@@ -644,7 +677,8 @@
             "invalid-on-submit",
             "submitting"
           ],
-          "path": "styles/carbon-g100/components/form.html"
+          "path": "styles/carbon-g100/components/form.html",
+          "preview": "styles/carbon-g100/previews/form.png"
         },
         {
           "name": "input",
@@ -666,7 +700,8 @@
             "search-lg",
             "search-expandable"
           ],
-          "path": "styles/carbon-g100/components/input.html"
+          "path": "styles/carbon-g100/components/input.html",
+          "preview": "styles/carbon-g100/previews/input.png"
         },
         {
           "name": "loading",
@@ -687,7 +722,8 @@
             "text-input-skeleton",
             "data-table-skeleton"
           ],
-          "path": "styles/carbon-g100/components/loading.html"
+          "path": "styles/carbon-g100/components/loading.html",
+          "preview": "styles/carbon-g100/previews/loading.png"
         },
         {
           "name": "modal",
@@ -702,7 +738,8 @@
             "lg",
             "with-form"
           ],
-          "path": "styles/carbon-g100/components/modal.html"
+          "path": "styles/carbon-g100/components/modal.html",
+          "preview": "styles/carbon-g100/previews/modal.png"
         },
         {
           "name": "nav",
@@ -721,7 +758,8 @@
             "side-nav-rail",
             "hamburger-toggle"
           ],
-          "path": "styles/carbon-g100/components/nav.html"
+          "path": "styles/carbon-g100/components/nav.html",
+          "preview": "styles/carbon-g100/previews/nav.png"
         },
         {
           "name": "progress",
@@ -742,7 +780,8 @@
             "optional-label",
             "vertical"
           ],
-          "path": "styles/carbon-g100/components/progress.html"
+          "path": "styles/carbon-g100/components/progress.html",
+          "preview": "styles/carbon-g100/previews/progress.png"
         },
         {
           "name": "radio",
@@ -758,7 +797,8 @@
             "warning",
             "read-only"
           ],
-          "path": "styles/carbon-g100/components/radio.html"
+          "path": "styles/carbon-g100/components/radio.html",
+          "preview": "styles/carbon-g100/previews/radio.png"
         },
         {
           "name": "select",
@@ -777,7 +817,8 @@
             "dropdown-disabled",
             "dropdown-on-layer"
           ],
-          "path": "styles/carbon-g100/components/select.html"
+          "path": "styles/carbon-g100/components/select.html",
+          "preview": "styles/carbon-g100/previews/select.png"
         },
         {
           "name": "table",
@@ -799,7 +840,8 @@
             "xl",
             "pagination"
           ],
-          "path": "styles/carbon-g100/components/table.html"
+          "path": "styles/carbon-g100/components/table.html",
+          "preview": "styles/carbon-g100/previews/table.png"
         },
         {
           "name": "tabs",
@@ -815,7 +857,8 @@
             "icon-only-lg",
             "disabled"
           ],
-          "path": "styles/carbon-g100/components/tabs.html"
+          "path": "styles/carbon-g100/components/tabs.html",
+          "preview": "styles/carbon-g100/previews/tabs.png"
         },
         {
           "name": "textarea",
@@ -830,7 +873,8 @@
             "read-only",
             "on-layer"
           ],
-          "path": "styles/carbon-g100/components/textarea.html"
+          "path": "styles/carbon-g100/components/textarea.html",
+          "preview": "styles/carbon-g100/previews/textarea.png"
         },
         {
           "name": "toast",
@@ -849,7 +893,8 @@
             "with-caption",
             "live-stack"
           ],
-          "path": "styles/carbon-g100/components/toast.html"
+          "path": "styles/carbon-g100/components/toast.html",
+          "preview": "styles/carbon-g100/previews/toast.png"
         },
         {
           "name": "toggle",
@@ -864,7 +909,8 @@
             "disabled",
             "read-only"
           ],
-          "path": "styles/carbon-g100/components/toggle.html"
+          "path": "styles/carbon-g100/components/toggle.html",
+          "preview": "styles/carbon-g100/previews/toggle.png"
         },
         {
           "name": "tooltip",
@@ -878,7 +924,8 @@
             "definition-tooltip",
             "toggletip"
           ],
-          "path": "styles/carbon-g100/components/tooltip.html"
+          "path": "styles/carbon-g100/components/tooltip.html",
+          "preview": "styles/carbon-g100/previews/tooltip.png"
         }
       ]
     },
@@ -923,7 +970,8 @@
         "style": "styles/fluent2-light/STYLE.md",
         "tokens": "styles/fluent2-light/tokens.json",
         "tokens_css": "styles/fluent2-light/tokens.css",
-        "preview": "styles/fluent2-light/preview.png"
+        "preview": "styles/fluent2-light/preview.png",
+        "brief": "styles/fluent2-light/BRIEF.md"
       },
       "components": [
         {
@@ -942,7 +990,8 @@
             "extra-large",
             "disabled"
           ],
-          "path": "styles/fluent2-light/components/accordion.html"
+          "path": "styles/fluent2-light/components/accordion.html",
+          "preview": "styles/fluent2-light/previews/accordion.png"
         },
         {
           "name": "avatar",
@@ -967,7 +1016,8 @@
             "avatar-group-pie",
             "overflow"
           ],
-          "path": "styles/fluent2-light/components/avatar.html"
+          "path": "styles/fluent2-light/components/avatar.html",
+          "preview": "styles/fluent2-light/previews/avatar.png"
         },
         {
           "name": "badge",
@@ -1000,7 +1050,8 @@
             "presence",
             "out-of-office"
           ],
-          "path": "styles/fluent2-light/components/badge.html"
+          "path": "styles/fluent2-light/components/badge.html",
+          "preview": "styles/fluent2-light/previews/badge.png"
         },
         {
           "name": "breadcrumb",
@@ -1015,7 +1066,8 @@
             "overflow-menu",
             "non-interactive"
           ],
-          "path": "styles/fluent2-light/components/breadcrumb.html"
+          "path": "styles/fluent2-light/components/breadcrumb.html",
+          "preview": "styles/fluent2-light/previews/breadcrumb.png"
         },
         {
           "name": "button",
@@ -1038,7 +1090,8 @@
             "loading",
             "disabled"
           ],
-          "path": "styles/fluent2-light/components/button.html"
+          "path": "styles/fluent2-light/components/button.html",
+          "preview": "styles/fluent2-light/previews/button.png"
         },
         {
           "name": "card",
@@ -1058,7 +1111,8 @@
             "horizontal",
             "file-cards"
           ],
-          "path": "styles/fluent2-light/components/card.html"
+          "path": "styles/fluent2-light/components/card.html",
+          "preview": "styles/fluent2-light/previews/card.png"
         },
         {
           "name": "checkbox",
@@ -1075,7 +1129,8 @@
             "group-vertical",
             "group-horizontal"
           ],
-          "path": "styles/fluent2-light/components/checkbox.html"
+          "path": "styles/fluent2-light/components/checkbox.html",
+          "preview": "styles/fluent2-light/previews/checkbox.png"
         },
         {
           "name": "dropdown",
@@ -1092,7 +1147,8 @@
             "radio-items",
             "disabled"
           ],
-          "path": "styles/fluent2-light/components/dropdown.html"
+          "path": "styles/fluent2-light/components/dropdown.html",
+          "preview": "styles/fluent2-light/previews/dropdown.png"
         },
         {
           "name": "input",
@@ -1118,7 +1174,8 @@
             "disabled",
             "read-only"
           ],
-          "path": "styles/fluent2-light/components/input.html"
+          "path": "styles/fluent2-light/components/input.html",
+          "preview": "styles/fluent2-light/previews/input.png"
         },
         {
           "name": "loading",
@@ -1146,7 +1203,8 @@
             "card-skeleton",
             "table-skeleton"
           ],
-          "path": "styles/fluent2-light/components/loading.html"
+          "path": "styles/fluent2-light/components/loading.html",
+          "preview": "styles/fluent2-light/previews/loading.png"
         },
         {
           "name": "message-bar",
@@ -1160,7 +1218,8 @@
             "message-bar-actions",
             "message-bar-dismiss"
           ],
-          "path": "styles/fluent2-light/components/message-bar.html"
+          "path": "styles/fluent2-light/components/message-bar.html",
+          "preview": "styles/fluent2-light/previews/message-bar.png"
         },
         {
           "name": "modal",
@@ -1173,7 +1232,8 @@
             "actions-start-end",
             "fluid-actions"
           ],
-          "path": "styles/fluent2-light/components/modal.html"
+          "path": "styles/fluent2-light/components/modal.html",
+          "preview": "styles/fluent2-light/previews/modal.png"
         },
         {
           "name": "nav",
@@ -1191,7 +1251,8 @@
             "selected",
             "hover"
           ],
-          "path": "styles/fluent2-light/components/nav.html"
+          "path": "styles/fluent2-light/components/nav.html",
+          "preview": "styles/fluent2-light/previews/nav.png"
         },
         {
           "name": "progress",
@@ -1210,7 +1271,8 @@
             "field-with-hint",
             "field-validation"
           ],
-          "path": "styles/fluent2-light/components/progress.html"
+          "path": "styles/fluent2-light/components/progress.html",
+          "preview": "styles/fluent2-light/previews/progress.png"
         },
         {
           "name": "radio",
@@ -1227,7 +1289,8 @@
             "disabled-checked",
             "group-disabled"
           ],
-          "path": "styles/fluent2-light/components/radio.html"
+          "path": "styles/fluent2-light/components/radio.html",
+          "preview": "styles/fluent2-light/previews/radio.png"
         },
         {
           "name": "select",
@@ -1247,7 +1310,8 @@
             "option-disabled",
             "listbox-static"
           ],
-          "path": "styles/fluent2-light/components/select.html"
+          "path": "styles/fluent2-light/components/select.html",
+          "preview": "styles/fluent2-light/previews/select.png"
         },
         {
           "name": "table",
@@ -1269,7 +1333,8 @@
             "small",
             "extra-small"
           ],
-          "path": "styles/fluent2-light/components/table.html"
+          "path": "styles/fluent2-light/components/table.html",
+          "preview": "styles/fluent2-light/previews/table.png"
         },
         {
           "name": "tabs",
@@ -1285,7 +1350,8 @@
             "disabled",
             "panels"
           ],
-          "path": "styles/fluent2-light/components/tabs.html"
+          "path": "styles/fluent2-light/components/tabs.html",
+          "preview": "styles/fluent2-light/previews/tabs.png"
         },
         {
           "name": "textarea",
@@ -1304,7 +1370,8 @@
             "invalid",
             "disabled"
           ],
-          "path": "styles/fluent2-light/components/textarea.html"
+          "path": "styles/fluent2-light/components/textarea.html",
+          "preview": "styles/fluent2-light/previews/textarea.png"
         },
         {
           "name": "toast",
@@ -1326,7 +1393,8 @@
             "message-bar-actions",
             "message-bar-dismiss"
           ],
-          "path": "styles/fluent2-light/components/toast.html"
+          "path": "styles/fluent2-light/components/toast.html",
+          "preview": "styles/fluent2-light/previews/toast.png"
         },
         {
           "name": "toggle",
@@ -1345,7 +1413,8 @@
             "segmented",
             "subtle-toolbar"
           ],
-          "path": "styles/fluent2-light/components/toggle.html"
+          "path": "styles/fluent2-light/components/toggle.html",
+          "preview": "styles/fluent2-light/previews/toggle.png"
         },
         {
           "name": "tooltip",
@@ -1366,7 +1435,8 @@
             "popover-brand",
             "popover-no-arrow"
           ],
-          "path": "styles/fluent2-light/components/tooltip.html"
+          "path": "styles/fluent2-light/components/tooltip.html",
+          "preview": "styles/fluent2-light/previews/tooltip.png"
         }
       ]
     },
@@ -1411,7 +1481,8 @@
         "style": "styles/github-light/STYLE.md",
         "tokens": "styles/github-light/tokens.json",
         "tokens_css": "styles/github-light/tokens.css",
-        "preview": "styles/github-light/preview.png"
+        "preview": "styles/github-light/preview.png",
+        "brief": "styles/github-light/BRIEF.md"
       },
       "components": [
         {
@@ -1426,7 +1497,8 @@
             "presence",
             "user-row"
           ],
-          "path": "styles/github-light/components/avatar.html"
+          "path": "styles/github-light/components/avatar.html",
+          "preview": "styles/github-light/previews/avatar.png"
         },
         {
           "name": "badge",
@@ -1453,7 +1525,8 @@
             "topic-tag",
             "issue-label"
           ],
-          "path": "styles/github-light/components/badge.html"
+          "path": "styles/github-light/components/badge.html",
+          "preview": "styles/github-light/previews/badge.png"
         },
         {
           "name": "button",
@@ -1472,7 +1545,8 @@
             "loading",
             "disabled"
           ],
-          "path": "styles/github-light/components/button.html"
+          "path": "styles/github-light/components/button.html",
+          "preview": "styles/github-light/previews/button.png"
         },
         {
           "name": "card",
@@ -1483,7 +1557,8 @@
             "stat-card",
             "blankslate"
           ],
-          "path": "styles/github-light/components/card.html"
+          "path": "styles/github-light/components/card.html",
+          "preview": "styles/github-light/previews/card.png"
         },
         {
           "name": "checkbox",
@@ -1498,7 +1573,8 @@
             "with-caption",
             "group"
           ],
-          "path": "styles/github-light/components/checkbox.html"
+          "path": "styles/github-light/components/checkbox.html",
+          "preview": "styles/github-light/previews/checkbox.png"
         },
         {
           "name": "composer",
@@ -1511,7 +1587,8 @@
             "toolbar",
             "close-with-comment"
           ],
-          "path": "styles/github-light/components/composer.html"
+          "path": "styles/github-light/components/composer.html",
+          "preview": "styles/github-light/previews/composer.png"
         },
         {
           "name": "dropdown",
@@ -1527,7 +1604,8 @@
             "danger item",
             "disabled item"
           ],
-          "path": "styles/github-light/components/dropdown.html"
+          "path": "styles/github-light/components/dropdown.html",
+          "preview": "styles/github-light/previews/dropdown.png"
         },
         {
           "name": "flash",
@@ -1543,7 +1621,8 @@
             "banner with title",
             "description and actions"
           ],
-          "path": "styles/github-light/components/flash.html"
+          "path": "styles/github-light/components/flash.html",
+          "preview": "styles/github-light/previews/flash.png"
         },
         {
           "name": "footer",
@@ -1554,7 +1633,8 @@
             "bottom-bar",
             "social-icon-buttons"
           ],
-          "path": "styles/github-light/components/footer.html"
+          "path": "styles/github-light/components/footer.html",
+          "preview": "styles/github-light/previews/footer.png"
         },
         {
           "name": "hero",
@@ -1565,7 +1645,8 @@
             "marketing-hero",
             "signup-form"
           ],
-          "path": "styles/github-light/components/hero.html"
+          "path": "styles/github-light/components/hero.html",
+          "preview": "styles/github-light/previews/hero.png"
         },
         {
           "name": "input",
@@ -1584,7 +1665,8 @@
             "readonly",
             "block"
           ],
-          "path": "styles/github-light/components/input.html"
+          "path": "styles/github-light/components/input.html",
+          "preview": "styles/github-light/previews/input.png"
         },
         {
           "name": "loading",
@@ -1599,7 +1681,8 @@
             "repo-list-placeholder",
             "loading-page"
           ],
-          "path": "styles/github-light/components/loading.html"
+          "path": "styles/github-light/components/loading.html",
+          "preview": "styles/github-light/previews/loading.png"
         },
         {
           "name": "message",
@@ -1617,7 +1700,8 @@
             "event-commit",
             "event-closed"
           ],
-          "path": "styles/github-light/components/message.html"
+          "path": "styles/github-light/components/message.html",
+          "preview": "styles/github-light/previews/message.png"
         },
         {
           "name": "modal",
@@ -1629,7 +1713,8 @@
             "side-sheet",
             "static inline preview"
           ],
-          "path": "styles/github-light/components/modal.html"
+          "path": "styles/github-light/components/modal.html",
+          "preview": "styles/github-light/previews/modal.png"
         },
         {
           "name": "nav",
@@ -1639,7 +1724,8 @@
             "underline-nav",
             "mobile-375"
           ],
-          "path": "styles/github-light/components/nav.html"
+          "path": "styles/github-light/components/nav.html",
+          "preview": "styles/github-light/previews/nav.png"
         },
         {
           "name": "progress",
@@ -1653,7 +1739,8 @@
             "animated",
             "interactive (+10%)"
           ],
-          "path": "styles/github-light/components/progress.html"
+          "path": "styles/github-light/components/progress.html",
+          "preview": "styles/github-light/previews/progress.png"
         },
         {
           "name": "radio",
@@ -1667,7 +1754,8 @@
             "with-caption",
             "radio-card"
           ],
-          "path": "styles/github-light/components/radio.html"
+          "path": "styles/github-light/components/radio.html",
+          "preview": "styles/github-light/previews/radio.png"
         },
         {
           "name": "select",
@@ -1683,7 +1771,8 @@
             "block",
             "branch-picker"
           ],
-          "path": "styles/github-light/components/select.html"
+          "path": "styles/github-light/components/select.html",
+          "preview": "styles/github-light/previews/select.png"
         },
         {
           "name": "sidebar",
@@ -1696,7 +1785,8 @@
             "expandable-group",
             "sub-item"
           ],
-          "path": "styles/github-light/components/sidebar.html"
+          "path": "styles/github-light/components/sidebar.html",
+          "preview": "styles/github-light/previews/sidebar.png"
         },
         {
           "name": "table",
@@ -1708,7 +1798,8 @@
             "row-selection",
             "pagination"
           ],
-          "path": "styles/github-light/components/table.html"
+          "path": "styles/github-light/components/table.html",
+          "preview": "styles/github-light/previews/table.png"
         },
         {
           "name": "tabs",
@@ -1720,7 +1811,8 @@
             "subnav-segmented",
             "vertical"
           ],
-          "path": "styles/github-light/components/tabs.html"
+          "path": "styles/github-light/components/tabs.html",
+          "preview": "styles/github-light/previews/tabs.png"
         },
         {
           "name": "textarea",
@@ -1733,7 +1825,8 @@
             "disabled",
             "readonly"
           ],
-          "path": "styles/github-light/components/textarea.html"
+          "path": "styles/github-light/components/textarea.html",
+          "preview": "styles/github-light/previews/textarea.png"
         },
         {
           "name": "toast",
@@ -1745,7 +1838,8 @@
             "danger",
             "loading"
           ],
-          "path": "styles/github-light/components/toast.html"
+          "path": "styles/github-light/components/toast.html",
+          "preview": "styles/github-light/previews/toast.png"
         },
         {
           "name": "toggle",
@@ -1762,7 +1856,8 @@
             "segmented-icons",
             "segmented-small"
           ],
-          "path": "styles/github-light/components/toggle.html"
+          "path": "styles/github-light/components/toggle.html",
+          "preview": "styles/github-light/previews/toggle.png"
         },
         {
           "name": "tooltip",
@@ -1776,7 +1871,8 @@
             "description (multiline)",
             "live hover/focus"
           ],
-          "path": "styles/github-light/components/tooltip.html"
+          "path": "styles/github-light/components/tooltip.html",
+          "preview": "styles/github-light/previews/tooltip.png"
         }
       ]
     },
@@ -1816,7 +1912,8 @@
         "style": "styles/grok-dark/STYLE.md",
         "tokens": "styles/grok-dark/tokens.json",
         "tokens_css": "styles/grok-dark/tokens.css",
-        "preview": "styles/grok-dark/preview.png"
+        "preview": "styles/grok-dark/preview.png",
+        "brief": "styles/grok-dark/BRIEF.md"
       },
       "components": [
         {
@@ -1829,7 +1926,8 @@
             "icon",
             "disabled"
           ],
-          "path": "styles/grok-dark/components/button.html"
+          "path": "styles/grok-dark/components/button.html",
+          "preview": "styles/grok-dark/previews/button.png"
         },
         {
           "name": "card",
@@ -1839,7 +1937,8 @@
             "interactive",
             "stat"
           ],
-          "path": "styles/grok-dark/components/card.html"
+          "path": "styles/grok-dark/components/card.html",
+          "preview": "styles/grok-dark/previews/card.png"
         },
         {
           "name": "chip",
@@ -1850,7 +1949,8 @@
             "success",
             "danger"
           ],
-          "path": "styles/grok-dark/components/chip.html"
+          "path": "styles/grok-dark/components/chip.html",
+          "preview": "styles/grok-dark/previews/chip.png"
         },
         {
           "name": "composer",
@@ -1860,7 +1960,8 @@
             "focused",
             "filled"
           ],
-          "path": "styles/grok-dark/components/composer.html"
+          "path": "styles/grok-dark/components/composer.html",
+          "preview": "styles/grok-dark/previews/composer.png"
         },
         {
           "name": "footer",
@@ -1868,7 +1969,8 @@
           "variants": [
             "default"
           ],
-          "path": "styles/grok-dark/components/footer.html"
+          "path": "styles/grok-dark/components/footer.html",
+          "preview": "styles/grok-dark/previews/footer.png"
         },
         {
           "name": "hero",
@@ -1876,7 +1978,8 @@
           "variants": [
             "default"
           ],
-          "path": "styles/grok-dark/components/hero.html"
+          "path": "styles/grok-dark/components/hero.html",
+          "preview": "styles/grok-dark/previews/hero.png"
         },
         {
           "name": "input",
@@ -1887,7 +1990,8 @@
             "error",
             "disabled"
           ],
-          "path": "styles/grok-dark/components/input.html"
+          "path": "styles/grok-dark/components/input.html",
+          "preview": "styles/grok-dark/previews/input.png"
         },
         {
           "name": "menu",
@@ -1898,7 +2002,8 @@
             "destructive",
             "tooltip"
           ],
-          "path": "styles/grok-dark/components/menu.html"
+          "path": "styles/grok-dark/components/menu.html",
+          "preview": "styles/grok-dark/previews/menu.png"
         },
         {
           "name": "message",
@@ -1908,7 +2013,8 @@
             "assistant",
             "code block"
           ],
-          "path": "styles/grok-dark/components/message.html"
+          "path": "styles/grok-dark/components/message.html",
+          "preview": "styles/grok-dark/previews/message.png"
         },
         {
           "name": "modal",
@@ -1917,7 +2023,8 @@
             "default",
             "destructive action"
           ],
-          "path": "styles/grok-dark/components/modal.html"
+          "path": "styles/grok-dark/components/modal.html",
+          "preview": "styles/grok-dark/previews/modal.png"
         },
         {
           "name": "nav",
@@ -1926,7 +2033,8 @@
             "default",
             "active link"
           ],
-          "path": "styles/grok-dark/components/nav.html"
+          "path": "styles/grok-dark/components/nav.html",
+          "preview": "styles/grok-dark/previews/nav.png"
         },
         {
           "name": "sidebar",
@@ -1936,7 +2044,8 @@
             "active item",
             "hover"
           ],
-          "path": "styles/grok-dark/components/sidebar.html"
+          "path": "styles/grok-dark/components/sidebar.html",
+          "preview": "styles/grok-dark/previews/sidebar.png"
         },
         {
           "name": "table",
@@ -1945,7 +2054,8 @@
             "default",
             "row hover"
           ],
-          "path": "styles/grok-dark/components/table.html"
+          "path": "styles/grok-dark/components/table.html",
+          "preview": "styles/grok-dark/previews/table.png"
         },
         {
           "name": "toast",
@@ -1955,7 +2065,8 @@
             "success",
             "error"
           ],
-          "path": "styles/grok-dark/components/toast.html"
+          "path": "styles/grok-dark/components/toast.html",
+          "preview": "styles/grok-dark/previews/toast.png"
         },
         {
           "name": "toggle",
@@ -1966,7 +2077,8 @@
             "disabled",
             "tab active"
           ],
-          "path": "styles/grok-dark/components/toggle.html"
+          "path": "styles/grok-dark/components/toggle.html",
+          "preview": "styles/grok-dark/previews/toggle.png"
         }
       ]
     },
@@ -2012,7 +2124,8 @@
         "style": "styles/guardian-light/STYLE.md",
         "tokens": "styles/guardian-light/tokens.json",
         "tokens_css": "styles/guardian-light/tokens.css",
-        "preview": "styles/guardian-light/preview.png"
+        "preview": "styles/guardian-light/preview.png",
+        "brief": "styles/guardian-light/BRIEF.md"
       },
       "components": [
         {
@@ -2024,7 +2137,8 @@
             "with-toggle-label",
             "hidden-toggle-label"
           ],
-          "path": "styles/guardian-light/components/accordion.html"
+          "path": "styles/guardian-light/components/accordion.html",
+          "preview": "styles/guardian-light/previews/accordion.png"
         },
         {
           "name": "article",
@@ -2041,7 +2155,8 @@
             "share-buttons",
             "related"
           ],
-          "path": "styles/guardian-light/components/article.html"
+          "path": "styles/guardian-light/components/article.html",
+          "preview": "styles/guardian-light/previews/article.png"
         },
         {
           "name": "avatar",
@@ -2059,7 +2174,8 @@
             "staff-badge",
             "avatar-group"
           ],
-          "path": "styles/guardian-light/components/avatar.html"
+          "path": "styles/guardian-light/components/avatar.html",
+          "preview": "styles/guardian-light/previews/avatar.png"
         },
         {
           "name": "badge",
@@ -2082,7 +2198,8 @@
             "comment-count",
             "star-rating"
           ],
-          "path": "styles/guardian-light/components/badge.html"
+          "path": "styles/guardian-light/components/badge.html",
+          "preview": "styles/guardian-light/previews/badge.png"
         },
         {
           "name": "button",
@@ -2103,7 +2220,8 @@
             "loading",
             "disabled"
           ],
-          "path": "styles/guardian-light/components/button.html"
+          "path": "styles/guardian-light/components/button.html",
+          "preview": "styles/guardian-light/previews/button.png"
         },
         {
           "name": "card",
@@ -2117,7 +2235,8 @@
             "video",
             "container-row"
           ],
-          "path": "styles/guardian-light/components/card.html"
+          "path": "styles/guardian-light/components/card.html",
+          "preview": "styles/guardian-light/previews/card.png"
         },
         {
           "name": "checkbox",
@@ -2132,7 +2251,8 @@
             "group",
             "group-error"
           ],
-          "path": "styles/guardian-light/components/checkbox.html"
+          "path": "styles/guardian-light/components/checkbox.html",
+          "preview": "styles/guardian-light/previews/checkbox.png"
         },
         {
           "name": "dropdown",
@@ -2144,7 +2264,8 @@
             "static-open",
             "live"
           ],
-          "path": "styles/guardian-light/components/dropdown.html"
+          "path": "styles/guardian-light/components/dropdown.html",
+          "preview": "styles/guardian-light/previews/dropdown.png"
         },
         {
           "name": "footer",
@@ -2158,7 +2279,8 @@
             "reader-revenue",
             "back-to-top"
           ],
-          "path": "styles/guardian-light/components/footer.html"
+          "path": "styles/guardian-light/components/footer.html",
+          "preview": "styles/guardian-light/previews/footer.png"
         },
         {
           "name": "input",
@@ -2176,7 +2298,8 @@
             "small",
             "disabled"
           ],
-          "path": "styles/guardian-light/components/input.html"
+          "path": "styles/guardian-light/components/input.html",
+          "preview": "styles/guardian-light/previews/input.png"
         },
         {
           "name": "loading",
@@ -2191,7 +2314,8 @@
             "skeleton-row",
             "loading-comments"
           ],
-          "path": "styles/guardian-light/components/loading.html"
+          "path": "styles/guardian-light/components/loading.html",
+          "preview": "styles/guardian-light/previews/loading.png"
         },
         {
           "name": "modal",
@@ -2204,7 +2328,8 @@
             "static",
             "live"
           ],
-          "path": "styles/guardian-light/components/modal.html"
+          "path": "styles/guardian-light/components/modal.html",
+          "preview": "styles/guardian-light/previews/modal.png"
         },
         {
           "name": "nav",
@@ -2219,7 +2344,8 @@
             "mobile-masthead",
             "mobile-menu"
           ],
-          "path": "styles/guardian-light/components/nav.html"
+          "path": "styles/guardian-light/components/nav.html",
+          "preview": "styles/guardian-light/previews/nav.png"
         },
         {
           "name": "radio",
@@ -2233,7 +2359,8 @@
             "horizontal",
             "disabled"
           ],
-          "path": "styles/guardian-light/components/radio.html"
+          "path": "styles/guardian-light/components/radio.html",
+          "preview": "styles/guardian-light/previews/radio.png"
         },
         {
           "name": "select",
@@ -2247,7 +2374,8 @@
             "focus",
             "disabled"
           ],
-          "path": "styles/guardian-light/components/select.html"
+          "path": "styles/guardian-light/components/select.html",
+          "preview": "styles/guardian-light/previews/select.png"
         },
         {
           "name": "table",
@@ -2261,7 +2389,8 @@
             "compact-table",
             "view-full-link"
           ],
-          "path": "styles/guardian-light/components/table.html"
+          "path": "styles/guardian-light/components/table.html",
+          "preview": "styles/guardian-light/previews/table.png"
         },
         {
           "name": "tabs",
@@ -2273,7 +2402,8 @@
             "numbered-list",
             "compact-table"
           ],
-          "path": "styles/guardian-light/components/tabs.html"
+          "path": "styles/guardian-light/components/tabs.html",
+          "preview": "styles/guardian-light/previews/tabs.png"
         },
         {
           "name": "textarea",
@@ -2288,7 +2418,8 @@
             "focus",
             "small"
           ],
-          "path": "styles/guardian-light/components/textarea.html"
+          "path": "styles/guardian-light/components/textarea.html",
+          "preview": "styles/guardian-light/previews/textarea.png"
         },
         {
           "name": "toast",
@@ -2303,7 +2434,8 @@
             "static",
             "live"
           ],
-          "path": "styles/guardian-light/components/toast.html"
+          "path": "styles/guardian-light/components/toast.html",
+          "preview": "styles/guardian-light/previews/toast.png"
         },
         {
           "name": "toggle",
@@ -2318,7 +2450,8 @@
             "choice-card-multi",
             "choice-card-error"
           ],
-          "path": "styles/guardian-light/components/toggle.html"
+          "path": "styles/guardian-light/components/toggle.html",
+          "preview": "styles/guardian-light/previews/toggle.png"
         },
         {
           "name": "tooltip",
@@ -2334,7 +2467,8 @@
             "static",
             "live"
           ],
-          "path": "styles/guardian-light/components/tooltip.html"
+          "path": "styles/guardian-light/components/tooltip.html",
+          "preview": "styles/guardian-light/previews/tooltip.png"
         }
       ]
     },
@@ -2373,7 +2507,8 @@
         "style": "styles/instagram-dark/STYLE.md",
         "tokens": "styles/instagram-dark/tokens.json",
         "tokens_css": "styles/instagram-dark/tokens.css",
-        "preview": "styles/instagram-dark/preview.png"
+        "preview": "styles/instagram-dark/preview.png",
+        "brief": "styles/instagram-dark/BRIEF.md"
       },
       "components": [
         {
@@ -2384,7 +2519,8 @@
             "count",
             "tag"
           ],
-          "path": "styles/instagram-dark/components/badge.html"
+          "path": "styles/instagram-dark/components/badge.html",
+          "preview": "styles/instagram-dark/previews/badge.png"
         },
         {
           "name": "button",
@@ -2395,7 +2531,8 @@
             "text link",
             "disabled"
           ],
-          "path": "styles/instagram-dark/components/button.html"
+          "path": "styles/instagram-dark/components/button.html",
+          "preview": "styles/instagram-dark/previews/button.png"
         },
         {
           "name": "comment",
@@ -2405,7 +2542,8 @@
             "liked",
             "composer"
           ],
-          "path": "styles/instagram-dark/components/comment.html"
+          "path": "styles/instagram-dark/components/comment.html",
+          "preview": "styles/instagram-dark/previews/comment.png"
         },
         {
           "name": "input",
@@ -2416,7 +2554,8 @@
             "error",
             "search"
           ],
-          "path": "styles/instagram-dark/components/input.html"
+          "path": "styles/instagram-dark/components/input.html",
+          "preview": "styles/instagram-dark/previews/input.png"
         },
         {
           "name": "modal",
@@ -2425,7 +2564,8 @@
             "action sheet",
             "confirm"
           ],
-          "path": "styles/instagram-dark/components/modal.html"
+          "path": "styles/instagram-dark/components/modal.html",
+          "preview": "styles/instagram-dark/previews/modal.png"
         },
         {
           "name": "post-card",
@@ -2434,7 +2574,8 @@
             "default",
             "liked"
           ],
-          "path": "styles/instagram-dark/components/post-card.html"
+          "path": "styles/instagram-dark/components/post-card.html",
+          "preview": "styles/instagram-dark/previews/post-card.png"
         },
         {
           "name": "profile-header",
@@ -2442,7 +2583,8 @@
           "variants": [
             "default"
           ],
-          "path": "styles/instagram-dark/components/profile-header.html"
+          "path": "styles/instagram-dark/components/profile-header.html",
+          "preview": "styles/instagram-dark/previews/profile-header.png"
         },
         {
           "name": "story-ring",
@@ -2453,7 +2595,8 @@
             "no story",
             "row"
           ],
-          "path": "styles/instagram-dark/components/story-ring.html"
+          "path": "styles/instagram-dark/components/story-ring.html",
+          "preview": "styles/instagram-dark/previews/story-ring.png"
         },
         {
           "name": "tab-bar",
@@ -2462,7 +2605,8 @@
             "default",
             "active"
           ],
-          "path": "styles/instagram-dark/components/tab-bar.html"
+          "path": "styles/instagram-dark/components/tab-bar.html",
+          "preview": "styles/instagram-dark/previews/tab-bar.png"
         }
       ]
     },
@@ -2501,7 +2645,8 @@
         "style": "styles/instagram-light/STYLE.md",
         "tokens": "styles/instagram-light/tokens.json",
         "tokens_css": "styles/instagram-light/tokens.css",
-        "preview": "styles/instagram-light/preview.png"
+        "preview": "styles/instagram-light/preview.png",
+        "brief": "styles/instagram-light/BRIEF.md"
       },
       "components": [
         {
@@ -2512,7 +2657,8 @@
             "count",
             "tag"
           ],
-          "path": "styles/instagram-light/components/badge.html"
+          "path": "styles/instagram-light/components/badge.html",
+          "preview": "styles/instagram-light/previews/badge.png"
         },
         {
           "name": "button",
@@ -2523,7 +2669,8 @@
             "text link",
             "disabled"
           ],
-          "path": "styles/instagram-light/components/button.html"
+          "path": "styles/instagram-light/components/button.html",
+          "preview": "styles/instagram-light/previews/button.png"
         },
         {
           "name": "comment",
@@ -2533,7 +2680,8 @@
             "liked",
             "composer"
           ],
-          "path": "styles/instagram-light/components/comment.html"
+          "path": "styles/instagram-light/components/comment.html",
+          "preview": "styles/instagram-light/previews/comment.png"
         },
         {
           "name": "input",
@@ -2544,7 +2692,8 @@
             "error",
             "search"
           ],
-          "path": "styles/instagram-light/components/input.html"
+          "path": "styles/instagram-light/components/input.html",
+          "preview": "styles/instagram-light/previews/input.png"
         },
         {
           "name": "modal",
@@ -2553,7 +2702,8 @@
             "action sheet",
             "confirm"
           ],
-          "path": "styles/instagram-light/components/modal.html"
+          "path": "styles/instagram-light/components/modal.html",
+          "preview": "styles/instagram-light/previews/modal.png"
         },
         {
           "name": "post-card",
@@ -2562,7 +2712,8 @@
             "default",
             "liked"
           ],
-          "path": "styles/instagram-light/components/post-card.html"
+          "path": "styles/instagram-light/components/post-card.html",
+          "preview": "styles/instagram-light/previews/post-card.png"
         },
         {
           "name": "profile-header",
@@ -2570,7 +2721,8 @@
           "variants": [
             "default"
           ],
-          "path": "styles/instagram-light/components/profile-header.html"
+          "path": "styles/instagram-light/components/profile-header.html",
+          "preview": "styles/instagram-light/previews/profile-header.png"
         },
         {
           "name": "story-ring",
@@ -2581,7 +2733,8 @@
             "no story",
             "row"
           ],
-          "path": "styles/instagram-light/components/story-ring.html"
+          "path": "styles/instagram-light/components/story-ring.html",
+          "preview": "styles/instagram-light/previews/story-ring.png"
         },
         {
           "name": "tab-bar",
@@ -2590,7 +2743,8 @@
             "default",
             "active"
           ],
-          "path": "styles/instagram-light/components/tab-bar.html"
+          "path": "styles/instagram-light/components/tab-bar.html",
+          "preview": "styles/instagram-light/previews/tab-bar.png"
         }
       ]
     },
@@ -2635,7 +2789,8 @@
         "style": "styles/shopify-polaris-light/STYLE.md",
         "tokens": "styles/shopify-polaris-light/tokens.json",
         "tokens_css": "styles/shopify-polaris-light/tokens.css",
-        "preview": "styles/shopify-polaris-light/preview.png"
+        "preview": "styles/shopify-polaris-light/preview.png",
+        "brief": "styles/shopify-polaris-light/BRIEF.md"
       },
       "components": [
         {
@@ -2661,7 +2816,8 @@
             "store-square",
             "customer-row"
           ],
-          "path": "styles/shopify-polaris-light/components/avatar.html"
+          "path": "styles/shopify-polaris-light/components/avatar.html",
+          "preview": "styles/shopify-polaris-light/previews/avatar.png"
         },
         {
           "name": "badge",
@@ -2684,7 +2840,8 @@
             "indicator-pulse",
             "indicator-bounce"
           ],
-          "path": "styles/shopify-polaris-light/components/badge.html"
+          "path": "styles/shopify-polaris-light/components/badge.html",
+          "preview": "styles/shopify-polaris-light/previews/badge.png"
         },
         {
           "name": "banner",
@@ -2700,7 +2857,8 @@
             "within-content",
             "inline-error"
           ],
-          "path": "styles/shopify-polaris-light/components/banner.html"
+          "path": "styles/shopify-polaris-light/components/banner.html",
+          "preview": "styles/shopify-polaris-light/previews/banner.png"
         },
         {
           "name": "button",
@@ -2722,7 +2880,8 @@
             "loading",
             "disabled"
           ],
-          "path": "styles/shopify-polaris-light/components/button.html"
+          "path": "styles/shopify-polaris-light/components/button.html",
+          "preview": "styles/shopify-polaris-light/previews/button.png"
         },
         {
           "name": "card",
@@ -2738,7 +2897,8 @@
             "empty-state",
             "resource-list"
           ],
-          "path": "styles/shopify-polaris-light/components/card.html"
+          "path": "styles/shopify-polaris-light/components/card.html",
+          "preview": "styles/shopify-polaris-light/previews/card.png"
         },
         {
           "name": "checkbox",
@@ -2755,7 +2915,8 @@
             "choice-list",
             "select-all"
           ],
-          "path": "styles/shopify-polaris-light/components/checkbox.html"
+          "path": "styles/shopify-polaris-light/components/checkbox.html",
+          "preview": "styles/shopify-polaris-light/previews/checkbox.png"
         },
         {
           "name": "dropdown",
@@ -2772,7 +2933,8 @@
             "static-open",
             "live"
           ],
-          "path": "styles/shopify-polaris-light/components/dropdown.html"
+          "path": "styles/shopify-polaris-light/components/dropdown.html",
+          "preview": "styles/shopify-polaris-light/previews/dropdown.png"
         },
         {
           "name": "footer",
@@ -2784,7 +2946,8 @@
             "contextual-save-bar",
             "save-bar-disabled"
           ],
-          "path": "styles/shopify-polaris-light/components/footer.html"
+          "path": "styles/shopify-polaris-light/components/footer.html",
+          "preview": "styles/shopify-polaris-light/previews/footer.png"
         },
         {
           "name": "form-layout",
@@ -2797,7 +2960,8 @@
             "sidebar-select",
             "page-actions"
           ],
-          "path": "styles/shopify-polaris-light/components/form-layout.html"
+          "path": "styles/shopify-polaris-light/components/form-layout.html",
+          "preview": "styles/shopify-polaris-light/previews/form-layout.png"
         },
         {
           "name": "input",
@@ -2816,7 +2980,8 @@
             "search",
             "connected"
           ],
-          "path": "styles/shopify-polaris-light/components/input.html"
+          "path": "styles/shopify-polaris-light/components/input.html",
+          "preview": "styles/shopify-polaris-light/previews/input.png"
         },
         {
           "name": "loading",
@@ -2833,7 +2998,8 @@
             "skeleton-tabs",
             "skeleton-table"
           ],
-          "path": "styles/shopify-polaris-light/components/loading.html"
+          "path": "styles/shopify-polaris-light/components/loading.html",
+          "preview": "styles/shopify-polaris-light/previews/loading.png"
         },
         {
           "name": "modal",
@@ -2846,7 +3012,8 @@
             "static-inline",
             "live"
           ],
-          "path": "styles/shopify-polaris-light/components/modal.html"
+          "path": "styles/shopify-polaris-light/components/modal.html",
+          "preview": "styles/shopify-polaris-light/previews/modal.png"
         },
         {
           "name": "nav",
@@ -2864,7 +3031,8 @@
             "section-heading",
             "settings-item"
           ],
-          "path": "styles/shopify-polaris-light/components/nav.html"
+          "path": "styles/shopify-polaris-light/components/nav.html",
+          "preview": "styles/shopify-polaris-light/previews/nav.png"
         },
         {
           "name": "page-header",
@@ -2881,7 +3049,8 @@
             "title-only",
             "page-layout"
           ],
-          "path": "styles/shopify-polaris-light/components/page-header.html"
+          "path": "styles/shopify-polaris-light/components/page-header.html",
+          "preview": "styles/shopify-polaris-light/previews/page-header.png"
         },
         {
           "name": "progress",
@@ -2898,7 +3067,8 @@
             "animated",
             "setup-guide"
           ],
-          "path": "styles/shopify-polaris-light/components/progress.html"
+          "path": "styles/shopify-polaris-light/components/progress.html",
+          "preview": "styles/shopify-polaris-light/previews/progress.png"
         },
         {
           "name": "radio",
@@ -2913,7 +3083,8 @@
             "disabled",
             "disabled-checked"
           ],
-          "path": "styles/shopify-polaris-light/components/radio.html"
+          "path": "styles/shopify-polaris-light/components/radio.html",
+          "preview": "styles/shopify-polaris-light/previews/radio.png"
         },
         {
           "name": "select",
@@ -2927,7 +3098,8 @@
             "disabled",
             "in-toolbar"
           ],
-          "path": "styles/shopify-polaris-light/components/select.html"
+          "path": "styles/shopify-polaris-light/components/select.html",
+          "preview": "styles/shopify-polaris-light/previews/select.png"
         },
         {
           "name": "table",
@@ -2944,7 +3116,8 @@
             "data-table",
             "totals-row"
           ],
-          "path": "styles/shopify-polaris-light/components/table.html"
+          "path": "styles/shopify-polaris-light/components/table.html",
+          "preview": "styles/shopify-polaris-light/previews/table.png"
         },
         {
           "name": "tabs",
@@ -2958,7 +3131,8 @@
             "index-filters-bar",
             "legacy-underline"
           ],
-          "path": "styles/shopify-polaris-light/components/tabs.html"
+          "path": "styles/shopify-polaris-light/components/tabs.html",
+          "preview": "styles/shopify-polaris-light/previews/tabs.png"
         },
         {
           "name": "textarea",
@@ -2972,7 +3146,8 @@
             "disabled",
             "read-only"
           ],
-          "path": "styles/shopify-polaris-light/components/textarea.html"
+          "path": "styles/shopify-polaris-light/components/textarea.html",
+          "preview": "styles/shopify-polaris-light/previews/textarea.png"
         },
         {
           "name": "toast",
@@ -2985,7 +3160,8 @@
             "long-text",
             "live-stack"
           ],
-          "path": "styles/shopify-polaris-light/components/toast.html"
+          "path": "styles/shopify-polaris-light/components/toast.html",
+          "preview": "styles/shopify-polaris-light/previews/toast.png"
         },
         {
           "name": "toggle",
@@ -2999,7 +3175,8 @@
             "segmented-icons",
             "filter-pills"
           ],
-          "path": "styles/shopify-polaris-light/components/toggle.html"
+          "path": "styles/shopify-polaris-light/components/toggle.html",
+          "preview": "styles/shopify-polaris-light/previews/toggle.png"
         },
         {
           "name": "tooltip",
@@ -3013,7 +3190,8 @@
             "underlined-text-activator",
             "live-hover-focus"
           ],
-          "path": "styles/shopify-polaris-light/components/tooltip.html"
+          "path": "styles/shopify-polaris-light/components/tooltip.html",
+          "preview": "styles/shopify-polaris-light/previews/tooltip.png"
         }
       ]
     },
@@ -3058,7 +3236,8 @@
         "style": "styles/torvany/STYLE.md",
         "tokens": "styles/torvany/tokens.json",
         "tokens_css": "styles/torvany/tokens.css",
-        "preview": "styles/torvany/preview.png"
+        "preview": "styles/torvany/preview.png",
+        "brief": "styles/torvany/BRIEF.md"
       },
       "components": [
         {
@@ -3077,7 +3256,8 @@
             "presence-away",
             "here-now-pill"
           ],
-          "path": "styles/torvany/components/avatar.html"
+          "path": "styles/torvany/components/avatar.html",
+          "preview": "styles/torvany/previews/avatar.png"
         },
         {
           "name": "badge",
@@ -3099,7 +3279,8 @@
             "count",
             "count-dark"
           ],
-          "path": "styles/torvany/components/badge.html"
+          "path": "styles/torvany/components/badge.html",
+          "preview": "styles/torvany/previews/badge.png"
         },
         {
           "name": "board",
@@ -3114,7 +3295,8 @@
             "compact-preview",
             "move-animation"
           ],
-          "path": "styles/torvany/components/board.html"
+          "path": "styles/torvany/components/board.html",
+          "preview": "styles/torvany/previews/board.png"
         },
         {
           "name": "button",
@@ -3134,7 +3316,8 @@
             "loading",
             "disabled"
           ],
-          "path": "styles/torvany/components/button.html"
+          "path": "styles/torvany/components/button.html",
+          "preview": "styles/torvany/previews/button.png"
         },
         {
           "name": "card",
@@ -3149,7 +3332,8 @@
             "stat-tile",
             "project-card"
           ],
-          "path": "styles/torvany/components/card.html"
+          "path": "styles/torvany/components/card.html",
+          "preview": "styles/torvany/previews/card.png"
         },
         {
           "name": "checkbox",
@@ -3163,7 +3347,8 @@
             "group",
             "task-checklist"
           ],
-          "path": "styles/torvany/components/checkbox.html"
+          "path": "styles/torvany/components/checkbox.html",
+          "preview": "styles/torvany/previews/checkbox.png"
         },
         {
           "name": "dropdown",
@@ -3178,7 +3363,8 @@
             "disabled",
             "danger"
           ],
-          "path": "styles/torvany/components/dropdown.html"
+          "path": "styles/torvany/components/dropdown.html",
+          "preview": "styles/torvany/previews/dropdown.png"
         },
         {
           "name": "footer",
@@ -3188,7 +3374,8 @@
             "dark-compact",
             "light"
           ],
-          "path": "styles/torvany/components/footer.html"
+          "path": "styles/torvany/components/footer.html",
+          "preview": "styles/torvany/previews/footer.png"
         },
         {
           "name": "hero",
@@ -3197,7 +3384,8 @@
             "hero-with-product-frame",
             "final-cta-band"
           ],
-          "path": "styles/torvany/components/hero.html"
+          "path": "styles/torvany/components/hero.html",
+          "preview": "styles/torvany/previews/hero.png"
         },
         {
           "name": "input",
@@ -3214,7 +3402,8 @@
             "sm",
             "md"
           ],
-          "path": "styles/torvany/components/input.html"
+          "path": "styles/torvany/components/input.html",
+          "preview": "styles/torvany/previews/input.png"
         },
         {
           "name": "loading",
@@ -3229,7 +3418,8 @@
             "typing-dots-dark",
             "typing-dots-light"
           ],
-          "path": "styles/torvany/components/loading.html"
+          "path": "styles/torvany/components/loading.html",
+          "preview": "styles/torvany/previews/loading.png"
         },
         {
           "name": "modal",
@@ -3241,7 +3431,8 @@
             "size-sm",
             "size-md"
           ],
-          "path": "styles/torvany/components/modal.html"
+          "path": "styles/torvany/components/modal.html",
+          "preview": "styles/torvany/previews/modal.png"
         },
         {
           "name": "nav",
@@ -3254,7 +3445,8 @@
             "app-topbar",
             "view-switcher"
           ],
-          "path": "styles/torvany/components/nav.html"
+          "path": "styles/torvany/components/nav.html",
+          "preview": "styles/torvany/previews/nav.png"
         },
         {
           "name": "pricing",
@@ -3268,7 +3460,8 @@
             "cta-glow",
             "cta-ring"
           ],
-          "path": "styles/torvany/components/pricing.html"
+          "path": "styles/torvany/components/pricing.html",
+          "preview": "styles/torvany/previews/pricing.png"
         },
         {
           "name": "progress",
@@ -3284,7 +3477,8 @@
             "stepper-done",
             "wizard-live"
           ],
-          "path": "styles/torvany/components/progress.html"
+          "path": "styles/torvany/components/progress.html",
+          "preview": "styles/torvany/previews/progress.png"
         },
         {
           "name": "radio",
@@ -3299,7 +3493,8 @@
             "radio-card",
             "radio-card-disabled"
           ],
-          "path": "styles/torvany/components/radio.html"
+          "path": "styles/torvany/components/radio.html",
+          "preview": "styles/torvany/previews/radio.png"
         },
         {
           "name": "select",
@@ -3315,7 +3510,8 @@
             "priority",
             "assignee"
           ],
-          "path": "styles/torvany/components/select.html"
+          "path": "styles/torvany/components/select.html",
+          "preview": "styles/torvany/previews/select.png"
         },
         {
           "name": "table",
@@ -3331,7 +3527,8 @@
             "empty-group",
             "data-table"
           ],
-          "path": "styles/torvany/components/table.html"
+          "path": "styles/torvany/components/table.html",
+          "preview": "styles/torvany/previews/table.png"
         },
         {
           "name": "tabs",
@@ -3343,7 +3540,8 @@
             "underline-with-plan-badge",
             "sub-tabs"
           ],
-          "path": "styles/torvany/components/tabs.html"
+          "path": "styles/torvany/components/tabs.html",
+          "preview": "styles/torvany/previews/tabs.png"
         },
         {
           "name": "textarea",
@@ -3355,7 +3553,8 @@
             "disabled",
             "comment-composer"
           ],
-          "path": "styles/torvany/components/textarea.html"
+          "path": "styles/torvany/components/textarea.html",
+          "preview": "styles/torvany/previews/textarea.png"
         },
         {
           "name": "toast",
@@ -3367,7 +3566,8 @@
             "stack",
             "privacy-notice"
           ],
-          "path": "styles/torvany/components/toast.html"
+          "path": "styles/torvany/components/toast.html",
+          "preview": "styles/torvany/previews/toast.png"
         },
         {
           "name": "toggle",
@@ -3383,7 +3583,8 @@
             "segmented-currency",
             "view-switcher"
           ],
-          "path": "styles/torvany/components/toggle.html"
+          "path": "styles/torvany/components/toggle.html",
+          "preview": "styles/torvany/previews/toggle.png"
         },
         {
           "name": "tooltip",
@@ -3395,7 +3596,8 @@
             "long-note",
             "on-button"
           ],
-          "path": "styles/torvany/components/tooltip.html"
+          "path": "styles/torvany/components/tooltip.html",
+          "preview": "styles/torvany/previews/tooltip.png"
         }
       ]
     },
@@ -3440,7 +3642,8 @@
         "style": "styles/wise-light/STYLE.md",
         "tokens": "styles/wise-light/tokens.json",
         "tokens_css": "styles/wise-light/tokens.css",
-        "preview": "styles/wise-light/preview.png"
+        "preview": "styles/wise-light/preview.png",
+        "brief": "styles/wise-light/BRIEF.md"
       },
       "components": [
         {
@@ -3456,7 +3659,8 @@
             "dismissible",
             "inline-field"
           ],
-          "path": "styles/wise-light/components/alert.html"
+          "path": "styles/wise-light/components/alert.html",
+          "preview": "styles/wise-light/previews/alert.png"
         },
         {
           "name": "avatar",
@@ -3479,7 +3683,8 @@
             "diagonal-pair",
             "interactive"
           ],
-          "path": "styles/wise-light/components/avatar.html"
+          "path": "styles/wise-light/components/avatar.html",
+          "preview": "styles/wise-light/previews/avatar.png"
         },
         {
           "name": "badge",
@@ -3500,7 +3705,8 @@
             "chip-selected",
             "chip-removable"
           ],
-          "path": "styles/wise-light/components/badge.html"
+          "path": "styles/wise-light/components/badge.html",
+          "preview": "styles/wise-light/previews/badge.png"
         },
         {
           "name": "button",
@@ -3519,7 +3725,8 @@
             "loading",
             "disabled"
           ],
-          "path": "styles/wise-light/components/button.html"
+          "path": "styles/wise-light/components/button.html",
+          "preview": "styles/wise-light/previews/button.png"
         },
         {
           "name": "card",
@@ -3534,7 +3741,8 @@
             "selectable",
             "selected"
           ],
-          "path": "styles/wise-light/components/card.html"
+          "path": "styles/wise-light/components/card.html",
+          "preview": "styles/wise-light/previews/card.png"
         },
         {
           "name": "checkbox",
@@ -3551,7 +3759,8 @@
             "disabled-checked",
             "select-all-group"
           ],
-          "path": "styles/wise-light/components/checkbox.html"
+          "path": "styles/wise-light/components/checkbox.html",
+          "preview": "styles/wise-light/previews/checkbox.png"
         },
         {
           "name": "dropdown",
@@ -3565,7 +3774,8 @@
             "destructive",
             "right-aligned"
           ],
-          "path": "styles/wise-light/components/dropdown.html"
+          "path": "styles/wise-light/components/dropdown.html",
+          "preview": "styles/wise-light/previews/dropdown.png"
         },
         {
           "name": "footer",
@@ -3577,7 +3787,8 @@
             "social-buttons",
             "compact"
           ],
-          "path": "styles/wise-light/components/footer.html"
+          "path": "styles/wise-light/components/footer.html",
+          "preview": "styles/wise-light/previews/footer.png"
         },
         {
           "name": "hero",
@@ -3587,7 +3798,8 @@
             "hero-band-bright-green",
             "stats"
           ],
-          "path": "styles/wise-light/components/hero.html"
+          "path": "styles/wise-light/components/hero.html",
+          "preview": "styles/wise-light/previews/hero.png"
         },
         {
           "name": "input",
@@ -3604,7 +3816,8 @@
             "addon-end",
             "search-pill"
           ],
-          "path": "styles/wise-light/components/input.html"
+          "path": "styles/wise-light/components/input.html",
+          "preview": "styles/wise-light/previews/input.png"
         },
         {
           "name": "loading",
@@ -3618,7 +3831,8 @@
             "skeleton-rows",
             "button-loading"
           ],
-          "path": "styles/wise-light/components/loading.html"
+          "path": "styles/wise-light/components/loading.html",
+          "preview": "styles/wise-light/previews/loading.png"
         },
         {
           "name": "modal",
@@ -3629,7 +3843,8 @@
             "bottom-sheet",
             "static-preview"
           ],
-          "path": "styles/wise-light/components/modal.html"
+          "path": "styles/wise-light/components/modal.html",
+          "preview": "styles/wise-light/previews/modal.png"
         },
         {
           "name": "money-input",
@@ -3642,7 +3857,8 @@
             "fee-breakdown",
             "expressive-money-input"
           ],
-          "path": "styles/wise-light/components/money-input.html"
+          "path": "styles/wise-light/components/money-input.html",
+          "preview": "styles/wise-light/previews/money-input.png"
         },
         {
           "name": "nav",
@@ -3654,7 +3870,8 @@
             "sidebar-account",
             "bottom-nav"
           ],
-          "path": "styles/wise-light/components/nav.html"
+          "path": "styles/wise-light/components/nav.html",
+          "preview": "styles/wise-light/previews/nav.png"
         },
         {
           "name": "progress",
@@ -3666,7 +3883,8 @@
             "stepper",
             "stepper-interactive"
           ],
-          "path": "styles/wise-light/components/progress.html"
+          "path": "styles/wise-light/components/progress.html",
+          "preview": "styles/wise-light/previews/progress.png"
         },
         {
           "name": "radio",
@@ -3682,7 +3900,8 @@
             "option-rows",
             "option-row-disabled"
           ],
-          "path": "styles/wise-light/components/radio.html"
+          "path": "styles/wise-light/components/radio.html",
+          "preview": "styles/wise-light/previews/radio.png"
         },
         {
           "name": "select",
@@ -3696,7 +3915,8 @@
             "currency-selector",
             "interactive"
           ],
-          "path": "styles/wise-light/components/select.html"
+          "path": "styles/wise-light/components/select.html",
+          "preview": "styles/wise-light/previews/select.png"
         },
         {
           "name": "table",
@@ -3711,7 +3931,8 @@
             "sortable",
             "status-badges"
           ],
-          "path": "styles/wise-light/components/table.html"
+          "path": "styles/wise-light/components/table.html",
+          "preview": "styles/wise-light/previews/table.png"
         },
         {
           "name": "tabs",
@@ -3721,7 +3942,8 @@
             "stretched",
             "chips-filter"
           ],
-          "path": "styles/wise-light/components/tabs.html"
+          "path": "styles/wise-light/components/tabs.html",
+          "preview": "styles/wise-light/previews/tabs.png"
         },
         {
           "name": "textarea",
@@ -3734,7 +3956,8 @@
             "error",
             "disabled"
           ],
-          "path": "styles/wise-light/components/textarea.html"
+          "path": "styles/wise-light/components/textarea.html",
+          "preview": "styles/wise-light/previews/textarea.png"
         },
         {
           "name": "toast",
@@ -3747,7 +3970,8 @@
             "dismissible",
             "live"
           ],
-          "path": "styles/wise-light/components/toast.html"
+          "path": "styles/wise-light/components/toast.html",
+          "preview": "styles/wise-light/previews/toast.png"
         },
         {
           "name": "toggle",
@@ -3761,7 +3985,8 @@
             "segmented-control-2",
             "segmented-control-3"
           ],
-          "path": "styles/wise-light/components/toggle.html"
+          "path": "styles/wise-light/components/toggle.html",
+          "preview": "styles/wise-light/previews/toggle.png"
         },
         {
           "name": "tooltip",
@@ -3776,7 +4001,8 @@
             "live-hover",
             "live-focus"
           ],
-          "path": "styles/wise-light/components/tooltip.html"
+          "path": "styles/wise-light/components/tooltip.html",
+          "preview": "styles/wise-light/previews/tooltip.png"
         }
       ]
     }

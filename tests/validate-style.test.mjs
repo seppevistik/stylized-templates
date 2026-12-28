@@ -33,9 +33,10 @@ test('valid style has no errors and a full catalog entry', () => {
       tokens: 'styles/test-style/tokens.json',
       tokens_css: 'styles/test-style/tokens.css',
       preview: 'styles/test-style/preview.png',
+      brief: 'styles/test-style/BRIEF.md',
     },
     components: [
-      { name: 'button', purpose: 'Primary action.', variants: ['primary', 'secondary'], path: 'styles/test-style/components/button.html' },
+      { name: 'button', purpose: 'Primary action.', variants: ['primary', 'secondary'], path: 'styles/test-style/components/button.html', preview: 'styles/test-style/previews/button.png' },
     ],
   });
 });
@@ -117,6 +118,17 @@ test('component header required and must match file name', () => {
 
 test('preview.png required', () => {
   assertHasError(errorsFor({ preview: null }), /preview\.png missing/);
+});
+
+test('component previews required', () => {
+  assertHasError(errorsFor({ componentPreviews: false }), /previews\/button\.png missing/);
+});
+
+test('STYLE.md component list must match component files', () => {
+  const card = VALID_BUTTON_HTML.replace('component: button', 'component: card');
+  assertHasError(errorsFor({ components: { button: VALID_BUTTON_HTML, card } }), /card\.html is not listed/);
+  const listsModal = VALID_STYLE_MD.replace('- button: primary action.', '- button: primary action.\n- modal: dialog.');
+  assertHasError(errorsFor({ styleMd: listsModal }), /lists component "modal"/);
 });
 
 test('blank scalar field is reported as missing', () => {

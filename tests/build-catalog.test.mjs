@@ -62,7 +62,7 @@ test('check passes when fresh, fails when stale or missing', () => {
   assert.equal(run(root, '--check').code, 1, 'missing catalog must fail');
   run(root);
   assert.equal(run(root, '--check').code, 0);
-  writeFileSync(join(root, 'styles', 'test-style', 'components', 'card.html'), VALID_BUTTON_HTML.replace('component: button', 'component: card'));
+  writeFileSync(join(root, 'styles', 'test-style', 'components', 'button.html'), VALID_BUTTON_HTML.replace('Primary action.', 'Main action.'));
   const stale = run(root, '--check');
   assert.equal(stale.code, 1);
   assert.match(stale.out, /stale/);
@@ -74,4 +74,34 @@ test('check fails on invalid style', () => {
   run(root);
   writeFileSync(join(root, 'styles', 'test-style', 'tokens.json'), '{ nope');
   assert.equal(run(root, '--check').code, 1);
+});
+
+test('build writes index.json and a BRIEF.md per style', () => {
+  const root = makeRepo();
+  makeStyle(root);
+  assert.equal(run(root).code, 0);
+  const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8'));
+  assert.deepEqual(index.styles.map((s) => [s.slug, s.brief]), [['test-style', 'styles/test-style/BRIEF.md']]);
+  assert.equal(index.styles[0].components, undefined, 'index stays slim');
+  const brief = readFileSync(join(root, 'styles', 'test-style', 'BRIEF.md'), 'utf8');
+  assert.match(brief, /^# Test Style: agent brief/);
+  assert.match(brief, /## Rules\n\n- Borders 1px solid var\(--color-primary\)\./);
+  assert.match(brief, /--space-4: 16px;/);
+  assert.match(brief, /\*\*button\*\*: Primary action\. File: `styles\/test-style\/components\/button\.html`\. Preview: `styles\/test-style\/previews\/button\.png`\./);
+  assert.doesNotMatch(brief, /## Motion/);
+});
+
+test('check fails when a brief or index.json is stale', () => {
+  const root = makeRepo();
+  makeStyle(root);
+  run(root);
+  const briefPath = join(root, 'styles', 'test-style', 'BRIEF.md');
+  writeFileSync(briefPath, 'edited by hand');
+  const r = run(root, '--check');
+  assert.equal(r.code, 1);
+  assert.match(r.out, /BRIEF\.md/);
+  run(root);
+  assert.equal(run(root, '--check').code, 0);
+  writeFileSync(join(root, 'styles', 'test-style', 'tokens.css'), ':root {\n  --color-primary: #111111;\n  --space-4: 16px;\n}\n');
+  assert.match(run(root, '--check').out, /BRIEF\.md/, 'token edits must restale the brief');
 });

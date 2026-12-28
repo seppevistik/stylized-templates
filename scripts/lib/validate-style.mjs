@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { parseFrontmatter } from './frontmatter.mjs';
 import { parseComponentHeader } from './component-header.mjs';
 import { missingCssVars } from './tokens.mjs';
+import { listedComponents } from './brief.mjs';
 
 export const REQUIRED_FIELDS = ['name', 'slug', 'description', 'tags', 'mood', 'use_cases', 'color_scheme', 'fonts', 'source'];
 const LIST_FIELDS = ['tags', 'mood', 'use_cases', 'fonts'];
@@ -90,9 +91,19 @@ function collectComponents(dir, rel, errors) {
     }
     if (header.component !== name) errors.push(`${label}: header says "${header.component}", expected "${name}"`);
     if (!header.purpose) errors.push(`${label}: header field "purpose" missing`);
-    components.push({ name, purpose: header.purpose ?? '', variants: header.variants, path: `${rel}/components/${file}` });
+    const preview = `${rel}/previews/${name}.png`;
+    if (!existsSync(join(dir, 'previews', `${name}.png`))) errors.push(`previews/${name}.png missing (run: npm run screenshot -- ${rel.split('/')[1]})`);
+    components.push({ name, purpose: header.purpose ?? '', variants: header.variants, path: `${rel}/components/${file}`, preview });
   }
   return components;
+}
+
+// STYLE.md → Components must list exactly the files in components/.
+function checkComponentList(body, components, errors) {
+  const listed = listedComponents(body);
+  const files = components.map((c) => c.name);
+  for (const n of listed) if (!files.includes(n)) errors.push(`STYLE.md lists component "${n}" but components/${n}.html is missing`);
+  for (const n of files) if (!listed.includes(n)) errors.push(`components/${n}.html is not listed under STYLE.md → Components`);
 }
 
 export function validateStyle(rootDir, slug) {
@@ -102,6 +113,7 @@ export function validateStyle(rootDir, slug) {
   if (!KEBAB_CASE.test(slug)) errors.push(`folder name "${slug}" is not kebab-case`);
 
   let data = {};
+  let body = null;
   const stylePath = join(dir, 'STYLE.md');
   if (!existsSync(stylePath)) errors.push('STYLE.md missing');
   else {
@@ -110,6 +122,7 @@ export function validateStyle(rootDir, slug) {
       data = parsed.data;
       checkFrontmatter(data, slug, errors);
       checkHeadings(parsed.body, errors);
+      body = parsed.body;
     } catch (e) {
       errors.push(`STYLE.md: ${e.message}`);
     }
@@ -117,6 +130,7 @@ export function validateStyle(rootDir, slug) {
 
   checkTokens(dir, errors);
   const components = collectComponents(dir, rel, errors);
+  if (body !== null) checkComponentList(body, components, errors);
   if (!existsSync(join(dir, 'preview.png'))) errors.push('preview.png missing (run: npm run screenshot -- ' + slug + ')');
 
   const entry = {
@@ -134,6 +148,7 @@ export function validateStyle(rootDir, slug) {
       tokens: `${rel}/tokens.json`,
       tokens_css: `${rel}/tokens.css`,
       preview: `${rel}/preview.png`,
+      brief: `${rel}/BRIEF.md`,
     },
     components,
   };

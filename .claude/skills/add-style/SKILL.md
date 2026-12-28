@@ -1,6 +1,6 @@
 ---
 name: add-style
-description: Add a new web style to this library from a URL, a screenshot, or a text description. Produces styles/<slug>/ with tokens, rules, components, and a preview, then regenerates catalog.json.
+description: Add a new web style to this library from a URL, a screenshot, or a text description. Produces styles/<slug>/ with tokens, rules, components, and previews, then regenerates catalog.json, index.json and the style's BRIEF.md.
 ---
 
 # Add a style
@@ -46,7 +46,9 @@ Body: keep every heading, in order. Write **Rules** as concrete, checkable const
 - Good: "All borders 3px solid `--color-ink`. Shadows are hard offsets (`4px 4px 0`), never blurred."
 - Bad: "Bold, chunky look."
 
-List each component file under **Components**.
+List each component file under **Components** as `- <name>: <variants>`, exactly one line per file in `components/` (the build fails otherwise).
+
+Rules are copied verbatim into the generated `BRIEF.md` that agents read first, so keep them self-contained: state the constraint and the token, not where the value came from in the source.
 
 ## 5. Components
 
@@ -66,7 +68,7 @@ Each file:
 npm run screenshot -- <slug>
 ```
 
-View `styles/<slug>/preview.png`. For a URL or screenshot source, compare it with the source image and fix any differences in color, type, spacing or shape. Repeat until they match.
+This writes `styles/<slug>/previews/<component>.png` (one per component, rendered with reduced motion so animations are settled) and `styles/<slug>/preview.png` (a contact sheet of all of them). View the contact sheet, then the per-component shots. For a URL or screenshot source, compare it with the source image and fix any differences in color, type, spacing or shape. Repeat until they match.
 
 ## 7. Validate
 
@@ -75,4 +77,4 @@ npm run build
 npm test
 ```
 
-Fix every reported error and re-run until it passes. Then tell the user the slug, the components created, and anything you couldn't capture faithfully.
+Fix every reported error and re-run until it passes. `npm run build` also writes `index.json` and `styles/<slug>/BRIEF.md`; never edit those by hand. Then tell the user the slug, the components created, and anything you couldn't capture faithfully.

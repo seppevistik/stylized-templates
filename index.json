@@ -1,0 +1,329 @@
+{
+  "about": "Slim style chooser. Pick a slug, then read its brief. Full metadata: catalog.json.",
+  "raw_base": "https://raw.githubusercontent.com/seppevistik/stylized-templates/main/",
+  "styles": [
+    {
+      "slug": "atlassian-light",
+      "name": "Atlassian Light",
+      "description": "Calm, structured productivity UI in the Atlassian Design System light theme (Jira, Confluence), with white surfaces, translucent neutral fills, a single blue brand action color, 4–8px radii, uppercase lozenges and purposeful practical-ease motion.",
+      "tags": [
+        "light",
+        "productivity",
+        "project-management",
+        "enterprise",
+        "collaboration",
+        "blue"
+      ],
+      "mood": [
+        "organized",
+        "dependable",
+        "focused",
+        "friendly"
+      ],
+      "use_cases": [
+        "project management",
+        "issue tracker",
+        "kanban board",
+        "wiki and docs",
+        "team collaboration",
+        "enterprise saas"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/atlassian-light/BRIEF.md",
+      "preview": "styles/atlassian-light/preview.png"
+    },
+    {
+      "slug": "carbon-g100",
+      "name": "Carbon g100",
+      "description": "IBM Carbon Design System in the g100 dark theme, with stepped charcoal layers (#161616 →",
+      "tags": [
+        "dark",
+        "enterprise",
+        "productivity",
+        "data",
+        "dashboard",
+        "square",
+        "ibm"
+      ],
+      "mood": [
+        "precise",
+        "technical",
+        "serious",
+        "efficient"
+      ],
+      "use_cases": [
+        "enterprise dashboard",
+        "data platform",
+        "cloud console",
+        "admin tool",
+        "analytics",
+        "developer console"
+      ],
+      "color_scheme": "dark",
+      "brief": "styles/carbon-g100/BRIEF.md",
+      "preview": "styles/carbon-g100/preview.png"
+    },
+    {
+      "slug": "fluent2-light",
+      "name": "Fluent 2 Light",
+      "description": "Microsoft Fluent 2 web light theme (Microsoft 365, Teams, Office on the web), with soft neutral greys, a single communication blue (#0f6cbd), 4px rounded controls with an accessible bottom stroke, two-layer ambient and key shadows, Segoe UI type and decelerating 100–300ms motion.",
+      "tags": [
+        "light",
+        "productivity",
+        "microsoft",
+        "office",
+        "enterprise",
+        "collaboration",
+        "blue"
+      ],
+      "mood": [
+        "calm",
+        "approachable",
+        "familiar",
+        "efficient"
+      ],
+      "use_cases": [
+        "productivity app",
+        "team collaboration",
+        "office suite",
+        "enterprise saas",
+        "admin portal",
+        "intranet"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/fluent2-light/BRIEF.md",
+      "preview": "styles/fluent2-light/preview.png"
+    },
+    {
+      "slug": "github-light",
+      "name": "GitHub Light",
+      "description": "Dense, utilitarian developer-tool UI in GitHub's Primer light theme, with white canvas, hairline gray borders, 6px corners, green primary actions, blue links, and crisp 80ms state transitions.",
+      "tags": [
+        "light",
+        "dev-tools",
+        "developer",
+        "dense",
+        "utilitarian",
+        "primer"
+      ],
+      "mood": [
+        "functional",
+        "trustworthy",
+        "technical",
+        "neutral"
+      ],
+      "use_cases": [
+        "developer tool",
+        "code hosting",
+        "issue tracker",
+        "admin dashboard",
+        "documentation",
+        "settings pages"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/github-light/BRIEF.md",
+      "preview": "styles/github-light/preview.png"
+    },
+    {
+      "slug": "grok-dark",
+      "name": "Grok Dark",
+      "description": "Near-black, monochrome AI chat interface with hairline borders, pill-shaped composer, and quiet high-contrast type.",
+      "tags": [
+        "dark",
+        "minimal",
+        "monochrome",
+        "chat",
+        "ai"
+      ],
+      "mood": [
+        "calm",
+        "technical",
+        "sleek"
+      ],
+      "use_cases": [
+        "ai chat app",
+        "assistant interface",
+        "developer tool",
+        "dashboard"
+      ],
+      "color_scheme": "dark",
+      "brief": "styles/grok-dark/BRIEF.md",
+      "preview": "styles/grok-dark/preview.png"
+    },
+    {
+      "slug": "guardian-light",
+      "name": "Guardian Light",
+      "description": "Editorial news UI in The Guardian's Source design system, with a navy masthead, serif headlines with coloured pillar kickers, hairline column rules, square image cards, pill call-to-action buttons and a springy 0.2s overshoot ease.",
+      "tags": [
+        "light",
+        "editorial",
+        "news",
+        "media",
+        "serif",
+        "publishing"
+      ],
+      "mood": [
+        "authoritative",
+        "editorial",
+        "warm",
+        "trustworthy"
+      ],
+      "use_cases": [
+        "news site",
+        "magazine",
+        "blog",
+        "long-form article",
+        "newsletter landing",
+        "media homepage"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/guardian-light/BRIEF.md",
+      "preview": "styles/guardian-light/preview.png"
+    },
+    {
+      "slug": "instagram-dark",
+      "name": "Instagram Dark",
+      "description": "Clean photo-first social app UI, dark theme: hairline dividers, system sans at 14px, single blue action color, gradient story rings.",
+      "tags": [
+        "social",
+        "dark",
+        "minimal",
+        "feed",
+        "mobile"
+      ],
+      "mood": [
+        "friendly",
+        "clean",
+        "content-first"
+      ],
+      "use_cases": [
+        "social feed",
+        "profile page",
+        "photo sharing app",
+        "mobile app"
+      ],
+      "color_scheme": "dark",
+      "brief": "styles/instagram-dark/BRIEF.md",
+      "preview": "styles/instagram-dark/preview.png"
+    },
+    {
+      "slug": "instagram-light",
+      "name": "Instagram Light",
+      "description": "Clean photo-first social app UI, light theme: hairline dividers, system sans at 14px, single blue action color, gradient story rings.",
+      "tags": [
+        "social",
+        "light",
+        "minimal",
+        "feed",
+        "mobile"
+      ],
+      "mood": [
+        "friendly",
+        "clean",
+        "content-first"
+      ],
+      "use_cases": [
+        "social feed",
+        "profile page",
+        "photo sharing app",
+        "mobile app"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/instagram-light/BRIEF.md",
+      "preview": "styles/instagram-light/preview.png"
+    },
+    {
+      "slug": "shopify-polaris-light",
+      "name": "Shopify Polaris Light",
+      "description": "Tactile commerce-admin UI in Shopify Polaris's light theme, with a light-gray canvas, white bevelled cards, near-black primary buttons with inset highlights, compact 13px Inter at weights 450/550/650, 8–12px radii, and snappy ease-out motion.",
+      "tags": [
+        "light",
+        "commerce",
+        "admin",
+        "dashboard",
+        "tactile",
+        "neutral",
+        "dense"
+      ],
+      "mood": [
+        "professional",
+        "crisp",
+        "calm",
+        "tactile"
+      ],
+      "use_cases": [
+        "ecommerce admin",
+        "merchant dashboard",
+        "back office",
+        "saas settings",
+        "order management",
+        "internal tools"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/shopify-polaris-light/BRIEF.md",
+      "preview": "styles/shopify-polaris-light/preview.png"
+    },
+    {
+      "slug": "torvany",
+      "name": "Torvany",
+      "description": "Modern project-management SaaS look from torvany.com, with deep ink (#0b1120) hero surfaces, teal brand buttons with soft glow, amber accents, Geist type with tight display tracking, hairline inset rings, generous 12–24px radii and smooth staggered rise-in motion.",
+      "tags": [
+        "light",
+        "saas",
+        "productivity",
+        "project-management",
+        "teal",
+        "modern",
+        "marketing"
+      ],
+      "mood": [
+        "confident",
+        "modern",
+        "friendly",
+        "focused"
+      ],
+      "use_cases": [
+        "saas landing page",
+        "project management app",
+        "kanban board",
+        "pricing page",
+        "dashboard",
+        "product marketing site"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/torvany/BRIEF.md",
+      "preview": "styles/torvany/preview.png"
+    },
+    {
+      "slug": "wise-light",
+      "name": "Wise Light",
+      "description": "Friendly fintech UI in Wise's personal light theme, with a white canvas, bright-green pill buttons with forest-green text, heavy uppercase display type, generous 16–32px radii, and soft decelerating slide motion.",
+      "tags": [
+        "light",
+        "fintech",
+        "money",
+        "friendly",
+        "bold",
+        "green",
+        "rounded"
+      ],
+      "mood": [
+        "optimistic",
+        "clear",
+        "confident",
+        "approachable"
+      ],
+      "use_cases": [
+        "fintech app",
+        "money transfer",
+        "banking dashboard",
+        "payments checkout",
+        "pricing calculator",
+        "marketing landing page"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/wise-light/BRIEF.md",
+      "preview": "styles/wise-light/preview.png"
+    }
+  ]
+}
