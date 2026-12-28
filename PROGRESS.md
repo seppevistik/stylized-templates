@@ -19,8 +19,8 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
 | 8. Screenshot script | done (manual check OK; 45 tests pass without Playwright) |
 | 9. Gallery | done (browser check OK, 0 page errors) |
 | 10. Agent guide, README, `/add-style` skill | done (docs checked against package.json + BODY_HEADINGS) |
-| 11. CI workflow | **NEXT** |
-| 12. Publish to GitHub | todo |
+| 11. CI workflow | done (YAML parses; clean-clone CI sim 45/45 + check OK) |
+| 12. Publish to GitHub | **BLOCKED: needs explicit user confirmation (public repo)** |
 
 ## Verification log
 
