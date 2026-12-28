@@ -17,8 +17,8 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
 | 6. Style template | done (1/1 test pass, 41 total) |
 | 7. Static file server | done (4/4 tests pass, 45 total; CLI smoke test OK on 8021) |
 | 8. Screenshot script | done (manual check OK; 45 tests pass without Playwright) |
-| 9. Gallery | **NEXT** |
-| 10. Agent guide, README, `/add-style` skill | todo |
+| 9. Gallery | done (browser check OK, 0 page errors) |
+| 10. Agent guide, README, `/add-style` skill | **NEXT** |
 | 11. CI workflow | todo |
 | 12. Publish to GitHub | todo |
 
@@ -139,3 +139,16 @@ Test steps:
 - The temporary `styles/style-slug/` (copied from the template, with a preview) is kept **uncommitted** for Task 9's check.
   It must be deleted at the end of Task 9. `npm run check` fails while it exists because the catalog is stale. That is expected.
 - ~~`preview.png` was 1280x800 for about 100px of content~~. Fixed in verify (see log): viewport height is now 100.
+
+## Task 9 notes
+
+- `index.html` and `gallery/*` were copied verbatim from the plan, except for 1 CSS change (an intentional deviation):
+  `.card img` uses `object-position: left top` instead of `top`. After the Task 8 screenshot fix, previews are short and wide
+  (1280x103). `cover` scales them to fill the 180px card height, and the plan's `top` centres them horizontally, so the card
+  showed the blank middle and the buttons at the left were cropped off. With `left top` the buttons show (checked visually).
+- Browser check (Playwright against `node scripts/serve.mjs --port 8021`): `empty text: No styles match.` and `page errors: 0`.
+  Filtering by tag works, and clicking a card routes to `#/style/style-slug`. All 4 source links are relative and return 200.
+  "Copy HTML" copies the full file (1337 chars) and the button shows "Copied". The detail iframe shows 3 buttons, not clipped.
+  All URLs are relative (`catalog.json`, `gallery/gallery.js`, component paths).
+- Cleanup done: `styles/` was removed and `catalog.json` restored via `git checkout`. `npm run check` passes with 0 styles,
+  and 45/45 tests pass.
