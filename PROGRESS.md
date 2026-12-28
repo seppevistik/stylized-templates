@@ -35,8 +35,21 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
      `description: {}` into the catalog. `isBlank()` now treats an empty map as missing.
   2. A `tokens.json` of `null` or `[]` passed silently. It now reports "tokens.json: must be a JSON object of token groups".
   `npm run build` still waits on Task 5.
+- 2026-12-28 (after Task 6): `npm test` passes 41/41. `node --check` is clean. `npm run build` writes 0 styles,
+  `npm run check` passes, and the tree stays clean afterwards (timestamp kept). The Task 5 files match the plan byte-for-byte.
+  Template check: every `var(--…)` in `button.html` and every `` `--…` `` named in `STYLE.md` is declared in `tokens.css`.
+  All `tokens.json` values match `tokens.css` (the shadow leaves out a 0 spread, which is equivalent). The template
+  validates when copied as `style-slug`. No defects found.
 
-## Next: Task 5 — Catalog builder CLI (plan lines 826–1029)
+## Next: Task 7 — Static file server (plan lines 1264–1415)
+
+Files: `scripts/serve.mjs`, `tests/serve.test.mjs`. Task 8 (screenshots) imports `createStaticServer`.
+Acceptance criteria: `createStaticServer(root)` returns an unstarted `http.Server`. A directory maps to its `index.html`.
+Content types by extension. 404 for a missing file, 403 for traversal. Every response sends `cache-control: no-store`.
+CLI port comes from `--port`, then `PORT`, then 8021.
+Test steps: 4 tests fail with `Cannot find module`, then implement, then `npm test` expects 45/45, then commit `feat: add static file server`.
+
+## Done: Task 5 — Catalog builder CLI (plan lines 826–1029)
 
 Files: `scripts/build-catalog.mjs`, `tests/build-catalog.test.mjs`, and a generated `catalog.json`.
 Depends on `validateStyle` (Task 4, done). Tasks 6, 8, 9 and 11 need this.
