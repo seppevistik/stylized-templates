@@ -1,0 +1,41 @@
+<!doctype html>
+<!--
+component: chip
+purpose: Suggestion pills and status badges.
+variants: suggestion, selected, success, danger
+notes: Status uses a dot plus muted text.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:15px; line-height:1.6; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+
+  .chip { font:inherit; font-size:13px; padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill); border:1px solid var(--color-border); background:transparent; color:var(--color-muted); cursor:pointer; transition:color var(--motion-duration-fast), border-color var(--motion-duration-fast), background var(--motion-duration-fast); }
+  .chip:hover { color:var(--color-text); border-color:var(--color-border-strong); background:var(--color-surface); }
+  .chip.selected { color:var(--color-text); border-color:var(--color-border-strong); background:var(--color-surface-raised); }
+  .badge { display:inline-flex; align-items:center; gap:var(--space-2); font-size:13px; color:var(--color-muted); }
+  .badge::before { content:""; width:6px; height:6px; border-radius:var(--radius-pill); background:currentColor; }
+  .badge.ok::before { background:var(--color-success); }
+  .badge.err::before { background:var(--color-danger); }
+</style>
+</head>
+<body>
+<div class="row">
+  <button class="chip">Summarize a paper</button>
+  <button class="chip selected">Write code</button>
+  <button class="chip">Plan a trip</button>
+</div>
+<div class="row" style="margin-top:var(--space-6)">
+  <span class="badge ok">Operational</span>
+  <span class="badge err">Degraded</span>
+  <span class="badge">Idle</span>
+</div>
+</body>
+</html>

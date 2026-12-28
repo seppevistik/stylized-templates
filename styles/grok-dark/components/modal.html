@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Dialog with overlay shadow.
+variants: default, destructive action
+notes: Static render; toggle visibility in your app.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:15px; line-height:1.6; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+
+  body { display:grid; place-items:center; min-height:100vh; padding:0; background:#000000b3; }
+  .modal { width:min(420px,90vw); background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); box-shadow:var(--shadow-overlay); padding:var(--space-6); }
+  h2 { font-family:var(--font-heading); font-size:18px; font-weight:600; letter-spacing:-.02em; margin:0 0 var(--space-2); }
+  p { margin:0 0 var(--space-6); color:var(--color-muted); }
+  .actions { display:flex; justify-content:flex-end; gap:var(--space-2); }
+  .btn { font:inherit; font-size:14px; font-weight:500; padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); border:1px solid var(--color-border); background:transparent; color:var(--color-text); cursor:pointer; }
+  .btn:hover { border-color:var(--color-border-strong); background:var(--color-surface-raised); }
+  .btn-primary { background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); }
+  .btn-primary:hover { background:var(--color-primary); opacity:.88; }
+  .btn-danger { color:var(--color-danger); }
+</style>
+</head>
+<body>
+<div class="modal" role="dialog" aria-labelledby="t">
+  <h2 id="t">Delete conversation?</h2>
+  <p>This removes the conversation from your history. This cannot be undone.</p>
+  <div class="actions">
+    <button class="btn">Cancel</button>
+    <button class="btn btn-danger">Delete</button>
+  </div>
+</div>
+</body>
+</html>

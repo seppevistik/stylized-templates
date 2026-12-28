@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+component: composer
+purpose: Pill message input with attach and send controls.
+variants: default, focused, filled
+notes: Focus raises border to border-strong.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>composer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:15px; line-height:1.6; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+
+  .composer { max-width:720px; margin:var(--space-12) auto; display:flex; align-items:center; gap:var(--space-2); padding:var(--space-2); background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-pill); transition:border-color var(--motion-duration-fast); }
+  .composer:focus-within { border-color:var(--color-border-strong); }
+  .composer input { flex:1; background:transparent; border:0; outline:0; color:var(--color-text); font:inherit; padding:var(--space-2) var(--space-3); }
+  .composer input::placeholder { color:var(--color-muted); }
+  .ib { width:36px; height:36px; border-radius:var(--radius-pill); border:0; display:grid; place-items:center; background:transparent; color:var(--color-muted); cursor:pointer; transition:background var(--motion-duration-fast), color var(--motion-duration-fast); }
+  .ib:hover { background:var(--color-surface-raised); color:var(--color-text); }
+  .ib.send { background:var(--color-primary); color:var(--color-on-primary); }
+  .ib.send:hover { background:var(--color-primary); opacity:.88; color:var(--color-on-primary); }
+  .ib svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+</style>
+</head>
+<body>
+<label class="composer">
+  <button class="ib" type="button" aria-label="Attach"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <input placeholder="Ask anything">
+  <button class="ib send" type="button" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</label>
+<label class="composer">
+  <button class="ib" type="button" aria-label="Attach"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <input value="Explain how tokenizers work">
+  <button class="ib send" type="button" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</label>
+</body>
+</html>

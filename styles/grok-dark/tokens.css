@@ -1,0 +1,36 @@
+/* Mirror of tokens.json. Dark only. */
+:root {
+  --color-background: #0a0a0a;
+  --color-surface: #141414;
+  --color-surface-raised: #1c1c1c;
+  --color-text: #ededed;
+  --color-muted: #8a8a8a;
+  --color-border: #262626;
+  --color-border-strong: #3a3a3a;
+  --color-primary: #ededed;
+  --color-on-primary: #0a0a0a;
+  --color-danger: #f0605d;
+  --color-success: #4cc38a;
+
+  --font-body: Geist, Inter, system-ui, sans-serif;
+  --font-heading: Geist, Inter, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+
+  --shadow-overlay: 0 12px 40px #00000099;
+
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 200ms;
+}

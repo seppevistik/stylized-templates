@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+component: table
+purpose: Data table with hairline row dividers.
+variants: default, row hover
+notes: No zebra striping.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:15px; line-height:1.6; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+  .btn { font:inherit; font-size:14px; font-weight:500; padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); border:1px solid var(--color-border); background:transparent; color:var(--color-text); cursor:pointer; text-decoration:none; display:inline-block; transition:background var(--motion-duration-fast), border-color var(--motion-duration-fast); }
+  .btn:hover { background:var(--color-surface-raised); border-color:var(--color-border-strong); }
+  .btn-primary { background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); }
+  .btn-primary:hover { background:var(--color-primary); opacity:.88; }
+
+  table { width:100%; max-width:720px; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-weight:500; font-size:13px; color:var(--color-muted); padding:var(--space-2) var(--space-4); border-bottom:1px solid var(--color-border); }
+  td { padding:var(--space-3) var(--space-4); border-bottom:1px solid var(--color-border); }
+  tbody tr { transition:background var(--motion-duration-fast); }
+  tbody tr:hover { background:var(--color-surface); }
+  td.num, th.num { text-align:right; font-family:var(--font-mono); }
+  .mono { font-family:var(--font-mono); font-size:13px; }
+</style>
+</head>
+<body>
+<table>
+  <thead><tr><th>Model</th><th>Context</th><th class="num">Price / 1M</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">model-large</td><td>256k</td><td class="num">$3.00</td></tr>
+    <tr><td class="mono">model-fast</td><td>128k</td><td class="num">$0.20</td></tr>
+    <tr><td class="mono">model-mini</td><td>64k</td><td class="num">$0.05</td></tr>
+  </tbody>
+</table>
+</body>
+</html>

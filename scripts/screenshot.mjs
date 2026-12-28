@@ -44,7 +44,12 @@ async function shoot(page, base, slug) {
       node.style.height = `${px}px`;
     }, height);
   }
+  // Offscreen iframes aren't painted at the small viewport; grow it to the full page height first.
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: 1280, height: total });
+  await page.waitForTimeout(300);
   await page.screenshot({ path: join(stylesDir, slug, 'preview.png'), fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 100 });
   console.log(`✓ styles/${slug}/preview.png`);
 }
 

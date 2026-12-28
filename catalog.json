@@ -1,4 +1,195 @@
 {
-  "generated": "2026-12-28T12:53:33.520Z",
-  "styles": []
+  "generated": "2026-12-28T13:20:14.624Z",
+  "styles": [
+    {
+      "slug": "grok-dark",
+      "name": "Grok Dark",
+      "description": "Near-black, monochrome AI chat interface with hairline borders, pill-shaped composer, and quiet high-contrast type.",
+      "tags": [
+        "dark",
+        "minimal",
+        "monochrome",
+        "chat",
+        "ai"
+      ],
+      "mood": [
+        "calm",
+        "technical",
+        "sleek"
+      ],
+      "use_cases": [
+        "ai chat app",
+        "assistant interface",
+        "developer tool",
+        "dashboard"
+      ],
+      "color_scheme": "dark",
+      "fonts": [
+        "Geist",
+        "Geist Mono"
+      ],
+      "source": {
+        "type": "description",
+        "ref": "Grok-style chat UI: minimal dark monochrome look. Style only, no logos, brand assets or copy.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/grok-dark/STYLE.md",
+        "tokens": "styles/grok-dark/tokens.json",
+        "tokens_css": "styles/grok-dark/tokens.css",
+        "preview": "styles/grok-dark/preview.png"
+      },
+      "components": [
+        {
+          "name": "button",
+          "purpose": "Primary and secondary actions.",
+          "variants": [
+            "primary",
+            "secondary",
+            "ghost",
+            "icon",
+            "disabled"
+          ],
+          "path": "styles/grok-dark/components/button.html"
+        },
+        {
+          "name": "card",
+          "purpose": "Surface cards for content, features and stats.",
+          "variants": [
+            "default",
+            "interactive",
+            "stat"
+          ],
+          "path": "styles/grok-dark/components/card.html"
+        },
+        {
+          "name": "chip",
+          "purpose": "Suggestion pills and status badges.",
+          "variants": [
+            "suggestion",
+            "selected",
+            "success",
+            "danger"
+          ],
+          "path": "styles/grok-dark/components/chip.html"
+        },
+        {
+          "name": "composer",
+          "purpose": "Pill message input with attach and send controls.",
+          "variants": [
+            "default",
+            "focused",
+            "filled"
+          ],
+          "path": "styles/grok-dark/components/composer.html"
+        },
+        {
+          "name": "footer",
+          "purpose": "Compact legal footer.",
+          "variants": [
+            "default"
+          ],
+          "path": "styles/grok-dark/components/footer.html"
+        },
+        {
+          "name": "hero",
+          "purpose": "Centered single-focus landing hero with prompt and suggestions.",
+          "variants": [
+            "default"
+          ],
+          "path": "styles/grok-dark/components/hero.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Text field, textarea, and select.",
+          "variants": [
+            "default",
+            "focus",
+            "error",
+            "disabled"
+          ],
+          "path": "styles/grok-dark/components/input.html"
+        },
+        {
+          "name": "menu",
+          "purpose": "Dropdown menu and tooltip, shown open.",
+          "variants": [
+            "menu item",
+            "active",
+            "destructive",
+            "tooltip"
+          ],
+          "path": "styles/grok-dark/components/menu.html"
+        },
+        {
+          "name": "message",
+          "purpose": "User bubble and assistant message with actions.",
+          "variants": [
+            "user",
+            "assistant",
+            "code block"
+          ],
+          "path": "styles/grok-dark/components/message.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Dialog with overlay shadow.",
+          "variants": [
+            "default",
+            "destructive action"
+          ],
+          "path": "styles/grok-dark/components/modal.html"
+        },
+        {
+          "name": "nav",
+          "purpose": "Top navigation bar with text links and auth actions.",
+          "variants": [
+            "default",
+            "active link"
+          ],
+          "path": "styles/grok-dark/components/nav.html"
+        },
+        {
+          "name": "sidebar",
+          "purpose": "Conversation list navigation.",
+          "variants": [
+            "default",
+            "active item",
+            "hover"
+          ],
+          "path": "styles/grok-dark/components/sidebar.html"
+        },
+        {
+          "name": "table",
+          "purpose": "Data table with hairline row dividers.",
+          "variants": [
+            "default",
+            "row hover"
+          ],
+          "path": "styles/grok-dark/components/table.html"
+        },
+        {
+          "name": "toast",
+          "purpose": "Inline alert banners and toast notifications.",
+          "variants": [
+            "neutral",
+            "success",
+            "error"
+          ],
+          "path": "styles/grok-dark/components/toast.html"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Switch, checkbox, and segmented tabs.",
+          "variants": [
+            "on",
+            "off",
+            "disabled",
+            "tab active"
+          ],
+          "path": "styles/grok-dark/components/toggle.html"
+        }
+      ]
+    }
+  ]
 }

@@ -1,0 +1,41 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Inline alert banners and toast notifications.
+variants: neutral, success, error
+notes: Status shown with a dot, not a colored fill.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:15px; line-height:1.6; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+  .btn { font:inherit; font-size:14px; font-weight:500; padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); border:1px solid var(--color-border); background:transparent; color:var(--color-text); cursor:pointer; text-decoration:none; display:inline-block; transition:background var(--motion-duration-fast), border-color var(--motion-duration-fast); }
+  .btn:hover { background:var(--color-surface-raised); border-color:var(--color-border-strong); }
+  .btn-primary { background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); }
+  .btn-primary:hover { background:var(--color-primary); opacity:.88; }
+
+  .stack { display:flex; flex-direction:column; gap:var(--space-3); max-width:420px; }
+  .toast { display:flex; align-items:center; gap:var(--space-3); background:var(--color-surface-raised); border:1px solid var(--color-border-strong); border-radius:var(--radius-md); padding:var(--space-3) var(--space-4); font-size:14px; box-shadow:var(--shadow-overlay); }
+  .toast::before { content:""; flex:none; width:8px; height:8px; border-radius:var(--radius-pill); background:var(--color-muted); }
+  .toast.ok::before { background:var(--color-success); }
+  .toast.err::before { background:var(--color-danger); }
+  .toast span { flex:1; }
+  .toast button { background:transparent; border:0; color:var(--color-muted); font:inherit; font-size:13px; cursor:pointer; }
+  .toast button:hover { color:var(--color-text); }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="toast" role="status"><span>Link copied</span><button>Dismiss</button></div>
+  <div class="toast ok" role="status"><span>Conversation saved</span><button>Undo</button></div>
+  <div class="toast err" role="alert"><span>Request failed. Try again.</span><button>Retry</button></div>
+</div>
+</body>
+</html>

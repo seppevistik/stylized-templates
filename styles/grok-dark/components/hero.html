@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+component: hero
+purpose: Centered single-focus landing hero with prompt and suggestions.
+variants: default
+notes: Big tight heading, muted subline, pill input.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:15px; line-height:1.6; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+  .btn { font:inherit; font-size:14px; font-weight:500; padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); border:1px solid var(--color-border); background:transparent; color:var(--color-text); cursor:pointer; text-decoration:none; display:inline-block; transition:background var(--motion-duration-fast), border-color var(--motion-duration-fast); }
+  .btn:hover { background:var(--color-surface-raised); border-color:var(--color-border-strong); }
+  .btn-primary { background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); }
+  .btn-primary:hover { background:var(--color-primary); opacity:.88; }
+
+  .hero { max-width:720px; margin:var(--space-12) auto; text-align:center; }
+  h1 { font-family:var(--font-heading); font-size:40px; font-weight:500; letter-spacing:-.03em; line-height:1.15; margin:0 0 var(--space-3); }
+  .sub { color:var(--color-muted); margin:0 0 var(--space-8); }
+  .field { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-2) var(--space-2) var(--space-2) var(--space-6); background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-pill); margin-bottom:var(--space-4); }
+  .field:focus-within { border-color:var(--color-border-strong); }
+  .field input { flex:1; background:transparent; border:0; outline:0; color:var(--color-text); font:inherit; }
+  .field input::placeholder { color:var(--color-muted); }
+  .chips { display:flex; gap:var(--space-2); justify-content:center; flex-wrap:wrap; }
+  .chip { font:inherit; font-size:13px; padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill); border:1px solid var(--color-border); background:transparent; color:var(--color-muted); cursor:pointer; }
+  .chip:hover { color:var(--color-text); border-color:var(--color-border-strong); background:var(--color-surface); }
+</style>
+</head>
+<body>
+<section class="hero">
+  <h1>What do you want to know?</h1>
+  <p class="sub">Ask a question, write code, or explore an idea.</p>
+  <div class="field"><input placeholder="Ask anything"><button class="btn btn-primary">Ask</button></div>
+  <div class="chips"><button class="chip">Explain a concept</button><button class="chip">Debug code</button><button class="chip">Draft an email</button></div>
+</section>
+</body>
+</html>

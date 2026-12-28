@@ -1,0 +1,41 @@
+<!doctype html>
+<!--
+component: card
+purpose: Surface cards for content, features and stats.
+variants: default, interactive, stat
+notes: Hairline border, no shadow.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:15px; line-height:1.6; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+  .btn { font:inherit; font-size:14px; font-weight:500; padding:var(--space-2) var(--space-4); border-radius:var(--radius-pill); border:1px solid var(--color-border); background:transparent; color:var(--color-text); cursor:pointer; text-decoration:none; display:inline-block; transition:background var(--motion-duration-fast), border-color var(--motion-duration-fast); }
+  .btn:hover { background:var(--color-surface-raised); border-color:var(--color-border-strong); }
+  .btn-primary { background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); }
+  .btn-primary:hover { background:var(--color-primary); opacity:.88; }
+
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-4); max-width:900px; }
+  .card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:var(--space-6); transition:border-color var(--motion-duration-fast), background var(--motion-duration-fast); }
+  a.card { color:inherit; text-decoration:none; }
+  .card.link:hover { border-color:var(--color-border-strong); background:var(--color-surface-raised); }
+  h3 { font-family:var(--font-heading); font-size:17px; font-weight:500; letter-spacing:-.02em; margin:0 0 var(--space-2); }
+  p { margin:0; color:var(--color-muted); font-size:14px; }
+  .stat { font-size:32px; font-weight:500; letter-spacing:-.03em; line-height:1.2; }
+  .mono { font-family:var(--font-mono); font-size:12px; color:var(--color-muted); margin-bottom:var(--space-3); }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="card"><h3>Reasoning</h3><p>Plain card with title and muted body text.</p></div>
+  <a class="card link" href="#"><div class="mono">grok-model</div><h3>Interactive</h3><p>Border brightens on hover.</p></a>
+  <div class="card"><div class="stat">99.9%</div><p>Uptime, last 30 days</p></div>
+</div>
+</body>
+</html>
