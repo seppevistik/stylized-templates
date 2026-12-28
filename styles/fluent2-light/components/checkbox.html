@@ -1,0 +1,168 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Fluent 2 Checkbox with checked, mixed, circular, large, label-before, disabled and required states, plus vertical and horizontal groups.
+variants: unchecked, checked, mixed, circular, large, label-before, required, disabled, group-vertical, group-horizontal
+notes: Values from @fluentui/react-checkbox griffel styles. Indicator 16px (large 20px), 1px neutral-stroke-accessible border, radius small (2px), margin 8px; checked fills compound-brand-bg with a white Checkmark12Filled (Checkmark16Filled when large); mixed keeps a brand border with a brand Square12Filled (CircleFilled when circular); circular uses radius circular. Label 14/20 with padding 8px 8px (4px on the indicator side), fg-3 at rest, fg-2 on hover, fg-1 when pressed or checked. Hover and press only swap colours through custom properties; v9 defines no transitions or animation for Checkbox, so none are used. Keyboard focus draws a 2px stroke-focus-2 ring at inset -2px with radius medium. The hit target is a transparent native input 32px wide (16 + 2 x 8).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-xs) var(--spacing-l); }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-xxl); }
+
+  /* ---- Checkbox (react-checkbox) ---- */
+  .cb {
+    --cb-color: initial; --cb-border: initial; --cb-bg: initial;
+    position: relative; display: inline-flex; max-width: fit-content; vertical-align: middle; cursor: pointer;
+    color: var(--color-neutral-fg-3);
+  }
+  .cb > input {
+    position: absolute; top: 0; left: 0; width: calc(16px + 2 * var(--spacing-s)); height: 100%;
+    margin: 0; opacity: 0; cursor: inherit;
+  }
+  .cb.before > input { left: auto; right: 0; }
+  .cb.large > input { width: calc(20px + 2 * var(--spacing-s)); }
+  .cb-indicator {
+    align-self: flex-start; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    width: 16px; height: 16px; margin: var(--spacing-s) var(--spacing-s);
+    color: var(--cb-color); background-color: var(--cb-bg);
+    border: var(--stroke-thin) solid var(--cb-border, var(--color-neutral-stroke-accessible)); border-radius: var(--radius-small);
+    fill: currentColor; pointer-events: none;
+  }
+  .cb-indicator svg { width: 12px; height: 12px; display: none; }
+  .cb.large .cb-indicator { width: 20px; height: 20px; }
+  .cb.large .cb-indicator svg { width: 16px; height: 16px; }
+  .cb.circular .cb-indicator { border-radius: var(--radius-circular); }
+  .cb-label {
+    align-self: center; color: inherit; cursor: inherit;
+    padding: var(--spacing-s) var(--spacing-s) var(--spacing-s) var(--spacing-xs);
+    margin: calc((16px - var(--line-height-base-300)) / 2) 0;
+  }
+  .cb.large .cb-label { margin: calc((20px - var(--line-height-base-300)) / 2) 0; }
+  .cb.before .cb-label { padding: var(--spacing-s) var(--spacing-xs) var(--spacing-s) var(--spacing-s); }
+  .cb-label .req { color: var(--color-red-bg-3); padding-left: var(--spacing-xs); }
+
+  /* unchecked */
+  .cb:has(> input:not(:checked):not(:indeterminate):enabled):hover { color: var(--color-neutral-fg-2); --cb-border: var(--color-neutral-stroke-accessible-hover); }
+  .cb:has(> input:not(:checked):not(:indeterminate):enabled):active { color: var(--color-neutral-fg-1); --cb-border: var(--color-neutral-stroke-accessible-pressed); }
+  /* checked */
+  .cb:has(> input:checked:not(:indeterminate):enabled) { color: var(--color-neutral-fg-1); --cb-bg: var(--color-compound-brand-bg); --cb-color: var(--color-neutral-fg-inverted); --cb-border: var(--color-compound-brand-bg); }
+  .cb:has(> input:checked:not(:indeterminate):enabled):hover { --cb-bg: var(--color-compound-brand-bg-hover); --cb-border: var(--color-compound-brand-bg-hover); }
+  .cb:has(> input:checked:not(:indeterminate):enabled):active { --cb-bg: var(--color-compound-brand-bg-pressed); --cb-border: var(--color-compound-brand-bg-pressed); }
+  .cb > input:checked:not(:indeterminate) ~ .cb-indicator .i-check { display: block; }
+  /* mixed */
+  .cb:has(> input:indeterminate:enabled) { color: var(--color-neutral-fg-1); --cb-border: var(--color-compound-brand-bg); --cb-color: var(--color-compound-brand-bg); }
+  .cb:has(> input:indeterminate:enabled):hover { --cb-border: var(--color-compound-brand-bg-hover); --cb-color: var(--color-compound-brand-bg-hover); }
+  .cb:has(> input:indeterminate:enabled):active { --cb-border: var(--color-compound-brand-bg-pressed); --cb-color: var(--color-compound-brand-bg-pressed); }
+  .cb > input:indeterminate ~ .cb-indicator .i-mixed { display: block; }
+  /* disabled (overrides any checked state) */
+  .cb:has(> input:disabled) { cursor: default; color: var(--color-neutral-fg-disabled); --cb-border: var(--color-neutral-stroke-disabled); --cb-color: var(--color-neutral-fg-disabled); --cb-bg: initial; }
+  /* keyboard focus ring */
+  .cb:has(> input:focus-visible)::after {
+    content: ""; position: absolute; inset: calc(2px * -1); z-index: 1; pointer-events: none;
+    border: 2px solid var(--color-stroke-focus-2); border-radius: var(--radius-medium);
+  }
+
+  /* group */
+  .group { display: flex; flex-direction: column; }
+  .group.horizontal { flex-direction: row; flex-wrap: wrap; }
+  .group-legend { padding: var(--spacing-xxs) 0; margin-bottom: var(--spacing-xxs); font-weight: var(--font-weight-semibold); }
+  .group-legend .req { color: var(--color-red-bg-3); padding-left: var(--spacing-xs); }
+  .hint { margin-top: var(--spacing-xxs); color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .nested { padding-left: var(--spacing-xxl); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check12" viewBox="0 0 12 12"><path d="M9.76 3.2c.3.29.32.76.04 1.06l-4.25 4.5a.75.75 0 0 1-1.08.02L2.22 6.53a.75.75 0 0 1 1.06-1.06l1.7 1.7 3.72-3.93a.75.75 0 0 1 1.06-.04Z"/></symbol>
+  <symbol id="i-mixed12" viewBox="0 0 12 12"><path d="M2 4c0-1.1.9-2 2-2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4Z"/></symbol>
+  <symbol id="i-check16" viewBox="0 0 16 16"><path d="M14.05 3.49c.28.3.27.77-.04 1.06l-7.93 7.47A.85.85 0 0 1 4.9 12L2.22 9.28a.75.75 0 1 1 1.06-1.06l2.24 2.27 7.47-7.04a.75.75 0 0 1 1.06.04Z"/></symbol>
+  <symbol id="i-mixed16" viewBox="0 0 16 16"><path d="M2 4.5A2.5 2.5 0 0 1 4.5 2h7A2.5 2.5 0 0 1 14 4.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 11.5v-7Z"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/></symbol>
+</svg>
+
+<div class="surface">
+<h2>States</h2>
+<div class="row">
+  <label class="cb"><input type="checkbox"><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Unchecked</span></label>
+  <label class="cb"><input type="checkbox" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Checked</span></label>
+  <label class="cb"><input type="checkbox" data-mixed><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Mixed</span></label>
+  <label class="cb"><input type="checkbox" required><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Required<span class="req" aria-hidden="true">*</span></span></label>
+  <label class="cb before"><span class="cb-label">Label before</span><input type="checkbox" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span></label>
+</div>
+
+<h2>Shape and size</h2>
+<div class="row">
+  <label class="cb circular"><input type="checkbox"><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Circular</span></label>
+  <label class="cb circular"><input type="checkbox" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Circular checked</span></label>
+  <label class="cb circular"><input type="checkbox" data-mixed><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-circle"/></svg></span><span class="cb-label">Circular mixed</span></label>
+  <label class="cb large"><input type="checkbox"><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check16"/></svg><svg class="i-mixed"><use href="#i-mixed16"/></svg></span><span class="cb-label">Large</span></label>
+  <label class="cb large"><input type="checkbox" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check16"/></svg><svg class="i-mixed"><use href="#i-mixed16"/></svg></span><span class="cb-label">Large checked</span></label>
+  <label class="cb large"><input type="checkbox" data-mixed><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check16"/></svg><svg class="i-mixed"><use href="#i-mixed16"/></svg></span><span class="cb-label">Large mixed</span></label>
+</div>
+
+<h2>Disabled</h2>
+<div class="row">
+  <label class="cb"><input type="checkbox" disabled><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Disabled</span></label>
+  <label class="cb"><input type="checkbox" disabled checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Disabled checked</span></label>
+  <label class="cb"><input type="checkbox" disabled data-mixed><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Disabled mixed</span></label>
+</div>
+
+<h2>Groups</h2>
+<div class="cols">
+  <fieldset>
+    <legend class="group-legend">Meeting notifications<span class="req" aria-hidden="true">*</span></legend>
+    <div class="group" id="parent-group">
+      <label class="cb"><input type="checkbox" id="all"><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">All notifications</span></label>
+      <div class="group nested">
+        <label class="cb"><input type="checkbox" class="child" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Meeting started</span></label>
+        <label class="cb"><input type="checkbox" class="child" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Chat mentions</span></label>
+        <label class="cb"><input type="checkbox" class="child"><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Recording available</span></label>
+      </div>
+    </div>
+    <div class="hint">Vertical group; the parent shows mixed when only some are selected.</div>
+  </fieldset>
+  <fieldset>
+    <legend class="group-legend">Working days</legend>
+    <div class="group horizontal">
+      <label class="cb"><input type="checkbox" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Mon</span></label>
+      <label class="cb"><input type="checkbox" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Tue</span></label>
+      <label class="cb"><input type="checkbox" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Wed</span></label>
+      <label class="cb"><input type="checkbox" checked><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Thu</span></label>
+      <label class="cb"><input type="checkbox"><span class="cb-indicator" aria-hidden="true"><svg class="i-check"><use href="#i-check12"/></svg><svg class="i-mixed"><use href="#i-mixed12"/></svg></span><span class="cb-label">Fri</span></label>
+    </div>
+    <div class="hint">Horizontal group.</div>
+  </fieldset>
+</div>
+</div>
+
+<script>
+  // Mixed is the native indeterminate state; checkbox clicks clear it.
+  document.querySelectorAll('input[data-mixed]').forEach((i) => { i.indeterminate = true; });
+
+  // Parent / child "select all" with mixed state.
+  const all = document.getElementById('all');
+  const kids = [...document.querySelectorAll('#parent-group .child')];
+  const syncParent = () => {
+    const n = kids.filter((k) => k.checked).length;
+    all.checked = n === kids.length;
+    all.indeterminate = n > 0 && n < kids.length;
+    all.setAttribute('aria-checked', all.indeterminate ? 'mixed' : String(all.checked));
+  };
+  all.addEventListener('change', () => { kids.forEach((k) => { k.checked = all.checked; }); syncParent(); });
+  kids.forEach((k) => k.addEventListener('change', syncParent));
+  syncParent();
+</script>
+</body>
+</html>

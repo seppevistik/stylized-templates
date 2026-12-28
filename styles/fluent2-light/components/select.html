@@ -1,0 +1,357 @@
+<!doctype html>
+<!--
+component: select
+purpose: Fluent 2 native Select plus Dropdown and Combobox triggers with a listbox of options (single checkmark, multiselect checkboxes, groups).
+variants: select-outline, select-underline, select-filled-darker, select-small, select-large, select-invalid, select-disabled, dropdown, dropdown-multiselect, combobox, option-group, option-disabled, listbox-static
+notes: Values from @fluentui/react-select and react-combobox griffel styles. Select: 32px, padding-left 12px, padding-right 10+20+2+2px, 20px ChevronDownRegular in stroke-accessible at right 10px; focus underline ::after is a 4px-high linear-gradient (bottom 2px brand) with bottom radii, scaleX(0) -> 1. Dropdown/Combobox: min-width 250px, button padding 5px 10px 5px 12px, same ::after as Input. Underline enter 200ms (durationNormal) curveDecelerateMid, exit 50ms (durationUltraFast) curveAccelerateMid (applied as timing functions; v9 writes them into transition-delay). Listbox: bg neutral-bg-1, radius medium, shadow-16, padding 4px, row-gap 2px, min-width 160px, max-height 80vh, 2px below the trigger and matched to its width. Option: 14/20, padding 6px 8px (32px), radius medium, hover neutral-bg-1-hover, pressed neutral-bg-1-pressed, selected shows a 16px checkmark on the left (weight unchanged); multiselect uses a 16px checkbox square (radius small, brand fill when selected). Keyboard active option draws a 2px stroke-focus-2 ring (inset -2px). Open motion is INFERRED (v9 combobox ships no listbox motion): opacity 0 -> 1 and translateY(-10px) -> 0 over 200ms curveDecelerateMid; close is opacity over 100ms (durationFaster) curveAccelerateMid. Reduced motion: 0.01ms. The listbox under "Listbox" is rendered open in the flow for the static preview.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-l) var(--spacing-xxl); align-items: start; }
+  .field { display: grid; }
+  .field-label { max-width: max-content; padding: var(--spacing-xxs) 0; margin-bottom: var(--spacing-xxs); font-weight: var(--font-weight-semibold); }
+  .field-label .req { color: var(--color-red-bg-3); padding-left: var(--spacing-xs); }
+  .field-label.disabled { color: var(--color-neutral-fg-disabled); }
+  .field-hint, .field-msg { margin-top: var(--spacing-xxs); color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  .field-msg.error { color: var(--color-red-fg-1); padding-left: calc(12px + var(--spacing-xs)); }
+  .field-msg .msg-icon { display: inline-block; width: 12px; height: 12px; margin-left: calc(-12px - var(--spacing-xs)); margin-right: var(--spacing-xs); line-height: 0; vertical-align: -1px; fill: currentColor; }
+
+  /* ---- Native Select (react-select) ---- */
+  .select { position: relative; display: flex; flex-wrap: nowrap; align-items: center; font-family: var(--font-base); }
+  .select::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--radius-medium);
+    background-image: linear-gradient(0deg, var(--color-compound-brand-bg) 0%, var(--color-compound-brand-bg) 50%, transparent 50%, transparent 100%);
+    border-radius: 0 0 var(--radius-medium) var(--radius-medium);
+    transform: scaleX(0);
+    transition-property: transform; transition-duration: var(--motion-duration-ultra-fast); transition-timing-function: var(--motion-curve-accelerate-mid);
+  }
+  .select:focus-within::after { transform: scaleX(1); transition-duration: var(--motion-duration-normal); transition-timing-function: var(--motion-curve-decelerate-mid); }
+  .select > select {
+    appearance: none; -webkit-appearance: none; flex-grow: 1; max-width: 100%; margin: 0; cursor: pointer; box-shadow: none;
+    height: var(--size-control); padding: 0 calc(var(--spacing-m-nudge) + 20px + var(--spacing-xxs) + var(--spacing-xxs)) 0 calc(var(--spacing-m-nudge) + var(--spacing-xxs));
+    font-family: inherit; font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); color: var(--color-neutral-fg-1);
+    background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-bottom-color: var(--color-neutral-stroke-accessible); border-radius: var(--radius-medium);
+  }
+  .select > select:focus { outline: 2px solid transparent; }
+  .select:where(:not(.underline, .filled-darker, .disabled)) > select:hover { border-color: var(--color-neutral-stroke-1-hover); border-bottom-color: var(--color-neutral-stroke-accessible); }
+  .select:where(:not(.underline, .filled-darker, .disabled)) > select:active { border-color: var(--color-neutral-stroke-1-pressed); border-bottom-color: var(--color-neutral-stroke-accessible); }
+  .select.underline > select { background: transparent; border-color: transparent; border-bottom: var(--stroke-thin) solid var(--color-neutral-stroke-accessible); border-radius: 0; }
+  .select.underline > select option { background: var(--color-neutral-bg-1); }
+  .select.underline::after { border-radius: 0; }
+  .select.filled-darker > select { background: var(--color-neutral-bg-3); border-color: transparent; }
+  .select.invalid > select:not(:focus), .select.invalid > select:hover:not(:focus) { border-color: var(--color-red-bg-3); }
+  .select.small > select { height: var(--size-control-small); padding: 0 calc(var(--spacing-s-nudge) + 16px + var(--spacing-xxs) + var(--spacing-xxs)) 0 calc(var(--spacing-s-nudge) + var(--spacing-xxs)); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  .select.large > select { height: var(--size-control-large); padding: 0 calc(var(--spacing-m) + 24px + var(--spacing-s-nudge) + var(--spacing-s-nudge)) 0 calc(var(--spacing-m) + var(--spacing-s-nudge)); font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); }
+  .select.disabled > select { cursor: not-allowed; background: transparent; border-color: var(--color-neutral-stroke-disabled); color: var(--color-neutral-fg-disabled); }
+  .select.disabled::after { content: none; }
+  .select-icon { position: absolute; right: var(--spacing-m-nudge); width: 20px; height: 20px; color: var(--color-neutral-stroke-accessible); pointer-events: none; }
+  .select-icon svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+  .select.small .select-icon { right: var(--spacing-s-nudge); width: 16px; height: 16px; }
+  .select.large .select-icon { right: var(--spacing-m); width: 24px; height: 24px; }
+  .select.disabled .select-icon { color: var(--color-neutral-fg-disabled); }
+
+  /* ---- Dropdown / Combobox root (react-combobox) ---- */
+  .dd {
+    position: relative; display: inline-flex; vertical-align: middle; min-width: 250px; border-radius: var(--radius-medium);
+    background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-bottom-color: var(--color-neutral-stroke-accessible);
+  }
+  .dd.block { display: flex; }
+  .dd:focus-within { outline: 2px solid transparent; }
+  .dd::after {
+    content: ""; position: absolute; left: -1px; right: -1px; bottom: -1px;
+    height: max(var(--stroke-thick), var(--radius-medium));
+    border-bottom-left-radius: var(--radius-medium); border-bottom-right-radius: var(--radius-medium);
+    border-bottom: var(--stroke-thick) solid var(--color-compound-brand-bg);
+    clip-path: inset(calc(100% - 2px) 0 0 0);
+    transform: scaleX(0);
+    transition-property: transform; transition-duration: var(--motion-duration-ultra-fast); transition-timing-function: var(--motion-curve-accelerate-mid);
+  }
+  .dd:focus-within::after { transform: scaleX(1); transition-duration: var(--motion-duration-normal); transition-timing-function: var(--motion-curve-decelerate-mid); }
+  .dd:focus-within:active::after { border-bottom-color: var(--color-compound-brand-bg-pressed); }
+  .dd:hover { border-color: var(--color-neutral-stroke-1-hover); border-bottom-color: var(--color-neutral-stroke-accessible-hover); }
+  .dd:is(:active, :focus-within) { border-color: var(--color-neutral-stroke-1-pressed); border-bottom-color: var(--color-neutral-stroke-accessible-pressed); }
+
+  .dd-button, .dd-input {
+    display: grid; grid-template-columns: [content] 1fr [icon] auto [end]; align-items: center; justify-content: space-between; column-gap: var(--spacing-xxs);
+    width: 100%; margin: 0; border: none; background: transparent; cursor: pointer; text-align: left;
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); color: var(--color-neutral-fg-1);
+    padding: 5px var(--spacing-m-nudge) 5px calc(var(--spacing-m-nudge) + var(--spacing-xxs));
+  }
+  .dd-button:focus { outline-style: none; }
+  .dd-button .value { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .dd-button.placeholder .value { color: var(--color-neutral-fg-4); }
+  .dd-icon { grid-column: icon / end; display: block; width: 20px; height: 20px; margin-left: var(--spacing-xxs); color: var(--color-neutral-stroke-accessible); }
+  .dd-icon svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+  /* Combobox: input + expand icon in a 1fr/auto grid */
+  .dd.combo { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--spacing-xxs); height: var(--size-control); padding-right: var(--spacing-m-nudge); }
+  .dd.combo input { align-self: stretch; min-width: 0; margin: 0; border: none; background: transparent; outline-style: none; color: var(--color-neutral-fg-1);
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); padding: 0 0 0 calc(var(--spacing-m-nudge) + var(--spacing-xxs)); }
+  .dd.combo input::placeholder { color: var(--color-neutral-fg-4); opacity: 1; }
+  .dd.combo .dd-icon { cursor: pointer; }
+
+  /* ---- Listbox ---- */
+  .listbox {
+    display: flex; flex-direction: column; row-gap: var(--spacing-xxs); min-width: 160px; max-height: 80vh; overflow-y: auto;
+    padding: var(--spacing-xs); margin: 0; list-style: none;
+    background: var(--color-neutral-bg-1); outline: var(--stroke-thin) solid transparent;
+    border-radius: var(--radius-medium); box-shadow: var(--shadow-16);
+  }
+  .dd > .listbox {
+    position: absolute; z-index: 10; top: calc(100% + 2px); left: -1px; right: -1px;
+    opacity: 0; transform: translateY(-10px); visibility: hidden; pointer-events: none;
+    /* exit: opacity only, then reset the slide offset and hide */
+    transition: opacity var(--motion-duration-faster) var(--motion-curve-accelerate-mid), transform 0s linear var(--motion-duration-faster), visibility 0s linear var(--motion-duration-faster);
+  }
+  .dd.open > .listbox {
+    opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto;
+    transition: opacity var(--motion-duration-normal) var(--motion-curve-decelerate-mid), transform var(--motion-duration-normal) var(--motion-curve-decelerate-mid), visibility 0s;
+  }
+  .listbox.static { width: 280px; }
+
+  .option {
+    position: relative; display: flex; align-items: center; column-gap: var(--spacing-xs);
+    padding: var(--spacing-s-nudge) var(--spacing-s); border-radius: var(--radius-medium);
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); color: var(--color-neutral-fg-1); cursor: pointer;
+  }
+  .option:not([aria-disabled="true"]):hover { background: var(--color-neutral-bg-1-hover); }
+  .option:not([aria-disabled="true"]):active { background: var(--color-neutral-bg-1-pressed); }
+  .option[aria-disabled="true"] { color: var(--color-neutral-fg-disabled); cursor: default; }
+  .option.kb-active::after { content: ""; position: absolute; inset: -2px; z-index: 1; pointer-events: none; border: 2px solid var(--color-stroke-focus-2); border-radius: var(--radius-medium); }
+  .option[hidden] { display: none; }
+  .check { flex-shrink: 0; width: 16px; height: 16px; margin-left: calc(var(--spacing-xxs) * -1); margin-right: var(--spacing-xxs); visibility: hidden; }
+  .check svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+  .option[aria-selected="true"] .check { visibility: visible; }
+  .option[aria-disabled="true"] .check { color: var(--color-neutral-fg-disabled); }
+  /* multiselect check: a 16px checkbox square */
+  .multi .check { display: flex; align-items: center; justify-content: center; visibility: visible; border: var(--stroke-thin) solid var(--color-neutral-stroke-accessible); border-radius: var(--radius-small); fill: currentColor; }
+  .multi .check svg { width: 12px; height: 12px; visibility: hidden; }
+  .multi .option[aria-selected="true"] .check { background: var(--color-compound-brand-bg); color: var(--color-neutral-fg-inverted); border-color: var(--color-compound-brand-bg); }
+  .multi .option[aria-selected="true"] .check svg { visibility: visible; }
+  .multi .option[aria-disabled="true"] .check { border-color: var(--color-neutral-fg-disabled); }
+  .option-meta { margin-left: auto; color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+
+  .group { display: flex; flex-direction: column; row-gap: var(--spacing-xxs); }
+  .group:not(:last-child)::after { content: ""; display: block; padding-bottom: var(--spacing-xs); margin: 0 calc(var(--spacing-xs) * -1) var(--spacing-xs); border-bottom: var(--stroke-thin) solid var(--color-neutral-stroke-2); }
+  .group-label { display: block; padding: var(--spacing-s) var(--spacing-s-nudge); border-radius: var(--radius-medium); color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); font-weight: var(--font-weight-semibold); }
+  .empty { padding: var(--spacing-s-nudge) var(--spacing-s); color: var(--color-neutral-fg-3); }
+
+  .split { display: grid; grid-template-columns: 280px 1fr; gap: var(--spacing-xxl); align-items: start; }
+  .live { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-l) var(--spacing-xxl); align-items: start; padding-bottom: 240px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .select::after, .select:focus-within::after, .dd::after, .dd:focus-within::after, .dd > .listbox, .dd.open > .listbox { transition-duration: 0.01ms; transition-delay: 0s; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M15.85 7.65a.5.5 0 0 1 0 .7l-5.5 5.5a.5.5 0 0 1-.7 0l-5.5-5.5a.5.5 0 0 1 .7-.7L10 12.79l5.15-5.14a.5.5 0 0 1 .7 0Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M14.05 3.49c.28.3.27.77-.04 1.06l-7.93 7.47A.85.85 0 0 1 4.9 12L2.22 9.28a.75.75 0 1 1 1.06-1.06l2.24 2.27 7.47-7.04a.75.75 0 0 1 1.06.04Z"/></symbol>
+  <symbol id="i-check12" viewBox="0 0 12 12"><path d="M9.76 3.2c.3.29.32.76.04 1.06l-4.25 4.5a.75.75 0 0 1-1.08.02L2.22 6.53a.75.75 0 0 1 1.06-1.06l1.7 1.7 3.72-3.93a.75.75 0 0 1 1.06-.04Z"/></symbol>
+  <symbol id="i-error" viewBox="0 0 12 12"><path d="M6 11A5 5 0 1 0 6 1a5 5 0 0 0 0 10Zm-.75-2.75a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0Zm.26-4.84a.5.5 0 0 1 .98 0l.01.09v2.59a.5.5 0 0 1-1 0V3.41Z"/></symbol>
+</svg>
+
+<div class="surface">
+<h2>Select (native)</h2>
+<div class="grid">
+  <div class="field">
+    <label class="field-label" for="s-tz">Time zone</label>
+    <span class="select"><select id="s-tz"><option>(UTC-08:00) Pacific Time</option><option selected>(UTC+00:00) London</option><option>(UTC+01:00) Amsterdam, Berlin</option><option>(UTC+09:00) Tokyo</option></select><span class="select-icon"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span></span>
+  </div>
+  <div class="field">
+    <label class="field-label" for="s-und">Underline</label>
+    <span class="select underline"><select id="s-und"><option>Everyone in Contoso</option><option>Only people invited</option></select><span class="select-icon"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span></span>
+  </div>
+  <div class="field">
+    <label class="field-label" for="s-fd">Filled darker</label>
+    <span class="select filled-darker"><select id="s-fd"><option>English (United States)</option><option>Nederlands</option></select><span class="select-icon"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span></span>
+  </div>
+  <div class="field">
+    <label class="field-label" for="s-sm" style="font-size: var(--font-size-base-200); line-height: var(--line-height-base-200);">Small</label>
+    <span class="select small"><select id="s-sm"><option>15 minutes</option><option>30 minutes</option></select><span class="select-icon"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span></span>
+  </div>
+  <div class="field">
+    <label class="field-label" for="s-inv">Department<span class="req" aria-hidden="true">*</span></label>
+    <span class="select invalid"><select id="s-inv" aria-invalid="true" aria-describedby="s-inv-msg"><option value="">Choose a department</option><option>Marketing</option><option>Engineering</option></select><span class="select-icon"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span></span>
+    <div class="field-msg error" id="s-inv-msg"><svg class="msg-icon" aria-hidden="true"><use href="#i-error"/></svg>Select a department.</div>
+  </div>
+  <div class="field">
+    <label class="field-label disabled" for="s-dis">Disabled</label>
+    <span class="select disabled"><select id="s-dis" disabled><option>Retention policy: 1 year</option></select><span class="select-icon"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span></span>
+  </div>
+</div>
+
+<h2>Listbox</h2>
+<div class="split">
+  <div class="field">
+    <span class="field-label" id="st-label">Meeting room</span>
+    <span class="dd block" style="margin-bottom: 2px;"><span class="dd-button" aria-hidden="true"><span class="value">Fourth Coffee Hub</span><span class="dd-icon"><svg><use href="#i-chevron"/></svg></span></span></span>
+    <div class="listbox static" role="listbox" aria-labelledby="st-label">
+      <div class="group" role="group" aria-labelledby="g-bld1">
+        <span class="group-label" id="g-bld1">Building 1</span>
+        <div class="option" role="option" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Alpine Ski House<span class="option-meta">8 seats</span></div>
+        <div class="option" role="option" aria-selected="true"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Fourth Coffee Hub<span class="option-meta">12 seats</span></div>
+        <div class="option kb-active" role="option" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Northwind<span class="option-meta">4 seats</span></div>
+      </div>
+      <div class="group" role="group" aria-labelledby="g-bld2">
+        <span class="group-label" id="g-bld2">Building 2</span>
+        <div class="option" role="option" aria-selected="false" style="background: var(--color-neutral-bg-1-hover);"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Tailspin Toys<span class="option-meta">6 seats</span></div>
+        <div class="option" role="option" aria-selected="false" aria-disabled="true"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Wingtip (under repair)</div>
+      </div>
+    </div>
+  </div>
+  <div class="field">
+    <span class="field-label" id="st-multi">Multiselect</span>
+    <div class="listbox static multi" role="listbox" aria-multiselectable="true" aria-labelledby="st-multi">
+      <div class="option" role="option" aria-selected="true"><span class="check"><svg aria-hidden="true"><use href="#i-check12"/></svg></span>Megan Bowen</div>
+      <div class="option" role="option" aria-selected="true"><span class="check"><svg aria-hidden="true"><use href="#i-check12"/></svg></span>Adele Vance</div>
+      <div class="option" role="option" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check12"/></svg></span>Lee Gu</div>
+      <div class="option" role="option" aria-selected="false" aria-disabled="true"><span class="check"><svg aria-hidden="true"><use href="#i-check12"/></svg></span>Isaiah Langer (away)</div>
+    </div>
+    <div class="field-hint">Hover is neutral-bg-1-hover; the keyboard-active option gets a 2px black ring.</div>
+  </div>
+</div>
+
+<h2>Interactive</h2>
+<div class="live">
+  <div class="field">
+    <span class="field-label" id="dd1-label">Dropdown</span>
+    <div class="dd block" data-dd>
+      <button class="dd-button placeholder" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="dd1-list" aria-labelledby="dd1-label"><span class="value">Select a status</span><span class="dd-icon"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span></button>
+      <div class="listbox" role="listbox" id="dd1-list" aria-labelledby="dd1-label">
+        <div class="option" role="option" id="dd1-o1" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Available</div>
+        <div class="option" role="option" id="dd1-o2" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Busy</div>
+        <div class="option" role="option" id="dd1-o3" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Do not disturb</div>
+        <div class="option" role="option" id="dd1-o4" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Be right back</div>
+        <div class="option" role="option" id="dd1-o5" aria-selected="false" aria-disabled="true"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Offline (set by admin)</div>
+      </div>
+    </div>
+  </div>
+  <div class="field">
+    <span class="field-label" id="dd2-label">Multiselect dropdown</span>
+    <div class="dd block" data-dd data-multi>
+      <button class="dd-button" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="dd2-list" aria-labelledby="dd2-label"><span class="value">Megan Bowen</span><span class="dd-icon"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span></button>
+      <div class="listbox multi" role="listbox" id="dd2-list" aria-multiselectable="true" aria-labelledby="dd2-label">
+        <div class="option" role="option" id="dd2-o1" aria-selected="true"><span class="check"><svg aria-hidden="true"><use href="#i-check12"/></svg></span>Megan Bowen</div>
+        <div class="option" role="option" id="dd2-o2" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check12"/></svg></span>Adele Vance</div>
+        <div class="option" role="option" id="dd2-o3" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check12"/></svg></span>Lee Gu</div>
+        <div class="option" role="option" id="dd2-o4" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check12"/></svg></span>Nestor Wilke</div>
+      </div>
+    </div>
+  </div>
+  <div class="field">
+    <label class="field-label" for="cb-input">Combobox</label>
+    <div class="dd block combo" data-dd data-combo>
+      <input id="cb-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cb-list" placeholder="Search channels" autocomplete="off">
+      <span class="dd-icon" aria-hidden="true"><svg><use href="#i-chevron"/></svg></span>
+      <div class="listbox" role="listbox" id="cb-list" aria-label="Channels">
+        <div class="option" role="option" id="cb-o1" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>General</div>
+        <div class="option" role="option" id="cb-o2" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Design reviews</div>
+        <div class="option" role="option" id="cb-o3" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Engineering</div>
+        <div class="option" role="option" id="cb-o4" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Marketing launch</div>
+        <div class="option" role="option" id="cb-o5" aria-selected="false"><span class="check"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Random</div>
+        <div class="empty" hidden>No channels match</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-dd]').forEach((root) => {
+    const multi = root.hasAttribute('data-multi');
+    const combo = root.hasAttribute('data-combo');
+    const trigger = root.querySelector(combo ? 'input' : '.dd-button');
+    const list = root.querySelector('.listbox');
+    const options = [...list.querySelectorAll('.option')];
+    const empty = list.querySelector('.empty');
+    let active = -1;
+
+    const visible = () => options.filter((o) => !o.hidden && o.getAttribute('aria-disabled') !== 'true');
+    const setActive = (opt, keyboard) => {
+      options.forEach((o) => o.classList.remove('kb-active'));
+      active = options.indexOf(opt);
+      if (opt) {
+        if (keyboard) opt.classList.add('kb-active');
+        trigger.setAttribute('aria-activedescendant', opt.id);
+        opt.scrollIntoView({ block: 'nearest' });
+      } else trigger.removeAttribute('aria-activedescendant');
+    };
+    const isOpen = () => root.classList.contains('open');
+    const open = () => {
+      if (isOpen()) return;
+      root.classList.add('open'); trigger.setAttribute('aria-expanded', 'true');
+      const sel = options.find((o) => o.getAttribute('aria-selected') === 'true' && !o.hidden);
+      setActive(sel || visible()[0], false);
+    };
+    const close = () => {
+      if (!isOpen()) return;
+      root.classList.remove('open'); trigger.setAttribute('aria-expanded', 'false'); setActive(null);
+    };
+    const render = () => {
+      const chosen = options.filter((o) => o.getAttribute('aria-selected') === 'true').map((o) => o.textContent.trim());
+      if (combo) { trigger.value = chosen[0] || trigger.value; return; }
+      const value = root.querySelector('.value');
+      value.textContent = chosen.length ? chosen.join(', ') : 'Select a status';
+      trigger.classList.toggle('placeholder', !chosen.length);
+    };
+    const choose = (opt) => {
+      if (!opt || opt.getAttribute('aria-disabled') === 'true') return;
+      if (multi) opt.setAttribute('aria-selected', String(opt.getAttribute('aria-selected') !== 'true'));
+      else { options.forEach((o) => o.setAttribute('aria-selected', String(o === opt))); }
+      render();
+      if (!multi) { close(); if (combo) options.forEach((o) => { o.hidden = false; }); }
+    };
+    const move = (dir) => {
+      const v = visible(); if (!v.length) return;
+      const i = v.indexOf(options[active]);
+      const next = dir === 'first' ? v[0] : dir === 'last' ? v[v.length - 1] : v[Math.max(0, Math.min(v.length - 1, (i < 0 ? (dir > 0 ? -1 : v.length) : i) + dir))];
+      setActive(next, true);
+    };
+
+    root.addEventListener('click', (e) => {
+      const opt = e.target.closest('.option');
+      if (opt) { choose(opt); if (!combo || multi) trigger.focus(); return; }
+      if (e.target.closest('.listbox')) return;
+      if (combo && e.target === trigger) { open(); return; }
+      isOpen() ? close() : open();
+      trigger.focus();
+    });
+    list.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus on the trigger
+    list.addEventListener('mousemove', (e) => { const o = e.target.closest('.option'); if (o && options.indexOf(o) !== active) setActive(o, false); });
+    trigger.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowDown') { e.preventDefault(); if (!isOpen()) open(); else move(1); }
+      else if (k === 'ArrowUp') { e.preventDefault(); if (!isOpen()) open(); else move(-1); }
+      else if (k === 'Home' && isOpen()) { e.preventDefault(); move('first'); }
+      else if (k === 'End' && isOpen()) { e.preventDefault(); move('last'); }
+      else if (k === 'Enter' || (k === ' ' && !combo)) { e.preventDefault(); if (!isOpen()) open(); else choose(options[active]); }
+      else if (k === 'Escape') { if (isOpen()) { e.preventDefault(); close(); } }
+      else if (k === 'Tab') close();
+    });
+    if (combo) {
+      trigger.addEventListener('input', () => {
+        const q = trigger.value.trim().toLowerCase();
+        options.forEach((o) => { o.hidden = !o.textContent.toLowerCase().includes(q); });
+        empty.hidden = options.some((o) => !o.hidden);
+        open(); setActive(visible()[0], true);
+      });
+    }
+    trigger.addEventListener('blur', () => setTimeout(() => { if (!root.contains(document.activeElement)) close(); }, 0));
+    document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!doctype html>
+<!--
+component: dropdown
+purpose: Fluent 2 Menu: button-triggered popover with icon items, shortcuts, groups, dividers, submenus, and checkbox and radio items.
+variants: menu-button, icon-trigger, icons, secondary-content, group-header, divider, submenu, checkbox-items, radio-items, disabled
+notes: From react-menu. MenuPopover: neutral-bg-1, radius medium, shadow16, padding 4, 1px transparent border, min-width 138px, max-width 300px, body1. MenuList is a column with a 2px gap. MenuItem: min-height 32, padding 6px, gap 4, radius medium, fg2. On hover it gets bg1-hover with fg1 text and a brand icon; pressed is bg1-pressed. Secondary content is 12px on a 20px line in fg3. Icons are 20px; the checkmark is 16px with a 2px top margin. Dividers are 1px neutral-stroke-2 with a 4px -5px margin. Group headers are 12px 600 fg3, 32px tall with 8px side padding. Motion is source-exact MenuSurfaceMotion: an enter-only fade plus 10px slide from the trigger side over durationSlower 400ms curveDecelerateMid. There is no exit animation (the surface unmounts at once), so the inferred durationFaster exit in the brief is not used. Checkbox and radio items keep the menu open, as in source. Keys: Arrow Up/Down, Home/End, Enter/Space, ArrowRight/Left for submenus, Esc and Tab close. Reduced motion runs at 0.01ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dropdown</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s); }
+  .icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .hint { margin: var(--spacing-m) 0 0; color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-s-nudge);
+    min-width: 96px; min-height: var(--size-control); padding: 5px var(--spacing-m); margin: 0;
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold);
+    color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium);
+    cursor: pointer; outline-style: none; vertical-align: middle;
+    transition-property: background, border, color; transition-duration: var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease);
+  }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+  .btn:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .btn:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .btn:focus-visible { border-color: var(--color-stroke-focus-2); box-shadow: 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-stroke-focus-1) inset; }
+  .btn[aria-expanded="true"] { background: var(--color-neutral-bg-1-selected); }
+  .btn-subtle { background: transparent; border-color: transparent; color: var(--color-neutral-fg-2); }
+  .btn-subtle:hover, .btn-subtle[aria-expanded="true"] { background: var(--color-subtle-bg-hover); border-color: transparent; color: var(--color-neutral-fg-1); }
+  .btn-subtle:hover svg { color: var(--color-brand-fg-1); }
+  .btn-icon { min-width: var(--size-control); max-width: var(--size-control); padding: 5px; }
+  .btn .chev { width: 16px; height: 16px; margin-right: -4px; }
+
+  /* MenuPopover + MenuList */
+  .menu {
+    border-radius: var(--radius-medium); background: var(--color-neutral-bg-1); color: var(--color-neutral-fg-1);
+    min-width: 138px; max-width: 300px; width: max-content; overflow-x: hidden;
+    box-shadow: var(--shadow-16); padding: var(--spacing-xs); border: var(--stroke-thin) solid transparent;
+    font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular);
+  }
+  .menu-list { display: flex; flex-direction: column; gap: var(--spacing-xxs); }
+  .menu-group { display: flex; flex-direction: column; gap: var(--spacing-xxs); }
+  .menu-item {
+    position: relative; display: flex; align-items: start; gap: var(--spacing-xs); flex-shrink: 0;
+    min-height: 32px; max-width: 290px; padding: var(--spacing-s-nudge); border-radius: var(--radius-medium);
+    color: var(--color-neutral-fg-2); background: var(--color-neutral-bg-1); font-size: var(--font-size-base-300);
+    cursor: pointer; user-select: none; outline-style: none;
+  }
+  .menu-item:hover, .menu-item.submenu-open { background: var(--color-neutral-bg-1-hover); color: var(--color-neutral-fg-1); }
+  .menu-item:hover .mi-icon, .menu-item.submenu-open .mi-icon { color: var(--color-brand-fg-1); }
+  .menu-item:hover .mi-secondary { color: var(--color-neutral-fg-2); }
+  .menu-item:hover:active { background: var(--color-neutral-bg-1-pressed); color: var(--color-neutral-fg-1); }
+  .menu-item:focus-visible { box-shadow: 0 0 0 var(--stroke-thick) var(--color-stroke-focus-2); }
+  .menu-item[aria-disabled="true"], .menu-item[aria-disabled="true"]:hover, .menu-item[aria-disabled="true"]:hover:active { color: var(--color-neutral-fg-disabled); background: var(--color-neutral-bg-1); cursor: not-allowed; }
+  .menu-item[aria-disabled="true"] .mi-icon, .menu-item[aria-disabled="true"] .mi-secondary { color: var(--color-neutral-fg-disabled); }
+  .mi-icon, .mi-chevron { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 0; }
+  .mi-icon svg, .mi-chevron svg { width: 20px; height: 20px; fill: currentColor; }
+  .mi-check { width: 16px; height: 16px; margin-top: var(--spacing-xxs); flex-shrink: 0; visibility: hidden; fill: currentColor; }
+  [aria-checked="true"] > .mi-check { visibility: visible; }
+  .mi-content { flex-grow: 1; padding: 0 var(--spacing-xxs); background: transparent; }
+  .mi-secondary { padding: 0 var(--spacing-xxs); font-size: var(--font-size-base-200); line-height: var(--line-height-base-300); color: var(--color-neutral-fg-3); }
+  .menu-divider { margin: var(--spacing-xs) -5px; width: auto; border-bottom: var(--stroke-thin) solid var(--color-neutral-stroke-2); }
+  .menu-group-header { display: flex; align-items: center; height: 32px; padding: 0 var(--spacing-s); font-size: var(--font-size-base-200); font-weight: var(--font-weight-semibold); color: var(--color-neutral-fg-3); }
+
+  /* Static, in flow */
+  .static-demo { display: flex; flex-wrap: wrap; gap: var(--spacing-xxxl); align-items: flex-start; padding: var(--spacing-l); background: var(--color-neutral-bg-2); border-radius: var(--radius-medium); }
+  .static-demo .col { display: grid; justify-items: start; gap: var(--spacing-xs); }
+  .static-demo .sub-pair { display: flex; align-items: flex-start; gap: 0; }
+  .static-demo .sub-pair > .menu + .menu { margin-top: 113px; margin-left: -4px; }
+
+  /* Live layers */
+  .menu.live { position: fixed; z-index: 1000; margin: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .btn { transition-duration: 0.01ms; } }
+</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true">
+  <symbol id="i-cut" viewBox="0 0 20 20"><path d="M6.03 2.7a.5.5 0 0 0-.86.5l3.79 6.62-2.1 3.26a2.5 2.5 0 1 0 .83.55L10 10.82l2.3 2.81a2.5 2.5 0 1 0 .84-.55l-2.53-3.12 3.25-6.73a.5.5 0 1 0-.9-.43l-3.01 6.23-3.92-6.33ZM5.5 13a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm9 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 20 20"><path d="M8 2a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h6a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8ZM7 4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4ZM4 6a2 2 0 0 1 1-1.73V14.5A2.5 2.5 0 0 0 7.5 17h6.23A2 2 0 0 1 12 18H7.5A3.5 3.5 0 0 1 4 14.5V6Z"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 20 20"><path d="M7.09 3c.2-.58.76-1 1.41-1h3c.65 0 1.2.42 1.41 1h1.59c.83 0 1.5.67 1.5 1.5v12c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 16.5v-12C4 3.67 4.67 3 5.5 3h1.59ZM8.5 3a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1h-3ZM7.09 4H5.5a.5.5 0 0 0-.5.5v12c0 .28.22.5.5.5h9a.5.5 0 0 0 .5-.5v-12a.5.5 0 0 0-.5-.5h-1.59c-.2.58-.76 1-1.41 1h-3c-.65 0-1.2-.42-1.41-1Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 20 20"><path d="M13.33 2.15a.5.5 0 0 0-.83.37V5c-2.5.13-4.2 1.06-5.3 2.48C6.02 9.02 5.5 11.03 5.5 13.5a.5.5 0 0 0 .92.27c1.35-2.04 3.12-2.68 6.08-2.76v2.49a.5.5 0 0 0 .84.37l5.5-5a.5.5 0 0 0 0-.74l-5.51-5Zm-.33 3.85a.5.5 0 0 0 .5-.5V3.65L17.76 7.5 13.5 11.37V10.5a.5.5 0 0 0-.5-.5c-2.75 0-4.69.45-6.24 1.74.2-1.43.65-2.6 1.23-3.4C8.94 7.1 10.47 6 13 6ZM4.5 5A2.5 2.5 0 0 0 2 7.5v8A2.5 2.5 0 0 0 4.5 18h8a2.5 2.5 0 0 0 2.5-2.5v-1a.5.5 0 0 0-1 0v1c0 .83-.67 1.5-1.5 1.5h-8A1.5 1.5 0 0 1 3 15.5v-8C3 6.67 3.67 6 4.5 6h.5a.5.5 0 0 0 0-1h-.5Z"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 20 20"><path d="M8.5 4h3a1.5 1.5 0 0 0-3 0Zm-1 0a2.5 2.5 0 0 1 5 0h5a.5.5 0 0 1 0 1h-1.05l-1.2 10.34A3 3 0 0 1 12.27 18H7.73a3 3 0 0 1-2.98-2.66L3.55 5H2.5a.5.5 0 0 1 0-1h5ZM5.74 15.23A2 2 0 0 0 7.73 17h4.54a2 2 0 0 0 1.99-1.77L15.44 5H4.56l1.18 10.23ZM8.5 7.5c.28 0 .5.22.5.5v6a.5.5 0 0 1-1 0V8c0-.28.22-.5.5-.5ZM12 8a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V8Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 20 20"><path d="M15.5 4A2.5 2.5 0 0 1 18 6.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 2 14.5v-8A2.5 2.5 0 0 1 4.5 4h11ZM17 7.96l-6.75 3.97a.5.5 0 0 1-.42.04l-.08-.04L3 7.96v6.54c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5V7.96ZM15.5 5h-11C3.67 5 3 5.67 3 6.5v.3l7 4.12 7-4.12v-.3c0-.83-.67-1.5-1.5-1.5Z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 20 20"><path d="M8 6a.5.5 0 0 1 .09 1H6a3 3 0 0 0-.2 6H8a.5.5 0 0 1 .09 1H6a4 4 0 0 1-.22-8H8Zm6 0a4 4 0 0 1 .22 8H12a.5.5 0 0 1-.09-1H14a3 3 0 0 0 .2-6H12a.5.5 0 0 1-.09-1H14ZM6.5 9.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1Z"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 20 20"><path d="M7.65 4.15a.5.5 0 0 0 0 .7L12.79 10l-5.14 5.15a.5.5 0 0 0 .7.7l5.5-5.5a.5.5 0 0 0 0-.7l-5.5-5.5a.5.5 0 0 0-.7 0Z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 20 20"><path d="M15.85 7.65a.5.5 0 0 1 0 .7l-5.5 5.5a.5.5 0 0 1-.7 0l-5.5-5.5a.5.5 0 0 1 .7-.7L10 12.79l5.15-5.14a.5.5 0 0 1 .7 0Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M13.86 3.66a.5.5 0 0 1-.02.7l-7.93 7.48a.6.6 0 0 1-.84-.02L2.4 9.1a.5.5 0 0 1 .72-.7l2.44 2.5 7.6-7.16a.5.5 0 0 1 .7.02Z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 20 20"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0ZM15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z"/></symbol>
+</svg>
+
+<div class="surface">
+<h2>Menu (static, open)</h2>
+<div class="static-demo">
+  <div class="col">
+    <button class="btn" type="button" aria-haspopup="menu" aria-expanded="true">Edit<svg class="chev"><use href="#i-chevron-down"/></svg></button>
+    <div class="sub-pair">
+      <div class="menu" role="menu" aria-label="Edit">
+        <div class="menu-list">
+          <div class="menu-item" role="menuitem"><span class="mi-icon"><svg><use href="#i-cut"/></svg></span><span class="mi-content">Cut</span><span class="mi-secondary">Ctrl+X</span></div>
+          <div class="menu-item" role="menuitem" style="background: var(--color-neutral-bg-1-hover); color: var(--color-neutral-fg-1)"><span class="mi-icon" style="color: var(--color-brand-fg-1)"><svg><use href="#i-copy"/></svg></span><span class="mi-content">Copy</span><span class="mi-secondary" style="color: var(--color-neutral-fg-2)">Ctrl+C</span></div>
+          <div class="menu-item" role="menuitem" aria-disabled="true"><span class="mi-icon"><svg><use href="#i-paste"/></svg></span><span class="mi-content">Paste</span><span class="mi-secondary">Ctrl+V</span></div>
+          <div class="menu-divider" role="separator"></div>
+          <div class="menu-item submenu-open" role="menuitem" aria-haspopup="menu" aria-expanded="true"><span class="mi-icon"><svg><use href="#i-share"/></svg></span><span class="mi-content">Share</span><span class="mi-chevron"><svg><use href="#i-chevron-right"/></svg></span></div>
+          <div class="menu-item" role="menuitem"><span class="mi-icon"><svg><use href="#i-delete"/></svg></span><span class="mi-content">Delete</span><span class="mi-secondary">Del</span></div>
+        </div>
+      </div>
+      <div class="menu" role="menu" aria-label="Share">
+        <div class="menu-list">
+          <div class="menu-item" role="menuitem"><span class="mi-icon"><svg><use href="#i-mail"/></svg></span><span class="mi-content">Email</span></div>
+          <div class="menu-item" role="menuitem"><span class="mi-icon"><svg><use href="#i-link"/></svg></span><span class="mi-content">Copy link</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <button class="btn btn-subtle btn-icon" type="button" aria-label="View options" aria-haspopup="menu" aria-expanded="true"><svg><use href="#i-more"/></svg></button>
+    <div class="menu" role="menu" aria-label="View options">
+      <div class="menu-list">
+        <div class="menu-group" role="group" aria-labelledby="g1">
+          <div class="menu-group-header" id="g1">Show</div>
+          <div class="menu-item" role="menuitemcheckbox" aria-checked="true"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Ruler</span></div>
+          <div class="menu-item" role="menuitemcheckbox" aria-checked="false"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Gridlines</span></div>
+          <div class="menu-item" role="menuitemcheckbox" aria-checked="true"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Comments</span></div>
+        </div>
+        <div class="menu-divider" role="separator"></div>
+        <div class="menu-group" role="group" aria-labelledby="g2">
+          <div class="menu-group-header" id="g2">Sort by</div>
+          <div class="menu-item" role="menuitemradio" aria-checked="true"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Name</span></div>
+          <div class="menu-item" role="menuitemradio" aria-checked="false"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Date modified</span></div>
+          <div class="menu-item" role="menuitemradio" aria-checked="false" aria-disabled="true"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Size</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Live</h2>
+<div class="row">
+  <button class="btn" type="button" id="t-edit" aria-haspopup="menu" aria-expanded="false" data-menu="edit">Edit<svg class="chev"><use href="#i-chevron-down"/></svg></button>
+  <button class="btn btn-subtle btn-icon" type="button" id="t-view" aria-label="View options" aria-haspopup="menu" aria-expanded="false" data-menu="view"><svg><use href="#i-more"/></svg></button>
+  <span id="last" class="hint" style="margin: 0 0 0 var(--spacing-s)" aria-live="polite"></span>
+</div>
+<p class="hint">Click or press Enter to open. Use the arrow keys to move and ArrowRight to open "Share". Esc, Tab or a click outside closes the menu.</p>
+</div>
+
+<template id="m-edit">
+  <div class="menu-item" role="menuitem" tabindex="-1"><span class="mi-icon"><svg><use href="#i-cut"/></svg></span><span class="mi-content">Cut</span><span class="mi-secondary">Ctrl+X</span></div>
+  <div class="menu-item" role="menuitem" tabindex="-1"><span class="mi-icon"><svg><use href="#i-copy"/></svg></span><span class="mi-content">Copy</span><span class="mi-secondary">Ctrl+C</span></div>
+  <div class="menu-item" role="menuitem" tabindex="-1" aria-disabled="true"><span class="mi-icon"><svg><use href="#i-paste"/></svg></span><span class="mi-content">Paste</span><span class="mi-secondary">Ctrl+V</span></div>
+  <div class="menu-divider" role="separator"></div>
+  <div class="menu-item" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" data-sub="share"><span class="mi-icon"><svg><use href="#i-share"/></svg></span><span class="mi-content">Share</span><span class="mi-chevron"><svg><use href="#i-chevron-right"/></svg></span></div>
+  <div class="menu-item" role="menuitem" tabindex="-1"><span class="mi-icon"><svg><use href="#i-delete"/></svg></span><span class="mi-content">Delete</span><span class="mi-secondary">Del</span></div>
+</template>
+<template id="m-share">
+  <div class="menu-item" role="menuitem" tabindex="-1"><span class="mi-icon"><svg><use href="#i-mail"/></svg></span><span class="mi-content">Email</span></div>
+  <div class="menu-item" role="menuitem" tabindex="-1"><span class="mi-icon"><svg><use href="#i-link"/></svg></span><span class="mi-content">Copy link</span></div>
+</template>
+<template id="m-view">
+  <div class="menu-group" role="group" aria-label="Show">
+    <div class="menu-group-header" aria-hidden="true">Show</div>
+    <div class="menu-item" role="menuitemcheckbox" tabindex="-1" aria-checked="true" data-key="ruler"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Ruler</span></div>
+    <div class="menu-item" role="menuitemcheckbox" tabindex="-1" aria-checked="false" data-key="grid"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Gridlines</span></div>
+    <div class="menu-item" role="menuitemcheckbox" tabindex="-1" aria-checked="true" data-key="comments"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Comments</span></div>
+  </div>
+  <div class="menu-divider" role="separator"></div>
+  <div class="menu-group" role="group" aria-label="Sort by">
+    <div class="menu-group-header" aria-hidden="true">Sort by</div>
+    <div class="menu-item" role="menuitemradio" tabindex="-1" aria-checked="true" data-key="name"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Name</span></div>
+    <div class="menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" data-key="date"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Date modified</span></div>
+    <div class="menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" aria-disabled="true" data-key="size"><svg class="mi-check"><use href="#i-check"/></svg><span class="mi-content">Size</span></div>
+  </div>
+</template>
+
+<script>
+  const css = getComputedStyle(document.documentElement);
+  const tok = (n) => css.getPropertyValue(n).trim();
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saved = {}; // persists checkbox/radio state between openings
+  const stack = []; // open menus: { el, trigger }
+  const last = document.getElementById('last');
+
+  function enter(el, dx, dy) {
+    const d = reduce() ? 0.01 : parseFloat(tok('--motion-duration-slower'));
+    el.animate([{ opacity: 0, transform: 'translate(' + dx * 10 + 'px,' + dy * 10 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: d, easing: tok('--motion-curve-decelerate-mid'), fill: 'both' });
+  }
+  const items = (el) => [...el.querySelectorAll('.menu-item')];
+
+  function openMenu(name, trigger, isSub) {
+    const el = document.createElement('div');
+    el.className = 'menu live'; el.setAttribute('role', 'menu');
+    el.setAttribute('aria-label', trigger.textContent.trim() || trigger.getAttribute('aria-label'));
+    const list = document.createElement('div'); list.className = 'menu-list';
+    list.appendChild(document.getElementById('m-' + name).content.cloneNode(true));
+    el.appendChild(list);
+    if (saved[name]) items(el).forEach((it) => { if (it.dataset.key in saved[name]) it.setAttribute('aria-checked', saved[name][it.dataset.key]); });
+    document.body.appendChild(el);
+    const a = trigger.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (isSub) {
+      el.style.left = Math.min(a.right - 4, innerWidth - r.width - 4) + 'px'; el.style.top = (a.top - 5) + 'px';
+      enter(el, -1, 0);
+    } else {
+      const below = a.bottom + 4 + r.height < innerHeight || a.top - 4 - r.height < 0;
+      el.style.left = Math.min(a.left, innerWidth - r.width - 4) + 'px';
+      el.style.top = (below ? a.bottom + 4 : a.top - 4 - r.height) + 'px';
+      enter(el, 0, below ? -1 : 1);
+    }
+    trigger.setAttribute('aria-expanded', 'true');
+    if (isSub) trigger.classList.add('submenu-open');
+    stack.push({ el, trigger, name });
+    el.addEventListener('click', onItemClick);
+    el.addEventListener('keydown', onKey);
+    el.addEventListener('pointerover', onHover);
+    return el;
+  }
+  function closeFrom(level, focusTrigger) {
+    while (stack.length > level) {
+      const m = stack.pop();
+      m.el.remove(); // Fluent: no exit motion
+      m.trigger.setAttribute('aria-expanded', 'false');
+      m.trigger.classList.remove('submenu-open');
+      if (focusTrigger && stack.length === level) m.trigger.focus();
+    }
+  }
+  const levelOf = (el) => stack.findIndex((m) => m.el === el);
+  function focusItem(el, i) { const list = items(el); if (!list.length) return; list[(i + list.length) % list.length].focus(); }
+
+  function activate(it) {
+    const menuEl = it.closest('.menu'); const lvl = levelOf(menuEl);
+    if (it.getAttribute('aria-disabled') === 'true') return;
+    if (it.dataset.sub) { closeFrom(lvl + 1); const sub = openMenu(it.dataset.sub, it, true); focusItem(sub, 0); return; }
+    const role = it.getAttribute('role'), name = stack[lvl].name;
+    if (role === 'menuitemcheckbox' || role === 'menuitemradio') {
+      if (role === 'menuitemradio') it.closest('.menu-group').querySelectorAll('[role="menuitemradio"]').forEach((r) => r.setAttribute('aria-checked', 'false'));
+      it.setAttribute('aria-checked', role === 'menuitemradio' ? 'true' : String(it.getAttribute('aria-checked') !== 'true'));
+      saved[name] = saved[name] || {};
+      items(menuEl).forEach((x) => { if (x.dataset.key) saved[name][x.dataset.key] = x.getAttribute('aria-checked'); });
+      return; // persistOnClick, as in Fluent
+    }
+    last.textContent = 'Chose: ' + it.querySelector('.mi-content').textContent;
+    closeFrom(0, true);
+  }
+  function onItemClick(e) { const it = e.target.closest('.menu-item'); if (it) activate(it); }
+  let hoverTimer = null;
+  function onHover(e) {
+    const it = e.target.closest('.menu-item'); if (!it) return;
+    const menuEl = it.closest('.menu'); const lvl = levelOf(menuEl);
+    it.focus({ preventScroll: true });
+    clearTimeout(hoverTimer);
+    if (it.dataset.sub && it.getAttribute('aria-expanded') !== 'true') hoverTimer = setTimeout(() => { closeFrom(lvl + 1); openMenu(it.dataset.sub, it, true); }, 250);
+    else if (!it.dataset.sub && stack.length > lvl + 1) hoverTimer = setTimeout(() => closeFrom(lvl + 1), 250);
+  }
+  function onKey(e) {
+    const menuEl = e.currentTarget; const lvl = levelOf(menuEl);
+    const list = items(menuEl); const i = list.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); focusItem(menuEl, i + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); focusItem(menuEl, i < 0 ? -1 : i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); focusItem(menuEl, 0); }
+    else if (e.key === 'End') { e.preventDefault(); focusItem(menuEl, -1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (list[i]) activate(list[i]); }
+    else if (e.key === 'ArrowRight' && list[i] && list[i].dataset.sub) { e.preventDefault(); activate(list[i]); }
+    else if (e.key === 'ArrowLeft' && lvl > 0) { e.preventDefault(); closeFrom(lvl, true); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); lvl > 0 ? closeFrom(lvl, true) : closeFrom(0, true); }
+    else if (e.key === 'Tab') { closeFrom(0, true); }
+  }
+
+  document.querySelectorAll('[data-menu]').forEach((t) => {
+    t.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wasOpen = stack.length && stack[0].trigger === t;
+      closeFrom(0);
+      if (!wasOpen) { const el = openMenu(t.dataset.menu, t, false); focusItem(el, 0); }
+    });
+    t.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' && !stack.length) { e.preventDefault(); focusItem(openMenu(t.dataset.menu, t, false), 0); } });
+  });
+  document.addEventListener('click', (e) => { if (stack.length && !stack.some((m) => m.el.contains(e.target))) closeFrom(0); });
+  addEventListener('scroll', () => closeFrom(0), { passive: true });
+</script>
+</body>
+</html>

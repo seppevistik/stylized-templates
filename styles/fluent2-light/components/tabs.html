@@ -1,0 +1,263 @@
+<!doctype html>
+<!--
+component: tabs
+purpose: Fluent 2 TabList with the sliding selection indicator, sizes, vertical layout, subtle appearance and panels.
+variants: transparent, subtle, small, medium, large, vertical, icons, disabled, panels
+notes: From react-tabs. The selected tab draws a 3px compound-brand ::after bar (2px when small) inset 12px (6px small) with circular radius. Hover draws a ::before bar in neutral-stroke-1-hover. On selection the new tab's ::after gets --fui-Tab__indicator--offset (previous x minus new x) and --fui-Tab__indicator--scale (previous width / new width) with no transition, then next frame resets to 0 / 1 with transition transform var(--motion-duration-slow) var(--motion-curve-decelerate-max), transform-origin left (top and translateY/scaleY when vertical). On load the indicator is static. Labels reserve bold width so selection never shifts layout. Arrow keys move focus, Enter/Space selects, Home/End jump. Reduced motion: transition none.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabs</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-xxl); margin-top: var(--spacing-xxl); }
+  .tablist + .tablist { margin-top: var(--spacing-s); }
+
+  /* TabList */
+  .tablist { display: flex; flex-direction: row; flex-wrap: nowrap; flex-shrink: 0; align-items: stretch; position: relative; }
+  .tablist[aria-orientation="vertical"] { flex-direction: column; align-items: stretch; width: max-content; }
+
+  /* Tab (medium horizontal default: 12px 10px padding, 6px icon gap -> 44px tall) */
+  .tab {
+    --fui-Tab__indicator--offset: 0px; --fui-Tab__indicator--scale: 1;
+    position: relative; display: grid; grid-auto-flow: column; grid-template-columns: auto; grid-template-rows: auto; align-items: center; justify-content: center; flex-shrink: 0;
+    column-gap: var(--spacing-s-nudge); padding: var(--spacing-m) var(--spacing-m-nudge);
+    border: none; border-radius: var(--radius-medium); background: transparent; margin: 0;
+    font-family: var(--font-base); line-height: var(--line-height-base-300); text-transform: none;
+    cursor: pointer; outline-style: none; overflow: visible;
+  }
+  .tab-icon { grid-column-start: 1; grid-row-start: 1; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; overflow: hidden; color: var(--color-neutral-fg-2); }
+  .tab-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .tab-icon .filled { display: none; }
+  .tab-content { grid-row-start: 1; padding: 0 var(--spacing-xxs); overflow: hidden; color: var(--color-neutral-fg-2); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular); white-space: nowrap; }
+  /* Reserved space: an invisible bold copy keeps the width stable when selected (Fluent contentReservedSpace). */
+  .tab-content::after { content: attr(data-text); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: var(--font-weight-semibold); }
+  .tab:enabled:hover .tab-content, .tab:enabled:hover .tab-icon, .tab:enabled:active .tab-content, .tab:enabled:active .tab-icon { color: var(--color-neutral-fg-1); }
+
+  /* Pending (hover) indicator */
+  .tab::before { content: ""; position: absolute; bottom: 0; left: var(--spacing-m); right: var(--spacing-m); height: var(--stroke-thicker); border-radius: var(--radius-circular); background: transparent; }
+  .tab:enabled:hover::before { background: var(--color-neutral-stroke-1-hover); }
+  .tab:enabled:active::before { background: var(--color-neutral-stroke-1-pressed); }
+
+  /* Selected */
+  .tab[aria-selected="true"] .tab-content { color: var(--color-neutral-fg-1); font-weight: var(--font-weight-semibold); }
+  .tab[aria-selected="true"] .tab-icon { color: var(--color-brand-fg-1); }
+  .tab[aria-selected="true"]:enabled:hover .tab-icon { color: var(--color-brand-fg-2); }
+  .tab[aria-selected="true"] .tab-icon .filled { display: inline; }
+  .tab[aria-selected="true"] .tab-icon .regular { display: none; }
+  .tab[aria-selected="true"]::after {
+    content: ""; position: absolute; bottom: 0; left: var(--spacing-m); right: var(--spacing-m); height: var(--stroke-thicker);
+    border-radius: var(--radius-circular); background: var(--color-compound-brand-bg);
+    transform-origin: left; transform: translateX(var(--fui-Tab__indicator--offset)) scaleX(var(--fui-Tab__indicator--scale));
+  }
+  .tab[aria-selected="true"]:enabled:hover::after { background: var(--color-compound-brand-bg-hover); }
+  .tab[aria-selected="true"]:enabled:active::after { background: var(--color-compound-brand-bg-pressed); }
+  .tab.is-animating::after { transition-property: transform; transition-duration: var(--motion-duration-slow); transition-timing-function: var(--motion-curve-decelerate-max); }
+
+  /* Disabled */
+  .tab:disabled { cursor: not-allowed; }
+  .tab:disabled .tab-content, .tab:disabled .tab-icon { color: var(--color-neutral-fg-disabled); }
+  .tab:disabled[aria-selected="true"]::after { background: var(--color-neutral-fg-disabled); }
+
+  /* Focus: shadow-4 plus a 2px focus stroke, following the tab radius */
+  .tab:focus-visible { z-index: 1; box-shadow: var(--shadow-4), 0 0 0 var(--stroke-thick) var(--color-stroke-focus-2); }
+
+  /* Subtle appearance */
+  .tablist.subtle .tab:enabled:hover { background: var(--color-subtle-bg-hover); }
+  .tablist.subtle .tab:enabled:active { background: var(--color-subtle-bg-pressed); }
+
+  /* Small: 6px padding, 2px gap, 2px bar inset 6px */
+  .tablist.small .tab { column-gap: var(--spacing-xxs); padding: var(--spacing-s-nudge); }
+  .tablist.small .tab::before, .tablist.small .tab[aria-selected="true"]::after { left: var(--spacing-s-nudge); right: var(--spacing-s-nudge); height: var(--stroke-thick); }
+  /* Large: 16px 10px padding, 24px icons, body 2 (subtitle 2 when selected) */
+  .tablist.large .tab { padding: var(--spacing-l) var(--spacing-m-nudge); }
+  .tablist.large .tab-icon { width: 24px; height: 24px; }
+  .tablist.large .tab-content { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); }
+
+  /* Vertical: indicator on the left, start-aligned content */
+  .tablist[aria-orientation="vertical"] .tab { justify-content: start; padding: var(--spacing-s-nudge) var(--spacing-m-nudge); }
+  .tablist[aria-orientation="vertical"] .tab::before,
+  .tablist[aria-orientation="vertical"] .tab[aria-selected="true"]::after { left: 0; right: auto; top: var(--spacing-s); bottom: var(--spacing-s); width: var(--stroke-thicker); height: auto; }
+  .tablist[aria-orientation="vertical"] .tab[aria-selected="true"]::after { transform-origin: top; transform: translateY(var(--fui-Tab__indicator--offset)) scaleY(var(--fui-Tab__indicator--scale)); }
+
+  /* Panels */
+  .panel { padding: var(--spacing-l) var(--spacing-m-nudge) 0; color: var(--color-neutral-fg-2); }
+  .panel[hidden] { display: none; }
+  .panel strong { color: var(--color-neutral-fg-1); font-weight: var(--font-weight-semibold); }
+  .vertical-demo { display: flex; gap: var(--spacing-xxl); align-items: flex-start; }
+  .vertical-demo .panel { padding: var(--spacing-s-nudge) 0 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab.is-animating::after { transition-property: none; transition-duration: 0.01ms; }
+  }
+</style>
+</head>
+<body>
+<div class="surface">
+<h2>Tabs with icons and panels</h2>
+<div class="tablist" role="tablist" aria-label="Project sections" data-tabs>
+  <button class="tab" role="tab" type="button" id="t-overview" aria-controls="p-overview" aria-selected="true" tabindex="0">
+    <span class="tab-icon"><svg class="regular" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 2.84a2.25 2.25 0 0 1 3 0l5 4.48c.32.29.5.69.5 1.12v7.06a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5V12a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v3.5A1.5 1.5 0 0 1 7.5 17h-3A1.5 1.5 0 0 1 3 15.5V8.44c0-.43.18-.83.5-1.12l5-4.48Zm2.33.74a1.25 1.25 0 0 0-1.66 0l-5 4.49a.5.5 0 0 0-.17.37v7.06c0 .28.22.5.5.5h3a.5.5 0 0 0 .5-.5V12c0-.83.67-1.5 1.5-1.5h1c.83 0 1.5.67 1.5 1.5v3.5c0 .28.22.5.5.5h3a.5.5 0 0 0 .5-.5V8.44a.5.5 0 0 0-.17-.37l-5-4.49Z"/></svg><svg class="filled" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 2.84a2.25 2.25 0 0 1 3 0l5 4.48c.32.29.5.69.5 1.12v7.06a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5V12a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v3.5A1.5 1.5 0 0 1 7.5 17h-3A1.5 1.5 0 0 1 3 15.5V8.44c0-.43.18-.83.5-1.12l5-4.48Z"/></svg></span>
+    <span class="tab-content" data-text="Overview">Overview</span>
+  </button>
+  <button class="tab" role="tab" type="button" id="t-files" aria-controls="p-files" aria-selected="false" tabindex="-1">
+    <span class="tab-icon"><svg class="regular" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7.41a1.5 1.5 0 0 0-.44-1.06l-3.91-3.91A1.5 1.5 0 0 0 10.59 2H6ZM5 4a1 1 0 0 1 1-1h4v3.5c0 .83.67 1.5 1.5 1.5H15v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4Zm9.8 3h-3.3a.5.5 0 0 1-.5-.5V3.2L14.8 7Z"/></svg><svg class="filled" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v4.5c0 .83.67 1.5 1.5 1.5H16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4c0-1.1.9-2 2-2h4Zm1 .25V6.5c0 .28.22.5.5.5h4.25L11 2.25Z"/></svg></span>
+    <span class="tab-content" data-text="Files">Files</span>
+  </button>
+  <button class="tab" role="tab" type="button" id="t-meetings" aria-controls="p-meetings" aria-selected="false" tabindex="-1">
+    <span class="tab-icon"><svg class="regular" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 14.5 3h-9ZM4 5.5C4 4.67 4.67 4 5.5 4h9c.83 0 1.5.67 1.5 1.5V7H4V5.5ZM4 8h12v6.5c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5V8Z"/></svg><svg class="filled" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 7v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5V7h14ZM14.5 3A2.5 2.5 0 0 1 17 5.5V6H3v-.5A2.5 2.5 0 0 1 5.5 3h9Z"/></svg></span>
+    <span class="tab-content" data-text="Meeting notes">Meeting notes</span>
+  </button>
+  <button class="tab" role="tab" type="button" id="t-members" aria-controls="p-members" aria-selected="false" tabindex="-1">
+    <span class="tab-icon"><svg class="regular" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM4 6.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0ZM14 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-2.5 1.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0ZM2 13c0-1.1.9-2 2-2h7a2 2 0 0 1 2 2v.5c0 1.9-1.8 3.5-5.5 3.5S2 15.4 2 13.5V13Zm2-1a1 1 0 0 0-1 1v.5C3 14.8 4.3 16 7.5 16s4.5-1.2 4.5-2.5V13a1 1 0 0 0-1-1H4Zm10 4c-.66 0-1.22-.08-1.7-.21.25-.29.46-.6.63-.93.3.06.66.1 1.07.1 2.16 0 3-.8 3-1.75V13a.5.5 0 0 0-.5-.5h-2.53a2.98 2.98 0 0 0-.47-1h3A1.5 1.5 0 0 1 18 13v.21C18 14.9 16.5 16 14 16Z"/></svg><svg class="filled" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7ZM14 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM4 11h7a2 2 0 0 1 2 2v.5c0 1.9-1.8 3.5-5.5 3.5S2 15.4 2 13.5V13c0-1.1.9-2 2-2Zm10 5c-.66 0-1.22-.08-1.7-.21.45-.53.7-1.17.7-1.79V13c0-.6-.18-1.13-.5-1.5h4A1.5 1.5 0 0 1 18 13v.21C18 14.9 16.5 16 14 16Z"/></svg></span>
+    <span class="tab-content" data-text="Members">Members</span>
+  </button>
+  <button class="tab" role="tab" type="button" id="t-archive" aria-selected="false" tabindex="-1" disabled>
+    <span class="tab-content" data-text="Archive">Archive</span>
+  </button>
+</div>
+<div class="panel" role="tabpanel" id="p-overview" aria-labelledby="t-overview"><strong>Overview.</strong> Acme launch plan: 12 open tasks, next milestone on Friday.</div>
+<div class="panel" role="tabpanel" id="p-files" aria-labelledby="t-files" hidden><strong>Files.</strong> 24 documents shared in this project.</div>
+<div class="panel" role="tabpanel" id="p-meetings" aria-labelledby="t-meetings" hidden><strong>Meeting notes.</strong> Weekly sync notes, latest from Tuesday.</div>
+<div class="panel" role="tabpanel" id="p-members" aria-labelledby="t-members" hidden><strong>Members.</strong> 8 people have access to this project.</div>
+
+<h2>Sizes</h2>
+<div class="tablist small" role="tablist" aria-label="Small tabs" data-tabs>
+  <button class="tab" role="tab" type="button" aria-selected="true" tabindex="0"><span class="tab-content" data-text="All">All</span></button>
+  <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Unread">Unread</span></button>
+  <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Mentions">Mentions</span></button>
+  <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Flagged">Flagged</span></button>
+</div>
+<div class="tablist" role="tablist" aria-label="Medium tabs" data-tabs>
+  <button class="tab" role="tab" type="button" aria-selected="true" tabindex="0"><span class="tab-content" data-text="All">All</span></button>
+  <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Unread">Unread</span></button>
+  <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Mentions">Mentions</span></button>
+  <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Flagged">Flagged</span></button>
+</div>
+<div class="tablist large" role="tablist" aria-label="Large tabs" data-tabs>
+  <button class="tab" role="tab" type="button" aria-selected="true" tabindex="0"><span class="tab-content" data-text="All">All</span></button>
+  <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Unread">Unread</span></button>
+  <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Mentions">Mentions</span></button>
+  <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Flagged">Flagged</span></button>
+</div>
+
+<div class="grid-2">
+  <div>
+    <h2>Subtle appearance</h2>
+    <div class="tablist subtle" role="tablist" aria-label="Subtle tabs" data-tabs>
+      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Day">Day</span></button>
+      <button class="tab" role="tab" type="button" aria-selected="true" tabindex="0"><span class="tab-content" data-text="Work week">Work week</span></button>
+      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Week">Week</span></button>
+      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1"><span class="tab-content" data-text="Month">Month</span></button>
+    </div>
+  </div>
+  <div>
+    <h2>Disabled</h2>
+    <div class="tablist" role="tablist" aria-label="Disabled tabs" data-tabs>
+      <button class="tab" role="tab" type="button" aria-selected="true" tabindex="0" disabled><span class="tab-content" data-text="General">General</span></button>
+      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1" disabled><span class="tab-content" data-text="Security">Security</span></button>
+      <button class="tab" role="tab" type="button" aria-selected="false" tabindex="-1" disabled><span class="tab-content" data-text="Billing">Billing</span></button>
+    </div>
+  </div>
+</div>
+
+<h2>Vertical</h2>
+<div class="vertical-demo">
+  <div class="tablist subtle" role="tablist" aria-label="Settings" aria-orientation="vertical" data-tabs>
+    <button class="tab" role="tab" type="button" id="v-general" aria-controls="vp-general" aria-selected="true" tabindex="0">
+      <span class="tab-icon"><svg class="regular" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.91 7.38A8.5 8.5 0 0 1 3.7 4.3a.5.5 0 0 1 .54-.13l1.92.68a1 1 0 0 0 1.32-.76l.36-2a.5.5 0 0 1 .4-.4 8.53 8.53 0 0 1 3.55 0c.2.04.35.2.38.4l.37 2a1 1 0 0 0 1.32.76l1.92-.68a.5.5 0 0 1 .54.13 8.5 8.5 0 0 1 1.78 3.08c.06.2 0 .4-.15.54l-1.56 1.32a1 1 0 0 0 0 1.52l1.56 1.32a.5.5 0 0 1 .15.54 8.5 8.5 0 0 1-1.78 3.08.5.5 0 0 1-.54.13l-1.92-.68a1 1 0 0 0-1.32.76l-.37 2a.5.5 0 0 1-.38.4 8.53 8.53 0 0 1-3.56 0 .5.5 0 0 1-.39-.4l-.36-2a1 1 0 0 0-1.32-.76l-1.92.68a.5.5 0 0 1-.54-.13 8.5 8.5 0 0 1-1.78-3.08.5.5 0 0 1 .15-.54l1.56-1.32a1 1 0 0 0 0-1.52L2.06 7.92a.5.5 0 0 1-.15-.54Zm1.06.13 1.3 1.1a2 2 0 0 1 0 3.05l-1.3 1.1c.3.86.76 1.66 1.35 2.35l1.6-.57a2 2 0 0 1 2.63 1.52l.3 1.66c.89.15 1.8.15 2.7 0l.3-1.67a2 2 0 0 1 2.63-1.51l1.6.57c.59-.69 1.05-1.49 1.35-2.35l-1.3-1.1a2 2 0 0 1 0-3.04l1.3-1.1a7.5 7.5 0 0 0-1.35-2.36l-1.6.57a2 2 0 0 1-2.63-1.51l-.3-1.67a7.55 7.55 0 0 0-2.7 0l-.3 1.67A2 2 0 0 1 5.92 5.6l-1.6-.57a7.5 7.5 0 0 0-1.35 2.36ZM7.5 10a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0Zm1 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Z"/></svg><svg class="filled" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.91 7.38A8.5 8.5 0 0 1 3.7 4.3a.5.5 0 0 1 .54-.13l1.92.68a1 1 0 0 0 1.32-.76l.36-2a.5.5 0 0 1 .4-.4 8.53 8.53 0 0 1 3.55 0c.2.04.35.2.38.4l.37 2a1 1 0 0 0 1.32.76l1.92-.68a.5.5 0 0 1 .54.13 8.5 8.5 0 0 1 1.78 3.08c.06.2 0 .4-.15.54l-1.56 1.32a1 1 0 0 0 0 1.52l1.56 1.32a.5.5 0 0 1 .15.54 8.5 8.5 0 0 1-1.78 3.08.5.5 0 0 1-.54.13l-1.92-.68a1 1 0 0 0-1.32.76l-.37 2a.5.5 0 0 1-.38.4 8.53 8.53 0 0 1-3.56 0 .5.5 0 0 1-.39-.4l-.36-2a1 1 0 0 0-1.32-.76l-1.92.68a.5.5 0 0 1-.54-.13 8.5 8.5 0 0 1-1.78-3.08.5.5 0 0 1 .15-.54l1.56-1.32a1 1 0 0 0 0-1.52L2.06 7.92a.5.5 0 0 1-.15-.54ZM8 10a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z"/></svg></span>
+      <span class="tab-content" data-text="General">General</span>
+    </button>
+    <button class="tab" role="tab" type="button" id="v-notif" aria-controls="vp-notif" aria-selected="false" tabindex="-1">
+      <span class="tab-icon"><svg class="regular" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a5 5 0 0 1 5 5v2.59l.95 1.9A1 1 0 0 1 15.06 13H4.94a1 1 0 0 1-.9-1.45L5 9.59V7a5 5 0 0 1 5-5Zm0 1a4 4 0 0 0-4 4v2.71l-1.06 2.12a.1.1 0 0 0 0 .17h10.12a.1.1 0 0 0 0-.17L14 9.71V7a4 4 0 0 0-4-4Zm2 11a2 2 0 1 1-4 0h4Z"/></svg><svg class="filled" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a5 5 0 0 1 5 5v2.59l.95 1.9A1 1 0 0 1 15.06 13H4.94a1 1 0 0 1-.9-1.45L5 9.59V7a5 5 0 0 1 5-5Zm2 12a2 2 0 1 1-4 0h4Z"/></svg></span>
+      <span class="tab-content" data-text="Notifications">Notifications</span>
+    </button>
+    <button class="tab" role="tab" type="button" id="v-privacy" aria-controls="vp-privacy" aria-selected="false" tabindex="-1">
+      <span class="tab-icon"><svg class="regular" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM4 6.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0ZM14 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-2.5 1.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0ZM2 13c0-1.1.9-2 2-2h7a2 2 0 0 1 2 2v.5c0 1.9-1.8 3.5-5.5 3.5S2 15.4 2 13.5V13Zm2-1a1 1 0 0 0-1 1v.5C3 14.8 4.3 16 7.5 16s4.5-1.2 4.5-2.5V13a1 1 0 0 0-1-1H4Z"/></svg><svg class="filled" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7ZM14 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM4 11h7a2 2 0 0 1 2 2v.5c0 1.9-1.8 3.5-5.5 3.5S2 15.4 2 13.5V13c0-1.1.9-2 2-2Z"/></svg></span>
+      <span class="tab-content" data-text="People and access">People and access</span>
+    </button>
+    <button class="tab" role="tab" type="button" id="v-storage" aria-controls="vp-storage" aria-selected="false" tabindex="-1">
+      <span class="tab-icon"><svg class="regular" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7.41a1.5 1.5 0 0 0-.44-1.06l-3.91-3.91A1.5 1.5 0 0 0 10.59 2H6ZM5 4a1 1 0 0 1 1-1h4v3.5c0 .83.67 1.5 1.5 1.5H15v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4Zm9.8 3h-3.3a.5.5 0 0 1-.5-.5V3.2L14.8 7Z"/></svg><svg class="filled" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v4.5c0 .83.67 1.5 1.5 1.5H16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4c0-1.1.9-2 2-2h4Zm1 .25V6.5c0 .28.22.5.5.5h4.25L11 2.25Z"/></svg></span>
+      <span class="tab-content" data-text="Storage">Storage</span>
+    </button>
+  </div>
+  <div>
+    <div class="panel" role="tabpanel" id="vp-general" aria-labelledby="v-general"><strong>General.</strong> Workspace name, language and time zone.</div>
+    <div class="panel" role="tabpanel" id="vp-notif" aria-labelledby="v-notif" hidden><strong>Notifications.</strong> Choose how Acme alerts you about mentions and replies.</div>
+    <div class="panel" role="tabpanel" id="vp-privacy" aria-labelledby="v-privacy" hidden><strong>People and access.</strong> Manage members, guests and sharing links.</div>
+    <div class="panel" role="tabpanel" id="vp-storage" aria-labelledby="v-storage" hidden><strong>Storage.</strong> 18.4 GB of 50 GB used.</div>
+  </div>
+</div>
+</div>
+
+<script>
+  // Mirrors useTabAnimatedIndicatorStyles_unstable: rects are measured relative to the tab's parent (the tablist).
+  function tabRect(el) {
+    const p = el.parentElement.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return { x: r.x - p.x, y: r.y - p.y, width: r.width, height: r.height };
+  }
+
+  function selectTab(list, tab) {
+    const prev = list.querySelector('[role="tab"][aria-selected="true"]');
+    if (prev === tab || tab.disabled) return;
+    const vertical = list.getAttribute('aria-orientation') === 'vertical';
+    const prevRect = prev ? tabRect(prev) : null;
+
+    list.querySelectorAll('[role="tab"]').forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = t.getAttribute('aria-controls') && document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+
+    if (!prevRect) return;
+    const nextRect = tabRect(tab);
+    const offset = vertical ? prevRect.y - nextRect.y : prevRect.x - nextRect.x;
+    const scale = vertical ? prevRect.height / nextRect.height : prevRect.width / nextRect.width;
+
+    // Step 1: park the new indicator at the previous tab's geometry, without transition.
+    tab.classList.remove('is-animating');
+    tab.style.setProperty('--fui-Tab__indicator--offset', offset + 'px');
+    tab.style.setProperty('--fui-Tab__indicator--scale', String(scale));
+    void tab.offsetWidth;
+    // Step 2: next frame, enable the transition and return to offset 0 / scale 1.
+    requestAnimationFrame(() => {
+      tab.classList.add('is-animating');
+      tab.style.setProperty('--fui-Tab__indicator--offset', '0px');
+      tab.style.setProperty('--fui-Tab__indicator--scale', '1');
+    });
+  }
+
+  document.querySelectorAll('[data-tabs]').forEach((list) => {
+    const vertical = list.getAttribute('aria-orientation') === 'vertical';
+    const tabs = () => Array.from(list.querySelectorAll('[role="tab"]')).filter((t) => !t.disabled);
+    list.addEventListener('click', (e) => {
+      const tab = e.target.closest('[role="tab"]');
+      if (tab && list.contains(tab)) selectTab(list, tab);
+    });
+    list.addEventListener('keydown', (e) => {
+      const items = tabs();
+      const i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      const nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
+      const prevKey = vertical ? 'ArrowUp' : 'ArrowLeft';
+      let target = null;
+      if (e.key === nextKey) target = items[(i + 1) % items.length];
+      else if (e.key === prevKey) target = items[(i - 1 + items.length) % items.length];
+      else if (e.key === 'Home') target = items[0];
+      else if (e.key === 'End') target = items[items.length - 1];
+      if (target) { e.preventDefault(); target.focus(); }
+    });
+  });
+</script>
+</body>
+</html>

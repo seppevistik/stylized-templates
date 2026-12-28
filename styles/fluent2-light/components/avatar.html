@@ -1,0 +1,364 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: Fluent 2 Avatar in every size and shape, with initials colours, icon and image fallbacks, active ring, presence, Persona and AvatarGroup.
+variants: sizes-16-to-128, circular, square, initials, colors, icon, image, active, inactive, ring, shadow, presence, persona, persona-sizes, avatar-group-stack, avatar-group-spread, avatar-group-pie, overflow
+notes: From react-avatar and react-persona. Initials are 600, sized caption 2 (up to 24px), caption 1 (28), body 1 (32-40), subtitle 2 (48-56), subtitle 1 (64-96), title 3 (120-128). Square radius is small, medium, large or xlarge by size. Colours are palette Background2/Foreground2 pairs, hard-coded with token names; the ring uses BorderActive. The active ring is a ::before with border = ring width (2/3/4px) and margin -2x ring. Margin and opacity transition over durationUltraSlow (500ms) curveEasyEaseMax and durationSlower (400ms) linear. The root transitions transform 500ms and opacity 100ms. Inactive is opacity 0.8, scale(0.875), curveDecelerateMin. Presence badges are cut out with a radial-gradient mask. Persona primary text is body 1 fg-1 and secondary is caption 1 fg-2 (as in source). AvatarGroup stack uses a neutral-bg-2 ring with negative overlap. Reduced motion: 0.01ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-l); }
+  .row.end { align-items: flex-end; }
+  .cap { font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); color: var(--color-neutral-fg-3); }
+  .stack { display: inline-flex; flex-direction: column; align-items: center; gap: var(--spacing-s); }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-xxl); }
+
+  /* Buttons (from button.html) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: var(--size-control); padding: 5px var(--spacing-m); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold); color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1); border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium); cursor: pointer; outline-style: none; transition-property: background, border, color; transition-duration: var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease); }
+  .btn:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .btn:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .btn:focus-visible { border-color: var(--color-stroke-focus-2); box-shadow: 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-stroke-focus-1) inset; }
+
+  /* Avatar root */
+  .avatar {
+    --size: 32px; --ring-color: var(--color-brand-stroke-1);
+    position: relative; display: inline-block; flex-shrink: 0; vertical-align: middle;
+    width: var(--size); height: var(--size); border-radius: var(--radius-circular);
+    font-family: var(--font-base); font-weight: var(--font-weight-semibold); font-size: var(--font-size-base-300);
+  }
+  .avatar::before, .avatar::after {
+    position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    margin: calc(-2 * var(--fui-Avatar-ringWidth, 0px));
+    transition-property: margin, opacity;
+    transition-timing-function: var(--motion-curve-easy-ease-max), var(--motion-curve-linear);
+    transition-duration: var(--motion-duration-ultra-slow), var(--motion-duration-slower);
+  }
+  .avatar::before { border-style: solid; border-width: var(--fui-Avatar-ringWidth); color: var(--ring-color); }
+  .initials, .icon, .image { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+  .initials, .icon { display: flex; align-items: center; justify-content: center; line-height: 1; text-align: center; user-select: none; border: var(--stroke-thin) solid transparent; }
+  .icon svg { width: 20px; height: 20px; fill: currentColor; }
+  .image { object-fit: cover; display: block; }
+
+  /* Sizes and the text ramp per size */
+  .s16 { --size: 16px; font-size: var(--font-size-base-100); }
+  .s20 { --size: 20px; font-size: var(--font-size-base-100); }
+  .s24 { --size: 24px; font-size: var(--font-size-base-100); }
+  .s28 { --size: 28px; font-size: var(--font-size-base-200); }
+  .s36 { --size: 36px; }
+  .s40 { --size: 40px; }
+  .s48 { --size: 48px; font-size: var(--font-size-base-400); }
+  .s56 { --size: 56px; font-size: var(--font-size-base-400); }
+  .s64 { --size: 64px; font-size: var(--font-size-base-500); }
+  .s72 { --size: 72px; font-size: var(--font-size-base-500); }
+  .s96 { --size: 96px; font-size: var(--font-size-base-500); }
+  .s120 { --size: 120px; font-size: var(--font-size-base-600); }
+  .s128 { --size: 128px; font-size: var(--font-size-base-600); }
+  .s16 .icon svg { width: 12px; height: 12px; }
+  .s20 .icon svg, .s24 .icon svg { width: 16px; height: 16px; }
+  .s48 .icon svg { width: 24px; height: 24px; }
+  .s56 .icon svg { width: 28px; height: 28px; }
+  .s64 .icon svg, .s72 .icon svg { width: 32px; height: 32px; }
+  .s96 .icon svg, .s120 .icon svg, .s128 .icon svg { width: 48px; height: 48px; }
+
+  /* Square radius by size */
+  .square { border-radius: var(--radius-medium); }
+  .square.s16, .square.s20, .square.s24 { border-radius: var(--radius-small); }
+  .square.s56, .square.s64, .square.s72 { border-radius: var(--radius-large); }
+  .square.s96, .square.s120, .square.s128 { border-radius: var(--radius-xlarge); }
+
+  /* Colours: palette Background2 / Foreground2, ring = BorderActive */
+  .c-neutral > .initials, .c-neutral > .icon { background: var(--color-neutral-bg-6); color: var(--color-neutral-fg-3); }
+  .c-brand > .initials, .c-brand > .icon { background: var(--color-brand-bg); color: var(--color-neutral-fg-inverted); }
+  .c-dark-red { --ring-color: #750b1c; } .c-dark-red > .initials { background: #d69ca5; color: #420610; }
+  .c-cranberry { --ring-color: #c50f1f; } .c-cranberry > .initials { background: #eeacb2; color: #6e0811; }
+  .c-pumpkin { --ring-color: #ca5010; } .c-pumpkin > .initials { background: #efc4ad; color: #712d09; }
+  .c-forest { --ring-color: #498205; } .c-forest > .initials { background: #bdd99b; color: #294903; }
+  .c-seafoam { --ring-color: #00cc6a; } .c-seafoam > .initials { background: #a8f0cd; color: #00723b; }
+  .c-teal { --ring-color: #038387; } .c-teal > .initials { background: #9bd9db; color: #02494c; }
+  .c-steel { --ring-color: #005b70; } .c-steel > .initials { background: #94c8d4; color: #00333f; }
+  .c-navy { --ring-color: #0027b4; } .c-navy > .initials { background: #a3b2e8; color: #001665; }
+  .c-lavender { --ring-color: #7160e8; } .c-lavender > .initials { background: #d2ccf8; color: #3f3682; }
+  .c-grape { --ring-color: #881798; } .c-grape > .initials { background: #d9a7e0; color: #4c0d55; }
+  .c-plum { --ring-color: #77004d; } .c-plum > .initials { background: #d696c0; color: #43002b; }
+  .c-beige { --ring-color: #7a7574; } .c-beige > .initials { background: #d7d4d4; color: #444241; }
+  .c-mink { --ring-color: #5d5a58; } .c-mink > .initials { background: #cecccb; color: #343231; }
+  .c-anchor { --ring-color: #394146; } .c-anchor > .initials { background: #bcc3c7; color: #202427; }
+
+  /* Active / inactive (ring, shadow, ring-shadow) */
+  .avatar.activity { transform: perspective(1px); transition-property: transform, opacity; transition-duration: var(--motion-duration-ultra-slow), var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease-max), var(--motion-curve-linear); }
+  .avatar.ring::before { content: ""; }
+  .avatar.ring { --fui-Avatar-ringWidth: var(--stroke-thick); }
+  .avatar.ring.s56, .avatar.ring.s64 { --fui-Avatar-ringWidth: var(--stroke-thicker); }
+  .avatar.ring.s72, .avatar.ring.s96, .avatar.ring.s120, .avatar.ring.s128 { --fui-Avatar-ringWidth: var(--stroke-thickest); }
+  .avatar.shadow::after { content: ""; box-shadow: var(--shadow-8); }
+  .avatar.shadow.s64::after { box-shadow: var(--shadow-16); }
+  .avatar.shadow.s96::after { box-shadow: var(--shadow-28); }
+  .avatar.inactive { opacity: 0.8; transform: scale(0.875); transition-timing-function: var(--motion-curve-decelerate-min), var(--motion-curve-linear); }
+  .avatar.inactive::before, .avatar.inactive::after { margin: 0; opacity: 0; transition-timing-function: var(--motion-curve-decelerate-min), var(--motion-curve-linear); }
+
+  /* Presence badge + cutout */
+  .avatar.has-badge > .initials, .avatar.has-badge > .icon, .avatar.has-badge > .image {
+    -webkit-mask-image: radial-gradient(circle at bottom var(--br) right var(--br), transparent calc(var(--br) + var(--bg) - 0.25px), white calc(var(--br) + var(--bg) + 0.25px));
+            mask-image: radial-gradient(circle at bottom var(--br) right var(--br), transparent calc(var(--br) + var(--bg) - 0.25px), white calc(var(--br) + var(--bg) + 0.25px));
+  }
+  .avatar.has-badge.ring::before {
+    -webkit-mask-image: radial-gradient(circle at bottom calc(var(--br) + 2 * var(--fui-Avatar-ringWidth)) right calc(var(--br) + 2 * var(--fui-Avatar-ringWidth)), transparent calc(var(--br) + var(--bg) - 0.25px), white calc(var(--br) + var(--bg) + 0.25px));
+            mask-image: radial-gradient(circle at bottom calc(var(--br) + 2 * var(--fui-Avatar-ringWidth)) right calc(var(--br) + 2 * var(--fui-Avatar-ringWidth)), transparent calc(var(--br) + var(--bg) - 0.25px), white calc(var(--br) + var(--bg) + 0.25px));
+  }
+  .b-tiny { --br: 3px; --bg: var(--stroke-thin); --ps: 6px; }
+  .b-xs { --br: 5px; --bg: var(--stroke-thin); --ps: 10px; }
+  .b-sm { --br: 6px; --bg: var(--stroke-thin); --ps: 12px; }
+  .b-md { --br: 8px; --bg: var(--stroke-thin); --ps: 16px; }
+  .b-lg { --br: 10px; --bg: var(--stroke-thick); --ps: 20px; }
+  .b-xl { --br: 14px; --bg: var(--stroke-thick); --ps: 28px; }
+  .presence { position: absolute; right: 0; bottom: 0; display: inline-flex; width: var(--ps); height: var(--ps); border-radius: var(--radius-circular); background: var(--color-neutral-bg-1); padding: 1px; background-clip: content-box; }
+  .presence svg { width: var(--ps); height: var(--ps); margin: -1px; fill: currentColor; }
+  .b-tiny .presence { background-clip: unset; }
+  .p-available { color: #13a10e; /* colorPaletteLightGreenForeground3 */ }
+  .p-busy { color: var(--color-red-bg-3); }
+  .p-away { color: #eaa300; /* colorPaletteMarigoldBackground3 */ }
+  .p-offline { color: var(--color-neutral-fg-3); }
+  .p-oof { color: #c239b3; /* colorPaletteBerryForeground3 */ }
+
+  /* Persona */
+  .persona { --fui-Persona__avatar--spacing: var(--spacing-s); display: inline-grid; grid-auto-rows: max-content; grid-auto-flow: column; justify-items: start; grid-template-columns: max-content [middle] auto; }
+  .persona > .avatar, .persona > .persona-presence { grid-row-start: span 5; align-self: start; margin-right: var(--fui-Persona__avatar--spacing); }
+  .persona.center { grid-template-rows: 1fr [primary] max-content [secondary] max-content [tertiary] max-content [quaternary] max-content 1fr; }
+  .persona.center > .avatar, .persona.center > .persona-presence { grid-row-start: span 6; align-self: center; }
+  .persona.center .primary { grid-row-start: primary; }
+  .persona.center .secondary { grid-row-start: secondary; }
+  .persona.center .tertiary { grid-row-start: tertiary; }
+  .persona .primary { display: block; color: var(--color-neutral-fg-1); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular); }
+  .persona .secondary, .persona .tertiary { display: block; color: var(--color-neutral-fg-2); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  .persona .secondary { margin-top: -2px; }
+  .persona.p-xs { --fui-Persona__avatar--spacing: var(--spacing-s-nudge); }
+  .persona.p-lg, .persona.p-xl { --fui-Persona__avatar--spacing: var(--spacing-m-nudge); }
+  .persona.p-xl .primary, .persona.p-huge .primary { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); }
+  .persona.p-huge { --fui-Persona__avatar--spacing: var(--spacing-m); }
+  .persona.p-huge .secondary, .persona.p-huge .tertiary { font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); }
+  .persona.below { grid-auto-flow: unset; justify-items: center; grid-template-columns: unset; }
+  .persona.below > .avatar { grid-row-start: auto; margin-right: 0; margin-bottom: var(--fui-Persona__avatar--spacing); }
+  .persona.before { justify-items: end; grid-template-columns: auto [middle] max-content; }
+  .persona.before > .avatar { grid-column-start: 2; grid-row-start: 1; grid-row-end: span 5; margin-right: 0; margin-left: var(--fui-Persona__avatar--spacing); }
+  .persona.before .primary, .persona.before .secondary, .persona.before .tertiary { grid-column-start: 1; }
+  .persona-presence { display: inline-flex; position: relative; }
+  .persona-presence .presence { position: static; }
+  .persona.presence-only.p-sm { --fui-Persona__avatar--spacing: var(--spacing-s-nudge); }
+  .persona-list { display: flex; flex-direction: column; gap: var(--spacing-l); align-items: flex-start; }
+
+  /* AvatarGroup */
+  .group { display: inline-flex; position: relative; }
+  .group-item { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; border-radius: var(--radius-circular); }
+  .group.layout-stack .group-item, .group.layout-stack .overflow { box-shadow: 0 0 0 var(--stroke-thick) var(--color-neutral-bg-2); }
+  .group.layout-stack.g24 .group-item:not(:first-child), .group.layout-stack.g24 .overflow { margin-left: calc(-1 * var(--spacing-xs)); }
+  .group.layout-stack.g32 .group-item:not(:first-child), .group.layout-stack.g32 .overflow { margin-left: calc(-1 * var(--spacing-xs)); }
+  .group.layout-stack.g48 .group-item:not(:first-child), .group.layout-stack.g48 .overflow { margin-left: calc(-1 * var(--spacing-s)); }
+  .group.spread.g32 .group-item:not(:first-child), .group.spread.g32 .overflow { margin-left: var(--spacing-l); }
+  .overflow { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; padding: 0; border-radius: var(--radius-circular); border: var(--stroke-thin) solid var(--color-neutral-stroke-1); background: var(--color-neutral-bg-1); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold); cursor: pointer; }
+  .overflow:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .overflow:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .overflow:focus-visible { outline: none; border: var(--stroke-thick) solid var(--color-stroke-focus-2); }
+  .overflow.o24 { width: 24px; height: 24px; font-size: var(--font-size-base-100); }
+  .overflow.o48 { width: 48px; height: 48px; border-width: var(--stroke-thick); font-size: var(--font-size-base-400); }
+  /* Pie: up to 3 avatars clipped into one circle with a 2px divider */
+  .group.pie { width: 48px; height: 48px; clip-path: circle(50%); background: transparent; --div: var(--stroke-thick); }
+  .group.pie .group-item { position: absolute; border-radius: 0; }
+  .group.pie .group-item .avatar { border-radius: 0; }
+  .group.pie .group-item:nth-of-type(1):nth-last-of-type(2) { clip-path: inset(0 calc(25% + (var(--div) / 2)) 0 25%); left: -25%; }
+  .group.pie .group-item:nth-of-type(2):nth-last-of-type(1) { clip-path: inset(0 25% 0 calc(25% + (var(--div) / 2))); left: 25%; }
+  .group.pie .group-item:nth-of-type(1):nth-last-of-type(3) { clip-path: inset(0 calc(25% + (var(--div) / 2)) 0 25%); left: -25%; }
+  .group.pie .group-item:nth-of-type(2):nth-last-of-type(2) { clip-path: inset(0 0 var(--div) var(--div)); left: 50%; transform: scale(0.5); transform-origin: 0 0; }
+  .group.pie .group-item:nth-of-type(3):nth-last-of-type(1) { clip-path: inset(var(--div) 0 0 var(--div)); left: 50%; top: 50%; transform: scale(0.5); transform-origin: 0 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .avatar, .avatar::before, .avatar::after, .btn { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    <symbol id="person" viewBox="0 0 20 20"><path d="M10 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM7 6a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm-2 5a2 2 0 0 0-2 2c0 1.7.83 2.97 2.13 3.8C6.42 17.6 8.15 18 10 18s3.58-.4 4.87-1.2C16.17 15.97 17 14.7 17 13a2 2 0 0 0-2-2H5Zm-1 2a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1c0 1.3-.62 2.28-1.67 2.95C13.3 16.6 11.8 17 10 17s-3.3-.4-4.33-1.05C4.62 15.28 4 14.3 4 13Z"/></symbol>
+    <symbol id="pr-available" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16Zm3.7-9.3-4 4a1 1 0 0 1-1.4 0l-2-2a1 1 0 0 1 1.4-1.4L7 8.58l3.3-3.3a1 1 0 0 1 1.4 1.42Z"/></symbol>
+    <symbol id="pr-busy" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/></symbol>
+    <symbol id="pr-away" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16Zm.75-11.5v3.19l1.78 1.78a.75.75 0 1 1-1.06 1.06l-2-2A.75.75 0 0 1 7.25 8V4.5a.75.75 0 0 1 1.5 0Z"/></symbol>
+    <symbol id="pr-dnd" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16ZM5.25 7.25h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1 0-1.5Z"/></symbol>
+    <symbol id="pr-offline" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm2.53 3.97c.3.3.3.77 0 1.06L9.06 8l1.47 1.47a.75.75 0 1 1-1.06 1.06L8 9.06l-1.47 1.47a.75.75 0 0 1-1.06-1.06L6.94 8 5.47 6.53a.75.75 0 0 1 1.06-1.06L8 6.94l1.47-1.47c.3-.3.77-.3 1.06 0Z"/></symbol>
+    <symbol id="pr-oof" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm.03 3.47c.3.3.3.77 0 1.06L6.81 7.25h3.94a.75.75 0 0 1 0 1.5H6.81l1.22 1.22a.75.75 0 1 1-1.06 1.06l-2.5-2.5a.75.75 0 0 1 0-1.06l2.5-2.5c.3-.3.77-.3 1.06 0Z"/></symbol>
+    <!-- Neutral photo placeholder (no real imagery shipped) -->
+    <symbol id="photo" viewBox="0 0 40 40"><rect width="40" height="40" fill="#cfe4fa"/><circle cx="20" cy="16" r="7" fill="#77b7f7"/><path d="M6 40c1-8 7-12 14-12s13 4 14 12Z" fill="#0f6cbd"/></symbol>
+  </defs>
+</svg>
+
+<div class="surface">
+<h2>Sizes</h2>
+<div class="row end">
+  <span class="stack"><span class="avatar s16 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">M</span></span><span class="cap">16</span></span>
+  <span class="stack"><span class="avatar s20 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">20</span></span>
+  <span class="stack"><span class="avatar s24 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">24</span></span>
+  <span class="stack"><span class="avatar s28 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">28</span></span>
+  <span class="stack"><span class="avatar c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">32</span></span>
+  <span class="stack"><span class="avatar s36 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">36</span></span>
+  <span class="stack"><span class="avatar s40 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">40</span></span>
+  <span class="stack"><span class="avatar s48 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">48</span></span>
+  <span class="stack"><span class="avatar s56 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">56</span></span>
+  <span class="stack"><span class="avatar s64 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">64</span></span>
+  <span class="stack"><span class="avatar s72 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">72</span></span>
+  <span class="stack"><span class="avatar s96 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">96</span></span>
+  <span class="stack"><span class="avatar s120 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">120</span></span>
+  <span class="stack"><span class="avatar s128 c-navy" role="img" aria-label="Mira Ruiz"><span class="initials">MR</span></span><span class="cap">128</span></span>
+</div>
+
+<h2>Square shape</h2>
+<div class="row end">
+  <span class="stack"><span class="avatar square s20 c-teal" role="img" aria-label="Acme Design"><span class="initials">AD</span></span><span class="cap">20 (2px)</span></span>
+  <span class="stack"><span class="avatar square s24 c-teal" role="img" aria-label="Acme Design"><span class="initials">AD</span></span><span class="cap">24 (2px)</span></span>
+  <span class="stack"><span class="avatar square c-teal" role="img" aria-label="Acme Design"><span class="initials">AD</span></span><span class="cap">32 (4px)</span></span>
+  <span class="stack"><span class="avatar square s48 c-teal" role="img" aria-label="Acme Design"><span class="initials">AD</span></span><span class="cap">48 (4px)</span></span>
+  <span class="stack"><span class="avatar square s64 c-teal" role="img" aria-label="Acme Design"><span class="initials">AD</span></span><span class="cap">64 (6px)</span></span>
+  <span class="stack"><span class="avatar square s96 c-teal" role="img" aria-label="Acme Design"><span class="initials">AD</span></span><span class="cap">96 (8px)</span></span>
+  <span class="stack"><span class="avatar square s48 c-brand" role="img" aria-label="Acme"><span class="initials">A</span></span><span class="cap">brand</span></span>
+  <span class="stack"><span class="avatar square s48 c-neutral" role="img" aria-label="Group"><span class="icon"><svg><use href="#person"/></svg></span></span><span class="cap">icon</span></span>
+</div>
+
+<h2>Colours, icon and image</h2>
+<div class="row">
+  <span class="avatar s40 c-neutral" role="img" aria-label="Neutral"><span class="initials">NE</span></span>
+  <span class="avatar s40 c-brand" role="img" aria-label="Brand"><span class="initials">BR</span></span>
+  <span class="avatar s40 c-dark-red" role="img" aria-label="Dark red"><span class="initials">DR</span></span>
+  <span class="avatar s40 c-cranberry" role="img" aria-label="Cranberry"><span class="initials">CR</span></span>
+  <span class="avatar s40 c-pumpkin" role="img" aria-label="Pumpkin"><span class="initials">PU</span></span>
+  <span class="avatar s40 c-forest" role="img" aria-label="Forest"><span class="initials">FO</span></span>
+  <span class="avatar s40 c-seafoam" role="img" aria-label="Seafoam"><span class="initials">SE</span></span>
+  <span class="avatar s40 c-teal" role="img" aria-label="Teal"><span class="initials">TE</span></span>
+  <span class="avatar s40 c-steel" role="img" aria-label="Steel"><span class="initials">ST</span></span>
+  <span class="avatar s40 c-navy" role="img" aria-label="Navy"><span class="initials">NA</span></span>
+  <span class="avatar s40 c-lavender" role="img" aria-label="Lavender"><span class="initials">LA</span></span>
+  <span class="avatar s40 c-grape" role="img" aria-label="Grape"><span class="initials">GR</span></span>
+  <span class="avatar s40 c-plum" role="img" aria-label="Plum"><span class="initials">PL</span></span>
+  <span class="avatar s40 c-beige" role="img" aria-label="Beige"><span class="initials">BE</span></span>
+  <span class="avatar s40 c-mink" role="img" aria-label="Mink"><span class="initials">MI</span></span>
+  <span class="avatar s40 c-anchor" role="img" aria-label="Anchor"><span class="initials">AN</span></span>
+  <span class="avatar s40 c-neutral" role="img" aria-label="Unknown person"><span class="icon"><svg><use href="#person"/></svg></span></span>
+  <span class="avatar s40 c-neutral" role="img" aria-label="Photo"><svg class="image" aria-hidden="true"><use href="#photo"/></svg></span>
+</div>
+
+<h2>Active ring and presence</h2>
+<div class="row" style="gap: var(--spacing-xxl)">
+  <span class="stack"><span class="avatar s48 c-lavender activity ring" data-active role="img" aria-label="Lena Ortiz, active"><span class="initials">LO</span></span><span class="cap">ring</span></span>
+  <span class="stack"><span class="avatar s48 c-brand activity ring" data-active role="img" aria-label="Acme bot, active"><span class="initials">AB</span></span><span class="cap">ring brand</span></span>
+  <span class="stack"><span class="avatar s48 c-forest activity shadow" data-active role="img" aria-label="Priya Shah, active"><span class="initials">PS</span></span><span class="cap">shadow</span></span>
+  <span class="stack"><span class="avatar s48 c-pumpkin activity ring shadow" data-active role="img" aria-label="Sam Okafor, active"><span class="initials">SO</span></span><span class="cap">ring-shadow</span></span>
+  <span class="stack"><span class="avatar s48 c-grape activity ring inactive" role="img" aria-label="Noor Haddad, inactive"><span class="initials">NH</span></span><span class="cap">inactive</span></span>
+  <span class="stack"><span class="avatar s56 c-teal activity ring has-badge b-md" data-active role="img" aria-label="Jonas Klein, active, available"><span class="initials">JK</span><span class="presence p-available"><svg><use href="#pr-available"/></svg></span></span><span class="cap">ring + presence</span></span>
+  <button class="btn" type="button" id="toggle-active">Toggle active</button>
+</div>
+<div class="row end" style="margin-top: var(--spacing-xl); gap: var(--spacing-xl)">
+  <span class="stack"><span class="avatar s20 c-navy has-badge b-tiny" role="img" aria-label="Available"><span class="initials">MR</span><span class="presence p-available"><svg><use href="#pr-busy"/></svg></span></span><span class="cap">20 tiny</span></span>
+  <span class="stack"><span class="avatar c-navy has-badge b-xs" role="img" aria-label="Available"><span class="initials">MR</span><span class="presence p-available"><svg><use href="#pr-available"/></svg></span></span><span class="cap">32 extra-small</span></span>
+  <span class="stack"><span class="avatar s40 c-cranberry has-badge b-sm" role="img" aria-label="Busy"><span class="initials">EV</span><span class="presence p-busy"><svg><use href="#pr-busy"/></svg></span></span><span class="cap">40 small</span></span>
+  <span class="stack"><span class="avatar s56 c-steel has-badge b-md" role="img" aria-label="Away"><span class="initials">TB</span><span class="presence p-away"><svg><use href="#pr-away"/></svg></span></span><span class="cap">56 medium</span></span>
+  <span class="stack"><span class="avatar s72 c-plum has-badge b-lg" role="img" aria-label="Do not disturb"><span class="initials">KW</span><span class="presence p-busy"><svg><use href="#pr-dnd"/></svg></span></span><span class="cap">72 large</span></span>
+  <span class="stack"><span class="avatar s96 c-neutral has-badge b-xl" role="img" aria-label="Offline"><span class="icon"><svg><use href="#person"/></svg></span><span class="presence p-offline"><svg><use href="#pr-offline"/></svg></span></span><span class="cap">96 extra-large</span></span>
+  <span class="stack"><span class="avatar s120 c-neutral has-badge b-xl" role="img" aria-label="Out of office"><svg class="image" aria-hidden="true"><use href="#photo"/></svg><span class="presence p-oof"><svg><use href="#pr-oof"/></svg></span></span><span class="cap">120 out of office</span></span>
+</div>
+
+<h2>Persona</h2>
+<div class="cols">
+  <div class="persona-list">
+    <div class="persona p-xs"><span class="avatar s20 c-navy"><span class="initials">MR</span></span><span class="primary">Mira Ruiz</span></div>
+    <div class="persona p-sm"><span class="avatar s28 c-teal has-badge b-tiny"><span class="initials">JK</span><span class="presence p-available"><svg><use href="#pr-busy"/></svg></span></span><span class="primary">Jonas Klein</span><span class="secondary">Available</span></div>
+    <div class="persona"><span class="avatar c-pumpkin has-badge b-xs"><span class="initials">SO</span><span class="presence p-away"><svg><use href="#pr-away"/></svg></span></span><span class="primary">Sam Okafor</span><span class="secondary">Product designer</span></div>
+    <div class="persona p-lg"><span class="avatar s36 c-forest has-badge b-xs"><span class="initials">PS</span><span class="presence p-busy"><svg><use href="#pr-busy"/></svg></span></span><span class="primary">Priya Shah</span><span class="secondary">Engineering manager</span><span class="tertiary">In a meeting</span></div>
+  </div>
+  <div class="persona-list">
+    <div class="persona p-xl"><span class="avatar s40 c-lavender has-badge b-sm"><span class="initials">LO</span><span class="presence p-available"><svg><use href="#pr-available"/></svg></span></span><span class="primary">Lena Ortiz</span><span class="secondary">Head of marketing</span><span class="tertiary">Available</span></div>
+    <div class="persona p-huge"><span class="avatar s56 c-grape has-badge b-md"><span class="initials">NH</span><span class="presence p-busy"><svg><use href="#pr-dnd"/></svg></span></span><span class="primary">Noor Haddad</span><span class="secondary">Legal counsel</span><span class="tertiary">Do not disturb</span></div>
+    <div class="persona center p-lg"><span class="avatar s36 c-neutral"><span class="icon"><svg><use href="#person"/></svg></span></span><span class="primary">Guest user</span><span class="secondary">Centred text alignment</span></div>
+  </div>
+  <div class="persona-list">
+    <div class="persona presence-only p-sm"><span class="persona-presence b-sm"><span class="presence p-available"><svg><use href="#pr-available"/></svg></span></span><span class="primary">Mira Ruiz (presence only)</span></div>
+    <div class="persona presence-only"><span class="persona-presence b-md"><span class="presence p-oof"><svg><use href="#pr-oof"/></svg></span></span><span class="primary">Tom Berg</span><span class="secondary">Out until Monday</span></div>
+    <div class="persona before"><span class="avatar c-steel"><span class="initials">TB</span></span><span class="primary">Text before</span><span class="secondary">Avatar after</span></div>
+    <div class="persona below"><span class="avatar s56 c-cranberry"><span class="initials">EV</span></span><span class="primary">Eva Varga</span><span class="secondary">Text below</span></div>
+  </div>
+</div>
+
+<h2>Avatar group</h2>
+<div class="row" style="gap: var(--spacing-xxxl)">
+  <span class="stack">
+    <span class="group layout-stack g32" role="group" aria-label="7 people">
+      <span class="group-item"><span class="avatar c-navy"><span class="initials">MR</span></span></span>
+      <span class="group-item"><span class="avatar c-teal"><span class="initials">JK</span></span></span>
+      <span class="group-item"><span class="avatar c-pumpkin"><span class="initials">SO</span></span></span>
+      <span class="group-item"><span class="avatar c-forest"><span class="initials">PS</span></span></span>
+      <button class="overflow" type="button" aria-label="3 more people">+3</button>
+    </span>
+    <span class="cap">stack 32</span>
+  </span>
+  <span class="stack">
+    <span class="group layout-stack g24" role="group" aria-label="6 people">
+      <span class="group-item"><span class="avatar s24 c-lavender"><span class="initials">LO</span></span></span>
+      <span class="group-item"><span class="avatar s24 c-grape"><span class="initials">NH</span></span></span>
+      <span class="group-item"><span class="avatar s24 c-steel"><span class="initials">TB</span></span></span>
+      <button class="overflow o24" type="button" aria-label="3 more people">+3</button>
+    </span>
+    <span class="cap">stack 24</span>
+  </span>
+  <span class="stack">
+    <span class="group layout-stack g48" role="group" aria-label="5 people">
+      <span class="group-item"><span class="avatar s48 c-cranberry"><span class="initials">EV</span></span></span>
+      <span class="group-item"><span class="avatar s48 c-seafoam"><span class="initials">DL</span></span></span>
+      <span class="group-item"><span class="avatar s48 c-neutral"><span class="icon"><svg><use href="#person"/></svg></span></span></span>
+      <button class="overflow o48" type="button" aria-label="2 more people">+2</button>
+    </span>
+    <span class="cap">stack 48</span>
+  </span>
+  <span class="stack">
+    <span class="group spread g32" role="group" aria-label="5 people">
+      <span class="group-item"><span class="avatar c-navy"><span class="initials">MR</span></span></span>
+      <span class="group-item"><span class="avatar c-teal"><span class="initials">JK</span></span></span>
+      <span class="group-item"><span class="avatar c-pumpkin"><span class="initials">SO</span></span></span>
+      <button class="overflow" type="button" aria-label="2 more people">+2</button>
+    </span>
+    <span class="cap">spread 32</span>
+  </span>
+  <span class="stack">
+    <span class="group pie" role="group" aria-label="3 people">
+      <span class="group-item"><span class="avatar s48 c-navy"><span class="initials">MR</span></span></span>
+      <span class="group-item"><span class="avatar s48 c-teal"><span class="initials">JK</span></span></span>
+      <span class="group-item"><span class="avatar s48 c-pumpkin"><span class="initials">SO</span></span></span>
+    </span>
+    <span class="cap">pie 48 (3)</span>
+  </span>
+  <span class="stack">
+    <span class="group pie" role="group" aria-label="2 people">
+      <span class="group-item"><span class="avatar s48 c-lavender"><span class="initials">LO</span></span></span>
+      <span class="group-item"><span class="avatar s48 c-forest"><span class="initials">PS</span></span></span>
+    </span>
+    <span class="cap">pie 48 (2)</span>
+  </span>
+</div>
+</div>
+
+<script>
+  // Toggle active <-> inactive to show the ring/shadow and scale transitions.
+  document.getElementById('toggle-active').addEventListener('click', () => {
+    document.querySelectorAll('.avatar.activity').forEach((a) => {
+      const inactive = a.classList.toggle('inactive');
+      a.setAttribute('aria-label', a.getAttribute('aria-label').replace(/, (in)?active/, inactive ? ', inactive' : ', active'));
+    });
+  });
+</script>
+</body>
+</html>

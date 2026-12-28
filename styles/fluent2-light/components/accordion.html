@@ -1,0 +1,207 @@
+<!doctype html>
+<!--
+component: accordion
+purpose: Fluent 2 Accordion with rotating chevrons, collapsing panels, single, collapsible and multiple modes, end-positioned icons, sizes and disabled items.
+variants: single, collapsible, multiple, expand-icon-start, expand-icon-end, header-icon, small, medium, large, extra-large, disabled
+notes: From react-accordion. The header button is a 44px min-height row (32px when small) with padding 0 12px 0 10px, body 1 in fg-1 (16/22 large, 20/28 extra-large) and a 4px radius. There is no hover fill. The expand icon is ChevronRight at 20px with 8px padding. At the start it rotates 0 to 90deg when open; at the end, 90deg (down) to -90deg (up). The rotation is transition transform durationNormal (200ms) ease-out, exactly as in useAccordionHeader. Panels have a 0 12px margin and use the Collapse presence (react-motion-components-preview): max-height 0 to scrollHeight with opacity 0 to 1 and padding/margin collapsing, 200ms curveEasyEaseMax both ways, via WAAPI. Reduced motion: 0.01ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>accordion</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-xxl); align-items: start; }
+  .label { margin: 0 0 var(--spacing-xs); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); color: var(--color-neutral-fg-3); }
+  svg { fill: currentColor; flex-shrink: 0; }
+
+  .accordion { }
+  .acc-header { margin: 0; color: var(--color-neutral-fg-1); background: transparent; border-radius: var(--radius-medium); font-size: inherit; font-weight: inherit; }
+  .acc-btn {
+    position: relative; display: flex; align-items: center; width: 100%; min-height: 44px; margin: 0;
+    padding: 0 var(--spacing-m) 0 var(--spacing-m-nudge); border: 0; border-radius: var(--radius-medium);
+    background: inherit; color: inherit; font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular);
+    text-align: unset; cursor: pointer; outline-style: none; -webkit-appearance: button;
+  }
+  .acc-btn:focus-visible { outline: var(--stroke-thick) solid var(--color-stroke-focus-2); outline-offset: 0; }
+  .acc-expand { display: flex; align-items: center; height: 100%; padding-right: var(--spacing-s); font-size: var(--font-size-base-500); line-height: var(--line-height-base-500); }
+  .acc-expand svg { width: 20px; height: 20px; transform: rotate(0deg); transition: transform 200ms ease-out; /* motionTokens.durationNormal ease-out */ }
+  .acc-btn[aria-expanded="true"] .acc-expand svg { transform: rotate(90deg); }
+  .acc-icon { display: flex; align-items: center; height: 100%; padding-right: var(--spacing-s); }
+  .acc-icon svg { width: 20px; height: 20px; color: var(--color-neutral-fg-2); }
+
+  /* Expand icon at the end: chevron points down (90deg) closed, up (-90deg) open */
+  .accordion.end .acc-btn { padding-right: var(--spacing-m-nudge); }
+  .accordion.end .acc-btn:not(:has(.acc-icon)) { padding-left: var(--spacing-m); }
+  .accordion.end .acc-expand { order: 2; flex: 1 1 0%; justify-content: flex-end; padding-right: 0; padding-left: var(--spacing-s); }
+  .accordion.end .acc-expand svg { transform: rotate(90deg); }
+  .accordion.end .acc-btn[aria-expanded="true"] .acc-expand svg { transform: rotate(-90deg); }
+
+  /* Sizes */
+  .accordion.small .acc-btn { min-height: 32px; font-size: var(--font-size-base-200); }
+  .accordion.large .acc-btn { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); }
+  .accordion.xlarge .acc-btn { font-size: var(--font-size-base-500); line-height: var(--line-height-base-500); }
+
+  /* Disabled */
+  .acc-btn:disabled { cursor: not-allowed; color: var(--color-neutral-fg-disabled); }
+  .acc-btn:disabled .acc-icon svg { color: var(--color-neutral-fg-disabled); }
+
+  /* Panel */
+  .acc-panel { margin: 0 var(--spacing-m); color: var(--color-neutral-fg-1); }
+  .acc-panel[hidden] { display: none; }
+  .acc-panel p { margin: 0; padding-bottom: var(--spacing-m); }
+  .acc-panel .muted { color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  .acc-panel ul { margin: 0; padding: 0 0 var(--spacing-m) var(--spacing-l); color: var(--color-neutral-fg-2); }
+  @media (prefers-reduced-motion: reduce) { .acc-expand svg { transition-duration: 0.01ms; } }
+  .bordered .acc-item + .acc-item { border-top: var(--stroke-thin) solid var(--color-neutral-stroke-2); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    <symbol id="chev" viewBox="0 0 20 20"><path d="M7.65 4.15a.5.5 0 0 0 0 .7L12.79 10l-5.14 5.15a.5.5 0 0 0 .7.7l5.5-5.5a.5.5 0 0 0 0-.7l-5.5-5.5a.5.5 0 0 0-.7 0Z"/></symbol>
+    <symbol id="i-people" viewBox="0 0 20 20"><path d="M7.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM4 6.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0ZM14 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-2.5 1.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0ZM2 13c0-1.1.9-2 2-2h7a2 2 0 0 1 2 2v.5c0 1.9-1.8 3.5-5.5 3.5S2 15.4 2 13.5V13Zm2-1a1 1 0 0 0-1 1v.5C3 14.8 4.3 16 7.5 16s4.5-1.2 4.5-2.5V13a1 1 0 0 0-1-1H4Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 20 20"><path d="M10 2a5 5 0 0 1 5 5v2.59l.95 1.9A1 1 0 0 1 15.06 13H4.94a1 1 0 0 1-.9-1.45L5 9.59V7a5 5 0 0 1 5-5Zm0 1a4 4 0 0 0-4 4v2.71l-1.06 2.12a.1.1 0 0 0 0 .17h10.12a.1.1 0 0 0 0-.17L14 9.71V7a4 4 0 0 0-4-4Zm2 11a2 2 0 1 1-4 0h4Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 20 20"><path d="M10 2a3 3 0 0 1 3 3v2h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9c0-1.1.9-2 2-2h1V5a3 3 0 0 1 3-3Zm4 6H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1Zm-4 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm0-8a2 2 0 0 0-2 2v2h4V5a2 2 0 0 0-2-2Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="surface">
+<div class="cols">
+  <div>
+    <h2>Single (default)</h2>
+    <p class="label">One panel open at a time; the open panel cannot be closed.</p>
+    <div class="accordion" data-accordion="single">
+      <div class="acc-item">
+        <h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="true" aria-controls="s1" id="s1h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>What is included in the Acme plan?</button></h3>
+        <div class="acc-panel" id="s1" role="region" aria-labelledby="s1h"><p>Unlimited workspaces, 1 TB of shared storage and guest access for up to 50 people.</p></div>
+      </div>
+      <div class="acc-item">
+        <h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="s2" id="s2h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>How do I invite my team?</button></h3>
+        <div class="acc-panel" id="s2" role="region" aria-labelledby="s2h" hidden><p>Open Settings, choose People and access, then select Invite. Invites expire after 7 days.</p></div>
+      </div>
+      <div class="acc-item">
+        <h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="s3" id="s3h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Can I change my billing cycle?</button></h3>
+        <div class="acc-panel" id="s3" role="region" aria-labelledby="s3h" hidden><p>Yes. Switch between monthly and annual billing at any time; the change applies to the next invoice.</p></div>
+      </div>
+      <div class="acc-item">
+        <h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" disabled><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Enterprise SSO (disabled)</button></h3>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Multiple and collapsible, icon at end</h2>
+    <p class="label">Any number of panels can be open; all can be closed.</p>
+    <div class="accordion end bordered" data-accordion="multiple">
+      <div class="acc-item">
+        <h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="true" aria-controls="m1" id="m1h"><span class="acc-icon" aria-hidden="true"><svg><use href="#i-people"/></svg></span><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Members</button></h3>
+        <div class="acc-panel" id="m1" role="region" aria-labelledby="m1h"><ul><li>14 members, 3 owners</li><li>2 pending invitations</li></ul></div>
+      </div>
+      <div class="acc-item">
+        <h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="m2" id="m2h"><span class="acc-icon" aria-hidden="true"><svg><use href="#i-bell"/></svg></span><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Notifications</button></h3>
+        <div class="acc-panel" id="m2" role="region" aria-labelledby="m2h" hidden><p>Mentions and replies are sent to the activity feed and by email once a day.</p></div>
+      </div>
+      <div class="acc-item">
+        <h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="true" aria-controls="m3" id="m3h"><span class="acc-icon" aria-hidden="true"><svg><use href="#i-lock"/></svg></span><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Security</button></h3>
+        <div class="acc-panel" id="m3" role="region" aria-labelledby="m3h"><p>Two-step verification is required for all owners.</p><p class="muted">Last reviewed by Priya Shah on Dec 12.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Sizes</h2>
+<div class="cols">
+  <div>
+    <p class="label">small (32px, 12px text)</p>
+    <div class="accordion small" data-accordion="collapsible">
+      <div class="acc-item"><h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="z1" id="z1h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Release notes</button></h3><div class="acc-panel" id="z1" role="region" aria-labelledby="z1h" hidden><p>Version 4.2 adds shared calendars.</p></div></div>
+      <div class="acc-item"><h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="z2" id="z2h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Known issues</button></h3><div class="acc-panel" id="z2" role="region" aria-labelledby="z2h" hidden><p>None at the moment.</p></div></div>
+    </div>
+    <p class="label" style="margin-top: var(--spacing-l)">medium (44px, 14px text)</p>
+    <div class="accordion" data-accordion="collapsible">
+      <div class="acc-item"><h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="z3" id="z3h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Release notes</button></h3><div class="acc-panel" id="z3" role="region" aria-labelledby="z3h" hidden><p>Version 4.2 adds shared calendars.</p></div></div>
+      <div class="acc-item"><h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="z4" id="z4h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Known issues</button></h3><div class="acc-panel" id="z4" role="region" aria-labelledby="z4h" hidden><p>None at the moment.</p></div></div>
+    </div>
+  </div>
+  <div>
+    <p class="label">large (16/22)</p>
+    <div class="accordion large" data-accordion="collapsible">
+      <div class="acc-item"><h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="z5" id="z5h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Release notes</button></h3><div class="acc-panel" id="z5" role="region" aria-labelledby="z5h" hidden><p>Version 4.2 adds shared calendars.</p></div></div>
+      <div class="acc-item"><h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="z6" id="z6h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Known issues</button></h3><div class="acc-panel" id="z6" role="region" aria-labelledby="z6h" hidden><p>None at the moment.</p></div></div>
+    </div>
+    <p class="label" style="margin-top: var(--spacing-l)">extra-large (20/28)</p>
+    <div class="accordion xlarge" data-accordion="collapsible">
+      <div class="acc-item"><h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="z7" id="z7h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Release notes</button></h3><div class="acc-panel" id="z7" role="region" aria-labelledby="z7h" hidden><p>Version 4.2 adds shared calendars.</p></div></div>
+      <div class="acc-item"><h3 class="acc-header"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="z8" id="z8h"><span class="acc-expand" aria-hidden="true"><svg><use href="#chev"/></svg></span>Known issues</button></h3><div class="acc-panel" id="z8" role="region" aria-labelledby="z8h" hidden><p>None at the moment.</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+  // Collapse presence from react-motion-components-preview: 200ms (durationNormal), curveEasyEaseMax.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DURATION = reduced ? 0.01 : 200;
+  const EASE = 'cubic-bezier(0.8, 0, 0.2, 1)';
+  const zero = { paddingTop: 0, paddingBottom: 0, marginTop: 0, marginBottom: 0 };
+
+  function animatePanel(panel, open) {
+    panel.getAnimations().forEach((a) => a.cancel());
+    if (open) {
+      panel.hidden = false;
+      const to = panel.scrollHeight + 'px';
+      panel.animate([
+        { maxHeight: '0px', overflowY: 'hidden', opacity: 0, ...zero },
+        { maxHeight: to, overflowY: 'hidden', offset: 0.9999 },
+        { maxHeight: 'unset', overflowY: 'unset', opacity: 1 }
+      ], { duration: DURATION, easing: EASE, fill: 'both' }).finished.then((a) => a.cancel()).catch(() => {});
+    } else {
+      const from = panel.scrollHeight + 'px';
+      panel.animate([
+        { maxHeight: from, overflowY: 'hidden', opacity: 1 },
+        { maxHeight: '0px', overflowY: 'hidden', opacity: 0, ...zero }
+      ], { duration: DURATION, easing: EASE, fill: 'both' }).finished.then((a) => { panel.hidden = true; a.cancel(); }).catch(() => {});
+    }
+  }
+
+  function setOpen(btn, open) {
+    if ((btn.getAttribute('aria-expanded') === 'true') === open) return;
+    btn.setAttribute('aria-expanded', String(open));
+    const panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (panel) animatePanel(panel, open);
+  }
+
+  document.querySelectorAll('[data-accordion]').forEach((acc) => {
+    const mode = acc.dataset.accordion; // single | collapsible | multiple
+    const buttons = Array.from(acc.querySelectorAll('.acc-btn'));
+    acc.addEventListener('click', (e) => {
+      const btn = e.target.closest('.acc-btn');
+      if (!btn || btn.disabled) return;
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+      if (mode === 'multiple') { setOpen(btn, !isOpen); return; }
+      if (isOpen && mode === 'single') return; // non-collapsible single
+      buttons.forEach((b) => b !== btn && setOpen(b, false));
+      setOpen(btn, !isOpen);
+    });
+    acc.addEventListener('keydown', (e) => {
+      const enabled = buttons.filter((b) => !b.disabled);
+      const i = enabled.indexOf(document.activeElement);
+      if (i < 0) return;
+      let t = null;
+      if (e.key === 'ArrowDown') t = enabled[(i + 1) % enabled.length];
+      if (e.key === 'ArrowUp') t = enabled[(i - 1 + enabled.length) % enabled.length];
+      if (e.key === 'Home') t = enabled[0];
+      if (e.key === 'End') t = enabled[enabled.length - 1];
+      if (t) { e.preventDefault(); t.focus(); }
+    });
+  });
+</script>
+</body>
+</html>

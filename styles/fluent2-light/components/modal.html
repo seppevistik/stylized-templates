@@ -1,0 +1,279 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Fluent 2 Dialog (modal, alert, non-modal) with a scale-in surface over a fading backdrop.
+variants: modal, alert, non-modal, scrolling-content, actions-start-end, fluid-actions
+notes: From react-dialog. Surface padding 24, radius xLarge 8, shadow64, max-width 600, 1px transparent border; body is a grid (rows auto 1fr auto, cols 1fr 1fr auto, gap 8). Backdrop is FadeRelaxed: opacity over durationGentle 250ms, curveEasyEase. Surface is Scale with outScale 0.85 plus fade, entering over 250ms curveDecelerateMid and exiting over 250ms curveAccelerateMin. The node is removed when the exit finishes, with a timeout fallback. Esc closes every type; a backdrop click closes only the modal type; alert has no close button; non-modal has no backdrop and a default close button. Reduced motion runs at 0.01ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s); }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-s-nudge);
+    min-width: 96px; min-height: var(--size-control); padding: 5px var(--spacing-m); margin: 0;
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold);
+    color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium);
+    cursor: pointer; outline-style: none; vertical-align: middle; white-space: nowrap;
+    transition-property: background, border, color; transition-duration: var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease);
+  }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+  .btn:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .btn:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .btn:focus-visible { border-color: var(--color-stroke-focus-2); box-shadow: 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-stroke-focus-1) inset; }
+  .btn-primary { color: var(--color-neutral-fg-on-brand); background: var(--color-brand-bg); border-color: transparent; }
+  .btn-primary:hover { background: var(--color-brand-bg-hover); border-color: transparent; }
+  .btn-primary:active { background: var(--color-brand-bg-pressed); border-color: transparent; }
+  .btn-primary:focus-visible { border-color: var(--color-stroke-focus-2); box-shadow: var(--shadow-2), 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-neutral-fg-on-brand) inset; }
+  .btn-subtle { background: transparent; border-color: transparent; color: var(--color-neutral-fg-2); }
+  .btn-subtle:hover { background: var(--color-subtle-bg-hover); border-color: transparent; color: var(--color-neutral-fg-1); }
+  .btn-subtle:active { background: var(--color-subtle-bg-pressed); border-color: transparent; }
+  .btn-icon { min-width: var(--size-control); max-width: var(--size-control); padding: 5px; }
+
+  /* Framed backdrop area for the static, in-flow examples. */
+  .stage { position: relative; border-radius: var(--radius-xlarge); overflow: hidden; background: var(--color-neutral-bg-3); padding: var(--spacing-xxxl) var(--spacing-xxl); display: grid; gap: var(--spacing-xxl); justify-items: center; }
+  .stage::before { content: ""; position: absolute; inset: 0; background: var(--color-overlay); }
+  .stage-plain { background: var(--color-neutral-bg-3); box-shadow: inset 0 0 0 var(--stroke-thin) var(--color-neutral-stroke-2); }
+  .stage-plain::before { content: none; }
+  .stage::before { z-index: 1; }
+  .stage .dialog { position: relative; z-index: 2; }
+  .fake-app { position: absolute; inset: 0; padding: var(--spacing-l); display: grid; grid-template-columns: 68px 1fr; gap: var(--spacing-l); }
+  .fake-app i { display: block; border-radius: var(--radius-medium); background: var(--color-neutral-bg-5); }
+  .fake-app i + i { background: var(--color-neutral-bg-1); box-shadow: var(--shadow-4); }
+
+  /* DialogSurface */
+  .dialog {
+    width: 100%; max-width: 600px; padding: var(--spacing-xxl); margin: 0;
+    border: var(--stroke-thin) solid transparent; border-radius: var(--radius-xlarge);
+    background: var(--color-neutral-bg-1); color: var(--color-neutral-fg-1); box-shadow: var(--shadow-64);
+  }
+  .dialog:focus-visible { outline: var(--stroke-thick) solid var(--color-stroke-focus-2); }
+  /* DialogBody */
+  .dialog-body { display: grid; gap: var(--spacing-s); grid-template-rows: auto 1fr; grid-template-columns: 1fr 1fr auto; max-height: calc(100vh - 2 * var(--spacing-xxl)); overflow: unset; }
+  /* DialogTitle: subtitle1 */
+  .dialog-title { margin: 0; grid-row: 1; grid-column: 1 / 4; font-size: var(--font-size-base-500); line-height: var(--line-height-base-500); font-weight: var(--font-weight-semibold); }
+  .dialog-title.has-action { grid-column: 1 / 3; }
+  .dialog-title-action { grid-row: 1; grid-column: 3; justify-self: end; align-self: start; }
+  /* DialogContent: body1 */
+  .dialog-content { grid-row: 2; grid-column: 1 / 4; padding: var(--stroke-thick); margin: calc(var(--stroke-thick) * -1); min-height: 32px; overflow-y: auto; font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular); }
+  .dialog-content p { margin: 0 0 var(--spacing-s); }
+  .dialog-content p:last-child { margin-bottom: 0; }
+  /* DialogActions */
+  .dialog-actions { grid-row: 3; display: flex; gap: var(--spacing-s); height: fit-content; }
+  .dialog-actions.end { grid-column: 2 / 4; justify-self: end; }
+  .dialog-actions.start { grid-column: 1 / 2; justify-self: start; }
+  .dialog-actions.fluid.start { grid-column-end: 4; }
+  .dialog-actions.fluid.end { grid-column-start: 1; }
+  .is-scrolling .dialog-body { max-height: 260px; }
+
+  @media screen and (max-width: 480px) {
+    .dialog-body { grid-template-rows: auto 1fr auto; max-width: 100vw; }
+    .dialog-actions { flex-direction: column; justify-self: stretch; }
+    .dialog-actions.end { grid-column: 1 / 4; grid-row: 4; }
+  }
+
+  /* Live layer: fixed, outside flow, absent until opened. */
+  .layer-backdrop { position: fixed; inset: 0; background: var(--color-overlay); z-index: 1000; }
+  .layer-surface { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: 100vh; width: calc(100% - 2 * var(--spacing-xxl)); z-index: 1001; }
+  .layer-surface.non-modal { box-shadow: var(--shadow-64); }
+
+  .hint { margin: var(--spacing-m) 0 0; color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+</style>
+</head>
+<body>
+<div class="surface">
+<h2>Modal and alert (static)</h2>
+<div class="stage">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s1-title">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="s1-title">Share this file?</h2>
+      <div class="dialog-content">People with the link will be able to view and comment on "Quarterly planning.docx". You can change access at any time from the Share menu.</div>
+      <div class="dialog-actions end">
+        <button class="btn" type="button">Cancel</button>
+        <button class="btn btn-primary" type="button">Share</button>
+      </div>
+    </div>
+  </div>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="s2-title" style="max-width: 440px">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="s2-title">Delete channel?</h2>
+      <div class="dialog-content">This permanently deletes the "Design reviews" channel and its files for everyone on the team.</div>
+      <div class="dialog-actions end">
+        <button class="btn" type="button">Keep channel</button>
+        <button class="btn btn-primary" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Non-modal, scrolling content, fluid actions (static)</h2>
+<div class="stage stage-plain">
+  <div class="dialog" role="dialog" aria-modal="false" aria-labelledby="s3-title">
+    <div class="dialog-body">
+      <h2 class="dialog-title has-action" id="s3-title">Meeting notes</h2>
+      <div class="dialog-title-action"><button class="btn btn-subtle btn-icon" type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.15 4.15a.5.5 0 0 1 .7 0L10 9.29l5.15-5.14a.5.5 0 0 1 .7.7L10.71 10l5.14 5.15a.5.5 0 0 1-.7.7L10 10.71l-5.15 5.14a.5.5 0 0 1-.7-.7L9.29 10 4.15 4.85a.5.5 0 0 1 0-.7Z"/></svg></button></div>
+      <div class="dialog-content">A non-modal dialog has no backdrop, so you can keep working in the page behind it. It closes with the close button or Esc.</div>
+    </div>
+  </div>
+  <div class="dialog is-scrolling" role="dialog" aria-modal="true" aria-labelledby="s4-title">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="s4-title">Terms of use</h2>
+      <div class="dialog-content" tabindex="0">
+        <p>These terms apply to every workspace, channel and file you create or join. Read them before you continue.</p>
+        <p>1. Your content stays yours. We store it only to provide the service, and you can export or delete it at any time.</p>
+        <p>2. Admins control retention. Your organisation may keep messages and files for a set period to meet legal requirements.</p>
+        <p>3. Guests have limited access. People outside your organisation can only see the channels they are invited to.</p>
+        <p>4. Keep your account secure. Use multi-factor authentication and don't share your sign-in with anyone else.</p>
+        <p>5. Report misuse. If you see content that breaks these terms, report it from the message menu.</p>
+      </div>
+      <div class="dialog-actions end">
+        <button class="btn" type="button">Decline</button>
+        <button class="btn btn-primary" type="button">Accept</button>
+      </div>
+    </div>
+  </div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s5-title" style="max-width: 520px">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="s5-title">Leave the call?</h2>
+      <div class="dialog-content">Actions can sit at the start and the end of the row.</div>
+      <div class="dialog-actions start"><button class="btn btn-subtle" type="button">Call settings</button></div>
+      <div class="dialog-actions end">
+        <button class="btn" type="button">Stay</button>
+        <button class="btn btn-primary" type="button">Leave</button>
+      </div>
+    </div>
+  </div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s6-title" style="max-width: 420px">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="s6-title">Save changes?</h2>
+      <div class="dialog-content">Fluid actions span the full width of the body, so several actions fit in a narrow dialog.</div>
+      <div class="dialog-actions end fluid">
+        <button class="btn" type="button">Don't save</button>
+        <button class="btn" type="button">Cancel</button>
+        <button class="btn btn-primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Live</h2>
+<div class="row">
+  <button class="btn btn-primary" type="button" data-open="modal">Open modal</button>
+  <button class="btn" type="button" data-open="alert">Open alert</button>
+  <button class="btn" type="button" data-open="non-modal">Open non-modal</button>
+  <button class="btn" type="button" data-open="scrolling">Open scrolling</button>
+</div>
+<p class="hint">Esc closes any dialog. Clicking the backdrop closes only the modal type; an alert needs a choice.</p>
+</div>
+
+<template id="tpl-modal">
+  <div class="dialog-body">
+    <h2 class="dialog-title">Share this file?</h2>
+    <div class="dialog-content">People with the link will be able to view and comment on "Quarterly planning.docx".</div>
+    <div class="dialog-actions end"><button class="btn" type="button" data-close>Cancel</button><button class="btn btn-primary" type="button" data-close>Share</button></div>
+  </div>
+</template>
+<template id="tpl-alert">
+  <div class="dialog-body">
+    <h2 class="dialog-title">Delete channel?</h2>
+    <div class="dialog-content">This permanently deletes the "Design reviews" channel for everyone.</div>
+    <div class="dialog-actions end"><button class="btn" type="button" data-close>Keep channel</button><button class="btn btn-primary" type="button" data-close>Delete</button></div>
+  </div>
+</template>
+<template id="tpl-non-modal">
+  <div class="dialog-body">
+    <h2 class="dialog-title has-action">Meeting notes</h2>
+    <div class="dialog-title-action"><button class="btn btn-subtle btn-icon" type="button" aria-label="Close" data-close><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.15 4.15a.5.5 0 0 1 .7 0L10 9.29l5.15-5.14a.5.5 0 0 1 .7.7L10.71 10l5.14 5.15a.5.5 0 0 1-.7.7L10 10.71l-5.15 5.14a.5.5 0 0 1-.7-.7L9.29 10 4.15 4.85a.5.5 0 0 1 0-.7Z"/></svg></button></div>
+    <div class="dialog-content">No backdrop: the page behind stays interactive.</div>
+  </div>
+</template>
+<template id="tpl-scrolling">
+  <div class="dialog-body">
+    <h2 class="dialog-title">Terms of use</h2>
+    <div class="dialog-content" tabindex="0" style="max-height: 200px">
+      <p>These terms apply to every workspace, channel and file you create or join.</p>
+      <p>1. Your content stays yours. We store it only to provide the service.</p>
+      <p>2. Admins control retention for legal requirements.</p>
+      <p>3. Guests can only see the channels they are invited to.</p>
+      <p>4. Use multi-factor authentication and keep your sign-in private.</p>
+      <p>5. Report content that breaks these terms from the message menu.</p>
+    </div>
+    <div class="dialog-actions end"><button class="btn" type="button" data-close>Decline</button><button class="btn btn-primary" type="button" data-close>Accept</button></div>
+  </div>
+</template>
+
+<script>
+  const css = getComputedStyle(document.documentElement);
+  const tok = (n) => css.getPropertyValue(n).trim();
+  const ms = (n) => parseFloat(tok(n));
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = null;
+
+  function open(type, trigger) {
+    if (current) close(true);
+    const modal = type !== 'non-modal';
+    const backdrop = modal ? document.createElement('div') : null;
+    const surface = document.createElement('div');
+    surface.className = 'dialog layer-surface' + (modal ? '' : ' non-modal');
+    surface.setAttribute('role', type === 'alert' ? 'alertdialog' : 'dialog');
+    surface.setAttribute('aria-modal', String(modal));
+    surface.tabIndex = -1;
+    surface.style.maxWidth = type === 'alert' ? '440px' : '600px';
+    surface.appendChild(document.getElementById('tpl-' + type).content.cloneNode(true));
+    surface.setAttribute('aria-label', surface.querySelector('.dialog-title').textContent);
+    if (backdrop) {
+      backdrop.className = 'layer-backdrop';
+      backdrop.addEventListener('click', () => { if (type === 'modal') close(); });
+      document.body.appendChild(backdrop);
+    }
+    document.body.appendChild(surface);
+    surface.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
+    const d = reduce() ? 0.01 : ms('--motion-duration-gentle');
+    if (backdrop) backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: tok('--motion-curve-easy-ease'), fill: 'both' });
+    surface.animate([{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: d, easing: tok('--motion-curve-decelerate-mid'), fill: 'both' });
+    current = { backdrop, surface, trigger, closing: false };
+    (surface.querySelector('.dialog-actions .btn-primary') || surface.querySelector('[data-close]') || surface).focus();
+  }
+
+  function close(immediate) {
+    if (!current || current.closing) return;
+    const c = current; c.closing = true; current = null;
+    const remove = () => { c.backdrop && c.backdrop.remove(); c.surface.remove(); };
+    if (immediate) { remove(); return; }
+    const d = reduce() ? 0.01 : ms('--motion-duration-gentle');
+    if (c.backdrop) c.backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: tok('--motion-curve-easy-ease'), fill: 'both' });
+    const anim = c.surface.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.85)' }], { duration: d, easing: tok('--motion-curve-accelerate-min'), fill: 'both' });
+    let done = false;
+    const finish = () => { if (done) return; done = true; remove(); };
+    anim.onfinish = finish;
+    setTimeout(finish, d + 100);
+    c.trigger && c.trigger.focus();
+  }
+
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open, b)));
+  document.addEventListener('keydown', (e) => {
+    if (!current) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Tab' && current.surface.getAttribute('aria-modal') === 'true') {
+      const f = [...current.surface.querySelectorAll('button, [tabindex="0"]')];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+</script>
+</body>
+</html>

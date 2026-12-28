@@ -1,0 +1,165 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Fluent 2 Spinner (all sizes, label positions, inverted) and Skeleton placeholders (wave and pulse) with common compositions.
+variants: spinner-extra-tiny, spinner-tiny, spinner-extra-small, spinner-small, spinner-medium, spinner-large, spinner-extra-large, spinner-huge, label-after, label-below, label-before, label-above, inverted, skeleton-rectangle, skeleton-circle, skeleton-square, skeleton-wave, skeleton-pulse, persona-skeleton, card-skeleton, table-skeleton
+notes: Spinner is exact from react-spinner. The track is a ring cut by a radial-gradient mask (stroke 2px up to 28px, 3px at 32 to 40px, 4px at 44px) in brand-stroke-2, and it rotates 0 to 360deg over 1.5s linear. The tail is masked by conic-gradient(transparent 105deg, white 105deg) and rotates -135 to 0 to 225deg over 1.5s curveEasyEase. Two 135deg currentcolor halves inside it swing 0 to 105 to 0 and 0 to 225 to 0deg, so the visible arc grows from 30deg to 255deg and shrinks back. Labels are body1 at sizes up to small, subtitle2 from medium to extra-large, and subtitle1 at huge, with an 8px gap. Inverted uses a rgba(255,255,255,.2) track (colorNeutralStrokeAlpha2) and a white tail. Under reduced motion the ring spins at 1.8s, and the tail stops and becomes a static conic gradient (source). Skeleton is exact from react-skeleton. The stencil-1 bg carries an ::after with linear-gradient(to right, stencil-1, stencil-2 50%, stencil-1) that starts at translate(-100%) and runs to translate(100%) over 3s ease-in-out infinite. Pulse fades the ::after opacity 1 to 0.4 to 1 over 1s. Under reduced motion both run at 0.01ms with one iteration. Rectangles have a 4px radius and circles 50%; square and circle sizes run from 8 to 128.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-xxl); }
+  .caption { font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); color: var(--color-neutral-fg-3); }
+  .size-col { display: grid; justify-items: center; gap: var(--spacing-s); }
+
+  /* Spinner root */
+  .spinner-root { display: flex; align-items: center; justify-content: center; line-height: 0; gap: var(--spacing-s); overflow: hidden; min-width: min-content; }
+  .spinner-root.vertical { flex-direction: column; }
+  .spinner-label { font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular); color: var(--color-neutral-fg-1); }
+  .spinner-label.lg { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); }
+  .spinner-label.xl { font-size: var(--font-size-base-500); line-height: var(--line-height-base-500); font-weight: var(--font-weight-semibold); }
+
+  /* Spinner (react-spinner, exact) */
+  .spinner { --s: 32px; --w: var(--stroke-thicker); position: relative; flex-shrink: 0; display: block; width: var(--s); height: var(--s);
+    -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - var(--w) - 1px), white calc(100% - var(--w)) calc(100% - 1px), transparent 100%);
+            mask-image: radial-gradient(closest-side, transparent calc(100% - var(--w) - 1px), white calc(100% - var(--w)) calc(100% - 1px), transparent 100%);
+    background-color: var(--color-brand-stroke-2); color: var(--color-brand-stroke-1);
+    animation: fui-spin var(--motion-duration-spinner) linear infinite; }
+  .spinner-tail { position: absolute; display: block; width: 100%; height: 100%;
+    -webkit-mask-image: conic-gradient(transparent 105deg, white 105deg); mask-image: conic-gradient(transparent 105deg, white 105deg);
+    animation: fui-tail var(--motion-duration-spinner) var(--motion-curve-easy-ease) infinite; }
+  .spinner-tail::before, .spinner-tail::after { content: ""; position: absolute; display: block; width: 100%; height: 100%; animation: inherit; background-image: conic-gradient(currentcolor 135deg, transparent 135deg); }
+  .spinner-tail::before { animation-name: fui-tail-before; }
+  .spinner-tail::after { animation-name: fui-tail-after; }
+  .spinner.extra-tiny { --s: 16px; --w: var(--stroke-thick); }
+  .spinner.tiny { --s: 20px; --w: var(--stroke-thick); }
+  .spinner.extra-small { --s: 24px; --w: var(--stroke-thick); }
+  .spinner.small { --s: 28px; --w: var(--stroke-thick); }
+  .spinner.medium { --s: 32px; --w: var(--stroke-thicker); }
+  .spinner.large { --s: 36px; --w: var(--stroke-thicker); }
+  .spinner.extra-large { --s: 40px; --w: var(--stroke-thicker); }
+  .spinner.huge { --s: 44px; --w: var(--stroke-thickest); }
+  .spinner.inverted { background-color: rgba(255, 255, 255, 0.2); color: var(--color-neutral-fg-on-brand); }
+  .spinner-label.inverted { color: var(--color-neutral-fg-inverted); }
+  .inverted-panel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-xxl); padding: var(--spacing-xl); border-radius: var(--radius-medium); background: var(--color-neutral-bg-inverted); }
+  @keyframes fui-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes fui-tail { 0% { transform: rotate(-135deg); } 50% { transform: rotate(0deg); } 100% { transform: rotate(225deg); } }
+  @keyframes fui-tail-before { 0% { transform: rotate(0deg); } 50% { transform: rotate(105deg); } 100% { transform: rotate(0deg); } }
+  @keyframes fui-tail-after { 0% { transform: rotate(0deg); } 50% { transform: rotate(225deg); } 100% { transform: rotate(0deg); } }
+
+  /* SkeletonItem (react-skeleton, exact) */
+  .sk { position: relative; overflow: hidden; display: block; flex-shrink: 0; }
+  .sk::after { content: ""; display: block; position: absolute; inset: 0; animation-iteration-count: infinite; animation-duration: var(--motion-duration-skeleton-wave); animation-timing-function: ease-in-out; }
+  .sk.wave { background-color: var(--color-stencil-1); }
+  .sk.wave::after { animation-name: fui-skeleton-wave; background-image: linear-gradient(to right, var(--color-stencil-1) 0%, var(--color-stencil-2) 50%, var(--color-stencil-1) 100%); transform: translate(-100%); }
+  .sk.pulse::after { animation-name: fui-skeleton-pulse; animation-duration: var(--motion-duration-skeleton-pulse); background-color: var(--color-stencil-1); }
+  .sk.rect { width: 100%; border-radius: var(--radius-medium); }
+  .sk.circle { border-radius: 50%; }
+  @keyframes fui-skeleton-wave { to { transform: translate(100%); } }
+  @keyframes fui-skeleton-pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+  .sk-shapes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--spacing-l); }
+  .sk-rects { display: grid; gap: var(--spacing-s); max-width: 420px; }
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--spacing-l); align-items: start; }
+  .persona { display: flex; align-items: center; gap: var(--spacing-s); }
+  .persona .lines { flex: 1; display: grid; gap: var(--spacing-s-nudge); }
+  .card { background: var(--color-neutral-bg-1); border-radius: var(--radius-medium); box-shadow: var(--shadow-4); padding: var(--spacing-m); display: grid; gap: var(--spacing-m); }
+  .table { display: grid; }
+  .table .tr { display: grid; grid-template-columns: 24px 2fr 1fr 1fr; gap: var(--spacing-m); align-items: center; height: 44px; border-bottom: var(--stroke-thin) solid var(--color-neutral-stroke-2); }
+  .table .tr:first-child { height: 32px; }
+
+  @media screen and (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 1.8s; }
+    .spinner-tail { animation-iteration-count: 0; background-image: conic-gradient(transparent 120deg, currentcolor 360deg); }
+    .spinner-tail::before, .spinner-tail::after { content: none; }
+    .sk::after { animation-duration: 0.01ms; animation-iteration-count: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="surface">
+<h2>Spinner sizes</h2>
+<div class="row">
+  <div class="size-col"><span class="spinner extra-tiny" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span><span class="caption">extra-tiny 16</span></div>
+  <div class="size-col"><span class="spinner tiny" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span><span class="caption">tiny 20</span></div>
+  <div class="size-col"><span class="spinner extra-small" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span><span class="caption">extra-small 24</span></div>
+  <div class="size-col"><span class="spinner small" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span><span class="caption">small 28</span></div>
+  <div class="size-col"><span class="spinner medium" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span><span class="caption">medium 32</span></div>
+  <div class="size-col"><span class="spinner large" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span><span class="caption">large 36</span></div>
+  <div class="size-col"><span class="spinner extra-large" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span><span class="caption">extra-large 40</span></div>
+  <div class="size-col"><span class="spinner huge" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span><span class="caption">huge 44</span></div>
+</div>
+
+<h2>Labels</h2>
+<div class="row">
+  <div class="spinner-root" role="progressbar" aria-labelledby="l1"><span class="spinner tiny"><span class="spinner-tail"></span></span><span class="spinner-label" id="l1">Loading files</span></div>
+  <div class="spinner-root vertical" role="progressbar" aria-labelledby="l2"><span class="spinner medium"><span class="spinner-tail"></span></span><span class="spinner-label lg" id="l2">Syncing</span></div>
+  <div class="spinner-root" role="progressbar" aria-labelledby="l3"><span class="spinner-label" id="l3">Label before</span><span class="spinner small"><span class="spinner-tail"></span></span></div>
+  <div class="spinner-root vertical" role="progressbar" aria-labelledby="l4"><span class="spinner-label xl" id="l4">Label above</span><span class="spinner huge"><span class="spinner-tail"></span></span></div>
+</div>
+
+<h2>Inverted</h2>
+<div class="inverted-panel">
+  <span class="spinner tiny inverted" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span>
+  <span class="spinner medium inverted" role="progressbar" aria-label="Loading"><span class="spinner-tail"></span></span>
+  <div class="spinner-root" role="progressbar" aria-labelledby="l5"><span class="spinner extra-small inverted"><span class="spinner-tail"></span></span><span class="spinner-label inverted" id="l5">Joining meeting…</span></div>
+</div>
+
+<h2>Skeleton shapes (wave)</h2>
+<div class="sk-shapes" aria-busy="true" aria-label="Loading">
+  <span class="sk wave circle" style="width:8px;height:8px"></span>
+  <span class="sk wave circle" style="width:16px;height:16px"></span>
+  <span class="sk wave circle" style="width:24px;height:24px"></span>
+  <span class="sk wave circle" style="width:32px;height:32px"></span>
+  <span class="sk wave circle" style="width:48px;height:48px"></span>
+  <span class="sk wave circle" style="width:64px;height:64px"></span>
+  <span class="sk wave circle" style="width:96px;height:96px"></span>
+  <span class="sk wave" style="width:48px;height:48px"></span>
+  <span class="sk wave" style="width:64px;height:64px"></span>
+  <span class="sk wave" style="width:128px;height:128px"></span>
+</div>
+<div class="sk-rects" style="margin-top: var(--spacing-l)">
+  <span class="sk wave rect" style="height:8px"></span>
+  <span class="sk wave rect" style="height:12px"></span>
+  <span class="sk wave rect" style="height:16px"></span>
+  <span class="sk wave rect" style="height:24px"></span>
+  <span class="sk wave rect" style="height:32px"></span>
+</div>
+
+<h2>Compositions</h2>
+<div class="comp-grid" aria-busy="true" aria-label="Loading content">
+  <div class="card">
+    <div class="caption">Persona rows (wave)</div>
+    <div class="persona"><span class="sk wave circle" style="width:32px;height:32px"></span><div class="lines"><span class="sk wave rect" style="height:12px;width:60%"></span><span class="sk wave rect" style="height:8px;width:40%"></span></div></div>
+    <div class="persona"><span class="sk wave circle" style="width:32px;height:32px"></span><div class="lines"><span class="sk wave rect" style="height:12px;width:70%"></span><span class="sk wave rect" style="height:8px;width:30%"></span></div></div>
+    <div class="persona"><span class="sk wave circle" style="width:32px;height:32px"></span><div class="lines"><span class="sk wave rect" style="height:12px;width:50%"></span><span class="sk wave rect" style="height:8px;width:45%"></span></div></div>
+  </div>
+  <div class="card">
+    <div class="caption">Card (pulse)</div>
+    <div class="persona"><span class="sk pulse circle" style="width:40px;height:40px"></span><div class="lines"><span class="sk pulse rect" style="height:14px;width:55%"></span><span class="sk pulse rect" style="height:12px;width:35%"></span></div></div>
+    <span class="sk pulse rect" style="height:120px"></span>
+    <div style="display:grid;gap:var(--spacing-s-nudge)"><span class="sk pulse rect" style="height:12px"></span><span class="sk pulse rect" style="height:12px;width:80%"></span></div>
+    <div style="display:flex;gap:var(--spacing-s)"><span class="sk pulse rect" style="height:32px;width:96px"></span><span class="sk pulse rect" style="height:32px;width:96px"></span></div>
+  </div>
+  <div class="card">
+    <div class="caption">Table rows (wave)</div>
+    <div class="table">
+      <div class="tr"><span class="sk wave" style="width:16px;height:16px;border-radius:var(--radius-small)"></span><span class="sk wave rect" style="height:12px;width:50%"></span><span class="sk wave rect" style="height:12px;width:60%"></span><span class="sk wave rect" style="height:12px;width:40%"></span></div>
+      <div class="tr"><span class="sk wave circle" style="width:24px;height:24px"></span><span class="sk wave rect" style="height:12px;width:80%"></span><span class="sk wave rect" style="height:12px;width:70%"></span><span class="sk wave rect" style="height:12px;width:50%"></span></div>
+      <div class="tr"><span class="sk wave circle" style="width:24px;height:24px"></span><span class="sk wave rect" style="height:12px;width:65%"></span><span class="sk wave rect" style="height:12px;width:55%"></span><span class="sk wave rect" style="height:12px;width:60%"></span></div>
+      <div class="tr"><span class="sk wave circle" style="width:24px;height:24px"></span><span class="sk wave rect" style="height:12px;width:75%"></span><span class="sk wave rect" style="height:12px;width:45%"></span><span class="sk wave rect" style="height:12px;width:35%"></span></div>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>

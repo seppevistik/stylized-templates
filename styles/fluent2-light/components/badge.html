@@ -1,0 +1,270 @@
+<!doctype html>
+<!--
+component: badge
+purpose: Fluent 2 Badge, CounterBadge and PresenceBadge in every size, shape, appearance and colour.
+variants: tiny, extra-small, small, medium, large, extra-large, circular, rounded, square, filled, ghost, outline, tint, brand, danger, important, informative, severe, subtle, success, warning, icon, counter, dot, presence, out-of-office
+notes: From react-badge. Root is caption 1 strong (caption 2 strong at small and below), 20px tall (16, 24, 32 for small, large, extra-large; tiny 6px and extra-small 10px dots), padding 0 (spacing + 2px text padding), circular by default. A 1px ::after border inherits border-color (currentColor for outline, a palette border for tint). Palette values without a matching token are hard-coded with their token names. Presence badges are white-backed (1px padding, content-box clip) Fluent presence icons: available #13a10e, busy #d13438, away #eaa300, offline fg-3, out-of-office #c239b3. Badges have no motion in Fluent.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-m); }
+  .cap { font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); color: var(--color-neutral-fg-3); }
+  .stack { display: inline-flex; flex-direction: column; align-items: center; gap: var(--spacing-s); min-width: 64px; }
+
+  /* Badge root */
+  .badge {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+    height: 20px; min-width: 20px; padding: 0 calc(var(--spacing-xs) + var(--spacing-xxs));
+    border-radius: var(--radius-circular); border-color: transparent;
+    font-family: var(--font-base); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); font-weight: var(--font-weight-semibold);
+    background: var(--color-brand-bg); color: var(--color-neutral-fg-on-brand); white-space: nowrap;
+  }
+  .badge::after { content: ""; position: absolute; inset: 0; border-style: solid; border-color: inherit; border-width: var(--stroke-thin); border-radius: inherit; }
+  .badge.tiny, .badge.extra-small, .badge.small { font-size: var(--font-size-base-100); line-height: var(--line-height-base-100); }
+  .badge.tiny { width: 6px; height: 6px; min-width: unset; padding: unset; font-size: 4px; line-height: 4px; }
+  .badge.extra-small { width: 10px; height: 10px; min-width: unset; padding: unset; font-size: 6px; line-height: 6px; }
+  .badge.small { min-width: 16px; height: 16px; padding: 0 calc(var(--spacing-xxs) + var(--spacing-xxs)); }
+  .badge.large { min-width: 24px; height: 24px; padding: 0 calc(var(--spacing-xs) + var(--spacing-xxs)); }
+  .badge.extra-large { min-width: 32px; height: 32px; padding: 0 calc(var(--spacing-s-nudge) + var(--spacing-xxs)); }
+  .badge.square { border-radius: var(--radius-none); }
+  .badge.rounded { border-radius: var(--radius-medium); }
+  .badge.rounded.small, .badge.rounded.extra-small, .badge.rounded.tiny { border-radius: var(--radius-small); }
+
+  /* Icon slot: 12px (6/10/12/12/16/20 by size), 4px gap to text */
+  .badge .ic { display: flex; line-height: 1; margin: 0 calc(-1 * var(--spacing-xxs)); }
+  .badge .ic svg { width: 12px; height: 12px; fill: currentColor; }
+  .badge .ic.before { margin-right: calc(var(--spacing-xxs) + var(--spacing-xxs)); }
+  .badge.large .ic svg { width: 16px; height: 16px; }
+  .badge.extra-large .ic svg { width: 20px; height: 20px; }
+  .badge.extra-large .ic.before { margin-right: calc(var(--spacing-xs) + var(--spacing-xxs)); }
+
+  /* filled */
+  .filled.brand { background: var(--color-brand-bg); color: var(--color-neutral-fg-on-brand); }
+  .filled.danger { background: var(--color-red-bg-3); color: var(--color-neutral-fg-on-brand); }
+  .filled.important { background: var(--color-neutral-fg-1); color: var(--color-neutral-bg-1); }
+  .filled.informative { background: var(--color-neutral-bg-5); color: var(--color-neutral-fg-3); }
+  .filled.severe { background: var(--color-dark-orange-bg-3); color: var(--color-neutral-fg-on-brand); }
+  .filled.subtle { background: var(--color-neutral-bg-1); color: var(--color-neutral-fg-1); }
+  .filled.success { background: var(--color-green-bg-3); color: var(--color-neutral-fg-on-brand); }
+  .filled.warning { background: #fde300; color: var(--color-neutral-fg-1); /* colorPaletteYellowBackground3 / colorNeutralForeground1Static */ }
+  /* ghost: no fill, no border */
+  .ghost { background: transparent; }
+  .ghost::after { display: none; }
+  .ghost.brand { color: var(--color-brand-fg-1); }
+  .ghost.danger { color: #d13438; /* colorPaletteRedForeground3 */ }
+  .ghost.important { color: var(--color-neutral-fg-1); }
+  .ghost.informative { color: var(--color-neutral-fg-3); }
+  .ghost.severe { color: #da3b01; /* colorPaletteDarkOrangeForeground3 */ }
+  .ghost.subtle { color: var(--color-neutral-fg-inverted); }
+  .ghost.success { color: #107c10; /* colorPaletteGreenForeground3 */ }
+  .ghost.warning { color: #817400; /* colorPaletteYellowForeground2 */ }
+  /* outline: border is currentColor unless the colour defines one */
+  .outline { background: transparent; border-color: currentColor; }
+  .outline.brand { color: var(--color-brand-fg-1); }
+  .outline.danger { color: #d13438; border-color: #d13438; /* colorPaletteRedForeground3 / RedBorder2 */ }
+  .outline.important { color: var(--color-neutral-fg-3); border-color: var(--color-neutral-stroke-accessible); }
+  .outline.informative { color: var(--color-neutral-fg-3); border-color: var(--color-neutral-stroke-2); }
+  .outline.severe { color: #da3b01; /* colorPaletteDarkOrangeForeground3 */ }
+  .outline.subtle { color: var(--color-neutral-fg-inverted); }
+  .outline.success { color: #107c10; border-color: #107c10; /* colorPaletteGreenForeground3 / GreenBorder2 */ }
+  .outline.warning { color: #817400; /* colorPaletteYellowForeground2 */ }
+  /* tint: pale fill + matching fg + border */
+  .tint.brand { background: var(--color-brand-bg-2); color: var(--color-brand-fg-2); border-color: var(--color-brand-stroke-2); }
+  .tint.danger { background: #fdf6f6; color: var(--color-red-fg-1); border-color: #f1bbbc; /* colorPaletteRedBackground1 / RedBorder1 */ }
+  .tint.important { background: var(--color-neutral-fg-3); color: var(--color-neutral-bg-1); border-color: transparent; }
+  .tint.informative { background: var(--color-neutral-bg-4); color: var(--color-neutral-fg-3); border-color: var(--color-neutral-stroke-2); }
+  .tint.severe { background: #fdf6f3; color: #c43501; border-color: #f4bfab; /* colorPaletteDarkOrange Background1 / Foreground1 / Border1 */ }
+  .tint.subtle { background: var(--color-neutral-bg-1); color: var(--color-neutral-fg-3); border-color: var(--color-neutral-stroke-2); }
+  .tint.success { background: var(--color-success-bg-1); color: var(--color-success-fg-1); border-color: var(--color-success-border-1); }
+  .tint.warning { background: #fffef5; color: #817400; border-color: #fef7b2; /* colorPaletteYellow Background1 / Foreground1 / Border1 */ }
+
+  /* Appearance x colour matrix */
+  .matrix { display: grid; grid-template-columns: 96px repeat(8, minmax(0, 1fr)); align-items: center; row-gap: var(--spacing-m); column-gap: var(--spacing-s); }
+  .matrix .head { font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); color: var(--color-neutral-fg-3); }
+  .matrix .cell { display: flex; align-items: center; justify-content: flex-start; min-height: 32px; }
+  .matrix .cell.inverted { justify-content: center; background: var(--color-neutral-bg-inverted); border-radius: var(--radius-medium); }
+
+  /* CounterBadge */
+  .counter.dot { min-width: auto; width: 6px; height: 6px; padding: 0; }
+  .anchor { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius-medium); color: var(--color-neutral-fg-2); }
+  .anchor svg { width: 24px; height: 24px; fill: currentColor; }
+  .anchor .badge { position: absolute; top: 2px; left: 22px; }
+  .anchor .badge.dot { top: 8px; left: 28px; }
+
+  /* PresenceBadge */
+  .presence { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: var(--radius-circular); background: var(--color-neutral-bg-1); padding: 1px; background-clip: content-box; --s: 16px; }
+  .presence svg { display: flex; width: var(--s); height: var(--s); margin: -1px; fill: currentColor; }
+  .presence.tiny { --s: 6px; width: 6px; aspect-ratio: 1; background-clip: unset; }
+  .presence.extra-small { --s: 10px; }
+  .presence.small { --s: 12px; }
+  .presence.large { --s: 20px; }
+  .presence.extra-large { --s: 28px; }
+  .p-available { color: #13a10e; /* colorPaletteLightGreenForeground3 */ }
+  .p-busy { color: var(--color-red-bg-3); }
+  .p-away { color: #eaa300; /* colorPaletteMarigoldBackground3 */ }
+  .p-offline, .p-unknown { color: var(--color-neutral-fg-3); }
+  .p-oof { color: #c239b3; /* colorPaletteBerryForeground3 */ }
+  .presence-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--spacing-l); }
+  .presence-grid .stack { min-width: 0; }
+  .on-dark { display: inline-flex; gap: var(--spacing-m); align-items: center; padding: var(--spacing-s) var(--spacing-m); border-radius: var(--radius-medium); background: var(--color-neutral-bg-inverted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    <!-- Presence icons (16px grid). Holes are cut with evenodd so the white badge backing shows through. -->
+    <symbol id="pr-available" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16Zm3.7-9.3-4 4a1 1 0 0 1-1.4 0l-2-2a1 1 0 0 1 1.4-1.4L7 8.58l3.3-3.3a1 1 0 0 1 1.4 1.42Z"/></symbol>
+    <symbol id="pr-busy" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/></symbol>
+    <symbol id="pr-away" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16Zm.75-11.5v3.19l1.78 1.78a.75.75 0 1 1-1.06 1.06l-2-2A.75.75 0 0 1 7.25 8V4.5a.75.75 0 0 1 1.5 0Z"/></symbol>
+    <symbol id="pr-dnd" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16ZM5.25 7.25h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1 0-1.5Z"/></symbol>
+    <symbol id="pr-offline" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm2.53 3.97c.3.3.3.77 0 1.06L9.06 8l1.47 1.47a.75.75 0 1 1-1.06 1.06L8 9.06l-1.47 1.47a.75.75 0 0 1-1.06-1.06L6.94 8 5.47 6.53a.75.75 0 0 1 1.06-1.06L8 6.94l1.47-1.47c.3-.3.77-.3 1.06 0Z"/></symbol>
+    <symbol id="pr-oof" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm.03 3.47c.3.3.3.77 0 1.06L6.81 7.25h3.94a.75.75 0 0 1 0 1.5H6.81l1.22 1.22a.75.75 0 1 1-1.06 1.06l-2.5-2.5a.75.75 0 0 1 0-1.06l2.5-2.5c.3-.3.77-.3 1.06 0Z"/></symbol>
+    <symbol id="pr-unknown" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z"/></symbol>
+    <symbol id="pr-blocked" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z"/><path d="M12.03 2.91 13.09 3.97 3.97 13.09 2.91 12.03Z"/></symbol>
+    <symbol id="pr-available-oof" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm3.03 3.97c.3.3.3.77 0 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.75.75 0 1 1 1.06-1.06l.97.97 2.97-2.97c.3-.3.77-.3 1.06 0Z"/></symbol>
+    <symbol id="pr-dnd-oof" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM5.25 7.25h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1 0-1.5Z"/></symbol>
+    <symbol id="ic-star" viewBox="0 0 20 20"><path d="M9.1 2.9a1 1 0 0 1 1.8 0l1.93 3.91 4.31.63a1 1 0 0 1 .56 1.7l-3.12 3.05.73 4.3a1 1 0 0 1-1.45 1.05L10 15.51l-3.86 2.03a1 1 0 0 1-1.45-1.05l.74-4.3L2.3 9.14a1 1 0 0 1 .56-1.7l4.31-.63L9.1 2.9Z"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 20 20"><path d="M7.03 13.9 3.56 10a.75.75 0 0 0-1.12 1l4 4.5c.29.32.79.34 1.09.03l10.5-10.5a.75.75 0 0 0-1.06-1.06l-9.94 9.94Z"/></symbol>
+    <symbol id="ic-alert" viewBox="0 0 20 20"><path d="M10 2a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-3 0v-8A1.5 1.5 0 0 1 10 2Zm0 12.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5Z"/></symbol>
+    <symbol id="ic-bell" viewBox="0 0 20 20"><path d="M10 2a5 5 0 0 1 5 5v2.59l.95 1.9A1 1 0 0 1 15.06 13H4.94a1 1 0 0 1-.9-1.45L5 9.59V7a5 5 0 0 1 5-5Zm0 1a4 4 0 0 0-4 4v2.71l-1.06 2.12a.1.1 0 0 0 0 .17h10.12a.1.1 0 0 0 0-.17L14 9.71V7a4 4 0 0 0-4-4Zm2 11a2 2 0 1 1-4 0h4Z"/></symbol>
+    <symbol id="ic-chat" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1-3.61 15.14l-.12-.07-3.65.92a.5.5 0 0 1-.62-.45v-.08l.01-.08.92-3.64-.07-.12A8 8 0 0 1 10 2Zm0 1a7 7 0 0 0-6.1 10.42.5.5 0 0 1 .06.28l-.02.1-.75 3.01 3.02-.75a.5.5 0 0 1 .19-.01l.09.02.09.04A7 7 0 1 0 10 3Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="surface">
+<h2>Sizes</h2>
+<div class="row" style="gap: var(--spacing-xl)">
+  <span class="stack"><span class="badge tiny" aria-label="New"></span><span class="cap">tiny 6</span></span>
+  <span class="stack"><span class="badge extra-small" aria-label="New"></span><span class="cap">extra-small 10</span></span>
+  <span class="stack"><span class="badge small">4</span><span class="cap">small 16</span></span>
+  <span class="stack"><span class="badge">12</span><span class="cap">medium 20</span></span>
+  <span class="stack"><span class="badge large">12</span><span class="cap">large 24</span></span>
+  <span class="stack"><span class="badge extra-large">12</span><span class="cap">extra-large 32</span></span>
+  <span class="stack"><span class="badge small">Beta</span><span class="cap">small text</span></span>
+  <span class="stack"><span class="badge">Preview</span><span class="cap">medium text</span></span>
+  <span class="stack"><span class="badge large">Preview</span><span class="cap">large text</span></span>
+  <span class="stack"><span class="badge extra-large">Preview</span><span class="cap">extra-large text</span></span>
+</div>
+
+<h2>Shapes and icons</h2>
+<div class="row">
+  <span class="badge">Circular</span>
+  <span class="badge rounded">Rounded</span>
+  <span class="badge square">Square</span>
+  <span class="badge small rounded">Rounded small</span>
+  <span class="badge tint brand"><span class="ic before"><svg><use href="#ic-star"/></svg></span>Featured</span>
+  <span class="badge tint success rounded"><span class="ic before"><svg><use href="#ic-check"/></svg></span>Approved</span>
+  <span class="badge filled danger rounded"><span class="ic before"><svg><use href="#ic-alert"/></svg></span>Overdue</span>
+  <span class="badge large outline brand"><span class="ic before"><svg><use href="#ic-star"/></svg></span>Pinned</span>
+  <span class="badge extra-large tint informative"><span class="ic before"><svg><use href="#ic-chat"/></svg></span>24 replies</span>
+  <span class="badge filled brand" aria-label="Favourite"><span class="ic"><svg><use href="#ic-star"/></svg></span></span>
+  <span class="badge large filled success" aria-label="Done"><span class="ic"><svg><use href="#ic-check"/></svg></span></span>
+  <span class="badge extra-large filled important" aria-label="Alert"><span class="ic"><svg><use href="#ic-alert"/></svg></span></span>
+</div>
+
+<h2>Appearances and colours</h2>
+<div class="matrix">
+  <span></span><span class="head">brand</span><span class="head">danger</span><span class="head">important</span><span class="head">informative</span><span class="head">severe</span><span class="head">subtle</span><span class="head">success</span><span class="head">warning</span>
+
+  <span class="head">filled</span>
+  <span class="cell"><span class="badge filled brand">Brand</span></span>
+  <span class="cell"><span class="badge filled danger">Danger</span></span>
+  <span class="cell"><span class="badge filled important">Important</span></span>
+  <span class="cell"><span class="badge filled informative">Informative</span></span>
+  <span class="cell"><span class="badge filled severe">Severe</span></span>
+  <span class="cell inverted"><span class="badge filled subtle">Subtle</span></span>
+  <span class="cell"><span class="badge filled success">Success</span></span>
+  <span class="cell"><span class="badge filled warning">Warning</span></span>
+
+  <span class="head">tint</span>
+  <span class="cell"><span class="badge tint brand">Brand</span></span>
+  <span class="cell"><span class="badge tint danger">Danger</span></span>
+  <span class="cell"><span class="badge tint important">Important</span></span>
+  <span class="cell"><span class="badge tint informative">Informative</span></span>
+  <span class="cell"><span class="badge tint severe">Severe</span></span>
+  <span class="cell"><span class="badge tint subtle">Subtle</span></span>
+  <span class="cell"><span class="badge tint success">Success</span></span>
+  <span class="cell"><span class="badge tint warning">Warning</span></span>
+
+  <span class="head">outline</span>
+  <span class="cell"><span class="badge outline brand">Brand</span></span>
+  <span class="cell"><span class="badge outline danger">Danger</span></span>
+  <span class="cell"><span class="badge outline important">Important</span></span>
+  <span class="cell"><span class="badge outline informative">Informative</span></span>
+  <span class="cell"><span class="badge outline severe">Severe</span></span>
+  <span class="cell inverted"><span class="badge outline subtle">Subtle</span></span>
+  <span class="cell"><span class="badge outline success">Success</span></span>
+  <span class="cell"><span class="badge outline warning">Warning</span></span>
+
+  <span class="head">ghost</span>
+  <span class="cell"><span class="badge ghost brand">Brand</span></span>
+  <span class="cell"><span class="badge ghost danger">Danger</span></span>
+  <span class="cell"><span class="badge ghost important">Important</span></span>
+  <span class="cell"><span class="badge ghost informative">Informative</span></span>
+  <span class="cell"><span class="badge ghost severe">Severe</span></span>
+  <span class="cell inverted"><span class="badge ghost subtle">Subtle</span></span>
+  <span class="cell"><span class="badge ghost success">Success</span></span>
+  <span class="cell"><span class="badge ghost warning">Warning</span></span>
+</div>
+
+<h2>Counter badge</h2>
+<div class="row" style="gap: var(--spacing-xl)">
+  <span class="badge counter filled brand">1</span>
+  <span class="badge counter filled brand">8</span>
+  <span class="badge counter filled brand">42</span>
+  <span class="badge counter filled brand">99+</span>
+  <span class="badge counter filled danger">5</span>
+  <span class="badge counter filled important">12</span>
+  <span class="badge counter filled informative">3</span>
+  <span class="badge counter ghost brand">7</span>
+  <span class="badge counter rounded filled brand">99+</span>
+  <span class="badge counter small filled danger">2</span>
+  <span class="badge counter large filled brand">16</span>
+  <span class="badge counter filled danger dot" aria-label="Unread"></span>
+  <span class="badge counter filled brand dot" aria-label="New"></span>
+  <span class="anchor" aria-label="Notifications, 3 new"><svg><use href="#ic-bell"/></svg><span class="badge counter small filled danger">3</span></span>
+  <span class="anchor" aria-label="Chat, 120 unread"><svg><use href="#ic-chat"/></svg><span class="badge counter small filled brand">99+</span></span>
+  <span class="anchor" aria-label="Notifications, unread"><svg><use href="#ic-bell"/></svg><span class="badge counter filled danger dot"></span></span>
+</div>
+
+<h2>Presence badge</h2>
+<div class="presence-grid">
+  <span class="stack"><span class="presence p-available" role="img" aria-label="Available"><svg><use href="#pr-available"/></svg></span><span class="cap">available</span></span>
+  <span class="stack"><span class="presence p-busy" role="img" aria-label="Busy"><svg><use href="#pr-busy"/></svg></span><span class="cap">busy</span></span>
+  <span class="stack"><span class="presence p-busy" role="img" aria-label="Do not disturb"><svg><use href="#pr-dnd"/></svg></span><span class="cap">do-not-disturb</span></span>
+  <span class="stack"><span class="presence p-away" role="img" aria-label="Away"><svg><use href="#pr-away"/></svg></span><span class="cap">away</span></span>
+  <span class="stack"><span class="presence p-offline" role="img" aria-label="Offline"><svg><use href="#pr-offline"/></svg></span><span class="cap">offline</span></span>
+  <span class="stack"><span class="presence p-oof" role="img" aria-label="Out of office"><svg><use href="#pr-oof"/></svg></span><span class="cap">out-of-office</span></span>
+  <span class="stack"><span class="presence p-busy" role="img" aria-label="Blocked"><svg><use href="#pr-blocked"/></svg></span><span class="cap">blocked</span></span>
+  <span class="stack"><span class="presence p-unknown" role="img" aria-label="Unknown"><svg><use href="#pr-unknown"/></svg></span><span class="cap">unknown</span></span>
+
+  <span class="stack"><span class="presence p-available" role="img" aria-label="Available, out of office"><svg><use href="#pr-available-oof"/></svg></span><span class="cap">available + ooo</span></span>
+  <span class="stack"><span class="presence p-busy" role="img" aria-label="Busy, out of office"><svg><use href="#pr-unknown"/></svg></span><span class="cap">busy + ooo</span></span>
+  <span class="stack"><span class="presence p-busy" role="img" aria-label="Do not disturb, out of office"><svg><use href="#pr-dnd-oof"/></svg></span><span class="cap">dnd + ooo</span></span>
+  <span class="stack"><span class="presence p-oof" role="img" aria-label="Away, out of office"><svg><use href="#pr-oof"/></svg></span><span class="cap">away + ooo</span></span>
+  <span class="stack"><span class="presence p-oof" role="img" aria-label="Offline, out of office"><svg><use href="#pr-oof"/></svg></span><span class="cap">offline + ooo</span></span>
+</div>
+
+<h2>Presence sizes</h2>
+<div class="row" style="gap: var(--spacing-xl)">
+  <span class="stack"><span class="presence tiny p-available" role="img" aria-label="Available"><svg><use href="#pr-busy"/></svg></span><span class="cap">tiny 6</span></span>
+  <span class="stack"><span class="presence extra-small p-available" role="img" aria-label="Available"><svg><use href="#pr-available"/></svg></span><span class="cap">extra-small 10</span></span>
+  <span class="stack"><span class="presence small p-available" role="img" aria-label="Available"><svg><use href="#pr-available"/></svg></span><span class="cap">small 12</span></span>
+  <span class="stack"><span class="presence p-available" role="img" aria-label="Available"><svg><use href="#pr-available"/></svg></span><span class="cap">medium 16</span></span>
+  <span class="stack"><span class="presence large p-available" role="img" aria-label="Available"><svg><use href="#pr-available"/></svg></span><span class="cap">large 20</span></span>
+  <span class="stack"><span class="presence extra-large p-available" role="img" aria-label="Available"><svg><use href="#pr-available"/></svg></span><span class="cap">extra-large 28</span></span>
+  <span class="stack"><span class="on-dark"><span class="presence large p-away" role="img" aria-label="Away"><svg><use href="#pr-away"/></svg></span><span class="presence large p-busy" role="img" aria-label="Busy"><svg><use href="#pr-dnd"/></svg></span><span class="presence large p-offline" role="img" aria-label="Offline"><svg><use href="#pr-offline"/></svg></span></span><span class="cap">on dark surface</span></span>
+</div>
+</div>
+</body>
+</html>

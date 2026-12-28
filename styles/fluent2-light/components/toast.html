@@ -1,0 +1,333 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Fluent 2 toasts (success, warning, error, info, progress) in a bottom-end toaster, plus inline MessageBars.
+variants: toast-success, toast-warning, toast-error, toast-info, toast-progress, toast-inverted, toast-with-footer, toaster, message-bar-info, message-bar-success, message-bar-warning, message-bar-error, message-bar-multiline, message-bar-actions, message-bar-dismiss
+notes: From react-toast and react-message-bar. Toast is 292px wide with 12px padding, radius medium, shadow8, a 1px transparent border and a grid of auto 1fr auto. Its media icon is 16px with 2px top and 8px right padding. Body has 6px top padding at 14/20. Subtitle is 12px with a 12px line-height (as in source) in fg2. Footer has 16px top padding and a 14px gap. Toaster is fixed bottom-end, 20px from the side and 16px from the bottom; each container adds 16px top margin. Toast motion follows source CollapseDelayed (not the inferred slide in STYLE.md). Enter: max-height 0 to measured height and margin/padding from 0 over durationNormal 200ms curveEasyEase; opacity 0 to 1 over durationSlower 400ms after a 200ms delay. Exit: opacity to 0 over 400ms, then height and whitespace to 0 over 200ms after a 400ms delay; the node is then removed, with a timeout fallback. Timeout is 3000ms (Fluent default). Pause on hover is on here (opt-in in Fluent). MessageBar dismiss is a 250ms linear fade (MessageBarMotion exit); re-entry is a 250ms linear fade plus slide from translateY(-100%). Reduced motion runs both at 0.01ms and still removes the node. The spinner is the exact react-spinner ring.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s); }
+  .toast-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-l); padding: var(--spacing-l); background: var(--color-neutral-bg-3); border-radius: var(--radius-medium); }
+  .stack { display: grid; gap: var(--spacing-m); }
+  .icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-s-nudge);
+    min-width: 96px; min-height: var(--size-control); padding: 5px var(--spacing-m); margin: 0;
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold);
+    color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium);
+    cursor: pointer; outline-style: none; vertical-align: middle;
+    transition-property: background, border, color; transition-duration: var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease);
+  }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+  .btn:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .btn:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .btn:focus-visible { border-color: var(--color-stroke-focus-2); box-shadow: 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-stroke-focus-1) inset; }
+  .btn-primary { color: var(--color-neutral-fg-on-brand); background: var(--color-brand-bg); border-color: transparent; }
+  .btn-primary:hover { background: var(--color-brand-bg-hover); border-color: transparent; }
+  .btn-primary:active { background: var(--color-brand-bg-pressed); border-color: transparent; }
+  .btn-transparent { background: transparent; border-color: transparent; color: var(--color-neutral-fg-2); }
+  .btn-transparent:hover, .btn-transparent:active { background: transparent; border-color: transparent; color: var(--color-brand-fg-2); }
+  .btn-icon { min-width: var(--size-control); max-width: var(--size-control); padding: 5px; }
+
+  /* Link (react-link): brand-link, no underline until hover. */
+  .link { font: inherit; padding: 0; border: 0; background: none; cursor: pointer; color: var(--color-brand-link); text-decoration: none; outline-style: none; }
+  .link:hover { color: var(--color-brand-link-hover); text-decoration: underline; }
+  .link:active { color: var(--color-brand-link-pressed); }
+  .link:focus-visible { text-decoration: underline double; text-decoration-color: var(--color-stroke-focus-2); }
+
+  /* Toast */
+  .toast {
+    display: grid; grid-template-columns: auto 1fr auto; width: 292px; padding: var(--spacing-m);
+    border: var(--stroke-thin) solid transparent; border-radius: var(--radius-medium); box-shadow: var(--shadow-8);
+    font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold);
+    color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1);
+  }
+  .toast-media { display: flex; grid-column-end: 2; padding-top: var(--spacing-xxs); padding-right: var(--spacing-s); font-size: 16px; color: var(--color-neutral-fg-1); }
+  .toast-media svg { width: 16px; height: 16px; fill: currentColor; }
+  .toast-media .spinner { margin-top: -2px; }
+  .toast-title { display: flex; grid-column-end: 3; color: var(--color-neutral-fg-1); word-break: break-word; }
+  .toast-action { display: flex; align-items: start; padding-left: var(--spacing-m); grid-column-end: -1; color: var(--color-brand-fg-1); }
+  .toast-body { grid-column: 2 / 3; padding-top: var(--spacing-s-nudge); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular); color: var(--color-neutral-fg-1); word-break: break-word; }
+  .toast-subtitle { grid-column: 2 / 3; padding-top: var(--spacing-xs); font-size: var(--font-size-base-200); line-height: var(--font-size-base-200); font-weight: var(--font-weight-regular); color: var(--color-neutral-fg-2); }
+  .toast-footer { grid-column: 2 / 3; padding-top: var(--spacing-l); display: flex; align-items: center; gap: 14px; font-weight: var(--font-weight-regular); }
+  .intent-success .toast-media { color: var(--color-success-fg-1); }
+  .intent-error .toast-media { color: var(--color-danger-fg-1); }
+  .intent-warning .toast-media { color: var(--color-warning-fg-1); }
+  .intent-info .toast-media { color: var(--color-neutral-fg-2); }
+  /* Inverted: colorNeutralBackgroundInverted; colorBrandForegroundInverted (#479ef5, no token here). */
+  .toast-inverted, .toast-inverted .toast-title, .toast-inverted .toast-body, .toast-inverted .toast-subtitle, .toast-inverted .toast-media { color: var(--color-neutral-fg-inverted); }
+  .toast-inverted { background: var(--color-neutral-bg-inverted); }
+  .toast-inverted .toast-action, .toast-inverted .link { color: #479ef5; }
+
+  /* Toaster: fixed bottom-end, empty on load so it adds no height. */
+  .toaster { position: fixed; right: var(--spacing-xl); bottom: var(--spacing-l); width: 292px; pointer-events: none; z-index: 1000; }
+  .toast-container { margin-top: var(--spacing-l); pointer-events: all; border-radius: var(--radius-medium); }
+  .toast-container:focus-visible { outline: var(--stroke-thick) solid var(--color-stroke-focus-2); }
+
+  /* Spinner (react-spinner, exact): stroke-masked ring + conic tail with two swinging 135deg halves. */
+  .spinner { --s: 20px; --w: var(--stroke-thick); position: relative; flex-shrink: 0; display: block; width: var(--s); height: var(--s);
+    -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - var(--w) - 1px), white calc(100% - var(--w)) calc(100% - 1px), transparent 100%);
+            mask-image: radial-gradient(closest-side, transparent calc(100% - var(--w) - 1px), white calc(100% - var(--w)) calc(100% - 1px), transparent 100%);
+    background-color: var(--color-brand-stroke-2); color: var(--color-brand-stroke-1);
+    animation: fui-spin var(--motion-duration-spinner) linear infinite; }
+  .spinner-tail { position: absolute; display: block; width: 100%; height: 100%;
+    -webkit-mask-image: conic-gradient(transparent 105deg, white 105deg); mask-image: conic-gradient(transparent 105deg, white 105deg);
+    animation: fui-tail var(--motion-duration-spinner) var(--motion-curve-easy-ease) infinite; }
+  .spinner-tail::before, .spinner-tail::after { content: ""; position: absolute; display: block; width: 100%; height: 100%; animation: inherit; background-image: conic-gradient(currentcolor 135deg, transparent 135deg); }
+  .spinner-tail::before { animation-name: fui-tail-before; }
+  .spinner-tail::after { animation-name: fui-tail-after; }
+  @keyframes fui-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes fui-tail { 0% { transform: rotate(-135deg); } 50% { transform: rotate(0deg); } 100% { transform: rotate(225deg); } }
+  @keyframes fui-tail-before { 0% { transform: rotate(0deg); } 50% { transform: rotate(105deg); } 100% { transform: rotate(0deg); } }
+  @keyframes fui-tail-after { 0% { transform: rotate(0deg); } 50% { transform: rotate(225deg); } 100% { transform: rotate(0deg); } }
+
+  /* MessageBar */
+  .mb {
+    white-space: nowrap; display: grid; grid-template-columns: auto 1fr auto auto; grid-template-rows: 1fr;
+    grid-template-areas: "icon body secondaryActions actions"; align-items: center; min-height: 36px;
+    padding-left: var(--spacing-m); border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium);
+    background: var(--color-neutral-bg-3);
+  }
+  .mb-icon { grid-area: icon; display: flex; align-items: center; margin-right: var(--spacing-s); font-size: var(--font-size-base-500); color: var(--color-neutral-fg-3); }
+  .mb-icon svg { width: 20px; height: 20px; fill: currentColor; }
+  .mb-body { grid-area: body; padding-right: var(--spacing-m); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular); overflow: hidden; text-overflow: ellipsis; }
+  .mb-title { font-weight: var(--font-weight-semibold); }
+  .mb-title::after { content: " "; }
+  .mb-actions { grid-area: secondaryActions; display: flex; column-gap: var(--spacing-m); padding-right: var(--spacing-m); }
+  .mb-dismiss { grid-area: actions; padding-right: var(--spacing-m); }
+  .mb-success { background: var(--color-success-bg-1); border-color: var(--color-success-border-1); }
+  .mb-success .mb-icon { color: var(--color-success-fg-1); }
+  .mb-warning { background: var(--color-warning-bg-1); border-color: var(--color-warning-border-1); }
+  .mb-warning .mb-icon { color: var(--color-warning-fg-1); }
+  .mb-error { background: var(--color-danger-bg-1); border-color: var(--color-danger-border-1); }
+  .mb-error .mb-icon { color: var(--color-danger-fg-1); }
+  .mb-multiline { white-space: normal; align-items: start; padding-top: var(--spacing-m-nudge); grid-template-columns: auto 1fr auto; grid-template-areas: "icon body actions" "secondaryActions secondaryActions secondaryActions"; }
+  .mb-multiline .mb-actions { justify-content: end; margin-top: var(--spacing-m-nudge); margin-bottom: var(--spacing-s); margin-right: 0; padding-right: var(--spacing-m); }
+  .mb-multiline .mb-icon { padding-top: 0; }
+  .mb-multiline .mb-dismiss { margin-top: -6px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition-duration: 0.01ms; }
+    .spinner { animation-duration: 1.8s; }
+    .spinner-tail { animation-iteration-count: 0; background-image: conic-gradient(transparent 120deg, currentcolor 360deg); }
+    .spinner-tail::before, .spinner-tail::after { content: none; }
+  }
+</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true">
+  <symbol id="i-success" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm3.36 5.65a.5.5 0 0 0-.64-.06l-.07.06L9 11.3 7.35 9.65l-.07-.06a.5.5 0 0 0-.7.7l.06.07 2 2 .07.06c.17.11.4.11.56 0l.07-.06 4-4 .06-.07a.5.5 0 0 0-.06-.64Z"/></symbol>
+  <symbol id="i-error" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16ZM7.81 7.1a.5.5 0 0 0-.71.71L9.29 10 7.1 12.19a.5.5 0 1 0 .71.71L10 10.71l2.19 2.19a.5.5 0 1 0 .71-.71L10.71 10l2.19-2.19a.5.5 0 1 0-.71-.71L10 9.29 7.81 7.1Z"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 20 20"><path d="M8.68 2.79a1.5 1.5 0 0 1 2.64 0l6.5 12A1.5 1.5 0 0 1 16.5 17h-13a1.5 1.5 0 0 1-1.32-2.21l6.5-12ZM10.5 7.5a.5.5 0 0 0-1 0v4a.5.5 0 0 0 1 0v-4Zm.25 6.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><path d="M18 10a8 8 0 1 0-16 0 8 8 0 0 0 16 0ZM9.5 8.91a.5.5 0 0 1 1 0v4.68a.5.5 0 0 1-1 0V8.91Zm-.25-2.16a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0Z"/></symbol>
+  <symbol id="i-dismiss" viewBox="0 0 20 20"><path d="M4.15 4.15a.5.5 0 0 1 .7 0L10 9.29l5.15-5.14a.5.5 0 0 1 .7.7L10.71 10l5.14 5.15a.5.5 0 0 1-.7.7L10 10.71l-5.15 5.14a.5.5 0 0 1-.7-.7L9.29 10 4.15 4.85a.5.5 0 0 1 0-.7Z"/></symbol>
+</svg>
+
+<div class="surface">
+<h2>Toasts (static)</h2>
+<div class="toast-grid">
+  <div class="stack">
+    <div class="toast intent-success" role="status">
+      <div class="toast-media"><svg><use href="#i-success"/></svg></div>
+      <div class="toast-title">File uploaded</div>
+      <div class="toast-action"><button class="link" type="button">Undo</button></div>
+      <div class="toast-body">"Budget FY27.xlsx" was added to Shared documents.</div>
+      <div class="toast-subtitle">Just now</div>
+    </div>
+    <div class="toast intent-warning" role="status">
+      <div class="toast-media"><svg><use href="#i-warning"/></svg></div>
+      <div class="toast-title">Storage almost full</div>
+      <div class="toast-action"><button class="link" type="button">Dismiss</button></div>
+      <div class="toast-body">You've used 95% of your 1 TB.</div>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="toast intent-error" role="alert">
+      <div class="toast-media"><svg><use href="#i-error"/></svg></div>
+      <div class="toast-title">Couldn't send message</div>
+      <div class="toast-body">Check your connection and try again.</div>
+      <div class="toast-footer"><button class="link" type="button">Retry</button><button class="link" type="button">Discard</button></div>
+    </div>
+    <div class="toast intent-info" role="status">
+      <div class="toast-media"><svg><use href="#i-info"/></svg></div>
+      <div class="toast-title">Meeting starts in 5 minutes</div>
+      <div class="toast-action"><button class="link" type="button">Join</button></div>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="toast" role="status">
+      <div class="toast-media"><span class="spinner" aria-hidden="true"><span class="spinner-tail"></span></span></div>
+      <div class="toast-title">Exporting 12 files…</div>
+      <div class="toast-action"><button class="link" type="button">Cancel</button></div>
+    </div>
+    <div class="toast toast-inverted intent-success" role="status">
+      <div class="toast-media"><svg><use href="#i-success"/></svg></div>
+      <div class="toast-title">Link copied</div>
+      <div class="toast-action"><button class="link" type="button">Undo</button></div>
+    </div>
+  </div>
+</div>
+
+<h2>Toaster (live, bottom-end)</h2>
+<div class="row">
+  <button class="btn btn-primary" type="button" data-toast="success">Success toast</button>
+  <button class="btn" type="button" data-toast="warning">Warning toast</button>
+  <button class="btn" type="button" data-toast="error">Error toast</button>
+  <button class="btn" type="button" data-toast="info">Info toast</button>
+  <button class="btn" type="button" data-toast="progress">Progress toast</button>
+</div>
+
+<h2>Message bars</h2>
+<div class="stack" id="mb-stack">
+  <div class="mb mb-info" role="status">
+    <div class="mb-icon"><svg><use href="#i-info"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Update available</span>A new version of the app is ready to install.</div>
+    <div class="mb-actions"><button class="btn" type="button">Restart</button></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+  <div class="mb mb-success" role="status">
+    <div class="mb-icon"><svg><use href="#i-success"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Saved</span>Your changes are synced across devices.</div>
+    <div class="mb-actions"></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+  <div class="mb mb-warning" role="status">
+    <div class="mb-icon"><svg><use href="#i-warning"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Offline</span>Edits will upload when you reconnect.</div>
+    <div class="mb-actions"><button class="btn" type="button">Retry</button></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+  <div class="mb mb-error" role="alert">
+    <div class="mb-icon"><svg><use href="#i-error"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Sign-in failed</span>Your password has expired.</div>
+    <div class="mb-actions"><button class="btn" type="button">Reset password</button></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+  <div class="mb mb-warning mb-multiline" role="status">
+    <div class="mb-icon"><svg><use href="#i-warning"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Sharing is restricted</span>Your organisation's policy blocks sharing this document with people outside the company. Ask an admin to grant an exception, or share a copy with sensitive content removed.</div>
+    <div class="mb-actions"><button class="btn" type="button">Request exception</button><button class="btn" type="button">Learn more</button></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+</div>
+<div class="row" style="margin-top: var(--spacing-m)"><button class="btn" type="button" id="mb-reset">Show dismissed bars</button></div>
+</div>
+
+<div class="toaster" id="toaster" aria-live="polite"></div>
+
+<script>
+  const css = getComputedStyle(document.documentElement);
+  const tok = (n) => css.getPropertyValue(n).trim();
+  const ms = (n) => parseFloat(tok(n));
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TIMEOUT = 3000;
+  const toaster = document.getElementById('toaster');
+  const content = {
+    success: ['File uploaded', '"Budget FY27.xlsx" was added to Shared documents.', 'Undo'],
+    warning: ['Storage almost full', "You've used 95% of your 1 TB.", 'Dismiss'],
+    error: ["Couldn't send message", 'Check your connection and try again.', 'Retry'],
+    info: ['Meeting starts in 5 minutes', '', 'Join'],
+    progress: ['Exporting 12 files…', '', 'Cancel']
+  };
+
+  function makeToast(intent) {
+    const [title, body, action] = content[intent];
+    const c = document.createElement('div');
+    c.className = 'toast-container'; c.tabIndex = 0;
+    const media = intent === 'progress' ? '<span class="spinner" aria-hidden="true"><span class="spinner-tail"></span></span>' : '<svg><use href="#i-' + intent + '"/></svg>';
+    c.innerHTML = '<div class="toast intent-' + intent + '" role="' + (intent === 'error' ? 'alert' : 'status') + '">' +
+      '<div class="toast-media">' + media + '</div><div class="toast-title"></div>' +
+      '<div class="toast-action"><button class="link" type="button" data-dismiss-toast></button></div>' +
+      (body ? '<div class="toast-body"></div>' : '') + '</div>';
+    c.querySelector('.toast-title').textContent = title;
+    c.querySelector('.link').textContent = action;
+    if (body) c.querySelector('.toast-body').textContent = body;
+    return c;
+  }
+
+  function show(intent) {
+    const c = makeToast(intent);
+    toaster.appendChild(c);
+    const r = reduce();
+    const h = c.scrollHeight;
+    const sizeD = r ? 0.01 : ms('--motion-duration-normal');
+    const opD = r ? 0.01 : ms('--motion-duration-slower');
+    const ease = tok('--motion-curve-easy-ease');
+    c.animate([{ maxHeight: '0px', overflowY: 'hidden', offset: 0 }, { maxHeight: h + 'px', overflowY: 'hidden', offset: 0.9999 }, { maxHeight: 'none', overflowY: 'visible' }], { duration: sizeD, easing: ease, fill: 'both' });
+    c.animate([{ marginTop: '0px', paddingTop: '0px', paddingBottom: '0px', offset: 0 }, {}], { duration: sizeD, easing: ease, fill: 'both' });
+    c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: opD, easing: ease, delay: r ? 0 : sizeD, fill: 'both' });
+    let remaining = TIMEOUT, started = Date.now(), timer = null;
+    const start = () => { started = Date.now(); timer = setTimeout(() => hide(c), remaining); };
+    const pause = () => { clearTimeout(timer); remaining -= Date.now() - started; };
+    if (intent !== 'progress') {
+      start();
+      c.addEventListener('mouseenter', pause);
+      c.addEventListener('mouseleave', start);
+    } else {
+      setTimeout(() => hide(c), TIMEOUT + 1500);
+    }
+    c.addEventListener('click', (e) => { if (e.target.closest('[data-dismiss-toast]')) { clearTimeout(timer); hide(c); } });
+  }
+
+  function hide(c) {
+    if (c.dataset.leaving) return;
+    c.dataset.leaving = '1';
+    const r = reduce();
+    const sizeD = r ? 0.01 : ms('--motion-duration-normal');
+    const opD = r ? 0.01 : ms('--motion-duration-slower');
+    const ease = tok('--motion-curve-easy-ease');
+    const h = c.scrollHeight;
+    c.getAnimations().forEach((a) => a.cancel());
+    c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: opD, easing: ease, fill: 'both' });
+    const size = c.animate([{ maxHeight: h + 'px', overflowY: 'hidden' }, { maxHeight: '0px', overflowY: 'hidden' }], { duration: sizeD, easing: ease, delay: r ? 0 : opD, fill: 'both' });
+    c.animate([{}, { marginTop: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: sizeD, easing: ease, delay: r ? 0 : opD, fill: 'both' });
+    let done = false;
+    const finish = () => { if (done) return; done = true; c.remove(); };
+    size.onfinish = finish;
+    setTimeout(finish, (r ? 0 : opD + sizeD) + 150);
+  }
+
+  document.querySelectorAll('[data-toast]').forEach((b) => b.addEventListener('click', () => show(b.dataset.toast)));
+
+  // MessageBar: exit = 250ms linear fade; enter (animate="both") = fade + slide from -100%.
+  const stack = document.getElementById('mb-stack');
+  const dismissed = [];
+  stack.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dismiss]');
+    if (!btn) return;
+    const bar = btn.closest('.mb');
+    if (bar.dataset.leaving) return;
+    bar.dataset.leaving = '1';
+    const d = reduce() ? 0.01 : ms('--motion-duration-gentle');
+    const a = bar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: 'linear', fill: 'both' });
+    let done = false;
+    const finish = () => { if (done) return; done = true; const next = bar.nextElementSibling; dismissed.push([bar, next]); bar.remove(); };
+    a.onfinish = finish;
+    setTimeout(finish, d + 100);
+  });
+  document.getElementById('mb-reset').addEventListener('click', () => {
+    while (dismissed.length) {
+      const [bar, next] = dismissed.pop();
+      delete bar.dataset.leaving;
+      bar.getAnimations().forEach((a) => a.cancel());
+      if (next && next.parentNode === stack) stack.insertBefore(bar, next); else stack.appendChild(bar);
+      const d = reduce() ? 0.01 : ms('--motion-duration-gentle');
+      bar.animate([{ opacity: 0, transform: 'translateY(-100%)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: d, easing: 'linear', fill: 'both' });
+    }
+  });
+</script>
+</body>
+</html>

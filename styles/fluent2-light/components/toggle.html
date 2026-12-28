@@ -1,0 +1,205 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: Fluent 2 Switch (label after, before, above; small; disabled) in a settings card, plus ToggleButton groups built from aria-pressed buttons.
+variants: switch-off, switch-on, label-after, label-before, label-above, small, disabled, disabled-on, settings-row, toggle-button, segmented, subtle-toolbar
+notes: Values from @fluentui/react-switch griffel styles. Track 40x20 (small 32x16), radius circular, 1px border, margin 8px; thumb is an 18px CircleFilled icon (14px small) in currentColor. Off: border and thumb neutral-stroke-accessible (hover/pressed tokens). On: compound-brand-bg track with transparent border and a white (fg-inverted) thumb translated translateX(20px) (16px small); hover/pressed use compound-brand-bg-hover/-pressed. Disabled: fg-disabled thumb, stroke-disabled border, neutral-bg-disabled track when on. Track: transition-property background, border, color over 200ms (durationNormal) curveEasyEase; thumb: transition-property transform over 200ms curveEasyEase. Reduced motion: 0.01ms, as in source. ToggleButtons reuse button.html (100ms easy-ease colour transitions); checked uses neutral-bg-1-selected, subtle checked uses subtle-bg-selected with a brand icon. Segmented control is a composition of joined toggle buttons (single choice), not a v9 component.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-xs) var(--spacing-xxl); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-xxl); align-items: start; }
+
+  /* ---- Switch (react-switch) ---- */
+  .switch { position: relative; display: inline-flex; align-items: flex-start; }
+  .switch.above { flex-direction: column; }
+  .switch > input {
+    position: absolute; top: 0; left: 0; width: calc(40px + 2 * var(--spacing-s)); height: 100%;
+    margin: 0; opacity: 0; cursor: pointer;
+  }
+  .switch.before > input { left: auto; right: 0; }
+  .switch.above > input { top: auto; bottom: 0; height: calc(20px + var(--spacing-s)); width: 100%; }
+  .switch.small > input { width: calc(32px + 2 * var(--spacing-s)); }
+  .switch-track {
+    flex-shrink: 0; width: 40px; height: 20px; margin: var(--spacing-s) var(--spacing-s);
+    border: 1px solid; border-radius: var(--radius-circular); line-height: 0; font-size: 18px;
+    fill: currentColor; pointer-events: none;
+    transition-property: background, border, color; transition-duration: var(--motion-duration-normal); transition-timing-function: var(--motion-curve-easy-ease);
+  }
+  .switch-track > svg {
+    width: 18px; height: 18px;
+    transition-property: transform; transition-duration: var(--motion-duration-normal); transition-timing-function: var(--motion-curve-easy-ease);
+  }
+  .switch.above .switch-track { margin-top: 0; }
+  .switch.small .switch-track { width: 32px; height: 16px; font-size: 14px; }
+  .switch.small .switch-track > svg { width: 14px; height: 14px; }
+  .switch > input:checked ~ .switch-track > svg { transform: translateX(20px); }
+  .switch.small > input:checked ~ .switch-track > svg { transform: translateX(16px); }
+
+  .switch-label { cursor: pointer; padding: var(--spacing-s) var(--spacing-s) var(--spacing-s) var(--spacing-xs); margin: calc((20px - var(--line-height-base-300)) / 2) 0; }
+  .switch.before .switch-label { padding: var(--spacing-s) var(--spacing-xs) var(--spacing-s) var(--spacing-s); }
+  .switch.above .switch-label { padding: var(--spacing-xs) var(--spacing-s); width: 100%; }
+  .switch.small .switch-label { font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); margin: calc((16px - var(--line-height-base-200)) / 2) 0; }
+
+  /* off */
+  .switch > input:enabled:not(:checked) ~ .switch-track { color: var(--color-neutral-stroke-accessible); border-color: var(--color-neutral-stroke-accessible); }
+  .switch > input:enabled:not(:checked) ~ .switch-label { color: var(--color-neutral-fg-1); }
+  .switch > input:enabled:not(:checked):hover ~ .switch-track { color: var(--color-neutral-stroke-accessible-hover); border-color: var(--color-neutral-stroke-accessible-hover); }
+  .switch > input:enabled:not(:checked):hover:active ~ .switch-track { color: var(--color-neutral-stroke-accessible-pressed); border-color: var(--color-neutral-stroke-accessible-pressed); }
+  /* on */
+  .switch > input:enabled:checked ~ .switch-track { background-color: var(--color-compound-brand-bg); color: var(--color-neutral-fg-inverted); border-color: transparent; }
+  .switch > input:enabled:checked:hover ~ .switch-track { background-color: var(--color-compound-brand-bg-hover); border-color: transparent; }
+  .switch > input:enabled:checked:hover:active ~ .switch-track { background-color: var(--color-compound-brand-bg-pressed); border-color: transparent; }
+  /* disabled */
+  .switch > input:disabled { cursor: default; }
+  .switch > input:disabled ~ .switch-track { color: var(--color-neutral-fg-disabled); }
+  .switch > input:disabled ~ .switch-label { cursor: default; color: var(--color-neutral-fg-disabled); }
+  .switch > input:disabled:not(:checked) ~ .switch-track { border-color: var(--color-neutral-stroke-disabled); }
+  .switch > input:disabled:checked ~ .switch-track { background-color: var(--color-neutral-bg-disabled); border-color: transparent; }
+  /* keyboard focus */
+  .switch:has(> input:focus-visible)::after { content: ""; position: absolute; inset: calc(2px * -1); z-index: 1; pointer-events: none; border: 2px solid var(--color-stroke-focus-2); border-radius: var(--radius-medium); }
+
+  /* ---- Settings card ---- */
+  .settings { max-width: 560px; border: var(--stroke-thin) solid var(--color-neutral-stroke-2); border-radius: var(--radius-medium); }
+  .setting { display: flex; align-items: center; gap: var(--spacing-l); padding: var(--spacing-m) var(--spacing-xs) var(--spacing-m) var(--spacing-l); }
+  .setting + .setting { border-top: var(--stroke-thin) solid var(--color-neutral-stroke-2); }
+  .setting-icon { width: 20px; height: 20px; flex-shrink: 0; fill: var(--color-neutral-fg-2); }
+  .setting-text { flex: 1; min-width: 0; }
+  .setting-title { font-weight: var(--font-weight-semibold); }
+  .setting-desc { color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  .setting.disabled .setting-title, .setting.disabled .setting-desc, .setting.disabled .setting-icon { color: var(--color-neutral-fg-disabled); fill: var(--color-neutral-fg-disabled); }
+
+  /* ---- ToggleButton (from button.html) ---- */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-s-nudge);
+    min-width: 96px; min-height: var(--size-control); padding: 5px var(--spacing-m); margin: 0;
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold);
+    color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium);
+    cursor: pointer; outline-style: none; vertical-align: middle;
+    transition-property: background, border, color; transition-duration: var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease);
+  }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+  .btn:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .btn:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .btn:focus-visible { z-index: 1; border-color: var(--color-stroke-focus-2); box-shadow: 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-stroke-focus-1) inset; }
+  .btn[aria-pressed="true"] { background: var(--color-neutral-bg-1-selected); border-color: var(--color-neutral-stroke-1); }
+  .btn[aria-pressed="true"]:hover { background: var(--color-neutral-bg-1-hover); }
+  .btn-primary[aria-pressed="true"] { color: var(--color-neutral-fg-on-brand); background: var(--color-brand-bg-selected); border-color: transparent; }
+  .btn-subtle { min-width: var(--size-control); max-width: var(--size-control); padding: 5px; background: transparent; border-color: transparent; color: var(--color-neutral-fg-2); }
+  .btn-subtle:hover { background: var(--color-subtle-bg-hover); border-color: transparent; color: var(--color-neutral-fg-1); }
+  .btn-subtle:active { background: var(--color-subtle-bg-pressed); border-color: transparent; }
+  .btn-subtle[aria-pressed="true"] { background: var(--color-subtle-bg-selected); border-color: transparent; color: var(--color-brand-fg-1); }
+  .btn:disabled { cursor: not-allowed; color: var(--color-neutral-fg-disabled); background: var(--color-neutral-bg-disabled); border-color: var(--color-neutral-stroke-disabled); }
+
+  /* segmented: joined toggle buttons, inner borders collapse */
+  .segmented { display: inline-flex; }
+  .segmented .btn { min-width: 0; border-radius: 0; }
+  .segmented .btn + .btn { margin-left: -1px; }
+  .segmented .btn:first-child { border-radius: var(--radius-medium) 0 0 var(--radius-medium); }
+  .segmented .btn:last-child { border-radius: 0 var(--radius-medium) var(--radius-medium) 0; }
+  .segmented .btn[aria-pressed="true"] { z-index: 1; }
+  .toolbar { display: inline-flex; gap: var(--spacing-xs); padding: var(--spacing-xs); border-radius: var(--radius-medium); background: var(--color-neutral-bg-1); box-shadow: var(--shadow-4); }
+  .caption { margin-top: var(--spacing-s); color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch-track, .switch-track > svg, .btn { transition-duration: 0.01ms; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-thumb" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 20 20"><path d="M10 2a5 5 0 0 1 5 5v2.59l.95 1.9A1 1 0 0 1 15.06 13H4.94a1 1 0 0 1-.9-1.45L5 9.59V7a5 5 0 0 1 5-5Zm0 1a4 4 0 0 0-4 4v2.71l-1.06 2.12a.1.1 0 0 0 0 .17h10.12a.1.1 0 0 0 0-.17L14 9.71V7a4 4 0 0 0-4-4Zm2 11a2 2 0 1 1-4 0h4Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><path d="M5.5 3A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 14.5 3h-9ZM4 5.5C4 4.67 4.67 4 5.5 4h9c.83 0 1.5.67 1.5 1.5V7H4V5.5ZM4 8h12v6.5c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5V8Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 20 20"><path d="M3.26 11.6A6.97 6.97 0 0 1 10 6c3.2 0 6.06 2.33 6.74 5.6a.5.5 0 0 0 .98-.2A7.97 7.97 0 0 0 10 5a7.97 7.97 0 0 0-7.72 6.4.5.5 0 0 0 .98.2ZM10 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm-2.5 3.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0Z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 20 20"><path d="M10 2a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM5 9.5a.5.5 0 0 0-1 0 6 6 0 0 0 5.5 5.98V17.5a.5.5 0 0 0 1 0v-2.02A6 6 0 0 0 16 9.5a.5.5 0 0 0-1 0 5 5 0 0 1-10 0Z"/></symbol>
+  <symbol id="i-bold" viewBox="0 0 20 20"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h3.75a3.75 3.75 0 0 1 2.94 6.08A3.75 3.75 0 0 1 11 16H6.5A1.5 1.5 0 0 1 5 14.5v-10ZM8 8.5h2.25a.75.75 0 0 0 0-1.5H8v1.5ZM8 11.5V13h3a.75.75 0 0 0 0-1.5H8Z"/></symbol>
+  <symbol id="i-italic" viewBox="0 0 20 20"><path d="M8 3.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-3.13L8.66 16h3.84a.5.5 0 0 1 0 1h-8a.5.5 0 0 1 0-1h3.13l3.71-12H8.5a.5.5 0 0 1-.5-.5Z"/></symbol>
+  <symbol id="i-underline" viewBox="0 0 20 20"><path d="M6 3.5a.5.5 0 0 0-1 0V9a5 5 0 0 0 10 0V3.5a.5.5 0 0 0-1 0V9a4 4 0 0 1-8 0V3.5ZM5.5 16a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1h-9Z"/></symbol>
+</svg>
+
+<div class="surface">
+<h2>Settings</h2>
+<div class="settings">
+  <div class="setting">
+    <svg class="setting-icon" aria-hidden="true"><use href="#i-bell"/></svg>
+    <div class="setting-text"><div class="setting-title" id="s1">Notifications</div><div class="setting-desc" id="s1d">Banner and sound for new messages and mentions</div></div>
+    <span class="switch"><input type="checkbox" role="switch" checked aria-labelledby="s1" aria-describedby="s1d"><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span></span>
+  </div>
+  <div class="setting">
+    <svg class="setting-icon" aria-hidden="true"><use href="#i-cal"/></svg>
+    <div class="setting-text"><div class="setting-title" id="s2">Show my calendar</div><div class="setting-desc" id="s2d">Let people in your organization see when you are free or busy</div></div>
+    <span class="switch"><input type="checkbox" role="switch" id="demo-switch" aria-labelledby="s2" aria-describedby="s2d"><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span></span>
+  </div>
+  <div class="setting">
+    <svg class="setting-icon" aria-hidden="true"><use href="#i-eye"/></svg>
+    <div class="setting-text"><div class="setting-title" id="s3">Read receipts</div><div class="setting-desc" id="s3d">Others see when you have read their messages</div></div>
+    <span class="switch"><input type="checkbox" role="switch" checked aria-labelledby="s3" aria-describedby="s3d"><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span></span>
+  </div>
+  <div class="setting disabled">
+    <svg class="setting-icon" aria-hidden="true"><use href="#i-mic"/></svg>
+    <div class="setting-text"><div class="setting-title" id="s4">Live captions</div><div class="setting-desc" id="s4d">Managed by your administrator</div></div>
+    <span class="switch"><input type="checkbox" role="switch" checked disabled aria-labelledby="s4" aria-describedby="s4d"><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span></span>
+  </div>
+</div>
+
+<h2>Label positions and sizes</h2>
+<div class="row">
+  <label class="switch"><input type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span><span class="switch-label">Label after</span></label>
+  <label class="switch before"><span class="switch-label">Label before</span><input type="checkbox" role="switch" checked><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span></label>
+  <label class="switch above"><span class="switch-label">Label above</span><input type="checkbox" role="switch" checked><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span></label>
+  <label class="switch small"><input type="checkbox" role="switch" checked><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span><span class="switch-label">Small</span></label>
+</div>
+
+<h2>Disabled</h2>
+<div class="row">
+  <label class="switch"><input type="checkbox" role="switch" disabled><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span><span class="switch-label">Disabled off</span></label>
+  <label class="switch"><input type="checkbox" role="switch" disabled checked><span class="switch-track" aria-hidden="true"><svg><use href="#i-thumb"/></svg></span><span class="switch-label">Disabled on</span></label>
+</div>
+
+<h2>Toggle buttons</h2>
+<div class="cols">
+  <div>
+    <div class="segmented" role="group" aria-label="Calendar view" data-exclusive>
+      <button class="btn" type="button" aria-pressed="false">Day</button>
+      <button class="btn" type="button" aria-pressed="true">Work week</button>
+      <button class="btn" type="button" aria-pressed="false">Week</button>
+      <button class="btn" type="button" aria-pressed="false">Month</button>
+    </div>
+    <div class="caption">Segmented control: one pressed at a time.</div>
+  </div>
+  <div>
+    <div class="toolbar" role="toolbar" aria-label="Formatting">
+      <button class="btn btn-subtle" type="button" aria-pressed="true" aria-label="Bold"><svg aria-hidden="true"><use href="#i-bold"/></svg></button>
+      <button class="btn btn-subtle" type="button" aria-pressed="false" aria-label="Italic"><svg aria-hidden="true"><use href="#i-italic"/></svg></button>
+      <button class="btn btn-subtle" type="button" aria-pressed="false" aria-label="Underline"><svg aria-hidden="true"><use href="#i-underline"/></svg></button>
+    </div>
+    <button class="btn" type="button" aria-pressed="true" style="margin-left: var(--spacing-s);"><svg aria-hidden="true"><use href="#i-mic"/></svg>Mute</button>
+    <button class="btn" type="button" aria-pressed="false" disabled>Disabled</button>
+    <div class="caption">Independent toggles (subtle and default).</div>
+  </div>
+</div>
+</div>
+
+<script>
+  document.querySelectorAll('.btn[aria-pressed]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const group = b.closest('[data-exclusive]');
+      if (group) group.querySelectorAll('.btn').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      else b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+    });
+  });
+</script>
+</body>
+</html>

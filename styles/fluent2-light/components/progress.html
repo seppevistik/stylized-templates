@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+component: progress
+purpose: Fluent 2 ProgressBar: determinate and indeterminate, two thicknesses, rounded or square, status colours, and inside a Field with label and hint.
+variants: determinate, indeterminate, medium, large, rounded, square, brand, success, warning, error, field-with-hint, field-validation
+notes: Exact from react-progress. The track is display block, 100% wide, overflow hidden, neutral-bg-6, and 2px tall (medium) or 4px (large). The default rounded shape uses borderRadiusMedium (4px), not circular as STYLE.md says; square is 0. The bar inherits the radius, runs at 100% height in compound-brand-bg, and animates width over 0.3s ease. Colours: error red-bg-3, warning dark-orange-bg-3, success green-bg-3. Indeterminate (ProgressBarIndeterminateMotion): a bar at max-width 33% with linear-gradient(to right, bg6, transparent 50%, bg6) over the colour, moving translate -100% to 300% (left -33% to 100%) over 3000ms linear infinite (a -1.2s delay is added here only to offset the phase). Under reduced motion it fills the full width and pulses opacity 0.2 to 1 to 0.2 over 3000ms, and the width transition is 0.01ms. Field (react-field): the label has 2px vertical padding and a 2px bottom margin; the hint is caption1 fg3 with a 2px top margin; validation messages are red-fg-1 for errors with a 12px icon.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s); }
+  .stack { display: grid; gap: var(--spacing-l); max-width: 480px; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--spacing-xxl) var(--spacing-xxxl); }
+  .caption { font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); color: var(--color-neutral-fg-3); margin-bottom: var(--spacing-xs); }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-s-nudge);
+    min-width: 96px; min-height: var(--size-control); padding: 5px var(--spacing-m); margin: 0;
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold);
+    color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium);
+    cursor: pointer; outline-style: none; vertical-align: middle;
+    transition-property: background, border, color; transition-duration: var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease);
+  }
+  .btn:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .btn:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .btn:focus-visible { border-color: var(--color-stroke-focus-2); box-shadow: 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-stroke-focus-1) inset; }
+  .btn-primary { color: var(--color-neutral-fg-on-brand); background: var(--color-brand-bg); border-color: transparent; }
+  .btn-primary:hover { background: var(--color-brand-bg-hover); border-color: transparent; }
+  .btn-primary:active { background: var(--color-brand-bg-pressed); border-color: transparent; }
+
+  /* ProgressBar */
+  .progress { display: block; width: 100%; overflow: hidden; background-color: var(--color-neutral-bg-6); border-radius: var(--radius-medium); height: var(--stroke-thick); }
+  .progress.large { height: var(--stroke-thickest); }
+  .progress.square { border-radius: var(--radius-none); }
+  .progress-bar { display: block; height: 100%; border-radius: inherit; background-color: var(--color-compound-brand-bg); }
+  .progress-bar.nonzero { transition-property: width; transition-duration: 0.3s; transition-timing-function: ease; }
+  .progress.error .progress-bar { background-color: var(--color-red-bg-3); }
+  .progress.warning .progress-bar { background-color: var(--color-dark-orange-bg-3); }
+  .progress.success .progress-bar { background-color: var(--color-green-bg-3); }
+  .progress.indeterminate .progress-bar {
+    max-width: 33%; position: relative;
+    background-image: linear-gradient(to right, var(--color-neutral-bg-6) 0%, transparent 50%, var(--color-neutral-bg-6) 100%);
+    animation: fui-progress-indeterminate var(--motion-duration-progress-indeterminate) linear infinite;
+    animation-delay: -1.2s; /* phase offset only, so the bar is mid-track on load */
+  }
+  @keyframes fui-progress-indeterminate { from { translate: -100%; } to { translate: 300%; } }
+  @keyframes fui-progress-pulse { 0% { opacity: 0.2; } 50% { opacity: 1; } 100% { opacity: 0.2; } }
+
+  /* Field */
+  .field { display: grid; }
+  .field-label { max-width: max-content; padding: var(--spacing-xxs) 0; margin-bottom: var(--spacing-xxs); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular); color: var(--color-neutral-fg-1); }
+  .field-hint { margin-top: var(--spacing-xxs); color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  .field-msg { margin-top: var(--spacing-xxs); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); color: var(--color-neutral-fg-3); padding-left: calc(12px + var(--spacing-xs)); }
+  .field-msg svg { display: inline-block; width: 12px; height: 12px; fill: currentColor; margin-left: calc(-12px - var(--spacing-xs)); margin-right: var(--spacing-xs); vertical-align: -1px; }
+  .field-msg.error { color: var(--color-red-fg-1); }
+  .field-msg.success svg { color: var(--color-green-bg-3); }
+
+  @media screen and (prefers-reduced-motion: reduce) {
+    .btn { transition-duration: 0.01ms; }
+    .progress-bar.nonzero { transition-duration: 0.01ms; }
+    .progress.indeterminate .progress-bar { max-width: 100%; animation-name: fui-progress-pulse; }
+  }
+</style>
+</head>
+<body>
+<div class="surface">
+<h2>Determinate</h2>
+<div class="two-col">
+  <div class="stack">
+    <div><div class="caption">Medium (2px), 30%</div><div class="progress" role="progressbar" aria-label="Medium" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30"><div class="progress-bar nonzero" style="width:30%"></div></div></div>
+    <div><div class="caption">Large (4px), 60%</div><div class="progress large" role="progressbar" aria-label="Large" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><div class="progress-bar nonzero" style="width:60%"></div></div></div>
+    <div><div class="caption">Large, square, 75%</div><div class="progress large square" role="progressbar" aria-label="Square" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75"><div class="progress-bar nonzero" style="width:75%"></div></div></div>
+  </div>
+  <div class="stack">
+    <div><div class="caption">Success</div><div class="progress large success" role="progressbar" aria-label="Success" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="progress-bar nonzero" style="width:100%"></div></div></div>
+    <div><div class="caption">Warning</div><div class="progress large warning" role="progressbar" aria-label="Warning" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85"><div class="progress-bar nonzero" style="width:85%"></div></div></div>
+    <div><div class="caption">Error</div><div class="progress large error" role="progressbar" aria-label="Error" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><div class="progress-bar nonzero" style="width:45%"></div></div></div>
+  </div>
+</div>
+
+<h2>Indeterminate</h2>
+<div class="two-col">
+  <div><div class="caption">Medium</div><div class="progress indeterminate" role="progressbar" aria-label="Loading"><div class="progress-bar"></div></div></div>
+  <div><div class="caption">Large</div><div class="progress large indeterminate" role="progressbar" aria-label="Loading"><div class="progress-bar"></div></div></div>
+</div>
+
+<h2>Field with progress</h2>
+<div class="two-col">
+  <div class="field">
+    <label class="field-label" id="up-label">Uploading files</label>
+    <div class="progress" id="up" role="progressbar" aria-labelledby="up-label" aria-describedby="up-hint" aria-valuemin="0" aria-valuemax="8" aria-valuenow="3"><div class="progress-bar nonzero" style="width:37.5%"></div></div>
+    <div class="field-hint" id="up-hint">Uploading 3 of 8 files</div>
+    <div class="row" style="margin-top: var(--spacing-m)">
+      <button class="btn btn-primary" type="button" id="step">Upload next</button>
+      <button class="btn" type="button" id="reset">Reset</button>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="field">
+      <label class="field-label" id="q-label">Mailbox storage</label>
+      <div class="progress large error" role="progressbar" aria-labelledby="q-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="98"><div class="progress-bar nonzero" style="width:98%"></div></div>
+      <div class="field-msg error"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 11A5 5 0 1 0 6 1a5 5 0 0 0 0 10Zm-.75-7.25a.75.75 0 0 1 1.5 0v2.5a.75.75 0 0 1-1.5 0v-2.5ZM6 9.25a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"/></svg>49 GB of 50 GB used. Delete items to keep receiving mail.</div>
+    </div>
+    <div class="field">
+      <label class="field-label" id="i-label">Preparing download</label>
+      <div class="progress indeterminate" role="progressbar" aria-labelledby="i-label"><div class="progress-bar"></div></div>
+      <div class="field-hint">This can take a minute for large folders.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+  const bar = document.querySelector('#up .progress-bar');
+  const up = document.getElementById('up');
+  const hint = document.getElementById('up-hint');
+  const TOTAL = 8; let n = 3;
+  function render() {
+    bar.style.width = (n / TOTAL * 100) + '%';
+    up.setAttribute('aria-valuenow', n);
+    up.classList.toggle('success', n === TOTAL);
+    hint.textContent = n === TOTAL ? 'All 8 files uploaded' : 'Uploading ' + n + ' of ' + TOTAL + ' files';
+  }
+  document.getElementById('step').addEventListener('click', () => { if (n < TOTAL) { n++; render(); } });
+  document.getElementById('reset').addEventListener('click', () => { n = 0; render(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Fluent 2 Textarea inside a Field, with resize modes, sizes, filled appearances, character count, invalid and disabled states.
+variants: outline, filled-darker, filled-lighter, small, medium, large, resize-vertical, resize-none, resize-both, character-count, invalid, disabled
+notes: Values from @fluentui/react-textarea griffel styles. Root has 2px bottom padding and a 1px stroke-1 border with a stroke-accessible bottom; on focus the bottom border turns compound brand and the same ::after underline as Input (scaleX 0 -> 1) plays: enter 200ms (durationNormal) curveDecelerateMid, exit 50ms (durationUltraFast) curveAccelerateMid (curves applied as timing functions; the v9 source puts them in transition-delay). Textarea padding is 6px 12px (medium), min-height 52px, max-height 260px. Invalid recolours all borders to #d13438 (--color-red-bg-3) while not focused. The character counter is a hint (12/16 fg-3) that turns into an error message past the limit (composition, not a v9 slot). The "Focused" demo uses .is-focused to hold the focused look for the static preview. Reduced motion: 0.01ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-l) var(--spacing-xxl); align-items: start; }
+  .well { background: var(--color-neutral-bg-3); border-radius: var(--radius-medium); padding: var(--spacing-m); }
+
+  /* ---- Field ---- */
+  .field { display: grid; }
+  .field-label { max-width: max-content; padding: var(--spacing-xxs) 0; margin-bottom: var(--spacing-xxs); font-weight: var(--font-weight-semibold); }
+  .field-label .req { color: var(--color-red-bg-3); padding-left: var(--spacing-xs); }
+  .field-label.disabled { color: var(--color-neutral-fg-disabled); }
+  .field-foot { display: flex; justify-content: space-between; gap: var(--spacing-s); }
+  .field-hint, .field-msg { margin-top: var(--spacing-xxs); color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  .field-msg { padding-left: calc(12px + var(--spacing-xs)); }
+  .field-msg.error, .field-hint.error { color: var(--color-red-fg-1); }
+  .field-msg .msg-icon { display: inline-block; width: 12px; height: 12px; margin-left: calc(-12px - var(--spacing-xs)); margin-right: var(--spacing-xs); line-height: 0; vertical-align: -1px; fill: currentColor; }
+  .count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* ---- Textarea root (react-textarea) ---- */
+  .textarea {
+    display: inline-flex; position: relative; margin: 0; vertical-align: top;
+    padding: 0 0 var(--stroke-thick) 0; border-radius: var(--radius-medium);
+    background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-bottom-color: var(--color-neutral-stroke-accessible);
+  }
+  .textarea.block { display: flex; }
+  .textarea::after {
+    content: ""; position: absolute; left: -1px; right: -1px; bottom: -1px;
+    height: max(var(--stroke-thick), var(--radius-medium));
+    border-bottom-left-radius: var(--radius-medium); border-bottom-right-radius: var(--radius-medium);
+    border-bottom: var(--stroke-thick) solid var(--color-compound-brand-bg);
+    clip-path: inset(calc(100% - var(--stroke-thick)) 0 0 0);
+    transform: scaleX(0);
+    transition-property: transform; transition-duration: var(--motion-duration-ultra-fast); transition-timing-function: var(--motion-curve-accelerate-mid);
+  }
+  .textarea:focus-within::after, .textarea.is-focused::after { transform: scaleX(1); transition-duration: var(--motion-duration-normal); transition-timing-function: var(--motion-curve-decelerate-mid); }
+  .textarea:focus-within:active::after { border-bottom-color: var(--color-compound-brand-bg-pressed); }
+  .textarea:focus-within { outline: var(--stroke-thick) solid transparent; }
+
+  /* outline interactive */
+  .textarea:where(:not(.filled-darker, .filled-lighter, .disabled)):hover { border-color: var(--color-neutral-stroke-1-hover); border-bottom-color: var(--color-neutral-stroke-accessible-hover); }
+  .textarea:where(:not(.filled-darker, .filled-lighter, .disabled)):active { border-color: var(--color-neutral-stroke-1-pressed); border-bottom-color: var(--color-neutral-stroke-accessible-pressed); }
+  .textarea:where(:not(.filled-darker, .filled-lighter, .disabled)):is(:focus-within, .is-focused) { border-color: var(--color-neutral-stroke-1-pressed); border-bottom-color: var(--color-compound-brand-bg); }
+
+  /* filled */
+  .textarea.filled-darker, .textarea.filled-lighter { border-color: transparent; }
+  .textarea.filled-darker { background: var(--color-neutral-bg-3); }
+  .textarea.filled-lighter { background: var(--color-neutral-bg-1); }
+
+  .textarea.invalid:not(:focus-within), .textarea.invalid:hover:not(:focus-within) { border-color: var(--color-red-bg-3); }
+
+  .textarea.disabled { background: transparent; border: var(--stroke-thin) solid var(--color-neutral-stroke-disabled); }
+  .textarea.disabled::after { content: none; }
+
+  /* inner <textarea> */
+  .textarea > textarea {
+    flex-grow: 1; height: 100%; margin: 0; border-style: none; background: transparent; outline-style: none;
+    color: var(--color-neutral-fg-1); font-family: var(--font-base);
+    min-height: 52px; max-height: 260px; padding: var(--spacing-s-nudge) calc(var(--spacing-m-nudge) + var(--spacing-xxs));
+    font-size: var(--font-size-base-300); line-height: var(--line-height-base-300);
+    resize: none;
+  }
+  .textarea > textarea::placeholder { color: var(--color-neutral-fg-4); opacity: 1; }
+  .textarea.small > textarea { min-height: 40px; max-height: 200px; padding: var(--spacing-xs) calc(var(--spacing-s-nudge) + var(--spacing-xxs)); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  .textarea.large > textarea { min-height: 64px; max-height: 320px; padding: var(--spacing-s) calc(var(--spacing-m) + var(--spacing-xxs)); font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); }
+  .textarea > textarea.resize-vertical { resize: vertical; }
+  .textarea > textarea.resize-both { resize: both; }
+  .textarea.disabled > textarea { color: var(--color-neutral-fg-disabled); cursor: not-allowed; }
+  .textarea.disabled > textarea::placeholder { color: var(--color-neutral-fg-disabled); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .textarea::after, .textarea:focus-within::after, .textarea.is-focused::after { transition-duration: 0.01ms; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-error" viewBox="0 0 12 12"><path d="M6 11A5 5 0 1 0 6 1a5 5 0 0 0 0 10Zm-.75-2.75a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0Zm.26-4.84a.5.5 0 0 1 .98 0l.01.09v2.59a.5.5 0 0 1-1 0V3.41Z"/></symbol>
+</svg>
+
+<div class="surface">
+<h2>Textarea with character count</h2>
+<div class="grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+  <div class="field">
+    <label class="field-label" for="t-msg">Message<span class="req" aria-hidden="true">*</span></label>
+    <span class="textarea block"><textarea id="t-msg" class="resize-vertical" rows="4" maxlength="200" placeholder="Type a message to your team" aria-describedby="t-msg-count" required>Hi all, the design review moves to Thursday at 10:00. Please add agenda items to the shared notes.</textarea></span>
+    <div class="field-foot"><span class="field-hint">Resize vertically from the corner.</span><span class="field-hint count" id="t-msg-count" aria-live="polite"></span></div>
+  </div>
+  <div class="field">
+    <label class="field-label" for="t-focus">Focused</label>
+    <span class="textarea block is-focused"><textarea id="t-focus" rows="4" placeholder="Add a description">Bottom border turns brand blue and the 2px underline grows from the centre.</textarea></span>
+    <div class="field-hint">resize: none</div>
+  </div>
+</div>
+
+<h2>Appearances</h2>
+<div class="grid">
+  <div class="field"><label class="field-label" for="a-out">Outline</label><span class="textarea block"><textarea id="a-out" placeholder="Write a note"></textarea></span></div>
+  <div class="field"><label class="field-label" for="a-fd">Filled darker</label><span class="textarea block filled-darker"><textarea id="a-fd" placeholder="Write a note"></textarea></span></div>
+  <div class="field well"><label class="field-label" for="a-fl">Filled lighter</label><span class="textarea block filled-lighter"><textarea id="a-fl" placeholder="Write a note"></textarea></span></div>
+</div>
+
+<h2>Sizes</h2>
+<div class="grid">
+  <div class="field"><label class="field-label" for="s-sm" style="font-size: var(--font-size-base-200); line-height: var(--line-height-base-200);">Small</label><span class="textarea block small"><textarea id="s-sm" placeholder="min-height 40px"></textarea></span></div>
+  <div class="field"><label class="field-label" for="s-md">Medium</label><span class="textarea block"><textarea id="s-md" placeholder="min-height 52px"></textarea></span></div>
+  <div class="field"><label class="field-label" for="s-lg" style="font-size: var(--font-size-base-400); line-height: var(--line-height-base-400);">Large</label><span class="textarea block large"><textarea id="s-lg" placeholder="min-height 64px"></textarea></span></div>
+</div>
+
+<h2>States</h2>
+<div class="grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+  <div class="field">
+    <label class="field-label" for="t-err">Feedback<span class="req" aria-hidden="true">*</span></label>
+    <span class="textarea block invalid"><textarea id="t-err" aria-invalid="true" aria-describedby="t-err-msg" placeholder="Tell us what happened"></textarea></span>
+    <div class="field-msg error" id="t-err-msg" role="alert"><svg class="msg-icon" aria-hidden="true"><use href="#i-error"/></svg>Feedback is required.</div>
+  </div>
+  <div class="field">
+    <label class="field-label disabled" for="t-dis">Disabled</label>
+    <span class="textarea block disabled"><textarea id="t-dis" disabled>This note is locked while the meeting is being recorded.</textarea></span>
+  </div>
+</div>
+</div>
+
+<script>
+  const held = document.querySelector('.is-focused');
+  document.addEventListener('focusin', (e) => { if (held && !held.contains(e.target)) held.classList.remove('is-focused'); }, { once: true });
+
+  // Character count: hint while under the limit, error colour within 10 characters of it.
+  const ta = document.getElementById('t-msg');
+  const count = document.getElementById('t-msg-count');
+  const max = Number(ta.getAttribute('maxlength'));
+  const update = () => {
+    const n = ta.value.length;
+    count.textContent = n + ' / ' + max;
+    count.classList.toggle('error', max - n <= 10);
+  };
+  ta.addEventListener('input', update);
+  update();
+</script>
+</body>
+</html>

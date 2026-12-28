@@ -1,0 +1,407 @@
+<!doctype html>
+<!--
+component: card
+purpose: Fluent 2 Card with CardHeader, CardPreview and CardFooter in every appearance, interactive and selectable states, sizes and a file card grid.
+variants: filled, filled-alternative, outline, subtle, interactive, selectable, selected, disabled, small, medium, large, horizontal, file-cards
+notes: From react-card. The card is a flex column with padding and gap from --fui-Card--size (small 8px, medium 12px, large 16px), radius small/medium/large, and a 1px ::after border that is transparent except in outline and selected states. Filled is neutral-bg-1 + shadow-4. Interactive hover is the -hover bg + shadow-8, pressed the -pressed bg. Selected is the -selected bg + a #bdbdbd (colorNeutralStroke1Selected) border. Previews bleed to the card edges. The floating checkbox sits 4px from the top-right. Fluent sets no transitions on Card, so state changes are instant. Focus is a 2px stroke-focus-2 outline inset 2px.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-l); align-items: start; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-l); align-items: start; }
+  .label { margin: 0 0 var(--spacing-s); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); color: var(--color-neutral-fg-3); }
+
+  /* Buttons (from button.html) */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-s-nudge); min-width: 96px; min-height: var(--size-control); padding: 5px var(--spacing-m); margin: 0; font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold); color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1); border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium); cursor: pointer; outline-style: none; transition-property: background, border, color; transition-duration: var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease); }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+  .btn:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .btn:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .btn:focus-visible { border-color: var(--color-stroke-focus-2); box-shadow: 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-stroke-focus-1) inset; }
+  .btn-primary { color: var(--color-neutral-fg-on-brand); background: var(--color-brand-bg); border-color: transparent; }
+  .btn-primary:hover { background: var(--color-brand-bg-hover); border-color: transparent; }
+  .btn-primary:active { background: var(--color-brand-bg-pressed); border-color: transparent; }
+  .btn-subtle { background: transparent; border-color: transparent; color: var(--color-neutral-fg-2); }
+  .btn-subtle:hover { background: var(--color-subtle-bg-hover); border-color: transparent; color: var(--color-neutral-fg-1); }
+  .btn-subtle:active { background: var(--color-subtle-bg-pressed); border-color: transparent; }
+  .btn-subtle:hover svg { color: var(--color-brand-fg-1); }
+  .btn-transparent { background: transparent; border-color: transparent; color: var(--color-neutral-fg-2); min-width: 0; }
+  .btn-transparent:hover, .btn-transparent:active { background: transparent; border-color: transparent; color: var(--color-brand-fg-2); }
+  .btn-icon { min-width: var(--size-control); max-width: var(--size-control); padding: 5px; }
+  .btn:disabled { cursor: not-allowed; color: var(--color-neutral-fg-disabled); background: var(--color-neutral-bg-disabled); border-color: var(--color-neutral-stroke-disabled); }
+
+  /* Card */
+  .card {
+    --fui-Card--size: 12px; --fui-Card--border-radius: var(--radius-medium);
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    padding: var(--fui-Card--size); gap: var(--fui-Card--size); border-radius: var(--fui-Card--border-radius);
+    color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1); box-shadow: var(--shadow-4);
+  }
+  .card::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: var(--stroke-thin) solid transparent; border-radius: var(--fui-Card--border-radius); }
+  .card > .card-header, .card > .card-footer { flex-shrink: 0; }
+  .card.size-small { --fui-Card--size: 8px; --fui-Card--border-radius: var(--radius-small); }
+  .card.size-large { --fui-Card--size: 16px; --fui-Card--border-radius: var(--radius-large); }
+
+  .card.filled-alternative { background: var(--color-neutral-bg-2); }
+  .card.outline { background: transparent; box-shadow: none; }
+  .card.outline::after { border-color: var(--color-neutral-stroke-1); }
+  .card.subtle { background: transparent; box-shadow: none; }
+
+  /* Interactive (also applies to selectable) */
+  .card.interactive { cursor: pointer; }
+  .card.interactive:hover { background: var(--color-neutral-bg-1-hover); box-shadow: var(--shadow-8); }
+  .card.interactive:active { background: var(--color-neutral-bg-1-pressed); }
+  .card.interactive.filled-alternative:hover { background: var(--color-neutral-bg-2-hover); box-shadow: var(--shadow-8); }
+  .card.interactive.filled-alternative:active { background: var(--color-neutral-bg-2-pressed); }
+  .card.interactive.outline:hover { background: transparent; box-shadow: none; }
+  .card.interactive.outline:hover::after { border-color: var(--color-neutral-stroke-1-hover); }
+  .card.interactive.outline:active::after { border-color: var(--color-neutral-stroke-1-pressed); }
+  .card.interactive.subtle:hover { background: var(--color-subtle-bg-hover); box-shadow: none; }
+  .card.interactive.subtle:active { background: var(--color-subtle-bg-pressed); }
+  .card:focus-visible, .card.selectable:focus-within:has(.card-check:focus-visible) { outline: var(--stroke-thick) solid var(--color-stroke-focus-2); outline-offset: -2px; }
+
+  /* Selected (selectable cards) */
+  .card[aria-checked="true"], .card[aria-checked="true"]:hover { background: var(--color-neutral-bg-1-selected); }
+  .card.filled-alternative[aria-checked="true"], .card.filled-alternative[aria-checked="true"]:hover { background: #e6e6e6; /* colorNeutralBackground2Selected */ }
+  .card.outline[aria-checked="true"], .card.outline[aria-checked="true"]:hover { background: transparent; }
+  .card.subtle[aria-checked="true"], .card.subtle[aria-checked="true"]:hover { background: var(--color-subtle-bg-selected); }
+  .card[aria-checked="true"]::after, .card[aria-checked="true"]:hover::after { border-color: #bdbdbd; /* colorNeutralStroke1Selected */ }
+
+  /* Disabled */
+  .card.disabled, .card.disabled:hover { cursor: not-allowed; user-select: none; color: var(--color-neutral-fg-disabled); background: var(--color-neutral-bg-disabled); box-shadow: var(--shadow-2); }
+  .card.disabled::after { border-color: var(--color-neutral-stroke-disabled); }
+  .card.disabled .card-description, .card.disabled .card-title { color: var(--color-neutral-fg-disabled); }
+
+  /* CardHeader: grid min-content 1fr min-content, 12px gaps around image and action */
+  .card-header { --fui-CardHeader--gap: 12px; display: grid; grid-auto-columns: min-content 1fr min-content; align-items: center; }
+  .card-header-image { grid-column-start: 1; grid-row-start: span 2; display: inline-flex; margin-right: var(--fui-CardHeader--gap); }
+  .card-title { grid-column-start: 2; grid-row-start: 1; display: flex; margin: 0; font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold); color: inherit; min-width: 0; }
+  .card-description { grid-column-start: 2; grid-row-start: 2; display: flex; font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); color: var(--color-neutral-fg-3); min-width: 0; }
+  .card-header-action { grid-column-start: 3; grid-row-start: span 2; margin-left: var(--fui-CardHeader--gap); }
+  .ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  /* CardPreview bleeds to the card edges (vertical orientation) */
+  .card-preview { position: relative; margin-left: calc(var(--fui-Card--size) * -1); margin-right: calc(var(--fui-Card--size) * -1); }
+  .card > .card-preview:first-child, .card > .card-floating + .card-preview { margin-top: calc(var(--fui-Card--size) * -1); }
+  .card > .card-preview:last-child { margin-bottom: calc(var(--fui-Card--size) * -1); }
+  .card-preview > img { display: block; width: 100%; height: 100%; }
+  .card.horizontal > .card-preview { flex-shrink: 0; }
+  .card-preview-logo { position: absolute; bottom: 12px; left: 12px; width: 32px; height: 32px; }
+
+  /* CardFooter */
+  .card-footer { display: flex; flex-direction: row; gap: 12px; }
+  .card-footer-action { margin-left: auto; }
+
+  /* Horizontal orientation */
+  .card.horizontal { flex-direction: row; align-items: center; }
+  .card.horizontal > .card-preview { margin: calc(var(--fui-Card--size) * -1) 0; }
+  .card.horizontal > .card-preview:first-child { margin-left: calc(var(--fui-Card--size) * -1); }
+  .card.horizontal > .card-header:last-child { flex-grow: 1; }
+
+  /* Floating checkbox (selectable) */
+  .card-floating { position: absolute; top: 4px; right: 4px; z-index: 1; }
+  .checkbox { position: relative; display: inline-flex; padding: var(--spacing-s); cursor: pointer; }
+  .checkbox input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .checkbox-indicator { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: var(--stroke-thin) solid var(--color-neutral-stroke-accessible); border-radius: var(--radius-small); background: var(--color-neutral-bg-1); color: var(--color-neutral-fg-inverted); }
+  .checkbox-indicator svg { width: 12px; height: 12px; fill: currentColor; opacity: 0; }
+  .checkbox:hover .checkbox-indicator { border-color: var(--color-neutral-stroke-accessible-hover); }
+  .checkbox input:checked + .checkbox-indicator { background: var(--color-compound-brand-bg); border-color: var(--color-compound-brand-bg); }
+  .checkbox:hover input:checked + .checkbox-indicator { background: var(--color-compound-brand-bg-hover); border-color: var(--color-compound-brand-bg-hover); }
+  .checkbox input:checked + .checkbox-indicator svg { opacity: 1; }
+  .checkbox input:focus-visible + .checkbox-indicator { box-shadow: 0 0 0 var(--stroke-thick) var(--color-stroke-focus-2); }
+
+  /* Media placeholders (no imagery shipped) */
+  .app-mark { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-medium); background: var(--color-brand-bg); color: var(--color-neutral-fg-on-brand); font-weight: var(--font-weight-semibold); font-size: var(--font-size-base-300); }
+  .app-mark.size-40 { width: 40px; height: 40px; border-radius: var(--radius-large); font-size: var(--font-size-base-400); }
+  .app-mark.size-24 { width: 24px; height: 24px; border-radius: var(--radius-small); font-size: var(--font-size-base-200); }
+  .avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius-circular); font-weight: var(--font-weight-semibold); font-size: var(--font-size-base-300); background: #a3b2e8; color: #001665; /* colorPaletteNavyBackground2 / Foreground2 */ }
+  .avatar.teal { background: #9bd9db; color: #02494c; /* colorPaletteTeal bg2/fg2 */ }
+  .avatar.pumpkin { background: #efc4ad; color: #712d09; /* colorPalettePumpkin bg2/fg2 */ }
+  .image-placeholder { height: 140px; background:
+      radial-gradient(circle at 78% 30%, var(--color-brand-stroke-2) 0 18px, transparent 19px),
+      linear-gradient(160deg, transparent 55%, var(--color-brand-stroke-2) 55.5%, var(--color-brand-stroke-2) 70%, transparent 70.5%),
+      linear-gradient(200deg, transparent 60%, #cfe4fa 60.5%), /* colorBrandBackground2Hover */
+      var(--color-brand-bg-2); }
+  .image-placeholder.short { height: 112px; }
+  .thumb { width: 88px; height: 88px; background: var(--color-brand-bg-2); }
+  .doc-thumb { height: 132px; display: flex; align-items: flex-end; justify-content: center; padding-top: var(--spacing-l); background: var(--color-neutral-bg-3); }
+  .doc-page { width: 70%; height: 100%; background: var(--color-neutral-bg-1); box-shadow: var(--shadow-2); border-radius: var(--radius-small) var(--radius-small) 0 0; padding: var(--spacing-m); display: flex; flex-direction: column; gap: var(--spacing-s-nudge); }
+  .doc-page i { display: block; height: 6px; border-radius: var(--radius-small); background: var(--color-neutral-bg-5); }
+  .doc-page i:first-child { width: 55%; height: 8px; background: var(--color-neutral-stroke-1); }
+  .doc-page i:nth-child(3) { width: 85%; }
+  .doc-page i:nth-child(4) { width: 70%; }
+  .doc-page.sheet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; align-content: start; }
+  .doc-page.sheet i { height: 8px; width: auto; background: var(--color-neutral-bg-5); }
+  .doc-page.sheet i:nth-child(-n+4) { background: var(--color-success-border-1); }
+  .doc-page.slide { align-items: center; justify-content: center; }
+  .doc-page.slide i { width: 60%; }
+  .doc-page.slide b { display: block; width: 40px; height: 28px; border-radius: var(--radius-small); background: var(--color-warning-border-1); }
+  .file-icon { width: 32px; height: 32px; display: inline-flex; }
+  .file-icon svg { width: 32px; height: 32px; }
+  .file-icon .page { fill: var(--color-neutral-bg-1); stroke: var(--color-neutral-stroke-1); }
+  .file-icon .band { fill: var(--tint); }
+  .tint-doc { --tint: var(--color-brand-bg); }
+  .tint-sheet { --tint: var(--color-success-bg-3); }
+  .tint-slide { --tint: var(--color-dark-orange-bg-3); }
+  .tint-pdf { --tint: var(--color-red-bg-3); }
+  .body-text { margin: 0; color: var(--color-neutral-fg-2); }
+  .meta { display: flex; align-items: center; gap: var(--spacing-xs); color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+  .meta svg { width: 16px; height: 16px; fill: currentColor; }
+
+  @media (prefers-reduced-motion: reduce) { .btn { transition-duration: 0.01ms; } }
+</style>
+</head>
+<body>
+<div class="surface">
+<h2>Appearances</h2>
+<div class="grid-4">
+  <div>
+    <p class="label">filled</p>
+    <div class="card" role="group" aria-label="Launch plan">
+      <div class="card-header">
+        <span class="card-header-image"><span class="app-mark" aria-hidden="true">A</span></span>
+        <p class="card-title ellipsis">Q3 launch plan</p>
+        <span class="card-description ellipsis">Acme Marketing</span>
+        <span class="card-header-action"><button class="btn btn-subtle btn-icon" type="button" aria-label="More options"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0ZM15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z"/></svg></button></span>
+      </div>
+      <div class="card-preview"><div class="image-placeholder short" role="img" aria-label="Preview image"></div></div>
+      <p class="body-text">Timeline, owners and budget for the autumn release.</p>
+      <div class="card-footer">
+        <button class="btn btn-primary" type="button">Open</button>
+        <button class="btn" type="button">Share</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">filled-alternative</p>
+    <div class="card filled-alternative" role="group" aria-label="Design review">
+      <div class="card-header">
+        <span class="card-header-image"><span class="avatar" aria-hidden="true">MR</span></span>
+        <p class="card-title ellipsis">Design review</p>
+        <span class="card-description ellipsis">Mira Ruiz · 2h ago</span>
+        <span class="card-header-action"><button class="btn btn-subtle btn-icon" type="button" aria-label="More options"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0ZM15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z"/></svg></button></span>
+      </div>
+      <div class="card-preview"><div class="image-placeholder short" role="img" aria-label="Preview image"></div></div>
+      <p class="body-text">Feedback on the new onboarding flow is due Thursday.</p>
+      <div class="card-footer">
+        <button class="btn btn-primary" type="button">Reply</button>
+        <button class="btn" type="button">Snooze</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">outline</p>
+    <div class="card outline" role="group" aria-label="Budget">
+      <div class="card-header">
+        <span class="card-header-image"><span class="avatar teal" aria-hidden="true">JK</span></span>
+        <p class="card-title ellipsis">FY budget draft</p>
+        <span class="card-description ellipsis">Jonas Klein · yesterday</span>
+        <span class="card-header-action"><button class="btn btn-subtle btn-icon" type="button" aria-label="More options"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0ZM15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z"/></svg></button></span>
+      </div>
+      <div class="card-preview"><div class="image-placeholder short" role="img" aria-label="Preview image"></div></div>
+      <p class="body-text">Version 3 with the revised travel line items.</p>
+      <div class="card-footer">
+        <button class="btn btn-primary" type="button">Review</button>
+        <button class="btn" type="button">Later</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">subtle</p>
+    <div class="card subtle" role="group" aria-label="Retro">
+      <div class="card-header">
+        <span class="card-header-image"><span class="avatar pumpkin" aria-hidden="true">SO</span></span>
+        <p class="card-title ellipsis">Sprint retro</p>
+        <span class="card-description ellipsis">Sam Okafor · Monday</span>
+        <span class="card-header-action"><button class="btn btn-subtle btn-icon" type="button" aria-label="More options"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0ZM15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z"/></svg></button></span>
+      </div>
+      <div class="card-preview"><div class="image-placeholder short" role="img" aria-label="Preview image"></div></div>
+      <p class="body-text">Three wins, two blockers and one experiment to try.</p>
+      <div class="card-footer">
+        <button class="btn btn-primary" type="button">Join</button>
+        <button class="btn" type="button">Notes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Interactive and selectable</h2>
+<div class="grid-4">
+  <div>
+    <p class="label">interactive (hover / press)</p>
+    <div class="card interactive" role="button" tabindex="0" aria-label="Open Acme handbook">
+      <div class="card-header">
+        <span class="card-header-image"><span class="app-mark" aria-hidden="true">A</span></span>
+        <p class="card-title ellipsis">Acme handbook</p>
+        <span class="card-description ellipsis">Wiki · 42 pages</span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">selectable</p>
+    <div class="card interactive selectable" role="checkbox" aria-checked="false" tabindex="-1" data-selectable>
+      <div class="card-floating"><label class="checkbox"><input class="card-check" type="checkbox" aria-label="Select Roadmap"><span class="checkbox-indicator"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9.76 3.2c.3.29.32.76.04 1.06l-4.25 4.5a.75.75 0 0 1-1.08.02L2.22 6.53a.75.75 0 0 1 1.06-1.06l1.7 1.7L8.7 3.24a.75.75 0 0 1 1.06-.04Z"/></svg></span></label></div>
+      <div class="card-header">
+        <span class="card-header-image"><span class="app-mark" aria-hidden="true">R</span></span>
+        <p class="card-title ellipsis">Roadmap</p>
+        <span class="card-description ellipsis">Board · 18 items</span>
+        <span class="card-header-action" style="width: 24px" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">selectable, selected</p>
+    <div class="card interactive selectable" role="checkbox" aria-checked="true" tabindex="-1" data-selectable>
+      <div class="card-floating"><label class="checkbox"><input class="card-check" type="checkbox" checked aria-label="Select Hiring"><span class="checkbox-indicator"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9.76 3.2c.3.29.32.76.04 1.06l-4.25 4.5a.75.75 0 0 1-1.08.02L2.22 6.53a.75.75 0 0 1 1.06-1.06l1.7 1.7L8.7 3.24a.75.75 0 0 1 1.06-.04Z"/></svg></span></label></div>
+      <div class="card-header">
+        <span class="card-header-image"><span class="app-mark" aria-hidden="true">H</span></span>
+        <p class="card-title ellipsis">Hiring pipeline</p>
+        <span class="card-description ellipsis">Board · 7 items</span>
+        <span class="card-header-action" style="width: 24px" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">disabled</p>
+    <div class="card disabled" role="group" aria-disabled="true" aria-label="Archived">
+      <div class="card-header">
+        <span class="card-header-image"><span class="app-mark" aria-hidden="true" style="background: var(--color-neutral-bg-5); color: var(--color-neutral-fg-disabled)">X</span></span>
+        <p class="card-title ellipsis">Archived space</p>
+        <span class="card-description ellipsis">Read-only</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Sizes and orientation</h2>
+<div class="grid-3">
+  <div>
+    <p class="label">small (8px padding, 2px radius)</p>
+    <div class="card size-small horizontal" role="group" aria-label="Small card">
+      <div class="card-header">
+        <span class="card-header-image"><span class="app-mark size-24" aria-hidden="true">A</span></span>
+        <p class="card-title ellipsis">Weekly digest</p>
+        <span class="card-description ellipsis">Every Monday</span>
+        <span class="card-header-action"><button class="btn btn-subtle btn-icon" type="button" aria-label="More options"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0ZM15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z"/></svg></button></span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">medium (12px padding, 4px radius)</p>
+    <div class="card horizontal" role="group" aria-label="Medium card">
+      <div class="card-header">
+        <span class="card-header-image"><span class="app-mark" aria-hidden="true">A</span></span>
+        <p class="card-title ellipsis">Weekly digest</p>
+        <span class="card-description ellipsis">Every Monday</span>
+        <span class="card-header-action"><button class="btn btn-subtle btn-icon" type="button" aria-label="More options"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0ZM15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z"/></svg></button></span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">large (16px padding, 6px radius)</p>
+    <div class="card size-large horizontal" role="group" aria-label="Large card">
+      <div class="card-header">
+        <span class="card-header-image"><span class="app-mark size-40" aria-hidden="true">A</span></span>
+        <p class="card-title ellipsis">Weekly digest</p>
+        <span class="card-description ellipsis">Every Monday</span>
+        <span class="card-header-action"><button class="btn btn-subtle btn-icon" type="button" aria-label="More options"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0ZM15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z"/></svg></button></span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">horizontal with preview</p>
+    <div class="card horizontal interactive" role="button" tabindex="0" aria-label="Open campaign assets">
+      <div class="card-preview"><div class="thumb image-placeholder" role="img" aria-label="Thumbnail"></div></div>
+      <div class="card-header">
+        <p class="card-title ellipsis">Campaign assets</p>
+        <span class="card-description ellipsis">36 images · Updated today</span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">preview with logo</p>
+    <div class="card" role="group" aria-label="Event">
+      <div class="card-preview"><div class="image-placeholder" role="img" aria-label="Event banner"></div><span class="card-preview-logo app-mark" aria-hidden="true">A</span></div>
+      <div class="card-header">
+        <p class="card-title ellipsis">Acme Summit 2027</p>
+        <span class="card-description ellipsis">Online · March 14</span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">text-only</p>
+    <div class="card" role="group" aria-label="Tip">
+      <div class="card-header">
+        <p class="card-title">Tip of the day</p>
+        <span class="card-description">Productivity</span>
+      </div>
+      <p class="body-text">Press Ctrl + E to jump to search from anywhere in the app.</p>
+      <div class="card-footer"><button class="btn btn-transparent" type="button">Dismiss</button><span class="card-footer-action"><button class="btn btn-transparent" type="button" style="color: var(--color-brand-fg-1)">More tips</button></span></div>
+    </div>
+  </div>
+</div>
+
+<h2>File cards</h2>
+<div class="grid-4">
+  <div class="card interactive selectable" role="checkbox" aria-checked="false" tabindex="-1" data-selectable>
+    <div class="card-floating"><label class="checkbox"><input class="card-check" type="checkbox" aria-label="Select Proposal.docx"><span class="checkbox-indicator"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9.76 3.2c.3.29.32.76.04 1.06l-4.25 4.5a.75.75 0 0 1-1.08.02L2.22 6.53a.75.75 0 0 1 1.06-1.06l1.7 1.7L8.7 3.24a.75.75 0 0 1 1.06-.04Z"/></svg></span></label></div>
+    <div class="card-preview"><div class="doc-thumb"><div class="doc-page"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+    <div class="card-header">
+      <span class="card-header-image file-icon tint-doc"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="page" d="M7.5 3.5h11l6 6v18a1 1 0 0 1-1 1h-16a1 1 0 0 1-1-1v-23a1 1 0 0 1 1-1Z"/><rect class="band" x="4" y="14" width="16" height="10" rx="2"/></svg></span>
+      <p class="card-title ellipsis">Proposal.docx</p>
+      <span class="card-description ellipsis">Edited 2h ago by Mira Ruiz</span>
+    </div>
+  </div>
+  <div class="card interactive selectable" role="checkbox" aria-checked="true" tabindex="-1" data-selectable>
+    <div class="card-floating"><label class="checkbox"><input class="card-check" type="checkbox" checked aria-label="Select Forecast.xlsx"><span class="checkbox-indicator"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9.76 3.2c.3.29.32.76.04 1.06l-4.25 4.5a.75.75 0 0 1-1.08.02L2.22 6.53a.75.75 0 0 1 1.06-1.06l1.7 1.7L8.7 3.24a.75.75 0 0 1 1.06-.04Z"/></svg></span></label></div>
+    <div class="card-preview"><div class="doc-thumb"><div class="doc-page sheet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+    <div class="card-header">
+      <span class="card-header-image file-icon tint-sheet"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="page" d="M7.5 3.5h11l6 6v18a1 1 0 0 1-1 1h-16a1 1 0 0 1-1-1v-23a1 1 0 0 1 1-1Z"/><rect class="band" x="4" y="14" width="16" height="10" rx="2"/></svg></span>
+      <p class="card-title ellipsis">Forecast.xlsx</p>
+      <span class="card-description ellipsis">Edited yesterday by you</span>
+    </div>
+  </div>
+  <div class="card interactive selectable" role="checkbox" aria-checked="false" tabindex="-1" data-selectable>
+    <div class="card-floating"><label class="checkbox"><input class="card-check" type="checkbox" aria-label="Select Kickoff.pptx"><span class="checkbox-indicator"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9.76 3.2c.3.29.32.76.04 1.06l-4.25 4.5a.75.75 0 0 1-1.08.02L2.22 6.53a.75.75 0 0 1 1.06-1.06l1.7 1.7L8.7 3.24a.75.75 0 0 1 1.06-.04Z"/></svg></span></label></div>
+    <div class="card-preview"><div class="doc-thumb"><div class="doc-page slide"><b></b><i></i><i></i></div></div></div>
+    <div class="card-header">
+      <span class="card-header-image file-icon tint-slide"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="page" d="M7.5 3.5h11l6 6v18a1 1 0 0 1-1 1h-16a1 1 0 0 1-1-1v-23a1 1 0 0 1 1-1Z"/><rect class="band" x="4" y="14" width="16" height="10" rx="2"/></svg></span>
+      <p class="card-title ellipsis">Kickoff.pptx</p>
+      <span class="card-description ellipsis">Edited Mon by Sam Okafor</span>
+    </div>
+  </div>
+  <div class="card interactive selectable" role="checkbox" aria-checked="false" tabindex="-1" data-selectable>
+    <div class="card-floating"><label class="checkbox"><input class="card-check" type="checkbox" aria-label="Select Contract.pdf"><span class="checkbox-indicator"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9.76 3.2c.3.29.32.76.04 1.06l-4.25 4.5a.75.75 0 0 1-1.08.02L2.22 6.53a.75.75 0 0 1 1.06-1.06l1.7 1.7L8.7 3.24a.75.75 0 0 1 1.06-.04Z"/></svg></span></label></div>
+    <div class="card-preview"><div class="doc-thumb"><div class="doc-page"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+    <div class="card-header">
+      <span class="card-header-image file-icon tint-pdf"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="page" d="M7.5 3.5h11l6 6v18a1 1 0 0 1-1 1h-16a1 1 0 0 1-1-1v-23a1 1 0 0 1 1-1Z"/><rect class="band" x="4" y="14" width="16" height="10" rx="2"/></svg></span>
+      <p class="card-title ellipsis">Contract.pdf</p>
+      <span class="card-description ellipsis">Shared by Jonas Klein</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+  // Selectable cards: clicking anywhere on the card (or its checkbox) toggles selection.
+  document.querySelectorAll('[data-selectable]').forEach((card) => {
+    const input = card.querySelector('.card-check');
+    const sync = () => card.setAttribute('aria-checked', String(input.checked));
+    input.addEventListener('change', sync);
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('label, button')) return;
+      input.checked = !input.checked; sync();
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Fluent 2 Tooltip (normal and inverted, four placements, with arrow) and a click-to-open Popover with arrow.
+variants: tooltip-normal, tooltip-inverted, tooltip-top, tooltip-bottom, tooltip-left, tooltip-right, tooltip-wrapping, popover, popover-small, popover-medium, popover-large, popover-inverted, popover-brand, popover-no-arrow
+notes: From react-tooltip. Tooltip has a neutral-bg-1 bg, radius medium, 1px transparent border, padding 4px 11px 6px, 12/16 type, max-width 240px. Its shadow is filter drop-shadow(0 0 2px ambient) drop-shadow(0 4px 8px key), which is shadow8 as a filter so the arrow casts it too. The arrow is a 6px arrowHeight square (8.485px side) rotated 45deg with a 2px tip radius. Offset is 4px plus the arrow. Show and hide delays are 250ms (source); a tooltip shown while another is visible appears with no delay. The v9 tooltip has no motion, so the fade plus 10px slide from the anchor side over durationNormal curveDecelerateMid, with an opacity exit over durationFaster, is inferred from STYLE.md. Inverted uses colorNeutralBackgroundStatic (#333333, no token) with white text. From react-popover: bg neutral-bg-1, radius medium, body1, drop-shadow shadow16, padding 12/16/20 for small/medium/large (medium is default). The arrow is 8px (6px for small) and sits at a matching offset. Popover motion is source-exact: an enter-only fade plus 10px slide over durationSlower 400ms curveDecelerateMid, with no exit animation (it unmounts at once). Click toggles; Esc and outside clicks close. Reduced motion runs at 0.01ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s); }
+  .hint { margin: var(--spacing-m) 0 0; color: var(--color-neutral-fg-3); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-s-nudge);
+    min-width: 96px; min-height: var(--size-control); padding: 5px var(--spacing-m); margin: 0;
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold);
+    color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium);
+    cursor: pointer; outline-style: none; vertical-align: middle;
+    transition-property: background, border, color; transition-duration: var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease);
+  }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+  .btn:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .btn:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .btn:focus-visible { border-color: var(--color-stroke-focus-2); box-shadow: 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-stroke-focus-1) inset; }
+  .btn-primary { color: var(--color-neutral-fg-on-brand); background: var(--color-brand-bg); border-color: transparent; }
+  .btn-primary:hover { background: var(--color-brand-bg-hover); border-color: transparent; }
+  .btn-primary:active { background: var(--color-brand-bg-pressed); border-color: transparent; }
+  .btn-subtle { background: transparent; border-color: transparent; color: var(--color-neutral-fg-2); }
+  .btn-subtle:hover { background: var(--color-subtle-bg-hover); border-color: transparent; color: var(--color-neutral-fg-1); }
+  .btn-subtle:hover svg { color: var(--color-brand-fg-1); }
+  .btn-icon { min-width: var(--size-control); max-width: var(--size-control); padding: 5px; }
+  .btn-small { min-width: 64px; min-height: var(--size-control-small); padding: 3px var(--spacing-s); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); font-weight: var(--font-weight-regular); border-radius: var(--radius-small); }
+
+  /* Tooltip */
+  .tooltip {
+    position: absolute; box-sizing: border-box; max-width: 240px; width: max-content; cursor: default;
+    font-family: var(--font-base); font-size: var(--font-size-base-200); line-height: var(--line-height-base-200); font-weight: var(--font-weight-regular);
+    overflow-wrap: break-word; border-radius: var(--radius-medium); border: var(--stroke-thin) solid transparent;
+    padding: var(--spacing-xs) 11px var(--spacing-s-nudge) 11px;
+    background-color: var(--color-neutral-bg-1); color: var(--color-neutral-fg-1);
+    /* shadow8 as a filter (colorNeutralShadowAmbient / colorNeutralShadowKey) so the arrow is shadowed too */
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.12)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.14));
+  }
+  .tooltip.inverted { background-color: #333333; color: var(--color-neutral-fg-inverted); }
+  .arrow { --ah: 8.485px; position: absolute; z-index: -1; width: var(--ah); height: var(--ah); background: inherit; border-bottom-right-radius: var(--radius-small); }
+  [data-placement="top"] > .arrow { bottom: calc(var(--ah) / -2); left: calc(50% - var(--ah) / 2); transform: rotate(45deg); }
+  [data-placement="bottom"] > .arrow { top: calc(var(--ah) / -2); left: calc(50% - var(--ah) / 2); transform: rotate(225deg); }
+  [data-placement="left"] > .arrow { right: calc(var(--ah) / -2); top: calc(50% - var(--ah) / 2); transform: rotate(-45deg); }
+  [data-placement="right"] > .arrow { left: calc(var(--ah) / -2); top: calc(50% - var(--ah) / 2); transform: rotate(135deg); }
+
+  /* Static placement demo: tooltip positioned around an in-flow anchor; gap = 4px offset + 6px arrow. */
+  .placements { display: grid; grid-template-columns: repeat(4, max-content); gap: 56px 120px; padding: 48px 120px; justify-content: center; background: var(--color-neutral-bg-2); border-radius: var(--radius-medium); }
+  .anchor { position: relative; display: inline-block; }
+  .anchor > .tooltip[data-placement="top"] { bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
+  .anchor > .tooltip[data-placement="bottom"] { top: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
+  .anchor > .tooltip[data-placement="left"] { right: calc(100% + 10px); top: 50%; transform: translateY(-50%); }
+  .anchor > .tooltip[data-placement="right"] { left: calc(100% + 10px); top: 50%; transform: translateY(-50%); }
+  .samples { display: flex; flex-wrap: wrap; gap: var(--spacing-xxl); align-items: flex-start; padding: var(--spacing-l); background: var(--color-neutral-bg-2); border-radius: var(--radius-medium); }
+  .samples .tooltip { position: relative; }
+
+  /* Popover */
+  .popover {
+    position: absolute; color: var(--color-neutral-fg-1); background-color: var(--color-neutral-bg-1);
+    border-radius: var(--radius-medium); border: var(--stroke-thin) solid transparent;
+    font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular);
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.12)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.14));
+    padding: var(--spacing-l); width: max-content; max-width: 320px;
+  }
+  .popover > .arrow { --ah: 11.314px; }
+  .popover.small { padding: var(--spacing-m); }
+  .popover.small > .arrow { --ah: 8.485px; }
+  .popover.large { padding: var(--spacing-xl); }
+  .popover.inverted { background-color: #333333; color: var(--color-neutral-fg-inverted); }
+  .popover.brand { background-color: var(--color-brand-bg); color: var(--color-neutral-fg-on-brand); }
+  .popover h3 { margin: 0 0 var(--spacing-xs); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold); }
+  .popover p { margin: 0; }
+  .popover .actions { display: flex; justify-content: flex-end; gap: var(--spacing-s); margin-top: var(--spacing-l); }
+  .pop-samples { display: flex; flex-wrap: wrap; gap: var(--spacing-xxl); align-items: flex-start; padding: var(--spacing-xxl) var(--spacing-l) var(--spacing-l); background: var(--color-neutral-bg-2); border-radius: var(--radius-medium); }
+  .pop-samples .popover { position: relative; }
+  .pop-anchor { display: grid; justify-items: start; gap: 8px; }
+  .pop-anchor .popover[data-placement="bottom"] > .arrow { left: 40px; }
+
+  /* Live layers: fixed, absent until shown. */
+  .live { position: fixed; z-index: 1000; margin: 0; }
+  .live.tooltip { pointer-events: auto; }
+
+  @media (prefers-reduced-motion: reduce) { .btn { transition-duration: 0.01ms; } }
+</style>
+</head>
+<body>
+<div class="surface">
+<h2>Tooltip placements (static)</h2>
+<div class="placements">
+  <span class="anchor"><button class="btn" type="button">Top</button><span class="tooltip" role="tooltip" data-placement="top">Copy link<span class="arrow"></span></span></span>
+  <span class="anchor"><button class="btn" type="button">Bottom</button><span class="tooltip" role="tooltip" data-placement="bottom">Download<span class="arrow"></span></span></span>
+  <span class="anchor"><button class="btn" type="button">Left</button><span class="tooltip inverted" role="tooltip" data-placement="left">Pin<span class="arrow"></span></span></span>
+  <span class="anchor"><button class="btn" type="button">Right</button><span class="tooltip inverted" role="tooltip" data-placement="right">Share<span class="arrow"></span></span></span>
+</div>
+
+<h2>Appearances</h2>
+<div class="samples">
+  <span class="tooltip" role="tooltip">Normal tooltip</span>
+  <span class="tooltip inverted" role="tooltip">Inverted tooltip</span>
+  <span class="tooltip" role="tooltip">Long tooltips wrap at a maximum width of 240px, so a sentence like this one breaks onto a second line.</span>
+</div>
+
+<h2>Live tooltips (hover or focus, 250ms delay)</h2>
+<div class="row">
+  <button class="btn btn-subtle btn-icon" type="button" aria-label="Bold" data-tip="Bold (Ctrl+B)" data-place="top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5c0-.28.22-.5.5-.5H10a3.75 3.75 0 0 1 2.67 6.38A3.75 3.75 0 0 1 11 16.5H5.5a.5.5 0 0 1-.5-.5V3.5ZM6.5 9H10a2 2 0 1 0 0-4H6.5v4Zm0 1.5V15H11a2.25 2.25 0 0 0 0-4.5H6.5Z"/></svg></button>
+  <button class="btn btn-subtle btn-icon" type="button" aria-label="Italic" data-tip="Italic (Ctrl+I)" data-place="top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3.5c0-.28.22-.5.5-.5h6a.5.5 0 0 1 0 1h-2.65l-3.73 12h2.38a.5.5 0 0 1 0 1h-6a.5.5 0 0 1 0-1h2.57l3.73-12H8.5a.5.5 0 0 1-.5-.5Z"/></svg></button>
+  <button class="btn" type="button" data-tip="Opens below" data-place="bottom">Bottom</button>
+  <button class="btn" type="button" data-tip="Inverted, to the right" data-place="right" data-inverted>Right, inverted</button>
+</div>
+
+<h2>Popover (static)</h2>
+<div class="pop-samples">
+  <div class="pop-anchor">
+    <button class="btn" type="button">Details</button>
+    <div class="popover" role="dialog" aria-label="Status" data-placement="bottom">
+      <span class="arrow"></span>
+      <h3>Out of office</h3>
+      <p>Avery is away until Monday. Messages will be answered when they return.</p>
+      <div class="actions"><button class="btn btn-small" type="button">Dismiss</button><button class="btn btn-small btn-primary" type="button">Send anyway</button></div>
+    </div>
+  </div>
+  <div class="popover small" role="dialog" aria-label="Small">Small: 12px padding.</div>
+  <div class="popover large" role="dialog" aria-label="Large">Large: 20px padding.</div>
+  <div class="popover inverted" role="dialog" aria-label="Inverted">Inverted appearance</div>
+  <div class="popover brand" role="dialog" aria-label="Brand">Brand appearance</div>
+</div>
+
+<h2>Live popover (click)</h2>
+<div class="row">
+  <button class="btn btn-primary" type="button" id="pop-trigger" aria-haspopup="dialog" aria-expanded="false">Open popover</button>
+  <button class="btn" type="button" id="pop-trigger-2" aria-haspopup="dialog" aria-expanded="false" data-place="top">Open above</button>
+</div>
+<p class="hint">Click toggles. Esc or a click outside closes it.</p>
+</div>
+
+<script>
+  const css = getComputedStyle(document.documentElement);
+  const tok = (n) => css.getPropertyValue(n).trim();
+  const ms = (n) => parseFloat(tok(n));
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dirOf = { top: [0, 1], bottom: [0, -1], left: [1, 0], right: [-1, 0] };
+
+  function place(el, anchor, side, gap) {
+    const a = anchor.getBoundingClientRect(), r = el.getBoundingClientRect();
+    let x, y;
+    if (side === 'top') { x = a.left + a.width / 2 - r.width / 2; y = a.top - gap - r.height; }
+    if (side === 'bottom') { x = a.left + a.width / 2 - r.width / 2; y = a.bottom + gap; }
+    if (side === 'left') { x = a.left - gap - r.width; y = a.top + a.height / 2 - r.height / 2; }
+    if (side === 'right') { x = a.right + gap; y = a.top + a.height / 2 - r.height / 2; }
+    x = Math.max(4, Math.min(x, innerWidth - r.width - 4));
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    const arrow = el.querySelector('.arrow');
+    if (arrow && (side === 'top' || side === 'bottom')) arrow.style.left = 'calc(' + (a.left + a.width / 2 - x) + 'px - var(--ah) / 2)';
+  }
+  function slideIn(el, side, duration) {
+    const [dx, dy] = dirOf[side];
+    const d = reduce() ? 0.01 : duration;
+    el.animate([{ opacity: 0, transform: 'translate(' + dx * 10 + 'px,' + dy * 10 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: d, easing: tok('--motion-curve-decelerate-mid'), fill: 'both' });
+  }
+
+  // Tooltips
+  let tip = null, tipFor = null, timer = null;
+  function showTip(t) {
+    if (tipFor === t) return;
+    hideTip(true);
+    tip = document.createElement('div');
+    tip.className = 'tooltip live' + (t.hasAttribute('data-inverted') ? ' inverted' : '');
+    tip.setAttribute('role', 'tooltip'); tip.id = 'live-tip';
+    tip.dataset.placement = t.dataset.place || 'top';
+    tip.textContent = t.dataset.tip;
+    tip.appendChild(Object.assign(document.createElement('span'), { className: 'arrow' }));
+    document.body.appendChild(tip);
+    place(tip, t, tip.dataset.placement, 10);
+    slideIn(tip, tip.dataset.placement, ms('--motion-duration-normal'));
+    t.setAttribute('aria-describedby', 'live-tip');
+    tipFor = t;
+    tip.addEventListener('pointerenter', () => clearTimeout(timer));
+    tip.addEventListener('pointerleave', () => schedHide());
+  }
+  function hideTip(now) {
+    clearTimeout(timer);
+    if (!tip) return;
+    const el = tip; tipFor && tipFor.removeAttribute('aria-describedby');
+    tip = null; tipFor = null;
+    if (now) { el.remove(); return; }
+    const d = reduce() ? 0.01 : ms('--motion-duration-faster');
+    const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, fill: 'both' });
+    a.onfinish = () => el.remove(); setTimeout(() => el.remove(), d + 100);
+  }
+  function schedShow(t) { clearTimeout(timer); timer = setTimeout(() => showTip(t), tip ? 0 : 250); }
+  function schedHide() { clearTimeout(timer); timer = setTimeout(() => hideTip(), 250); }
+  document.querySelectorAll('[data-tip]').forEach((t) => {
+    t.addEventListener('pointerenter', () => schedShow(t));
+    t.addEventListener('pointerleave', schedHide);
+    t.addEventListener('focus', () => { if (t.matches(':focus-visible')) schedShow(t); });
+    t.addEventListener('blur', () => hideTip(true));
+  });
+
+  // Popover
+  let pop = null;
+  function closePop() {
+    if (!pop) return;
+    pop.el.remove(); // no exit motion in Fluent: unmounts immediately
+    pop.trigger.setAttribute('aria-expanded', 'false');
+    pop = null;
+  }
+  function openPop(trigger) {
+    const side = trigger.dataset.place || 'bottom';
+    const el = document.createElement('div');
+    el.className = 'popover live'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Out of office');
+    el.dataset.placement = side;
+    el.innerHTML = '<span class="arrow"></span><h3>Out of office</h3><p>Avery is away until Monday. Messages will be answered when they return.</p><div class="actions"><button class="btn btn-small" type="button" data-close>Dismiss</button><button class="btn btn-small btn-primary" type="button" data-close>Send anyway</button></div>';
+    document.body.appendChild(el);
+    place(el, trigger, side, 8);
+    slideIn(el, side, ms('--motion-duration-slower'));
+    el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) { closePop(); trigger.focus(); } });
+    trigger.setAttribute('aria-expanded', 'true');
+    pop = { el, trigger };
+    el.querySelector('button').focus({ preventScroll: true });
+  }
+  ['pop-trigger', 'pop-trigger-2'].forEach((id) => {
+    const t = document.getElementById(id);
+    t.addEventListener('click', (e) => { e.stopPropagation(); const same = pop && pop.trigger === t; closePop(); if (!same) openPop(t); });
+  });
+  document.addEventListener('click', (e) => { if (pop && !pop.el.contains(e.target)) closePop(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (pop) { const t = pop.trigger; closePop(); t.focus(); }
+    hideTip(true);
+  });
+  addEventListener('scroll', () => { hideTip(true); if (pop) place(pop.el, pop.trigger, pop.el.dataset.placement, 8); }, { passive: true });
+</script>
+</body>
+</html>

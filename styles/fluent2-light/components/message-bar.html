@@ -1,0 +1,164 @@
+<!doctype html>
+<!--
+component: message-bar
+purpose: Fluent 2 MessageBars: inline, non-blocking status banners at the top of a surface, with actions and dismiss.
+variants: message-bar-info, message-bar-success, message-bar-warning, message-bar-error, message-bar-multiline, message-bar-actions, message-bar-dismiss
+notes: From react-message-bar, ported from the MessageBar part of toast.html. Bar is a grid (icon body secondaryActions actions) with min-height 36px, 12px left padding, a 1px border, radius medium and white-space nowrap. Info uses neutral-bg-3 / neutral-stroke-1 with a neutral-fg-3 icon; success, warning and error use the bg-1 / border-1 / fg-1 triple. Icon is 20px with 8px right margin. Body is 14/20 regular with a semibold title followed by a space. Actions sit in secondaryActions with a 12px gap; dismiss is a transparent 32px icon button. Multiline wraps the text, aligns to start with 10px top padding, and moves actions to a full-width row below, right-aligned with 10px top and 8px bottom margin; dismiss is pulled up 6px. Motion follows MessageBarMotion: dismiss is a 250ms (durationGentle) linear fade, after which the node is removed (with a timeout fallback); re-entry is a 250ms linear fade plus slide from translateY(-100%). Reduced motion runs both at 0.01ms and still removes the node.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>message-bar</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-xxxl); background: var(--color-neutral-bg-3); color: var(--color-neutral-fg-1); font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-base-400); line-height: var(--line-height-base-400); font-weight: var(--font-weight-semibold); margin: var(--spacing-xxl) 0 var(--spacing-m); }
+  h2:first-child { margin-top: 0; }
+  .surface { background: var(--color-neutral-bg-1); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-4); padding: var(--spacing-xl); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s); }
+  .stack { display: grid; gap: var(--spacing-m); }
+  .icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-s-nudge);
+    min-width: 96px; min-height: var(--size-control); padding: 5px var(--spacing-m); margin: 0;
+    font-family: var(--font-base); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-semibold);
+    color: var(--color-neutral-fg-1); background: var(--color-neutral-bg-1);
+    border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium);
+    cursor: pointer; outline-style: none; vertical-align: middle;
+    transition-property: background, border, color; transition-duration: var(--motion-duration-faster); transition-timing-function: var(--motion-curve-easy-ease);
+  }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+  .btn:hover { background: var(--color-neutral-bg-1-hover); border-color: var(--color-neutral-stroke-1-hover); }
+  .btn:active { background: var(--color-neutral-bg-1-pressed); border-color: var(--color-neutral-stroke-1-pressed); }
+  .btn:focus-visible { border-color: var(--color-stroke-focus-2); box-shadow: 0 0 0 var(--stroke-thin) var(--color-stroke-focus-2) inset, 0 0 0 var(--stroke-thick) var(--color-stroke-focus-1) inset; }
+  .btn-transparent { background: transparent; border-color: transparent; color: var(--color-neutral-fg-2); }
+  .btn-transparent:hover, .btn-transparent:active { background: transparent; border-color: transparent; color: var(--color-brand-fg-2); }
+  .btn-icon { min-width: var(--size-control); max-width: var(--size-control); padding: 5px; }
+
+  /* MessageBar */
+  .mb {
+    white-space: nowrap; display: grid; grid-template-columns: auto 1fr auto auto; grid-template-rows: 1fr;
+    grid-template-areas: "icon body secondaryActions actions"; align-items: center; min-height: 36px;
+    padding-left: var(--spacing-m); border: var(--stroke-thin) solid var(--color-neutral-stroke-1); border-radius: var(--radius-medium);
+    background: var(--color-neutral-bg-3);
+  }
+  .mb-icon { grid-area: icon; display: flex; align-items: center; margin-right: var(--spacing-s); font-size: var(--font-size-base-500); color: var(--color-neutral-fg-3); }
+  .mb-icon svg { width: 20px; height: 20px; fill: currentColor; }
+  .mb-body { grid-area: body; padding-right: var(--spacing-m); font-size: var(--font-size-base-300); line-height: var(--line-height-base-300); font-weight: var(--font-weight-regular); overflow: hidden; text-overflow: ellipsis; }
+  .mb-title { font-weight: var(--font-weight-semibold); }
+  .mb-title::after { content: " "; }
+  .mb-actions { grid-area: secondaryActions; display: flex; column-gap: var(--spacing-m); padding-right: var(--spacing-m); }
+  .mb-dismiss { grid-area: actions; padding-right: var(--spacing-m); }
+  .mb-success { background: var(--color-success-bg-1); border-color: var(--color-success-border-1); }
+  .mb-success .mb-icon { color: var(--color-success-fg-1); }
+  .mb-warning { background: var(--color-warning-bg-1); border-color: var(--color-warning-border-1); }
+  .mb-warning .mb-icon { color: var(--color-warning-fg-1); }
+  .mb-error { background: var(--color-danger-bg-1); border-color: var(--color-danger-border-1); }
+  .mb-error .mb-icon { color: var(--color-danger-fg-1); }
+  .mb-multiline { white-space: normal; align-items: start; padding-top: var(--spacing-m-nudge); grid-template-columns: auto 1fr auto; grid-template-areas: "icon body actions" "secondaryActions secondaryActions secondaryActions"; }
+  .mb-multiline .mb-actions { justify-content: end; margin-top: var(--spacing-m-nudge); margin-bottom: var(--spacing-s); margin-right: 0; padding-right: var(--spacing-m); }
+  .mb-multiline .mb-icon { padding-top: 0; }
+  .mb-multiline .mb-dismiss { margin-top: calc(-1 * var(--spacing-s-nudge)); }
+
+  @media (prefers-reduced-motion: reduce) { .btn { transition-duration: 0.01ms; } }
+</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true">
+  <symbol id="i-success" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm3.36 5.65a.5.5 0 0 0-.64-.06l-.07.06L9 11.3 7.35 9.65l-.07-.06a.5.5 0 0 0-.7.7l.06.07 2 2 .07.06c.17.11.4.11.56 0l.07-.06 4-4 .06-.07a.5.5 0 0 0-.06-.64Z"/></symbol>
+  <symbol id="i-error" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16ZM7.81 7.1a.5.5 0 0 0-.71.71L9.29 10 7.1 12.19a.5.5 0 1 0 .71.71L10 10.71l2.19 2.19a.5.5 0 1 0 .71-.71L10.71 10l2.19-2.19a.5.5 0 1 0-.71-.71L10 9.29 7.81 7.1Z"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 20 20"><path d="M8.68 2.79a1.5 1.5 0 0 1 2.64 0l6.5 12A1.5 1.5 0 0 1 16.5 17h-13a1.5 1.5 0 0 1-1.32-2.21l6.5-12ZM10.5 7.5a.5.5 0 0 0-1 0v4a.5.5 0 0 0 1 0v-4Zm.25 6.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><path d="M18 10a8 8 0 1 0-16 0 8 8 0 0 0 16 0ZM9.5 8.91a.5.5 0 0 1 1 0v4.68a.5.5 0 0 1-1 0V8.91Zm-.25-2.16a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0Z"/></symbol>
+  <symbol id="i-dismiss" viewBox="0 0 20 20"><path d="M4.15 4.15a.5.5 0 0 1 .7 0L10 9.29l5.15-5.14a.5.5 0 0 1 .7.7L10.71 10l5.14 5.15a.5.5 0 0 1-.7.7L10 10.71l-5.15 5.14a.5.5 0 0 1-.7-.7L9.29 10 4.15 4.85a.5.5 0 0 1 0-.7Z"/></symbol>
+</svg>
+
+<div class="surface">
+<h2>Intents (single line, with actions)</h2>
+<div class="stack" data-mb-stack>
+  <div class="mb mb-info" role="status">
+    <div class="mb-icon"><svg><use href="#i-info"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Update available</span>A new version of the app is ready to install.</div>
+    <div class="mb-actions"><button class="btn" type="button">Restart</button></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+  <div class="mb mb-success" role="status">
+    <div class="mb-icon"><svg><use href="#i-success"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Saved</span>Your changes are synced across devices.</div>
+    <div class="mb-actions"></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+  <div class="mb mb-warning" role="status">
+    <div class="mb-icon"><svg><use href="#i-warning"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Offline</span>Edits will upload when you reconnect.</div>
+    <div class="mb-actions"><button class="btn" type="button">Retry</button></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+  <div class="mb mb-error" role="alert">
+    <div class="mb-icon"><svg><use href="#i-error"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Sign-in failed</span>Your password has expired.</div>
+    <div class="mb-actions"><button class="btn" type="button">Reset password</button></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+</div>
+
+<h2>Multiline</h2>
+<div class="stack" data-mb-stack>
+  <div class="mb mb-info mb-multiline" role="status">
+    <div class="mb-icon"><svg><use href="#i-info"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Scheduled maintenance</span>The service will be read-only on Saturday from 02:00 to 04:00 UTC while we upgrade storage. Files you open during this window can be viewed but not edited.</div>
+    <div class="mb-actions"></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+  <div class="mb mb-warning mb-multiline" role="status">
+    <div class="mb-icon"><svg><use href="#i-warning"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Sharing is restricted</span>Your organisation's policy blocks sharing this document with people outside the company. Ask an admin to grant an exception, or share a copy with sensitive content removed.</div>
+    <div class="mb-actions"><button class="btn" type="button">Request exception</button><button class="btn" type="button">Learn more</button></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+  <div class="mb mb-error mb-multiline" role="alert">
+    <div class="mb-icon"><svg><use href="#i-error"/></svg></div>
+    <div class="mb-body"><span class="mb-title">Payment declined</span>We couldn't renew your subscription because the card on file was declined. Update your payment method within 7 days to keep access to premium features.</div>
+    <div class="mb-actions"><button class="btn" type="button">Update payment</button><button class="btn" type="button">Contact support</button></div>
+    <div class="mb-dismiss"><button class="btn btn-transparent btn-icon" type="button" aria-label="Dismiss" data-dismiss><svg><use href="#i-dismiss"/></svg></button></div>
+  </div>
+</div>
+<div class="row" style="margin-top: var(--spacing-m)"><button class="btn" type="button" id="mb-reset">Show dismissed bars</button></div>
+</div>
+
+<script>
+  const css = getComputedStyle(document.documentElement);
+  const tok = (n) => css.getPropertyValue(n).trim();
+  const ms = (n) => parseFloat(tok(n));
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // MessageBarMotion: exit = 250ms linear fade; enter (animate="both") = fade + slide from -100%.
+  const dismissed = [];
+  document.querySelectorAll('[data-mb-stack]').forEach((stack) => stack.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dismiss]');
+    if (!btn) return;
+    const bar = btn.closest('.mb');
+    if (bar.dataset.leaving) return;
+    bar.dataset.leaving = '1';
+    const d = reduce() ? 0.01 : ms('--motion-duration-gentle');
+    const a = bar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: tok('--motion-curve-linear'), fill: 'both' });
+    let done = false;
+    const finish = () => { if (done) return; done = true; dismissed.push([bar, stack, bar.nextElementSibling]); bar.remove(); };
+    a.onfinish = finish;
+    setTimeout(finish, d + 100);
+  }));
+  document.getElementById('mb-reset').addEventListener('click', () => {
+    while (dismissed.length) {
+      const [bar, stack, next] = dismissed.pop();
+      delete bar.dataset.leaving;
+      bar.getAnimations().forEach((a) => a.cancel());
+      if (next && next.parentNode === stack) stack.insertBefore(bar, next); else stack.appendChild(bar);
+      const d = reduce() ? 0.01 : ms('--motion-duration-gentle');
+      bar.animate([{ opacity: 0, transform: 'translateY(-100%)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: d, easing: tok('--motion-curve-linear'), fill: 'both' });
+    }
+  });
+</script>
+</body>
+</html>
