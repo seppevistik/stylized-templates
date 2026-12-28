@@ -3,7 +3,7 @@
 Plan: `docs/superpowers/plans/2026-12-28-style-library.md`
 Spec: `docs/superpowers/specs/2026-12-28-style-library-design.md`
 
-## Status (last survey 2026-12-28, after commit bd222a5)
+## Status (last survey 2026-12-28, after commit 69b770f)
 
 Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 available.
 
@@ -61,9 +61,17 @@ File: `.github/workflows/ci.yml` (plan lines 2046–2091, verbatim).
 Acceptance criteria: on push to `main`, PRs, and manual dispatch, the `check` job runs `npm test` and `npm run check`
 on Node 22 with no `npm install` (built-ins only). The `deploy` job runs only on `main` (not PRs), needs `check`, and uploads the
 repo root as the Pages artifact (`node_modules` is not checked out, and `.git` is excluded by upload-pages-artifact).
-Test steps: run the plan's `node -e` regex check and expect `ok`. Also parse it with a real YAML parser if one is available
-without adding a dependency (e.g. `python3 -c 'import yaml'`). Then commit `ci: add test, check, and Pages deploy workflow`.
-Full validation happens only on the first push (Task 12).
+Test steps:
+1. Write the file (no `.github/` exists yet, and there's no git remote).
+2. Run the plan's `node -e` regex check and expect `ok`.
+3. Survey 4 notes: PyYAML, ruby, yq and actionlint are not available, but `playwright-core` includes a YAML parser.
+   For a real parse (verification only, nothing ships that depends on it), run:
+   `node -e "const {yaml}=require('./node_modules/playwright-core/lib/utilsBundle.js'); const w=yaml.parse(require('fs').readFileSync('.github/workflows/ci.yml','utf8')); console.log(Object.keys(w.jobs), w.jobs.deploy.needs, w.on)"`
+   It should show jobs `check` and `deploy`, deploy needs `check`, and the triggers push[main], pull_request and workflow_dispatch.
+   Watch for a YAML gotcha: unquoted `on:` must stay a string key here (that parser follows YAML 1.2, so it isn't a boolean).
+4. Simulate the CI steps locally from a clean clone without `node_modules`: `git clone . /tmp/ci-sim && cd /tmp/ci-sim && npm test && npm run check`.
+   This proves CI needs no `npm install`.
+5. Commit `ci: add test, check, and Pages deploy workflow`. Full validation happens only on the first push (Task 12, gated).
 
 ## Task 12 — BLOCKED ON EXPLICIT USER CONFIRMATION
 
