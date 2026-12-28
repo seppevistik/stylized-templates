@@ -48,7 +48,7 @@ Acceptance criteria: `createStaticServer(root)` returns an unstarted `http.Serve
 Content types by extension. 404 for a missing file, 403 for traversal. Every response sends `cache-control: no-store`.
 CLI port comes from `--port`, then `PORT`, then 8021.
 Test steps: 4 tests fail with `Cannot find module`, then implement, then `npm test` expects 45/45, then commit `feat: add static file server`.
-Survey 3 notes: plan code blocks are the test at lines 1278–1325 and `serve.mjs` at 1334–1400 (copy verbatim).
+Survey 3 notes: plan code blocks are the test is at content lines 1280–1324 and `serve.mjs` at 1336–1399 (copy verbatim).
 The tests listen on port 0, so they don't clash with the preview port. Extra manual check:
 `node scripts/serve.mjs --port 8021`, then `curl -I /catalog.json` should return 200 with `no-store`.
 Nothing to fetch for the gallery yet (Task 9).
