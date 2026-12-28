@@ -10,8 +10,8 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
 | Task | State |
 |---|---|
 | 1. Project scaffold + frontmatter parser | done (6/6 tests pass) |
-| 2. Component header parser | **NEXT** |
-| 3. Token helpers | todo |
+| 2. Component header parser | done (3/3 tests pass) |
+| 3. Token helpers | **NEXT** |
 | 4. Style validator | todo |
 | 5. Catalog builder CLI | todo |
 | 6. Style template | todo |
