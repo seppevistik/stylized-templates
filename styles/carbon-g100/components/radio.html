@@ -1,0 +1,150 @@
+<!doctype html>
+<!--
+component: radio
+purpose: Carbon g100 RadioButton groups, horizontal and vertical, with legend, helper, focus, invalid, warning, read-only and disabled states.
+variants: horizontal, vertical, checked, focus, disabled, disabled-group, invalid, warning, read-only
+notes: An 18px circle with a 1px icon-primary border. The checked dot is a full-size ::before scaled to 0.5 (8px inside the border). Carbon @carbon/styles defines no transition on radio buttons, so the state change is instant. Focus is a 2px white outline offset 1.5px around the circle. Horizontal items are 16px apart; vertical items are stacked 8px apart.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-09); }
+
+  .fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .legend { display: inline-block; margin: 0 0 var(--spacing-03); padding: 0; font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .helper { margin-top: 6px; font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+  .fieldset:disabled .legend, .fieldset:disabled .helper { color: var(--color-text-disabled); }
+
+  .radio-group { position: relative; display: flex; align-items: center; }
+  .radio-group.vertical { flex-direction: column; align-items: flex-start; }
+  .radio { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .radio-label { display: flex; align-items: center; margin-right: var(--spacing-05); cursor: pointer; }
+  .radio-group.vertical .radio-label { margin-right: 0; }
+  .radio-group.vertical .radio-label:not(:last-of-type) { margin-bottom: var(--spacing-03); }
+  .radio-label-text { flex: 1; font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); }
+  .radio-appearance {
+    flex-shrink: 0; width: 18px; height: 18px; margin: 1px 10px 2px 2px; padding: 0;
+    border: 1px solid var(--color-icon-primary); border-radius: var(--radius-round); background-color: transparent;
+  }
+  .radio-group.vertical .radio-appearance { margin-top: 0; margin-bottom: 0; }
+  .radio:checked + .radio-label .radio-appearance { display: flex; align-items: center; justify-content: center; border-color: var(--color-icon-primary); }
+  .radio:checked + .radio-label .radio-appearance::before {
+    content: ''; position: relative; display: inline-block; width: 100%; height: 100%; border-radius: var(--radius-round); background-color: var(--color-icon-primary); transform: scale(0.5);
+  }
+  .radio:focus-visible + .radio-label .radio-appearance,
+  .radio-label.is-focus .radio-appearance { outline: 2px solid var(--color-focus); outline-offset: 1.5px; }
+
+  .radio:disabled + .radio-label { color: var(--color-text-disabled); cursor: not-allowed; }
+  .radio:disabled + .radio-label .radio-appearance { border-color: var(--color-icon-disabled); }
+  .radio:disabled + .radio-label .radio-appearance::before { background-color: var(--color-text-disabled); }
+
+  .is-readonly .radio + .radio-label .radio-appearance { border-color: var(--color-icon-disabled); }
+  .is-readonly .radio-label { cursor: default; }
+  .is-readonly .radio-label-text { cursor: text; user-select: text; }
+
+  .radio-group.is-invalid .radio + .radio-label .radio-appearance { border-color: var(--color-support-error); }
+  .validation-msg { display: flex; align-items: flex-end; margin-top: 6px; }
+  .validation-msg[hidden] { display: none; }
+  .validation-msg svg { width: 16px; height: 16px; flex-shrink: 0; margin: 0 1px 0 3px; }
+  .validation-msg .error { fill: var(--color-support-error); }
+  .validation-msg .warning { fill: var(--color-support-warning); }
+  .requirement { margin-left: var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-error); }
+  .requirement.is-warning { color: var(--color-text-primary); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-error" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3h1.5v5h-1.5zM8 10.4a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 16 16"><path fill="#000000" d="M7.25 5.5h1.5v4.25h-1.5zM8 10.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/><path fill-rule="evenodd" d="M8.87 1.5a1 1 0 0 0-1.74 0l-6.5 11.5A1 1 0 0 0 1.5 14.5h13a1 1 0 0 0 .87-1.5zM7.25 5.5h1.5v4.25h-1.5zM8 10.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></symbol>
+</svg>
+
+<h2>Horizontal group</h2>
+<fieldset class="fieldset">
+  <legend class="legend">Environment</legend>
+  <div class="radio-group">
+    <input class="radio" type="radio" name="env" id="e1" value="dev"><label class="radio-label" for="e1"><span class="radio-appearance"></span><span class="radio-label-text">Development</span></label>
+    <input class="radio" type="radio" name="env" id="e2" value="staging" checked><label class="radio-label" for="e2"><span class="radio-appearance"></span><span class="radio-label-text">Staging</span></label>
+    <input class="radio" type="radio" name="env" id="e3" value="prod"><label class="radio-label" for="e3"><span class="radio-appearance"></span><span class="radio-label-text">Production</span></label>
+    <input class="radio" type="radio" name="env" id="e4" value="sandbox" disabled><label class="radio-label" for="e4"><span class="radio-appearance"></span><span class="radio-label-text">Sandbox (disabled)</span></label>
+  </div>
+  <div class="helper">Production requires an approval.</div>
+</fieldset>
+
+<h2>Vertical group</h2>
+<div class="row">
+  <fieldset class="fieldset">
+    <legend class="legend">Billing cycle</legend>
+    <div class="radio-group vertical">
+      <input class="radio" type="radio" name="bill" id="b1" checked><label class="radio-label" for="b1"><span class="radio-appearance"></span><span class="radio-label-text">Monthly</span></label>
+      <input class="radio" type="radio" name="bill" id="b2"><label class="radio-label" for="b2"><span class="radio-appearance"></span><span class="radio-label-text">Quarterly</span></label>
+      <input class="radio" type="radio" name="bill" id="b3"><label class="radio-label" for="b3"><span class="radio-appearance"></span><span class="radio-label-text">Annually (save 10%)</span></label>
+    </div>
+  </fieldset>
+  <fieldset class="fieldset">
+    <legend class="legend">Focus</legend>
+    <div class="radio-group vertical">
+      <input class="radio" type="radio" name="foc" id="f1"><label class="radio-label is-focus" for="f1"><span class="radio-appearance"></span><span class="radio-label-text">Unchecked with focus</span></label>
+      <input class="radio" type="radio" name="foc2" id="f2" checked><label class="radio-label is-focus" for="f2"><span class="radio-appearance"></span><span class="radio-label-text">Checked with focus</span></label>
+    </div>
+  </fieldset>
+  <fieldset class="fieldset" disabled>
+    <legend class="legend">Disabled group</legend>
+    <div class="radio-group vertical">
+      <input class="radio" type="radio" name="dis" id="d1" checked><label class="radio-label" for="d1"><span class="radio-appearance"></span><span class="radio-label-text">Shared</span></label>
+      <input class="radio" type="radio" name="dis" id="d2"><label class="radio-label" for="d2"><span class="radio-appearance"></span><span class="radio-label-text">Dedicated</span></label>
+    </div>
+    <div class="helper">Set by your plan.</div>
+  </fieldset>
+  <fieldset class="fieldset is-readonly">
+    <legend class="legend">Read-only</legend>
+    <div class="radio-group vertical">
+      <input class="radio" type="radio" name="ro" id="r1" checked aria-readonly="true"><label class="radio-label" for="r1"><span class="radio-appearance"></span><span class="radio-label-text">IPv4</span></label>
+      <input class="radio" type="radio" name="ro" id="r2" aria-readonly="true"><label class="radio-label" for="r2"><span class="radio-appearance"></span><span class="radio-label-text">Dual stack</span></label>
+    </div>
+  </fieldset>
+</div>
+
+<h2>Validation</h2>
+<div class="row">
+  <fieldset class="fieldset" id="sla" aria-describedby="sla-msg">
+    <legend class="legend">Support level</legend>
+    <div class="radio-group is-invalid">
+      <input class="radio" type="radio" name="sla" id="s1"><label class="radio-label" for="s1"><span class="radio-appearance"></span><span class="radio-label-text">Basic</span></label>
+      <input class="radio" type="radio" name="sla" id="s2"><label class="radio-label" for="s2"><span class="radio-appearance"></span><span class="radio-label-text">Advanced</span></label>
+      <input class="radio" type="radio" name="sla" id="s3"><label class="radio-label" for="s3"><span class="radio-appearance"></span><span class="radio-label-text">Premium</span></label>
+    </div>
+    <div class="validation-msg" id="sla-msg"><svg class="error" aria-hidden="true"><use href="#i-error"/></svg><div class="requirement">Choose a support level.</div></div>
+  </fieldset>
+  <fieldset class="fieldset">
+    <legend class="legend">Backup frequency</legend>
+    <div class="radio-group">
+      <input class="radio" type="radio" name="bk" id="k1"><label class="radio-label" for="k1"><span class="radio-appearance"></span><span class="radio-label-text">Daily</span></label>
+      <input class="radio" type="radio" name="bk" id="k2" checked><label class="radio-label" for="k2"><span class="radio-appearance"></span><span class="radio-label-text">Weekly</span></label>
+    </div>
+    <div class="validation-msg"><svg class="warning" aria-hidden="true"><use href="#i-warning"/></svg><div class="requirement is-warning">Weekly backups may lose up to 7 days of data.</div></div>
+  </fieldset>
+</div>
+
+<script>
+  // Read-only radios keep their value
+  document.querySelectorAll('.is-readonly .radio').forEach((r) => r.addEventListener('click', (e) => e.preventDefault()));
+  // Invalid group clears once a choice is made
+  const sla = document.getElementById('sla');
+  sla.querySelectorAll('.radio').forEach((r) => r.addEventListener('change', () => {
+    sla.querySelector('.radio-group').classList.remove('is-invalid');
+    sla.querySelector('.validation-msg').hidden = true;
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Carbon g100 Checkbox and checkbox group with legend, helper, indeterminate, invalid, warning, read-only and disabled states.
+variants: unchecked, checked, indeterminate, focus, group, invalid, warning, disabled, read-only, select-all
+notes: Box is a 16px ::before with a 1px icon-primary border and 2px radius (as in @carbon/styles _checkbox.scss). Checked fills icon-primary; the checkmark is an ::after L shape (9x5px, 1.5px bottom and left borders in icon-inverse, rotate(-45deg), transform-origin bottom right) that switches from scale(0) to scale(1). Carbon applies no transition to the mark; the box background and border change over 70ms (fast-01) standard-productive. Indeterminate draws an 8px, 2px-high bar. Focus is a 2px white outline offset 1px. Transitions are removed under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-09); }
+
+  /* Group */
+  .fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .legend { display: inline-block; margin: 0 0 var(--spacing-03); padding: 0; font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .helper { margin-top: var(--spacing-02); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+  .fieldset:disabled .legend, .fieldset:disabled .helper { color: var(--color-text-disabled); }
+
+  /* Checkbox */
+  .checkbox-wrapper { position: relative; display: flex; flex-wrap: wrap; margin-bottom: 6px; }
+  .checkbox-wrapper:last-of-type { margin-bottom: 3px; }
+  .legend + .checkbox-wrapper { margin-top: calc(var(--spacing-01) * -1); }
+  .checkbox { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; top: 1.25rem; left: 0.7rem; }
+  .checkbox-label {
+    position: relative; display: flex; min-height: 20px; padding-top: 1px; padding-left: 20px; cursor: pointer; user-select: none;
+    font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); color: var(--color-text-primary);
+  }
+  .checkbox-label-text { padding-left: 10px; }
+  .checkbox-label::before {
+    content: ''; position: absolute; top: 2px; left: 0; width: 16px; height: 16px; margin: 1px 0 2px 3px;
+    border: 1px solid var(--color-icon-primary); border-radius: 2px; background-color: transparent;
+    transition: background-color var(--motion-duration-fast-01) var(--motion-standard-productive), border-color var(--motion-duration-fast-01) var(--motion-standard-productive);
+  }
+  .checkbox-label::after {
+    content: ''; position: absolute; top: 6.5px; left: 7px; width: 9px; height: 5px; margin-top: -3px; background: none;
+    border-bottom: 1.5px solid var(--color-icon-inverse, var(--color-text-inverse)); border-left: 1.5px solid var(--color-icon-inverse, var(--color-text-inverse));
+    transform: scale(0) rotate(-45deg); transform-origin: bottom right;
+  }
+  .checkbox:checked + .checkbox-label::before,
+  .checkbox:indeterminate + .checkbox-label::before { border-color: transparent; background-color: var(--color-icon-primary); }
+  .checkbox:checked + .checkbox-label::after { transform: scale(1) rotate(-45deg); }
+  .checkbox:indeterminate + .checkbox-label::after {
+    border-bottom: 2px solid var(--color-icon-inverse, var(--color-text-inverse)); border-left: 0 solid var(--color-icon-inverse, var(--color-text-inverse));
+    width: 8px; top: 11px; transform: scale(1) rotate(0deg);
+  }
+  .checkbox:focus-visible + .checkbox-label::before,
+  .checkbox-label.is-focus::before { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+
+  .checkbox:disabled + .checkbox-label { color: var(--color-text-disabled); cursor: not-allowed; }
+  .checkbox:disabled + .checkbox-label::before { border-color: var(--color-icon-disabled); }
+  .checkbox:checked:disabled + .checkbox-label::before,
+  .checkbox:indeterminate:disabled + .checkbox-label::before { border-color: transparent; background-color: var(--color-icon-disabled); }
+
+  /* invalid / warning */
+  .fieldset[data-invalid] .checkbox-label::before,
+  .checkbox-wrapper.is-invalid .checkbox-label::before,
+  .checkbox-wrapper.is-invalid .checkbox:checked + .checkbox-label::before { border: 1px solid var(--color-support-error); }
+  .validation-msg { display: flex; align-items: flex-start; width: 100%; margin-top: var(--spacing-02); }
+  .validation-msg[hidden] { display: none; }
+  .validation-msg svg { width: 16px; height: 16px; min-width: 16px; margin: 1px 1px 0 3px; }
+  .validation-msg .error { fill: var(--color-support-error); }
+  .validation-msg .warning { fill: var(--color-support-warning); }
+  .requirement { margin-left: var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-error); }
+  .requirement.is-warning { color: var(--color-text-primary); }
+
+  /* read-only */
+  .is-readonly .checkbox-label { cursor: default; }
+  .is-readonly .checkbox-label-text { cursor: text; user-select: text; }
+  .is-readonly .checkbox + .checkbox-label::before { border-color: var(--color-icon-disabled); }
+  .is-readonly .checkbox:checked + .checkbox-label::before { border: 1px solid var(--color-icon-disabled); background: transparent; }
+  .is-readonly .checkbox:checked + .checkbox-label::after { border-color: var(--color-text-primary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checkbox-label::before, .checkbox-label::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-error" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3h1.5v5h-1.5zM8 10.4a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 16 16"><path fill="#000000" d="M7.25 5.5h1.5v4.25h-1.5zM8 10.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/><path fill-rule="evenodd" d="M8.87 1.5a1 1 0 0 0-1.74 0l-6.5 11.5A1 1 0 0 0 1.5 14.5h13a1 1 0 0 0 .87-1.5zM7.25 5.5h1.5v4.25h-1.5zM8 10.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></symbol>
+</svg>
+
+<h2>States</h2>
+<div class="row">
+  <div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c1"><label class="checkbox-label" for="c1"><span class="checkbox-label-text">Unchecked</span></label></div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c2" checked><label class="checkbox-label" for="c2"><span class="checkbox-label-text">Checked</span></label></div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c3" data-indeterminate><label class="checkbox-label" for="c3"><span class="checkbox-label-text">Indeterminate</span></label></div>
+  </div>
+  <div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c4"><label class="checkbox-label is-focus" for="c4"><span class="checkbox-label-text">Focus</span></label></div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c5" checked><label class="checkbox-label is-focus" for="c5"><span class="checkbox-label-text">Checked with focus</span></label></div>
+  </div>
+  <div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c6" disabled><label class="checkbox-label" for="c6"><span class="checkbox-label-text">Disabled</span></label></div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c7" disabled checked><label class="checkbox-label" for="c7"><span class="checkbox-label-text">Disabled checked</span></label></div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c8" disabled data-indeterminate><label class="checkbox-label" for="c8"><span class="checkbox-label-text">Disabled indeterminate</span></label></div>
+  </div>
+  <div class="is-readonly">
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c9" aria-readonly="true"><label class="checkbox-label" for="c9"><span class="checkbox-label-text">Read-only</span></label></div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="c10" checked aria-readonly="true"><label class="checkbox-label" for="c10"><span class="checkbox-label-text">Read-only checked</span></label></div>
+  </div>
+</div>
+
+<h2>Group with select all</h2>
+<div class="row">
+  <fieldset class="fieldset" id="notify">
+    <legend class="legend">Notify me about</legend>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="g0" data-all><label class="checkbox-label" for="g0"><span class="checkbox-label-text">All events</span></label></div>
+    <div class="checkbox-wrapper" style="margin-left: var(--spacing-06)"><input class="checkbox" type="checkbox" id="g1" checked><label class="checkbox-label" for="g1"><span class="checkbox-label-text">Deployment failures</span></label></div>
+    <div class="checkbox-wrapper" style="margin-left: var(--spacing-06)"><input class="checkbox" type="checkbox" id="g2" checked><label class="checkbox-label" for="g2"><span class="checkbox-label-text">Scaling events</span></label></div>
+    <div class="checkbox-wrapper" style="margin-left: var(--spacing-06)"><input class="checkbox" type="checkbox" id="g3"><label class="checkbox-label" for="g3"><span class="checkbox-label-text">Billing alerts</span></label></div>
+    <div class="helper">Sent to the project owners.</div>
+  </fieldset>
+  <fieldset class="fieldset" disabled>
+    <legend class="legend">Disabled group</legend>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="h1" checked><label class="checkbox-label" for="h1"><span class="checkbox-label-text">Weekly report</span></label></div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="h2"><label class="checkbox-label" for="h2"><span class="checkbox-label-text">Monthly report</span></label></div>
+    <div class="helper">Managed by your organization.</div>
+  </fieldset>
+</div>
+
+<h2>Validation</h2>
+<div class="row">
+  <fieldset class="fieldset" data-invalid id="terms" aria-describedby="terms-msg">
+    <legend class="legend">Agreements</legend>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="v1"><label class="checkbox-label" for="v1"><span class="checkbox-label-text">I accept the terms of service</span></label></div>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="v2"><label class="checkbox-label" for="v2"><span class="checkbox-label-text">I accept the data processing addendum</span></label></div>
+    <div class="validation-msg" id="terms-msg"><svg class="error" aria-hidden="true"><use href="#i-error"/></svg><div class="requirement">Accept both agreements to continue.</div></div>
+  </fieldset>
+  <fieldset class="fieldset">
+    <legend class="legend">Retention</legend>
+    <div class="checkbox-wrapper"><input class="checkbox" type="checkbox" id="w1" checked><label class="checkbox-label" for="w1"><span class="checkbox-label-text">Delete logs after 7 days</span></label>
+      <div class="validation-msg"><svg class="warning" aria-hidden="true"><use href="#i-warning"/></svg><div class="requirement is-warning">Logs older than 7 days can't be restored.</div></div>
+    </div>
+  </fieldset>
+</div>
+
+<script>
+  document.querySelectorAll('[data-indeterminate]').forEach((c) => { c.indeterminate = true; });
+  // Select-all parent reflects children (checked / indeterminate)
+  const all = document.querySelector('[data-all]');
+  const kids = [...document.querySelectorAll('#notify .checkbox:not([data-all])')];
+  const syncAll = () => {
+    const n = kids.filter((k) => k.checked).length;
+    all.checked = n === kids.length; all.indeterminate = n > 0 && n < kids.length;
+  };
+  kids.forEach((k) => k.addEventListener('change', syncAll));
+  all.addEventListener('change', () => { kids.forEach((k) => { k.checked = all.checked; }); syncAll(); });
+  syncAll();
+  // Read-only checkboxes ignore clicks
+  document.querySelectorAll('.is-readonly .checkbox').forEach((c) => c.addEventListener('click', (e) => e.preventDefault()));
+  // Invalid group clears when both are checked
+  const terms = document.getElementById('terms');
+  const tboxes = [...terms.querySelectorAll('.checkbox')];
+  tboxes.forEach((t) => t.addEventListener('change', () => {
+    const ok = tboxes.every((x) => x.checked);
+    terms.toggleAttribute('data-invalid', !ok);
+    terms.querySelector('.validation-msg').hidden = ok;
+  }));
+</script>
+</body>
+</html>

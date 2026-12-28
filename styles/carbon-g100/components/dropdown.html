@@ -1,0 +1,199 @@
+<!doctype html>
+<!--
+component: dropdown
+purpose: Carbon g100 overflow menu: a ghost icon trigger (three vertical dots) that opens a 160px action menu with dividers, a danger item and disabled items.
+variants: sm, md, lg, flip, divider, danger, disabled, static-open, live
+notes: Follows @carbon/styles overflow-menu. Trigger is 32/40/48px with background-color and outline 110ms entrance-productive and --color-background-hover on hover; when open the trigger turns --color-layer-01 with --shadow-menu and transition none. Menu is --color-layer-01, --shadow-menu, 160px wide, items match the trigger size (body-compact-01, padding 0 16px, --color-text-secondary turning --color-text-primary). Item hover is --color-layer-hover-01; danger hover/focus is --color-button-danger with --color-text-on-color; the divider is a 1px --color-border-subtle-01 top border. A 3px layer-01 patch joins menu and trigger. Motion: Carbon opens the overflow menu with no animation (display none -> flex); only item background/colour transition over 110ms entrance-productive. Keyboard: Enter/Space/ArrowDown open and focus the first item, ArrowUp/ArrowDown/Home/End move (skipping disabled), Esc and Tab close and return focus, outside click closes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dropdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child, svg:first-child + h2 { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-07); }
+
+  .om { --om-size: var(--size-md); position: relative; display: inline-block; }
+  .om--sm { --om-size: var(--size-sm); }
+  .om--lg { --om-size: var(--size-lg); }
+
+  .om__trigger {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    width: var(--om-size); height: var(--om-size); min-height: var(--om-size); margin: 0; padding: 0;
+    border: 0; border-radius: var(--radius-none); background: transparent; color: inherit; cursor: pointer;
+    outline: 2px solid transparent; outline-offset: -2px;
+    transition: outline var(--motion-duration-fast-02) var(--motion-entrance-productive), background-color var(--motion-duration-fast-02) var(--motion-entrance-productive);
+  }
+  .om__trigger:hover { background-color: var(--color-background-hover); }
+  .om__trigger:focus-visible { outline-color: var(--color-focus); }
+  .om__trigger svg { width: 16px; height: 16px; fill: var(--color-icon-primary); }
+  .om.is-open .om__trigger { background-color: var(--color-layer-01); box-shadow: var(--shadow-menu); transition: none; }
+
+  .om__menu {
+    position: absolute; z-index: 6000; top: var(--om-size); left: 0; display: none; flex-direction: column; align-items: flex-start;
+    width: var(--spacing-13); margin: 0; padding: 0; list-style: none;
+    background-color: var(--color-layer-01); box-shadow: var(--shadow-menu); border-radius: var(--radius-none);
+  }
+  .om.is-open .om__menu { display: flex; }
+  /* 3px patch that covers the shadow seam under the trigger */
+  .om__menu::after { content: ''; position: absolute; top: -3px; left: 0; display: block; width: var(--om-size); height: 3px; background-color: var(--color-layer-01); transition: background-color var(--motion-duration-fast-02) var(--motion-entrance-productive); }
+  .om--flip .om__menu { left: auto; right: 0; }
+  .om--flip .om__menu::after { left: auto; right: 0; }
+
+  .om__option { display: flex; align-items: center; width: 100%; height: var(--om-size); padding: 0; background-color: transparent; transition: background-color var(--motion-duration-fast-02) var(--motion-entrance-productive); }
+  .om__option--divider { border-top: 1px solid var(--color-border-subtle-01); }
+  .om__btn {
+    display: inline-flex; align-items: center; width: 100%; max-width: 11.25rem; height: 100%; margin: 0; padding: 0 var(--spacing-05);
+    font: inherit; font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-regular); text-align: start;
+    color: var(--color-text-secondary); background-color: transparent; border: none; border-radius: var(--radius-none); cursor: pointer;
+    outline: 2px solid transparent; outline-offset: -2px;
+    transition: outline var(--motion-duration-fast-02) var(--motion-entrance-productive), background-color var(--motion-duration-fast-02) var(--motion-entrance-productive), color var(--motion-duration-fast-02) var(--motion-entrance-productive);
+  }
+  .om__btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .om__option:hover { background-color: var(--color-layer-hover-01); }
+  .om__btn:hover { color: var(--color-text-primary); }
+  .om__btn:focus-visible { outline-color: var(--color-focus); }
+  .om__option--danger .om__btn:hover, .om__option--danger .om__btn:focus-visible { background-color: var(--color-button-danger); color: var(--color-text-on-color); }
+  .om__option--danger .om__btn:focus-visible { box-shadow: inset 0 0 0 3px var(--color-background); }
+  .om__option--disabled:hover { background-color: var(--color-layer-01); }
+  .om__option--disabled .om__btn, .om__option--disabled .om__btn:hover { color: var(--color-text-disabled); cursor: not-allowed; background-color: var(--color-layer-01); }
+
+  /* Static host: a tile row, menu shown open in flow */
+  .tile { display: flex; align-items: center; justify-content: space-between; width: 480px; min-height: var(--size-xl); padding: 0 var(--spacing-03) 0 var(--spacing-05); background: var(--color-background); border-bottom: 1px solid var(--color-border-subtle-00); }
+  .tile__title { font-weight: var(--font-weight-semibold); }
+  .tile__meta { display: block; margin-top: var(--spacing-02); font-family: var(--font-mono); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+  .space-static { padding-bottom: 232px; }
+  .space-live { padding-bottom: 280px; }
+  .cap { display: block; margin-bottom: var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-secondary); }
+  .status { margin: 0; font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+  .status b { font-family: var(--font-mono); font-weight: var(--font-weight-regular); color: var(--color-text-primary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .om__trigger, .om__option, .om__btn, .om__menu::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ovf" viewBox="0 0 32 32"><circle cx="16" cy="8" r="2"/><circle cx="16" cy="16" r="2"/><circle cx="16" cy="24" r="2"/></symbol>
+</svg>
+
+<h2>Overflow menu (static, open, flipped to the trigger's right edge)</h2>
+<div class="space-static">
+  <div class="tile">
+    <div><span class="tile__title">prod-eu-de-02</span><span class="tile__meta">12 nodes · us-south</span></div>
+    <div class="om om--flip is-open">
+      <button class="om__trigger" type="button" aria-haspopup="true" aria-expanded="true" aria-label="Options" tabindex="-1"><svg aria-hidden="true"><use href="#i-ovf"/></svg></button>
+      <ul class="om__menu" role="menu">
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Edit</span></button></li>
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Duplicate</span></button></li>
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Restart all workers</span></button></li>
+        <li class="om__option om__option--disabled" role="none"><button class="om__btn" role="menuitem" type="button" aria-disabled="true" tabindex="-1"><span>Upgrade (none)</span></button></li>
+        <li class="om__option om__option--divider om__option--danger" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Delete</span></button></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2>Live (sizes and flip)</h2>
+<div class="row space-live">
+  <div><span class="cap">sm 32</span>
+    <div class="om om--sm" data-om>
+      <button class="om__trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Options"><svg aria-hidden="true"><use href="#i-ovf"/></svg></button>
+      <ul class="om__menu" role="menu">
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Rename</span></button></li>
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Copy ID</span></button></li>
+        <li class="om__option om__option--divider om__option--danger" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Remove</span></button></li>
+      </ul>
+    </div>
+  </div>
+  <div><span class="cap">md 40 (default)</span>
+    <div class="om" data-om>
+      <button class="om__trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Options"><svg aria-hidden="true"><use href="#i-ovf"/></svg></button>
+      <ul class="om__menu" role="menu">
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Edit</span></button></li>
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Duplicate</span></button></li>
+        <li class="om__option om__option--disabled" role="none"><button class="om__btn" role="menuitem" type="button" aria-disabled="true" tabindex="-1"><span>Export (disabled)</span></button></li>
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Restart all workers</span></button></li>
+        <li class="om__option om__option--divider om__option--danger" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Delete</span></button></li>
+      </ul>
+    </div>
+  </div>
+  <div><span class="cap">lg 48</span>
+    <div class="om om--lg" data-om>
+      <button class="om__trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Options"><svg aria-hidden="true"><use href="#i-ovf"/></svg></button>
+      <ul class="om__menu" role="menu">
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>View details</span></button></li>
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Open console</span></button></li>
+        <li class="om__option om__option--divider om__option--danger" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Terminate</span></button></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-left:var(--spacing-10)"><span class="cap">md, flip</span>
+    <div class="om om--flip" data-om>
+      <button class="om__trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Options"><svg aria-hidden="true"><use href="#i-ovf"/></svg></button>
+      <ul class="om__menu" role="menu">
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Edit</span></button></li>
+        <li class="om__option" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Move to folder</span></button></li>
+        <li class="om__option om__option--divider om__option--danger" role="none"><button class="om__btn" role="menuitem" type="button" tabindex="-1"><span>Delete</span></button></li>
+      </ul>
+    </div>
+  </div>
+  <p class="status" style="align-self:flex-end">Last action: <b id="last">none</b></p>
+</div>
+
+<script>
+  (function () {
+    const menus = [...document.querySelectorAll('[data-om]')];
+    const items = om => [...om.querySelectorAll('.om__option:not(.om__option--disabled) .om__btn')];
+
+    function open(om, focusLast) {
+      menus.forEach(m => m !== om && close(m, false));
+      om.classList.add('is-open');
+      om.querySelector('.om__trigger').setAttribute('aria-expanded', 'true');
+      const list = items(om);
+      (focusLast ? list[list.length - 1] : list[0]).focus();
+    }
+    function close(om, refocus) {
+      if (!om.classList.contains('is-open')) return;
+      om.classList.remove('is-open');
+      const t = om.querySelector('.om__trigger');
+      t.setAttribute('aria-expanded', 'false');
+      if (refocus) t.focus();
+    }
+
+    menus.forEach(om => {
+      const trigger = om.querySelector('.om__trigger');
+      trigger.addEventListener('click', () => om.classList.contains('is-open') ? close(om, true) : open(om));
+      trigger.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); open(om); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); open(om, true); }
+      });
+      om.querySelector('.om__menu').addEventListener('keydown', e => {
+        const list = items(om), i = list.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+        else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
+        else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(om, true); }
+        else if (e.key === 'Tab') { close(om, false); }
+      });
+      om.querySelectorAll('.om__btn').forEach(b => b.addEventListener('click', () => {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        document.getElementById('last').textContent = b.textContent;
+        close(om, true);
+      }));
+    });
+    document.addEventListener('mousedown', e => menus.forEach(om => { if (!om.contains(e.target)) close(om, false); }));
+  })();
+</script>
+</body>
+</html>

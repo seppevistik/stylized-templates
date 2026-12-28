@@ -1,0 +1,195 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: Carbon g100 user avatars with initials, icon and image fallbacks, a header profile action, user rows, overlapping groups and presence.
+variants: xl, lg, md, sm, colour-order, icon, image, header-profile, profile-panel, user-row, group, group-overflow, presence-online, presence-away, presence-busy, presence-offline
+notes: Sizes, type and colours follow the Carbon for IBM Products user-avatar styles shipped in @carbon/styles (xl 64 heading-04, lg 48 heading-03, md 32 body-compact-01, sm 24 label-01; text-inverse initials on the g100 order palette cyan-50, gray-50, green-50, magenta-50, purple-50, teal-50, then the 30 grades). Avatars are round (radius-round, allowed by the Rules). Designed in Carbon idiom: the image placeholder, header profile button and panel, user rows, overlapping groups with a 2px background ring, and presence dots. The header action transitions background-color and border-color over fast-02 (110ms) standard-productive; the profile panel opens with opacity and translateY(-4px) over fast-02 entrance-productive. Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-05); }
+  .caption { font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+  .stack { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-03); }
+
+  /* Avatar */
+  .avatar {
+    position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
+    width: var(--size-sm); height: var(--size-sm); border: 0.5px solid transparent; border-radius: var(--radius-round);
+    background-color: #1192e8; color: var(--color-text-inverse); user-select: none;
+    font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-regular);
+    outline: 2px solid transparent; outline-offset: 1px;
+  }
+  .avatar svg { width: 50%; height: 50%; fill: var(--color-text-inverse); }
+  .avatar--xl { width: var(--size-xl); height: var(--size-xl); font-size: var(--font-size-28); line-height: var(--line-height-36); letter-spacing: var(--letter-spacing-none); }
+  .avatar--lg { width: var(--size-lg); height: var(--size-lg); font-size: var(--font-size-20); line-height: var(--line-height-28); letter-spacing: var(--letter-spacing-none); }
+  .avatar--sm { width: var(--size-xs); height: var(--size-xs); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); }
+  .o1 { background-color: #1192e8; } .o2 { background-color: #8d8d8d; } .o3 { background-color: #24a148; }
+  .o4 { background-color: #ee5396; } .o5 { background-color: #a56eff; } .o6 { background-color: #009d9a; }
+  .o7 { background-color: #82cfff; } .o8 { background-color: #c6c6c6; } .o9 { background-color: #6fdc8c; }
+  .o10 { background-color: #ffafd2; } .o11 { background-color: #d4bbff; } .o12 { background-color: #3ddbd9; }
+  .avatar--image { overflow: hidden; background: var(--color-layer-02); }
+  .avatar--image svg { width: 100%; height: 100%; }
+  .avatar--placeholder { background: var(--color-layer-02); }
+  .avatar--placeholder svg { fill: var(--color-icon-secondary); }
+  button.avatar { padding: 0; cursor: pointer; font-family: inherit; }
+  button.avatar:focus-visible { outline-color: var(--color-focus); }
+
+  /* Presence (designed) */
+  .presence { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: var(--radius-round); box-shadow: 0 0 0 2px var(--color-background); }
+  .avatar--sm .presence { width: 8px; height: 8px; }
+  .avatar--lg .presence { width: 12px; height: 12px; right: 0; bottom: 0; }
+  .avatar--xl .presence { width: 16px; height: 16px; right: 2px; bottom: 2px; }
+  .presence--online { background: var(--color-support-success); }
+  .presence--away { background: var(--color-support-warning); }
+  .presence--busy { background: var(--color-support-error); }
+  .presence--offline { background: var(--color-background); box-shadow: inset 0 0 0 2px var(--color-status-gray), 0 0 0 2px var(--color-background); }
+
+  /* Group (designed) */
+  .group { display: inline-flex; align-items: center; }
+  .group .avatar { box-shadow: 0 0 0 2px var(--color-background); }
+  .group .avatar + .avatar { margin-left: calc(var(--spacing-02) * -1); }
+  .group .avatar:nth-child(1) { z-index: 6; } .group .avatar:nth-child(2) { z-index: 5; } .group .avatar:nth-child(3) { z-index: 4; }
+  .group .avatar:nth-child(4) { z-index: 3; } .group .avatar:nth-child(5) { z-index: 2; } .group .avatar:nth-child(6) { z-index: 1; }
+  .group--sm .avatar + .avatar { margin-left: calc(var(--spacing-01) * -1); }
+  .avatar--more { background: var(--color-layer-03); color: var(--color-text-primary); }
+  .on-layer { padding: var(--spacing-05); background: var(--color-layer-01); }
+  .on-layer .group .avatar { box-shadow: 0 0 0 2px var(--color-layer-01); }
+
+  /* Header profile (designed) */
+  .shell { position: relative; display: flex; align-items: center; height: var(--size-header); background: var(--color-background); border: 1px solid var(--color-border-subtle-00); }
+  .shell__name { padding: 0 var(--spacing-07) 0 var(--spacing-05); font-size: var(--font-size-14); line-height: var(--line-height-20); font-weight: var(--font-weight-semibold); letter-spacing: 0.1px; white-space: nowrap; }
+  .shell__name span { font-weight: var(--font-weight-regular); }
+  .shell__global { display: flex; flex: 1; justify-content: flex-end; height: 100%; }
+  .header__action { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--size-lg); height: var(--size-lg); margin-top: -1px; padding: 0; border: 1px solid transparent; background: transparent; cursor: pointer;
+    transition: background-color var(--motion-duration-fast-02) var(--motion-standard-productive), border-color var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .header__action > svg { width: 20px; height: 20px; fill: var(--color-icon-secondary); }
+  .header__action:hover { background-color: var(--color-background-hover); }
+  .header__action:focus-visible { outline: none; border-color: var(--color-focus); }
+  .header__action[aria-expanded="true"] { background: var(--color-layer-01); border-left-color: var(--color-border-subtle-00); border-right-color: var(--color-border-subtle-00); border-bottom-color: transparent; }
+  .header__action .avatar { width: var(--size-sm); height: var(--size-sm); }
+  .profile-panel { position: absolute; top: 100%; right: -1px; z-index: 2; width: 288px; padding: var(--spacing-05); background: var(--color-layer-01); border: 1px solid var(--color-border-subtle-00); border-top: 0; box-shadow: var(--shadow-menu);
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity var(--motion-duration-fast-02) var(--motion-entrance-productive), transform var(--motion-duration-fast-02) var(--motion-entrance-productive), visibility 0ms linear var(--motion-duration-fast-02); }
+  .profile-panel.is-open { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity var(--motion-duration-fast-02) var(--motion-entrance-productive), transform var(--motion-duration-fast-02) var(--motion-entrance-productive), visibility 0ms linear 0ms; }
+  .profile-panel .user { padding: 0 0 var(--spacing-05); border-bottom: 1px solid var(--color-border-subtle-01); }
+  .profile-panel ul { list-style: none; margin: var(--spacing-03) calc(var(--spacing-05) * -1) 0; padding: 0; }
+  .profile-panel a { display: block; height: var(--size-sm); padding: 7px var(--spacing-05); color: var(--color-text-secondary); text-decoration: none; transition: background-color var(--motion-duration-fast-01) var(--motion-standard-productive); }
+  .profile-panel a:hover { background: var(--color-layer-hover-01); color: var(--color-text-primary); }
+  .profile-panel a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .header-demo { height: 300px; }
+
+  /* User rows (designed) */
+  .user { display: flex; align-items: center; gap: var(--spacing-04); min-width: 0; }
+  .user__text { display: flex; flex-direction: column; min-width: 0; }
+  .user__name { font-size: var(--font-size-14); line-height: var(--line-height-18); color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user__email { font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-list { list-style: none; margin: 0; padding: 0; max-width: 640px; background: var(--color-layer-01); }
+  .user-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-05); min-height: var(--size-xl); padding: 0 var(--spacing-05); border-bottom: 1px solid var(--color-border-subtle-01); transition: background-color var(--motion-duration-fast-01) var(--motion-entrance-productive); }
+  .user-list li:last-child { border-bottom: 0; }
+  .user-list li:hover { background: var(--color-layer-hover-01); }
+  .role { font-family: var(--font-mono); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-secondary); white-space: nowrap; }
+  .user-list .avatar { box-shadow: none; }
+  .user-list .presence { box-shadow: 0 0 0 2px var(--color-layer-01); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<h2>Sizes</h2>
+<div class="row" style="gap:var(--spacing-07); align-items:flex-end">
+  <div class="stack"><span class="avatar avatar--xl o1" role="img" aria-label="Jordan Lee">JL</span><span class="caption">xl 64</span></div>
+  <div class="stack"><span class="avatar avatar--lg o1" role="img" aria-label="Jordan Lee">JL</span><span class="caption">lg 48</span></div>
+  <div class="stack"><span class="avatar o1" role="img" aria-label="Jordan Lee">JL</span><span class="caption">md 32</span></div>
+  <div class="stack"><span class="avatar avatar--sm o1" role="img" aria-label="Jordan Lee">JL</span><span class="caption">sm 24</span></div>
+  <div class="stack"><span class="avatar avatar--lg o5" role="img" aria-label="Unknown user"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a5 5 0 1 1-5 5 5 5 0 0 1 5-5m0-2a7 7 0 1 0 7 7 7 7 0 0 0-7-7zm10 28h-2v-5a5 5 0 0 0-5-5h-6a5 5 0 0 0-5 5v5H6v-5a7 7 0 0 1 7-7h6a7 7 0 0 1 7 7z"/></svg></span><span class="caption">icon</span></div>
+  <div class="stack"><span class="avatar avatar--lg avatar--image" role="img" aria-label="Photo of Ana Ruiz"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#4d5358"/><circle cx="24" cy="19" r="8" fill="#a8a8a8"/><path d="M8 48c1-10 8-15 16-15s15 5 16 15z" fill="#a8a8a8"/></svg></span><span class="caption">image</span></div>
+  <div class="stack"><span class="avatar avatar--lg avatar--placeholder" role="img" aria-label="Image loading"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 14a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0-4a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/><path d="M26 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 22H6v-6l5-5 5.59 5.59a2 2 0 0 0 2.82 0L21 19l5 5zm0-4.83l-3.59-3.59a2 2 0 0 0-2.82 0L18 19.17l-5.59-5.59a2 2 0 0 0-2.82 0L6 17.17V6h20z"/></svg></span><span class="caption">placeholder</span></div>
+</div>
+
+<h2>Colour order (assigned by user index)</h2>
+<div class="row" style="gap:var(--spacing-04)">
+  <span class="avatar o1">AR</span><span class="avatar o2">BK</span><span class="avatar o3">CM</span><span class="avatar o4">DN</span>
+  <span class="avatar o5">EO</span><span class="avatar o6">FP</span><span class="avatar o7">GQ</span><span class="avatar o8">HS</span>
+  <span class="avatar o9">IT</span><span class="avatar o10">JU</span><span class="avatar o11">KV</span><span class="avatar o12">LW</span>
+</div>
+
+<h2>Presence</h2>
+<div class="row" style="gap:var(--spacing-07)">
+  <span class="avatar avatar--lg o3" role="img" aria-label="Chen Ming, online">CM<span class="presence presence--online"></span></span>
+  <span class="avatar o4" role="img" aria-label="Dana Novak, away">DN<span class="presence presence--away"></span></span>
+  <span class="avatar o6" role="img" aria-label="Femi Park, busy">FP<span class="presence presence--busy"></span></span>
+  <span class="avatar avatar--sm o2" role="img" aria-label="Ben Kim, offline">BK<span class="presence presence--offline"></span></span>
+</div>
+
+<h2>Avatar groups</h2>
+<div class="row" style="gap:var(--spacing-07)">
+  <div class="group" role="group" aria-label="5 collaborators">
+    <span class="avatar o1">AR</span><span class="avatar o4">DN</span><span class="avatar o3">CM</span><span class="avatar o5">EO</span><span class="avatar avatar--more" aria-label="and 8 more">+8</span>
+  </div>
+  <div class="group group--sm" role="group" aria-label="4 reviewers">
+    <span class="avatar avatar--sm o6">FP</span><span class="avatar avatar--sm o7">GQ</span><span class="avatar avatar--sm o11">KV</span><span class="avatar avatar--sm avatar--more">+2</span>
+  </div>
+  <div class="on-layer">
+    <div class="group" role="group" aria-label="3 owners on layer-01">
+      <span class="avatar o9">IT</span><span class="avatar o10">JU</span><span class="avatar o12">LW</span>
+    </div>
+  </div>
+</div>
+
+<h2>Header profile action</h2>
+<div class="header-demo">
+  <div class="shell">
+    <span class="shell__name"><span>Acme</span>&nbsp;Platform</span>
+    <div class="shell__global">
+      <button class="header__action" type="button" aria-label="Search"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M29 27.586l-7.552-7.552a11.018 11.018 0 1 0-1.414 1.414L27.586 29zM4 13a9 9 0 1 1 9 9 9.01 9.01 0 0 1-9-9z"/></svg></button>
+      <button class="header__action" type="button" aria-label="Profile: Jordan Lee" aria-haspopup="true" aria-expanded="true" aria-controls="profile" id="profile-btn"><span class="avatar o1" aria-hidden="true">JL<span class="presence presence--online"></span></span></button>
+      <div class="profile-panel is-open" id="profile" role="dialog" aria-label="Profile">
+        <div class="user">
+          <span class="avatar avatar--lg o1" aria-hidden="true">JL</span>
+          <div class="user__text"><span class="user__name">Jordan Lee</span><span class="user__email">jordan.lee@acme.example</span></div>
+        </div>
+        <ul>
+          <li><a href="#" onclick="return false">Profile and settings</a></li>
+          <li><a href="#" onclick="return false">Switch account</a></li>
+          <li><a href="#" onclick="return false">Log out</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>User rows</h2>
+<ul class="user-list">
+  <li><div class="user"><span class="avatar o1" aria-hidden="true">JL<span class="presence presence--online"></span></span><div class="user__text"><span class="user__name">Jordan Lee</span><span class="user__email">jordan.lee@acme.example</span></div></div><span class="role">Administrator</span></li>
+  <li><div class="user"><span class="avatar o4" aria-hidden="true">DN<span class="presence presence--away"></span></span><div class="user__text"><span class="user__name">Dana Novak</span><span class="user__email">dana.novak@acme.example</span></div></div><span class="role">Editor</span></li>
+  <li><div class="user"><span class="avatar avatar--image" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#4d5358"/><circle cx="24" cy="19" r="8" fill="#a8a8a8"/><path d="M8 48c1-10 8-15 16-15s15 5 16 15z" fill="#a8a8a8"/></svg></span><div class="user__text"><span class="user__name">Ana Ruiz</span><span class="user__email">ana.ruiz@acme.example</span></div></div><span class="role">Viewer</span></li>
+  <li><div class="user"><span class="avatar o5" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4a5 5 0 1 1-5 5 5 5 0 0 1 5-5m0-2a7 7 0 1 0 7 7 7 7 0 0 0-7-7zm10 28h-2v-5a5 5 0 0 0-5-5h-6a5 5 0 0 0-5 5v5H6v-5a7 7 0 0 1 7-7h6a7 7 0 0 1 7 7z"/></svg></span><div class="user__text"><span class="user__name">ServiceID-deploy-bot</span><span class="user__email">iam-ServiceId-7c21a019</span></div></div><span class="role">Service ID</span></li>
+</ul>
+
+<script>
+  const btn = document.getElementById('profile-btn');
+  const panel = document.getElementById('profile');
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    panel.classList.toggle('is-open', open);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('is-open')) { btn.click(); btn.focus(); } });
+</script>
+</body>
+</html>

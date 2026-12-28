@@ -1,0 +1,316 @@
+<!doctype html>
+<!--
+component: nav
+purpose: Carbon g100 UI shell with a 48px header (menu toggle, product name, header nav, global actions, switcher panel) and side navigation (expanded and rail).
+variants: header, header-nav-current, header-submenu, global-actions, action-active, badge-indicator, switcher-panel, side-nav-expanded, side-nav-menu, side-nav-current, side-nav-rail, hamburger-toggle
+notes: From @carbon/styles ui-shell. Header actions, menu items and side-nav links transition background-color, border-color and color over fast-02 (110ms); the source gives no easing, so standard-productive is applied per Rules. The side nav and header panel animate width over 110ms exit-productive (cubic-bezier(0.2,0,1,0.9) in source). Side-nav submenu chevrons rotate 180deg over 110ms; submenus open instantly (max-height 0 to 1500px plus visibility, as in source). The current header item has a 3px border-interactive bar at the bottom; the current side-nav link has background-selected and a 3px left bar. The rail is 48px and expands to 256px on hover or focus. Header product name is a generic "Acme Platform". Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nav</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  button { font: inherit; color: inherit; }
+  ul { list-style: none; margin: 0; padding: 0; }
+
+  /* Demo frame (the real shell is position: fixed to the viewport) */
+  .shell { position: relative; height: 600px; overflow: hidden; border: 1px solid var(--color-border-subtle-00); background: var(--color-background); }
+  .shell--short { height: 380px; }
+
+  /* Header */
+  .header { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; height: var(--size-header); background: var(--color-background); border-bottom: 1px solid var(--color-border-subtle-00); }
+  .header__action {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: var(--size-lg); height: var(--size-lg); padding: 0; margin: 0; background: transparent; border: 1px solid transparent; border-radius: var(--radius-none); cursor: pointer;
+    transition: background-color var(--motion-duration-fast-02) var(--motion-standard-productive), border-color var(--motion-duration-fast-02) var(--motion-standard-productive);
+  }
+  .header__action svg { width: 20px; height: 20px; fill: var(--color-icon-secondary); }
+  .header__action:hover { background-color: var(--color-background-hover); }
+  .header__action:hover svg { fill: var(--color-icon-primary); }
+  .header__action:active { background-color: var(--color-background-active); }
+  .header__action:focus-visible { border-color: var(--color-focus); outline: none; }
+  .header__action--active { background: var(--color-layer-01); border-bottom-color: transparent; border-left: 1px solid var(--color-border-subtle-00); border-right: 1px solid var(--color-border-subtle-00); }
+  .header__action--active:hover { background: var(--color-layer-01); }
+  .header__action--active svg { fill: var(--color-icon-primary); }
+  .header__menu-toggle svg { fill: var(--color-icon-primary); }
+
+  .header__name { display: flex; align-items: center; height: 100%; padding: 0 var(--spacing-07) 0 var(--spacing-03); border: 2px solid transparent; color: var(--color-text-primary); text-decoration: none; font-size: var(--font-size-14); line-height: var(--line-height-20); font-weight: var(--font-weight-semibold); letter-spacing: 0.1px; user-select: none; white-space: nowrap; transition: border-color var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .header__name:focus-visible { border-color: var(--color-focus); outline: none; }
+  .header__name-prefix { font-weight: var(--font-weight-regular); }
+
+  .header__nav { position: relative; height: 100%; padding-left: var(--spacing-05); }
+  .header__nav::before { content: ''; position: absolute; left: 0; top: 50%; width: 1px; height: 24px; transform: translateY(-50%); background: var(--color-border-subtle-00); }
+  .header__menu-bar { display: flex; height: 100%; }
+  .header__menu-bar > li { position: relative; height: 100%; }
+  .header__menu-item {
+    position: relative; display: flex; align-items: center; height: 100%; padding: 0 var(--spacing-05); border: 2px solid transparent; background: var(--color-background);
+    color: var(--color-text-secondary); font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-regular); letter-spacing: 0; text-decoration: none; user-select: none; cursor: pointer; white-space: nowrap;
+    transition: background-color var(--motion-duration-fast-02) var(--motion-standard-productive), border-color var(--motion-duration-fast-02) var(--motion-standard-productive), color var(--motion-duration-fast-02) var(--motion-standard-productive);
+  }
+  .header__menu-item:hover { background-color: var(--color-background-hover); color: var(--color-text-primary); }
+  .header__menu-item:active { background-color: var(--color-background-active); color: var(--color-text-primary); }
+  .header__menu-item:focus-visible { border-color: var(--color-focus); outline: none; }
+  .header__menu-item[aria-current="page"] { color: var(--color-text-primary); }
+  .header__menu-item[aria-current="page"]::after { content: ''; position: absolute; left: -2px; bottom: -2px; width: calc(100% + 4px); height: 3px; background: var(--color-border-interactive); }
+  .header__menu-arrow { width: 16px; height: 16px; margin-left: var(--spacing-03); fill: var(--color-icon-secondary); transition: transform var(--motion-duration-fast-02) var(--motion-standard-productive), fill var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .header__menu-title[aria-expanded="true"] { background-color: var(--color-layer-01); color: var(--color-text-secondary); }
+  .header__menu-title[aria-expanded="true"] .header__menu-arrow { transform: rotate(180deg); }
+  .header__menu { display: none; }
+  .header__menu-title[aria-expanded="true"] + .header__menu { position: absolute; left: 0; top: 100%; z-index: 4; display: flex; flex-direction: column; width: 200px; background: var(--color-layer-01); box-shadow: var(--shadow-menu); }
+  .header__menu .header__menu-item { height: var(--size-lg); background: var(--color-layer-01); }
+  .header__menu .header__menu-item:hover { background: var(--color-layer-hover-01); }
+  .header__menu .header__menu-item:active { background: var(--color-layer-active-01); }
+
+  .header__global { display: flex; flex: 1 1 0%; justify-content: flex-end; height: 100%; }
+
+  /* Badge indicator (from @carbon/styles badge-indicator) */
+  .badge-indicator { position: absolute; top: 0; right: 0; display: flex; min-width: var(--spacing-03); min-height: var(--spacing-03); max-height: var(--spacing-05); margin: var(--spacing-03) var(--spacing-03) 0 0; padding: 0 var(--spacing-02) var(--spacing-01); border-radius: 100px; background: var(--color-support-error); color: var(--color-text-on-color); font-family: var(--font-sans); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); }
+  .badge-indicator--count { margin: var(--spacing-02) var(--spacing-02) 0 0; }
+
+  /* Header panel + switcher */
+  .header-panel { position: absolute; top: var(--size-header); bottom: 0; right: 0; z-index: 3; width: 0; overflow: hidden; background: var(--color-layer-01); color: var(--color-text-secondary); transition: width var(--motion-duration-fast-02) var(--motion-exit-productive); }
+  .header-panel--expanded { width: 256px; border-left: 1px solid var(--color-border-subtle-00); border-right: 1px solid var(--color-border-subtle-00); overflow-y: auto; }
+  .switcher { width: 254px; }
+  .switcher__item:first-child { margin-top: var(--spacing-05); }
+  .switcher__link { display: block; height: var(--spacing-07); padding: 6px var(--spacing-05); color: var(--color-text-secondary); text-decoration: none; font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); white-space: nowrap; }
+  .switcher__link:hover:not(.switcher__link--selected) { background: var(--color-layer-hover-01); color: var(--color-text-primary); }
+  .switcher__link:active { background: var(--color-layer-active-01); color: var(--color-text-primary); }
+  .switcher__link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .switcher__link--selected { background: var(--color-layer-selected-01); color: var(--color-text-primary); }
+  .switcher__divider { display: block; height: 1px; width: 224px; margin: var(--spacing-03) var(--spacing-05); background: var(--color-border-subtle-00); }
+
+  /* Side nav */
+  .side-nav {
+    position: absolute; top: var(--size-header); bottom: 0; left: 0; z-index: 2; overflow: hidden;
+    width: 256px; max-width: 256px; background: var(--color-background); color: var(--color-text-secondary);
+    transition: width var(--motion-duration-fast-02) var(--motion-exit-productive);
+  }
+  .side-nav--hidden { width: 0; }
+  .side-nav__items { width: 256px; padding: var(--spacing-05) 0 0; }
+  .side-nav__link, .side-nav__submenu {
+    position: relative; display: flex; align-items: center; width: 100%; min-height: var(--size-sm); height: var(--size-sm); margin: 0; padding: 0 var(--spacing-05);
+    border: 0; background: transparent; color: var(--color-text-secondary); text-decoration: none; text-align: start; cursor: pointer;
+    font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); user-select: none;
+    outline: 2px solid transparent; outline-offset: -2px;
+    transition: color var(--motion-duration-fast-02) var(--motion-standard-productive), background-color var(--motion-duration-fast-02) var(--motion-standard-productive), outline var(--motion-duration-fast-02) var(--motion-standard-productive);
+  }
+  .side-nav__link-text, .side-nav__submenu-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--font-size-14); line-height: var(--line-height-20); letter-spacing: 0.1px; color: var(--color-text-secondary); }
+  .side-nav__link:hover, .side-nav__submenu:hover { background-color: var(--color-background-hover); }
+  .side-nav__link:hover .side-nav__link-text, .side-nav__submenu:hover .side-nav__submenu-title { color: var(--color-text-primary); }
+  .side-nav__link:focus-visible, .side-nav__submenu:focus-visible { outline-color: var(--color-focus); }
+  .side-nav__link[aria-current="page"] { background-color: var(--color-background-selected); font-weight: var(--font-weight-semibold); }
+  .side-nav__link[aria-current="page"] .side-nav__link-text { color: var(--color-text-primary); }
+  .side-nav__link[aria-current="page"]::before, .side-nav__item--active > .side-nav__submenu[aria-expanded="false"]::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: var(--color-border-interactive); }
+  .side-nav__item--active > .side-nav__submenu[aria-expanded="false"] { background-color: var(--color-background-selected); }
+  .side-nav__item--active > .side-nav__submenu .side-nav__submenu-title { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+  .side-nav__item--active > .side-nav__submenu .side-nav__icon svg { fill: var(--color-icon-primary); }
+  .side-nav__icon { display: flex; flex: 0 0 16px; align-items: center; justify-content: center; margin-right: var(--spacing-06); }
+  .side-nav__icon svg { width: 16px; height: 16px; fill: var(--color-icon-secondary); }
+  .side-nav__submenu-chevron { display: flex; flex: 1; justify-content: flex-end; margin: 0; }
+  .side-nav__submenu-chevron svg { width: 16px; height: 16px; fill: var(--color-icon-secondary); transition: transform var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .side-nav__submenu[aria-expanded="true"] .side-nav__submenu-chevron svg { transform: rotate(180deg); }
+  .side-nav__menu { display: block; max-height: 0; visibility: hidden; overflow: hidden; }
+  .side-nav__submenu[aria-expanded="true"] + .side-nav__menu { max-height: 1500px; visibility: inherit; }
+  .side-nav__menu .side-nav__link { font-weight: var(--font-weight-regular); padding-left: 72px; }
+  .side-nav__menu .side-nav__link[aria-current="page"] { font-weight: var(--font-weight-semibold); }
+  .side-nav__divider { height: 1px; margin: var(--spacing-03) var(--spacing-05); background: var(--color-border-subtle-00); }
+
+  /* Rail: 48px, expands on hover/focus */
+  .side-nav--rail { width: var(--size-lg); }
+  .side-nav--rail:hover, .side-nav--rail:focus-within { width: 256px; }
+  .side-nav--rail:not(:hover):not(:focus-within) .side-nav__menu { max-height: 0; visibility: hidden; }
+  .side-nav--rail:not(:hover):not(:focus-within) .side-nav__submenu-chevron { opacity: 0; }
+
+  /* Content */
+  .content { position: absolute; top: var(--size-header); right: 0; bottom: 0; left: 256px; padding: var(--spacing-07); overflow: hidden; transition: left var(--motion-duration-fast-02) var(--motion-exit-productive); }
+  .side-nav--hidden ~ .content { left: 0; }
+  .side-nav--rail ~ .content { left: var(--size-lg); }
+  .content h1 { margin: 0 0 var(--spacing-03); font-size: var(--font-size-28); line-height: var(--line-height-36); font-weight: var(--font-weight-regular); }
+  .content p { margin: 0 0 var(--spacing-06); color: var(--color-text-secondary); font-size: var(--font-size-14); line-height: var(--line-height-20); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-07); }
+  .card { min-height: 128px; padding: var(--spacing-05); background: var(--color-layer-01); }
+  .card .lbl { font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-secondary); }
+  .card .num { margin-top: var(--spacing-03); font-size: var(--font-size-32); line-height: var(--line-height-40); }
+  .wide { grid-column: 1 / -1; min-height: 176px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<h2>UI shell: header and expanded side nav</h2>
+<div class="shell" id="shell-a">
+  <header class="header" aria-label="Acme Platform">
+    <button class="header__action header__menu-toggle" type="button" aria-label="Close menu" aria-expanded="true" aria-controls="sidenav-a" data-toggle="sidenav-a">
+      <svg class="icon-close" viewBox="0 0 32 32" aria-hidden="true"><path d="M24 9.4L22.6 8 16 14.6 9.4 8 8 9.4 14.6 16 8 22.6 9.4 24 16 17.4 22.6 24 24 22.6 17.4 16 24 9.4z"/></svg>
+      <svg class="icon-menu" viewBox="0 0 20 20" aria-hidden="true" style="display:none"><path d="M2 14.8h16V16H2zm0-3.6h16v1.2H2zm0-3.6h16v1.2H2zM2 4h16v1.2H2z"/></svg>
+    </button>
+    <a class="header__name" href="#" onclick="return false"><span class="header__name-prefix">Acme</span>&nbsp;Platform</a>
+    <nav class="header__nav" aria-label="Acme Platform">
+      <ul class="header__menu-bar">
+        <li><a class="header__menu-item" href="#" aria-current="page" onclick="return false">Dashboard</a></li>
+        <li><a class="header__menu-item" href="#" onclick="return false">Catalog</a></li>
+        <li><a class="header__menu-item" href="#" onclick="return false">Billing</a></li>
+        <li>
+          <button class="header__menu-item header__menu-title" type="button" aria-haspopup="true" aria-expanded="false" data-submenu>Manage<svg class="header__menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11L3 6l.7-.7L8 9.6l4.3-4.3.7.7z"/></svg></button>
+          <ul class="header__menu" role="menu">
+            <li role="none"><a class="header__menu-item" role="menuitem" href="#" onclick="return false">Access (IAM)</a></li>
+            <li role="none"><a class="header__menu-item" role="menuitem" href="#" onclick="return false">Account settings</a></li>
+            <li role="none"><a class="header__menu-item" role="menuitem" href="#" onclick="return false">Audit events</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+    <div class="header__global">
+      <button class="header__action" type="button" aria-label="Search"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M29 27.586l-7.552-7.552a11.018 11.018 0 1 0-1.414 1.414L27.586 29zM4 13a9 9 0 1 1 9 9 9.01 9.01 0 0 1-9-9z"/></svg></button>
+      <button class="header__action" type="button" aria-label="Notifications, 3 unread"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28.707 19.293L26 16.586V13a10.014 10.014 0 0 0-9-9.95V1h-2v2.05A10.014 10.014 0 0 0 6 13v3.586l-2.707 2.707A1 1 0 0 0 3 20v3a1 1 0 0 0 1 1h7v.777a5.152 5.152 0 0 0 4.5 5.199A5.006 5.006 0 0 0 21 25v-1h7a1 1 0 0 0 1-1v-3a1 1 0 0 0-.293-.707zM19 25a3 3 0 0 1-6 0v-1h6zm8-3H5v-1.586l2.707-2.707A1 1 0 0 0 8 17v-4a8 8 0 0 1 16 0v4a1 1 0 0 0 .293.707L27 20.414z"/></svg><span class="badge-indicator badge-indicator--count">3</span></button>
+      <button class="header__action" type="button" aria-label="User profile"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8a5 5 0 1 0 5 5 5 5 0 0 0-5-5zm0 8a3 3 0 1 1 3-3 3.003 3.003 0 0 1-3 3z"/><path d="M16 2a14 14 0 1 0 14 14A14.016 14.016 0 0 0 16 2zm-6 24.377V25a3.003 3.003 0 0 1 3-3h6a3.003 3.003 0 0 1 3 3v1.377a11.899 11.899 0 0 1-12 0zm13.993-1.451A5.002 5.002 0 0 0 19 20h-6a5.002 5.002 0 0 0-4.992 4.926 12 12 0 1 1 15.985 0z"/></svg></button>
+      <button class="header__action header__action--active" type="button" aria-label="App switcher" aria-expanded="true" aria-controls="panel-a" data-panel="panel-a"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h4v4H6zm8 0h4v4h-4zm8 0h4v4h-4zM6 14h4v4H6zm8 0h4v4h-4zm8 0h4v4h-4zM6 22h4v4H6zm8 0h4v4h-4zm8 0h4v4h-4z"/></svg></button>
+    </div>
+  </header>
+
+  <nav class="side-nav" id="sidenav-a" aria-label="Side navigation">
+    <ul class="side-nav__items">
+      <li class="side-nav__item"><a class="side-nav__link" href="#" data-link><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 21h2v5h-2zm-4-5h2v10h-2zm-9 10a5.006 5.006 0 0 1-5-5h2a3 3 0 1 0 3-3v-2a5 5 0 0 1 0 10z"/><path d="M28 2H4a2.002 2.002 0 0 0-2 2v24a2.002 2.002 0 0 0 2 2h24a2.003 2.003 0 0 0 2-2V4a2.002 2.002 0 0 0-2-2zm0 9H14V4h14zM12 4v7H4V4zM4 28V13h24l.002 15z"/></svg></span><span class="side-nav__link-text">Overview</span></a></li>
+      <li class="side-nav__item side-nav__item--active">
+        <button class="side-nav__submenu" type="button" aria-expanded="true" data-menu><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L4 8.5v15L16 30l12-6.5v-15zm9.9 7.1L16 14.5 6.1 9.1 16 4.3zM6 10.8l9 4.9v11.2l-9-4.9zm11 16.1V15.7l9-4.9v11.2z"/></svg></span><span class="side-nav__submenu-title">Clusters</span><span class="side-nav__icon side-nav__submenu-chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11L3 6l.7-.7L8 9.6l4.3-4.3.7.7z"/></svg></span></button>
+        <ul class="side-nav__menu">
+          <li><a class="side-nav__link" href="#" data-link><span class="side-nav__link-text">All clusters</span></a></li>
+          <li><a class="side-nav__link" href="#" aria-current="page" data-link><span class="side-nav__link-text">acme-prod-eu</span></a></li>
+          <li><a class="side-nav__link" href="#" data-link><span class="side-nav__link-text">acme-staging-us</span></a></li>
+        </ul>
+      </li>
+      <li class="side-nav__item">
+        <button class="side-nav__submenu" type="button" aria-expanded="false" data-menu><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 2H6a2 2 0 0 0-2 2v24a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 26H6v-6h20zm0-8H6v-6h20zm0-8H6V4h20z"/></svg></span><span class="side-nav__submenu-title">Storage</span><span class="side-nav__icon side-nav__submenu-chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11L3 6l.7-.7L8 9.6l4.3-4.3.7.7z"/></svg></span></button>
+        <ul class="side-nav__menu">
+          <li><a class="side-nav__link" href="#" data-link><span class="side-nav__link-text">Object storage</span></a></li>
+          <li><a class="side-nav__link" href="#" data-link><span class="side-nav__link-text">Block volumes</span></a></li>
+          <li><a class="side-nav__link" href="#" data-link><span class="side-nav__link-text">Snapshots</span></a></li>
+        </ul>
+      </li>
+      <li class="side-nav__item"><a class="side-nav__link" href="#" data-link><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2a14 14 0 1 0 14 14A14.016 14.016 0 0 0 16 2zm11.95 13h-5.987a24.21 24.21 0 0 0-2.48-10.346A12.022 12.022 0 0 1 27.95 15zM16 28a2.9 2.9 0 0 1-.4-.031A21.855 21.855 0 0 1 12.04 17h7.92a21.844 21.844 0 0 1-3.56 10.969A2.89 2.89 0 0 1 16 28zm-3.96-13A21.855 21.855 0 0 1 15.6 4.031a2.677 2.677 0 0 1 .8 0A21.844 21.844 0 0 1 19.96 15zm.479-10.346A24.21 24.21 0 0 0 10.037 15H4.05a12.022 12.022 0 0 1 8.469-10.346zM4.05 17h5.987a24.21 24.21 0 0 0 2.48 10.346A12.022 12.022 0 0 1 4.05 17zm15.43 10.346A24.21 24.21 0 0 0 21.963 17h5.987a12.022 12.022 0 0 1-8.469 10.346z"/></svg></span><span class="side-nav__link-text">Networking</span></a></li>
+      <li class="side-nav__divider" role="separator"></li>
+      <li class="side-nav__item"><a class="side-nav__link" href="#" data-link><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28 6H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 2v3H4V8zM4 24V13h24v11z"/><path d="M6 20h10v2H6z"/></svg></span><span class="side-nav__link-text">Billing and usage</span></a></li>
+      <li class="side-nav__item"><a class="side-nav__link" href="#" data-link><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 16.76V15.24l1.92-1.68A2 2 0 0 0 29.3 11L26.94 7a2 2 0 0 0-1.73-1 2 2 0 0 0-.64.1l-2.43.82a11.35 11.35 0 0 0-1.31-.75l-.51-2.52a2 2 0 0 0-2-1.61h-4.68a2 2 0 0 0-2 1.61l-.51 2.52a11.48 11.48 0 0 0-1.32.75l-2.38-.86A2 2 0 0 0 6.79 6a2 2 0 0 0-1.73 1L2.7 11a2 2 0 0 0 .41 2.51L5 15.24v1.52l-1.89 1.68A2 2 0 0 0 2.7 21l2.36 4a2 2 0 0 0 1.73 1 2 2 0 0 0 .64-.1l2.43-.82a11.35 11.35 0 0 0 1.31.75l.51 2.52a2 2 0 0 0 2 1.61h4.72a2 2 0 0 0 2-1.61l.51-2.52a11.48 11.48 0 0 0 1.32-.75l2.42.82a2 2 0 0 0 .64.1 2 2 0 0 0 1.73-1l2.28-4a2 2 0 0 0-.41-2.51ZM16 22a6 6 0 1 1 6-6 5.94 5.94 0 0 1-6 6Z"/></svg></span><span class="side-nav__link-text">Settings</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="content">
+    <h1>acme-prod-eu</h1>
+    <p>Kubernetes cluster · Frankfurt (eu-de) · 12 worker nodes</p>
+    <div class="cards">
+      <div class="card"><div class="lbl">CPU utilisation</div><div class="num">62%</div></div>
+      <div class="card"><div class="lbl">Memory</div><div class="num">148 GB</div></div>
+      <div class="card"><div class="lbl">Pods running</div><div class="num">412</div></div>
+      <div class="card wide"><div class="lbl">Events</div></div>
+    </div>
+  </main>
+
+  <aside class="header-panel header-panel--expanded" id="panel-a" aria-label="App switcher">
+    <ul class="switcher">
+      <li class="switcher__item"><a class="switcher__link switcher__link--selected" href="#" onclick="return false">Acme Platform</a></li>
+      <li class="switcher__item"><a class="switcher__link" href="#" onclick="return false">Acme Analytics</a></li>
+      <li class="switcher__item"><a class="switcher__link" href="#" onclick="return false">Acme Security</a></li>
+      <li class="switcher__divider" role="separator"></li>
+      <li class="switcher__item"><a class="switcher__link" href="#" onclick="return false">Documentation</a></li>
+      <li class="switcher__item"><a class="switcher__link" href="#" onclick="return false">Status page</a></li>
+    </ul>
+  </aside>
+</div>
+
+<h2>Side nav rail (48px, expands on hover)</h2>
+<div class="shell shell--short">
+  <header class="header" aria-label="Acme Platform">
+    <button class="header__action header__menu-toggle" type="button" aria-label="Open menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 14.8h16V16H2zm0-3.6h16v1.2H2zm0-3.6h16v1.2H2zM2 4h16v1.2H2z"/></svg></button>
+    <a class="header__name" href="#" onclick="return false"><span class="header__name-prefix">Acme</span>&nbsp;Platform</a>
+    <div class="header__global">
+      <button class="header__action" type="button" aria-label="Notifications"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28.707 19.293L26 16.586V13a10.014 10.014 0 0 0-9-9.95V1h-2v2.05A10.014 10.014 0 0 0 6 13v3.586l-2.707 2.707A1 1 0 0 0 3 20v3a1 1 0 0 0 1 1h7v.777a5.152 5.152 0 0 0 4.5 5.199A5.006 5.006 0 0 0 21 25v-1h7a1 1 0 0 0 1-1v-3a1 1 0 0 0-.293-.707zM19 25a3 3 0 0 1-6 0v-1h6zm8-3H5v-1.586l2.707-2.707A1 1 0 0 0 8 17v-4a8 8 0 0 1 16 0v4a1 1 0 0 0 .293.707L27 20.414z"/></svg><span class="badge-indicator"></span></button>
+      <button class="header__action" type="button" aria-label="App switcher"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h4v4H6zm8 0h4v4h-4zm8 0h4v4h-4zM6 14h4v4H6zm8 0h4v4h-4zm8 0h4v4h-4zM6 22h4v4H6zm8 0h4v4h-4zm8 0h4v4h-4z"/></svg></button>
+    </div>
+  </header>
+  <nav class="side-nav side-nav--rail" aria-label="Side navigation (rail)">
+    <ul class="side-nav__items">
+      <li class="side-nav__item"><a class="side-nav__link" href="#" aria-current="page" data-link><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 21h2v5h-2zm-4-5h2v10h-2zm-9 10a5.006 5.006 0 0 1-5-5h2a3 3 0 1 0 3-3v-2a5 5 0 0 1 0 10z"/><path d="M28 2H4a2.002 2.002 0 0 0-2 2v24a2.002 2.002 0 0 0 2 2h24a2.003 2.003 0 0 0 2-2V4a2.002 2.002 0 0 0-2-2zm0 9H14V4h14zM12 4v7H4V4zM4 28V13h24l.002 15z"/></svg></span><span class="side-nav__link-text">Overview</span></a></li>
+      <li class="side-nav__item">
+        <button class="side-nav__submenu" type="button" aria-expanded="false" data-menu><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L4 8.5v15L16 30l12-6.5v-15zm9.9 7.1L16 14.5 6.1 9.1 16 4.3zM6 10.8l9 4.9v11.2l-9-4.9zm11 16.1V15.7l9-4.9v11.2z"/></svg></span><span class="side-nav__submenu-title">Clusters</span><span class="side-nav__icon side-nav__submenu-chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11L3 6l.7-.7L8 9.6l4.3-4.3.7.7z"/></svg></span></button>
+        <ul class="side-nav__menu">
+          <li><a class="side-nav__link" href="#" data-link><span class="side-nav__link-text">acme-prod-eu</span></a></li>
+          <li><a class="side-nav__link" href="#" data-link><span class="side-nav__link-text">acme-staging-us</span></a></li>
+        </ul>
+      </li>
+      <li class="side-nav__item"><a class="side-nav__link" href="#" data-link><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 2H6a2 2 0 0 0-2 2v24a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 26H6v-6h20zm0-8H6v-6h20zm0-8H6V4h20z"/></svg></span><span class="side-nav__link-text">Storage</span></a></li>
+      <li class="side-nav__item"><a class="side-nav__link" href="#" data-link><span class="side-nav__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28 6H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 2v3H4V8zM4 24V13h24v11z"/><path d="M6 20h10v2H6z"/></svg></span><span class="side-nav__link-text">Billing and usage</span></a></li>
+    </ul>
+  </nav>
+  <main class="content">
+    <h1>Overview</h1>
+    <p>Hover the rail to expand it to 256px over the content.</p>
+    <div class="cards">
+      <div class="card"><div class="lbl">Clusters</div><div class="num">128</div></div>
+      <div class="card"><div class="lbl">Volumes</div><div class="num">2,304</div></div>
+      <div class="card"><div class="lbl">Spend (MTD)</div><div class="num">$48.2k</div></div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Hamburger toggles the side nav between expanded and hidden.
+  document.querySelectorAll('[data-toggle]').forEach((btn) => {
+    const nav = document.getElementById(btn.dataset.toggle);
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      nav.classList.toggle('side-nav--hidden', !open);
+      btn.querySelector('.icon-close').style.display = open ? '' : 'none';
+      btn.querySelector('.icon-menu').style.display = open ? 'none' : '';
+    });
+  });
+  // Header panel (app switcher).
+  document.querySelectorAll('[data-panel]').forEach((btn) => {
+    const panel = document.getElementById(btn.dataset.panel);
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      btn.classList.toggle('header__action--active', open);
+      panel.classList.toggle('header-panel--expanded', open);
+    });
+  });
+  // Header submenu.
+  document.querySelectorAll('[data-submenu]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      btn.setAttribute('aria-expanded', String(btn.getAttribute('aria-expanded') !== 'true'));
+    });
+    document.addEventListener('click', () => btn.setAttribute('aria-expanded', 'false'));
+  });
+  // Side-nav submenus.
+  document.querySelectorAll('[data-menu]').forEach((btn) => {
+    btn.addEventListener('click', () => btn.setAttribute('aria-expanded', String(btn.getAttribute('aria-expanded') !== 'true')));
+  });
+  // Selecting a link moves aria-current within its side nav and marks the parent menu active.
+  document.querySelectorAll('.side-nav').forEach((nav) => {
+    nav.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-link]');
+      if (!link) return;
+      e.preventDefault();
+      nav.querySelectorAll('[aria-current]').forEach((el) => el.removeAttribute('aria-current'));
+      nav.querySelectorAll('.side-nav__item--active').forEach((el) => el.classList.remove('side-nav__item--active'));
+      link.setAttribute('aria-current', 'page');
+      const parent = link.closest('.side-nav__menu');
+      if (parent) parent.closest('.side-nav__item').classList.add('side-nav__item--active');
+    });
+  });
+</script>
+</body>
+</html>

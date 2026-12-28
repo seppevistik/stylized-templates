@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T14:26:54.592Z",
+  "generated": "2026-12-28T14:37:13.720Z",
   "styles": [
     {
       "slug": "atlassian-light",
@@ -434,6 +434,451 @@
             "live-hover-focus"
           ],
           "path": "styles/atlassian-light/components/tooltip.html"
+        }
+      ]
+    },
+    {
+      "slug": "carbon-g100",
+      "name": "Carbon g100",
+      "description": "IBM Carbon Design System in the g100 dark theme, with stepped charcoal layers (#161616 →",
+      "tags": [
+        "dark",
+        "enterprise",
+        "productivity",
+        "data",
+        "dashboard",
+        "square",
+        "ibm"
+      ],
+      "mood": [
+        "precise",
+        "technical",
+        "serious",
+        "efficient"
+      ],
+      "use_cases": [
+        "enterprise dashboard",
+        "data platform",
+        "cloud console",
+        "admin tool",
+        "analytics",
+        "developer console"
+      ],
+      "color_scheme": "dark",
+      "fonts": [
+        "IBM Plex Sans",
+        "IBM Plex Mono"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://carbondesignsystem.com (Carbon v11: @carbon/themes 11.88.0 g100, @carbon/motion 11.59.0, @carbon/type 11.73.0, @carbon/layout 11.65.0, @carbon/styles 1.122.0). Visual style only, no IBM logo or 8-bar mark.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/carbon-g100/STYLE.md",
+        "tokens": "styles/carbon-g100/tokens.json",
+        "tokens_css": "styles/carbon-g100/tokens.css",
+        "preview": "styles/carbon-g100/preview.png"
+      },
+      "components": [
+        {
+          "name": "accordion",
+          "purpose": "Carbon g100 accordion with end and start aligned chevrons, flush variant, sizes and a disabled item.",
+          "variants": [
+            "default-md",
+            "sm",
+            "lg",
+            "chevron-start",
+            "flush",
+            "disabled",
+            "open-by-default"
+          ],
+          "path": "styles/carbon-g100/components/accordion.html"
+        },
+        {
+          "name": "avatar",
+          "purpose": "Carbon g100 user avatars with initials, icon and image fallbacks, a header profile action, user rows, overlapping groups and presence.",
+          "variants": [
+            "xl",
+            "lg",
+            "md",
+            "sm",
+            "colour-order",
+            "icon",
+            "image",
+            "header-profile",
+            "profile-panel",
+            "user-row",
+            "group",
+            "group-overflow",
+            "presence-online",
+            "presence-away",
+            "presence-busy",
+            "presence-offline"
+          ],
+          "path": "styles/carbon-g100/components/avatar.html"
+        },
+        {
+          "name": "badge",
+          "purpose": "Carbon g100 tags (read-only, dismissible, operational, selectable) in every colour and size, shape status indicators and badge indicators.",
+          "variants": [
+            "red",
+            "magenta",
+            "purple",
+            "blue",
+            "cyan",
+            "teal",
+            "green",
+            "gray",
+            "cool-gray",
+            "warm-gray",
+            "high-contrast",
+            "outline",
+            "sm",
+            "md",
+            "lg",
+            "with-icon",
+            "dismissible",
+            "operational",
+            "selectable",
+            "disabled",
+            "status-indicator",
+            "badge-dot",
+            "badge-count"
+          ],
+          "path": "styles/carbon-g100/components/badge.html"
+        },
+        {
+          "name": "breadcrumb",
+          "purpose": "Carbon g100 breadcrumbs (default, current page, small, overflow menu) and a page header composition with title, tags, actions and tabs, plus a footer row.",
+          "variants": [
+            "default",
+            "current-page",
+            "no-trailing-slash",
+            "sm",
+            "overflow-menu",
+            "page-header",
+            "page-header-tabs",
+            "footer"
+          ],
+          "path": "styles/carbon-g100/components/breadcrumb.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Carbon g100 buttons for primary, secondary, tertiary, ghost and danger actions.",
+          "variants": [
+            "primary",
+            "secondary",
+            "tertiary",
+            "ghost",
+            "danger",
+            "danger-tertiary",
+            "danger-ghost",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "icon-only",
+            "with-icon",
+            "button-set",
+            "loading",
+            "disabled"
+          ],
+          "path": "styles/carbon-g100/components/button.html"
+        },
+        {
+          "name": "card",
+          "purpose": "Carbon g100 tiles (base, clickable, selectable, radio, expandable), KPI stat tiles on the 2x grid and layered nesting.",
+          "variants": [
+            "base",
+            "clickable",
+            "clickable-disabled",
+            "selectable",
+            "selectable-disabled",
+            "radio-group",
+            "expandable",
+            "stat",
+            "grid",
+            "layered"
+          ],
+          "path": "styles/carbon-g100/components/card.html"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Carbon g100 Checkbox and checkbox group with legend, helper, indeterminate, invalid, warning, read-only and disabled states.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "indeterminate",
+            "focus",
+            "group",
+            "invalid",
+            "warning",
+            "disabled",
+            "read-only",
+            "select-all"
+          ],
+          "path": "styles/carbon-g100/components/checkbox.html"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Carbon g100 overflow menu: a ghost icon trigger (three vertical dots) that opens a 160px action menu with dividers, a danger item and disabled items.",
+          "variants": [
+            "sm",
+            "md",
+            "lg",
+            "flip",
+            "divider",
+            "danger",
+            "disabled",
+            "static-open",
+            "live"
+          ],
+          "path": "styles/carbon-g100/components/dropdown.html"
+        },
+        {
+          "name": "form",
+          "purpose": "A realistic Carbon g100 \"Create deployment\" form on a layer-01 tile combining text input, select, radio group, number input, date input, checkbox, toggle and a full-bleed button set.",
+          "variants": [
+            "default",
+            "invalid-on-submit",
+            "submitting"
+          ],
+          "path": "styles/carbon-g100/components/form.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Carbon g100 TextInput, PasswordInput and Search fields with label, helper text and validation states.",
+          "variants": [
+            "default",
+            "sm",
+            "md",
+            "lg",
+            "focus",
+            "invalid",
+            "warning",
+            "disabled",
+            "read-only",
+            "password",
+            "on-layer",
+            "search",
+            "search-sm",
+            "search-lg",
+            "search-expandable"
+          ],
+          "path": "styles/carbon-g100/components/input.html"
+        },
+        {
+          "name": "loading",
+          "purpose": "Carbon g100 loading states: 88px and 16px spinners with the stop sequence, loading overlay, inline loading (active, finished, error) and skeleton placeholders.",
+          "variants": [
+            "spinner",
+            "spinner-small",
+            "spinner-stop",
+            "with-overlay",
+            "inline-loading-active",
+            "inline-loading-finished",
+            "inline-loading-error",
+            "skeleton-text",
+            "skeleton-heading",
+            "skeleton-placeholder",
+            "button-skeleton",
+            "tag-skeleton",
+            "text-input-skeleton",
+            "data-table-skeleton"
+          ],
+          "path": "styles/carbon-g100/components/loading.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Carbon g100 modal dialog on an overlay, with label, heading, close button, body and full-bleed footer button set.",
+          "variants": [
+            "transactional",
+            "danger",
+            "passive",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "with-form"
+          ],
+          "path": "styles/carbon-g100/components/modal.html"
+        },
+        {
+          "name": "nav",
+          "purpose": "Carbon g100 UI shell with a 48px header (menu toggle, product name, header nav, global actions, switcher panel) and side navigation (expanded and rail).",
+          "variants": [
+            "header",
+            "header-nav-current",
+            "header-submenu",
+            "global-actions",
+            "action-active",
+            "badge-indicator",
+            "switcher-panel",
+            "side-nav-expanded",
+            "side-nav-menu",
+            "side-nav-current",
+            "side-nav-rail",
+            "hamburger-toggle"
+          ],
+          "path": "styles/carbon-g100/components/nav.html"
+        },
+        {
+          "name": "progress",
+          "purpose": "Carbon g100 progress bar (determinate, indeterminate, small, inline, finished, error) and progress indicator steps (horizontal and vertical).",
+          "variants": [
+            "progress-bar",
+            "progress-bar-sm",
+            "progress-bar-inline",
+            "indeterminate",
+            "finished",
+            "error",
+            "progress-indicator",
+            "step-complete",
+            "step-current",
+            "step-incomplete",
+            "step-invalid",
+            "step-disabled",
+            "optional-label",
+            "vertical"
+          ],
+          "path": "styles/carbon-g100/components/progress.html"
+        },
+        {
+          "name": "radio",
+          "purpose": "Carbon g100 RadioButton groups, horizontal and vertical, with legend, helper, focus, invalid, warning, read-only and disabled states.",
+          "variants": [
+            "horizontal",
+            "vertical",
+            "checked",
+            "focus",
+            "disabled",
+            "disabled-group",
+            "invalid",
+            "warning",
+            "read-only"
+          ],
+          "path": "styles/carbon-g100/components/radio.html"
+        },
+        {
+          "name": "select",
+          "purpose": "Carbon g100 native Select and custom Dropdown (ListBox) with label, helper, inline, invalid and disabled states.",
+          "variants": [
+            "select",
+            "select-sm",
+            "select-lg",
+            "select-inline",
+            "select-invalid",
+            "select-disabled",
+            "dropdown",
+            "dropdown-open",
+            "dropdown-inline",
+            "dropdown-invalid",
+            "dropdown-disabled",
+            "dropdown-on-layer"
+          ],
+          "path": "styles/carbon-g100/components/select.html"
+        },
+        {
+          "name": "table",
+          "purpose": "Carbon g100 data table with title, toolbar (expandable search, actions, primary button), sortable headers, row selection with batch actions, status tags, row overflow menus, sizes, zebra and pagination.",
+          "variants": [
+            "default-lg",
+            "toolbar",
+            "expandable-search",
+            "sortable",
+            "selectable",
+            "batch-actions",
+            "status-tags",
+            "overflow-menu",
+            "zebra",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "pagination"
+          ],
+          "path": "styles/carbon-g100/components/table.html"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Carbon g100 line, contained and icon-only tabs with ARIA tablist keyboard support and tab panels.",
+          "variants": [
+            "line",
+            "line-with-icon",
+            "line-sm",
+            "contained",
+            "contained-full-width",
+            "contained-tall-secondary-label",
+            "icon-only",
+            "icon-only-lg",
+            "disabled"
+          ],
+          "path": "styles/carbon-g100/components/tabs.html"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Carbon g100 TextArea with label, character counter, helper text and validation states.",
+          "variants": [
+            "default",
+            "with-counter",
+            "focus",
+            "invalid",
+            "warning",
+            "disabled",
+            "read-only",
+            "on-layer"
+          ],
+          "path": "styles/carbon-g100/components/textarea.html"
+        },
+        {
+          "name": "toast",
+          "purpose": "Carbon g100 notifications: toast, inline and actionable notifications in error, success, warning and info kinds, plus a live toast stack.",
+          "variants": [
+            "toast",
+            "toast-low-contrast",
+            "inline",
+            "inline-low-contrast",
+            "actionable-inline",
+            "actionable-toast",
+            "error",
+            "success",
+            "warning",
+            "info",
+            "with-caption",
+            "live-stack"
+          ],
+          "path": "styles/carbon-g100/components/toast.html"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Carbon g100 Toggle switch (default and small) with label, On/Off state text, disabled and read-only states.",
+          "variants": [
+            "default-off",
+            "default-on",
+            "small-off",
+            "small-on",
+            "no-label",
+            "focus",
+            "disabled",
+            "read-only"
+          ],
+          "path": "styles/carbon-g100/components/toggle.html"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Carbon g100 popover-based tooltip, icon-button tooltip, definition tooltip and toggletip.",
+          "variants": [
+            "tooltip-top",
+            "tooltip-bottom",
+            "tooltip-left",
+            "tooltip-right",
+            "icon-tooltip",
+            "definition-tooltip",
+            "toggletip"
+          ],
+          "path": "styles/carbon-g100/components/tooltip.html"
         }
       ]
     },

@@ -1,0 +1,183 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: Carbon g100 Toggle switch (default and small) with label, On/Off state text, disabled and read-only states.
+variants: default-off, default-on, small-off, small-on, no-label, focus, disabled, read-only
+notes: Track is 48x24 with a 12px radius; bg toggle-off changes to support-success with background-color 70ms (fast-01) exit-productive. The 18px icon-on-color knob sits 3px inset and moves translateX(24px) with transform 70ms exit-productive. Small is a 32x16 track with a 10px knob moving translateX(16px), and a 6x5 support-success checkmark appears in the knob when on. Focus is a 2px white outline offset 1px around the track. The control is a button with role="switch" and aria-checked (Space/Enter toggle). Transitions are removed under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-09); }
+
+  .toggle { display: inline-block; user-select: none; }
+  .toggle__button { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .toggle__button:focus { outline: none; }
+  .toggle__label { display: block; cursor: pointer; }
+  .toggle__label-text { display: block; margin-bottom: var(--spacing-05); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-secondary); }
+  .toggle__appearance { display: inline-grid; grid-template-columns: max-content max-content; align-items: center; column-gap: var(--spacing-03); cursor: pointer; }
+  .toggle__switch {
+    position: relative; width: 48px; height: 24px; border-radius: var(--radius-toggle); background-color: var(--color-toggle-off);
+    transition: background-color var(--motion-duration-fast-01) var(--motion-exit-productive);
+  }
+  .toggle__switch::before {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--radius-round); background-color: var(--color-icon-on-color);
+    transition: transform var(--motion-duration-fast-01) var(--motion-exit-productive);
+  }
+  .toggle__button[aria-checked="true"] + .toggle__label .toggle__switch { background-color: var(--color-support-success); }
+  .toggle__button[aria-checked="true"] + .toggle__label .toggle__switch::before { transform: translateX(24px); }
+  .toggle__button:focus-visible + .toggle__label .toggle__switch::after,
+  .toggle:not(.is-disabled):active .toggle__switch::after,
+  .toggle.is-focus .toggle__switch::after { content: ''; display: block; height: 100%; border-radius: 16px; outline: 2px solid var(--color-focus); outline-offset: 1px; }
+  .toggle__text { font-size: var(--font-size-14); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-body); color: var(--color-text-primary); }
+
+  /* small */
+  .toggle.sm .toggle__switch { width: 32px; height: 16px; }
+  .toggle.sm .toggle__switch::before { width: 10px; height: 10px; }
+  .toggle.sm .toggle__button[aria-checked="true"] + .toggle__label .toggle__switch::before { transform: translateX(16px); }
+  .toggle__check { position: absolute; top: 6px; right: 5px; width: 6px; height: 5px; fill: var(--color-support-success); visibility: hidden; z-index: 1; }
+  .toggle__button[aria-checked="true"] + .toggle__label .toggle__check { visibility: visible; }
+
+  /* disabled */
+  .toggle.is-disabled .toggle__appearance, .toggle.is-disabled .toggle__label { cursor: not-allowed; }
+  .toggle.is-disabled .toggle__label-text, .toggle.is-disabled .toggle__text { color: var(--color-text-disabled); }
+  .toggle.is-disabled .toggle__switch,
+  .toggle.is-disabled .toggle__button[aria-checked="true"] + .toggle__label .toggle__switch { background-color: var(--color-button-disabled); }
+  .toggle.is-disabled .toggle__switch::before { background-color: var(--color-icon-on-color-disabled, rgba(255, 255, 255, 0.25)); }
+  .toggle.is-disabled .toggle__check { fill: var(--color-button-disabled); }
+
+  /* read-only */
+  .toggle.is-readonly .toggle__appearance, .toggle.is-readonly .toggle__label { cursor: default; }
+  .toggle.is-readonly .toggle__switch,
+  .toggle.is-readonly .toggle__button[aria-checked="true"] + .toggle__label .toggle__switch { border: 1px solid var(--color-icon-disabled); background-color: transparent; }
+  .toggle.is-readonly .toggle__switch::before { top: 2px; left: 2px; background-color: var(--color-icon-primary); }
+  .toggle.is-readonly .toggle__check { top: 5px; right: 4px; fill: var(--color-background); }
+  .toggle.is-readonly .toggle__text { cursor: text; user-select: text; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle__switch, .toggle__switch::before { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Default (48x24)</h2>
+<div class="row">
+  <div class="toggle">
+    <button class="toggle__button" type="button" role="switch" id="t1" aria-checked="false" aria-labelledby="t1-label"></button>
+    <label class="toggle__label" for="t1">
+      <span class="toggle__label-text" id="t1-label">Monitoring</span>
+      <div class="toggle__appearance"><div class="toggle__switch"></div><span class="toggle__text" aria-hidden="true" data-on="On" data-off="Off">Off</span></div>
+    </label>
+  </div>
+  <div class="toggle">
+    <button class="toggle__button" type="button" role="switch" id="t2" aria-checked="true" aria-labelledby="t2-label"></button>
+    <label class="toggle__label" for="t2">
+      <span class="toggle__label-text" id="t2-label">Auto-renew certificates</span>
+      <div class="toggle__appearance"><div class="toggle__switch"></div><span class="toggle__text" aria-hidden="true" data-on="On" data-off="Off">On</span></div>
+    </label>
+  </div>
+  <div class="toggle">
+    <button class="toggle__button" type="button" role="switch" id="t3" aria-checked="true" aria-labelledby="t3-label"></button>
+    <label class="toggle__label" for="t3">
+      <span class="toggle__label-text" id="t3-label">Custom state text</span>
+      <div class="toggle__appearance"><div class="toggle__switch"></div><span class="toggle__text" aria-hidden="true" data-on="Public" data-off="Private">Public</span></div>
+    </label>
+  </div>
+  <div class="toggle is-focus">
+    <button class="toggle__button" type="button" role="switch" id="t4" aria-checked="false" aria-labelledby="t4-label"></button>
+    <label class="toggle__label" for="t4">
+      <span class="toggle__label-text" id="t4-label">Focus</span>
+      <div class="toggle__appearance"><div class="toggle__switch"></div><span class="toggle__text" aria-hidden="true" data-on="On" data-off="Off">Off</span></div>
+    </label>
+  </div>
+</div>
+
+<h2>Small (32x16)</h2>
+<div class="row">
+  <div class="toggle sm">
+    <button class="toggle__button" type="button" role="switch" id="s1" aria-checked="false" aria-labelledby="s1-label"></button>
+    <label class="toggle__label" for="s1">
+      <span class="toggle__label-text" id="s1-label">Email alerts</span>
+      <div class="toggle__appearance"><div class="toggle__switch"><svg class="toggle__check" viewBox="0 0 6 5" aria-hidden="true"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg></div><span class="toggle__text" aria-hidden="true" data-on="On" data-off="Off">Off</span></div>
+    </label>
+  </div>
+  <div class="toggle sm">
+    <button class="toggle__button" type="button" role="switch" id="s2" aria-checked="true" aria-labelledby="s2-label"></button>
+    <label class="toggle__label" for="s2">
+      <span class="toggle__label-text" id="s2-label">Slack alerts</span>
+      <div class="toggle__appearance"><div class="toggle__switch"><svg class="toggle__check" viewBox="0 0 6 5" aria-hidden="true"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg></div><span class="toggle__text" aria-hidden="true" data-on="On" data-off="Off">On</span></div>
+    </label>
+  </div>
+  <div class="toggle sm">
+    <button class="toggle__button" type="button" role="switch" id="s3" aria-checked="true" aria-label="Compact rows"></button>
+    <label class="toggle__label" for="s3">
+      <div class="toggle__appearance"><div class="toggle__switch"><svg class="toggle__check" viewBox="0 0 6 5" aria-hidden="true"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg></div><span class="toggle__text" aria-hidden="true" data-on="Compact rows" data-off="Compact rows">Compact rows</span></div>
+    </label>
+  </div>
+</div>
+
+<h2>Disabled</h2>
+<div class="row">
+  <div class="toggle is-disabled">
+    <button class="toggle__button" type="button" role="switch" id="d1" aria-checked="false" aria-labelledby="d1-label" disabled></button>
+    <label class="toggle__label" for="d1"><span class="toggle__label-text" id="d1-label">Public endpoint</span>
+      <div class="toggle__appearance"><div class="toggle__switch"></div><span class="toggle__text" aria-hidden="true">Off</span></div></label>
+  </div>
+  <div class="toggle is-disabled">
+    <button class="toggle__button" type="button" role="switch" id="d2" aria-checked="true" aria-labelledby="d2-label" disabled></button>
+    <label class="toggle__label" for="d2"><span class="toggle__label-text" id="d2-label">Encryption at rest</span>
+      <div class="toggle__appearance"><div class="toggle__switch"></div><span class="toggle__text" aria-hidden="true">On</span></div></label>
+  </div>
+  <div class="toggle sm is-disabled">
+    <button class="toggle__button" type="button" role="switch" id="d3" aria-checked="true" aria-labelledby="d3-label" disabled></button>
+    <label class="toggle__label" for="d3"><span class="toggle__label-text" id="d3-label">Small disabled</span>
+      <div class="toggle__appearance"><div class="toggle__switch"><svg class="toggle__check" viewBox="0 0 6 5" aria-hidden="true"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg></div><span class="toggle__text" aria-hidden="true">On</span></div></label>
+  </div>
+</div>
+
+<h2>Read-only</h2>
+<div class="row">
+  <div class="toggle is-readonly">
+    <button class="toggle__button" type="button" role="switch" id="r1" aria-checked="false" aria-readonly="true" aria-labelledby="r1-label"></button>
+    <label class="toggle__label" for="r1"><span class="toggle__label-text" id="r1-label">Maintenance mode</span>
+      <div class="toggle__appearance"><div class="toggle__switch"></div><span class="toggle__text" aria-hidden="true">Off</span></div></label>
+  </div>
+  <div class="toggle is-readonly">
+    <button class="toggle__button" type="button" role="switch" id="r2" aria-checked="true" aria-readonly="true" aria-labelledby="r2-label"></button>
+    <label class="toggle__label" for="r2"><span class="toggle__label-text" id="r2-label">Audit logging</span>
+      <div class="toggle__appearance"><div class="toggle__switch"></div><span class="toggle__text" aria-hidden="true">On</span></div></label>
+  </div>
+  <div class="toggle sm is-readonly">
+    <button class="toggle__button" type="button" role="switch" id="r3" aria-checked="true" aria-readonly="true" aria-labelledby="r3-label"></button>
+    <label class="toggle__label" for="r3"><span class="toggle__label-text" id="r3-label">Small read-only</span>
+      <div class="toggle__appearance"><div class="toggle__switch"><svg class="toggle__check" viewBox="0 0 6 5" aria-hidden="true"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg></div><span class="toggle__text" aria-hidden="true">On</span></div></label>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.toggle__button').forEach((btn) => {
+    const toggle = btn.closest('.toggle');
+    const text = toggle.querySelector('.toggle__text');
+    btn.addEventListener('click', () => {
+      if (btn.disabled || btn.getAttribute('aria-readonly') === 'true') return;
+      const on = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', String(on));
+      if (text && text.dataset.on) text.textContent = on ? text.dataset.on : text.dataset.off;
+    });
+    // Clicking the visual label activates the button via label[for]; keep focus on the switch
+    toggle.querySelector('.toggle__label').addEventListener('mousedown', (e) => { e.preventDefault(); if (!btn.disabled) btn.focus({ preventScroll: true }); });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!doctype html>
+<!--
+component: card
+purpose: Carbon g100 tiles (base, clickable, selectable, radio, expandable), KPI stat tiles on the 2x grid and layered nesting.
+variants: base, clickable, clickable-disabled, selectable, selectable-disabled, radio-group, expandable, stat, grid, layered
+notes: From @carbon/styles tile. Clickable/selectable tiles transition background over moderate-01 (150ms) standard-productive and hover to layer-hover-01. Selected tiles get a 1px layer-selected-inverse (#f4f4f4) border; the checkmark fades over fast-02 (110ms) standard-productive. Expandable tiles animate max-height (expand 110ms, collapse 150ms, standard-productive), the chevron rotates 180deg over 110ms and below-the-fold content fades over 110ms. Stat tile layout and trend tag are designed in Carbon idiom. Reduced motion removes all transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-07); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-07); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-07); align-items: start; }
+
+  .tile-title { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); margin: 0 0 var(--spacing-03); color: var(--color-text-primary); }
+  .tile-body { color: var(--color-text-secondary); font-size: var(--font-size-14); line-height: var(--line-height-20); }
+  .tile-meta { margin-top: var(--spacing-05); font-family: var(--font-mono); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+
+  /* Base tile */
+  .tile {
+    position: relative; display: block; padding: var(--spacing-05); min-height: var(--size-xl); min-width: 8rem;
+    background-color: var(--color-layer-01); color: var(--color-text-primary); border-radius: var(--radius-none);
+    font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body);
+    outline: 2px solid transparent; outline-offset: -2px;
+  }
+
+  /* Clickable tile */
+  .tile--clickable, .tile--selectable {
+    cursor: pointer; text-decoration: none;
+    transition: background-color var(--motion-duration-moderate-01) var(--motion-standard-productive), border-color var(--motion-duration-moderate-01) var(--motion-standard-productive), outline var(--motion-duration-moderate-01) var(--motion-standard-productive);
+  }
+  .tile--clickable { padding-bottom: var(--spacing-09); min-height: 9rem; }
+  .tile--clickable:hover, .tile--selectable:hover { background-color: var(--color-layer-hover-01); }
+  .tile--clickable:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .tile--clickable .tile-icon { position: absolute; right: var(--spacing-04); bottom: var(--spacing-04); width: 20px; height: 20px; fill: var(--color-icon-interactive, #ffffff); }
+  .tile--clickable[aria-disabled="true"] { cursor: not-allowed; color: var(--color-text-disabled); background-color: var(--color-layer-01); }
+  .tile--clickable[aria-disabled="true"] .tile-title, .tile--clickable[aria-disabled="true"] .tile-body, .tile--clickable[aria-disabled="true"] .tile-meta { color: var(--color-text-disabled); }
+  .tile--clickable[aria-disabled="true"] .tile-icon { fill: var(--color-icon-disabled); }
+
+  /* Selectable + radio tiles: hidden native input, tile is its label */
+  .tile-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .tile--selectable { border: 1px solid transparent; padding-right: var(--spacing-09); min-height: 7rem; }
+  .tile-input:focus-visible + .tile { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .tile__checkmark { position: absolute; top: var(--spacing-05); right: var(--spacing-05); width: 16px; height: 16px; opacity: 0; transition: opacity var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .tile__checkmark svg { display: block; width: 16px; height: 16px; fill: var(--color-icon-secondary); }
+  .tile__checkmark--persistent { opacity: 1; }
+  .tile__checkmark .on { display: none; }
+  .tile-input:checked + .tile { border-color: var(--color-layer-selected-inverse, #f4f4f4); }
+  .tile-input:checked + .tile .tile__checkmark { opacity: 1; }
+  .tile-input:checked + .tile .tile__checkmark svg { fill: var(--color-icon-primary); }
+  .tile-input:checked + .tile .tile__checkmark .off { display: none; }
+  .tile-input:checked + .tile .tile__checkmark .on { display: block; }
+  .tile-input:disabled + .tile { cursor: not-allowed; background-color: var(--color-layer-01); color: var(--color-text-disabled); }
+  .tile-input:disabled + .tile .tile-title, .tile-input:disabled + .tile .tile-body { color: var(--color-text-disabled); }
+  .tile-input:disabled + .tile .tile__checkmark svg { fill: var(--color-icon-disabled); }
+  .tile-input:disabled:checked + .tile { border-color: var(--color-border-disabled); }
+
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-secondary); }
+  .price { margin-top: var(--spacing-05); font-size: var(--font-size-20); line-height: var(--line-height-28); color: var(--color-text-primary); }
+  .price small { font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+
+  /* Expandable tile */
+  .tile--expandable {
+    display: block; width: 100%; overflow: hidden; border: 0; margin: 0; cursor: pointer; text-align: start;
+    font: inherit; color: inherit; padding-bottom: var(--spacing-09);
+    transition: max-height var(--motion-duration-moderate-01) var(--motion-standard-productive), background-color var(--motion-duration-moderate-01) var(--motion-standard-productive);
+  }
+  .tile--expandable:hover { background-color: var(--color-layer-hover-01); }
+  .tile--expandable:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .tile__chevron { position: absolute; right: 0; bottom: 0; width: var(--size-lg); height: var(--size-lg); display: flex; align-items: center; justify-content: center; }
+  .tile__chevron svg { width: 16px; height: 16px; fill: var(--color-icon-primary); transform-origin: center; transition: transform var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .below-fold { display: block; opacity: 0; visibility: hidden; padding-top: var(--spacing-05); transition: opacity var(--motion-duration-fast-02) var(--motion-standard-productive), visibility var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .tile--expandable.is-expanded { transition: max-height var(--motion-duration-fast-02) var(--motion-standard-productive), background-color var(--motion-duration-moderate-01) var(--motion-standard-productive); }
+  .tile--expandable.is-expanded .tile__chevron svg { transform: rotate(180deg); }
+  .tile--expandable.is-expanded .below-fold { opacity: 1; visibility: inherit; }
+  .kv { display: grid; grid-template-columns: 8rem 1fr; gap: var(--spacing-03) var(--spacing-05); margin: 0; }
+  .kv dt { color: var(--color-text-helper); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); }
+  .kv dd { margin: 0; color: var(--color-text-secondary); font-family: var(--font-mono); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); }
+
+  /* Stat / KPI tile (designed) */
+  .stat-label { font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-secondary); }
+  .stat-value { margin: var(--spacing-03) 0 var(--spacing-04); font-size: var(--font-size-32); line-height: var(--line-height-40); font-weight: var(--font-weight-regular); letter-spacing: var(--letter-spacing-none); color: var(--color-text-primary); }
+  .stat-value small { font-size: var(--font-size-16); line-height: var(--line-height-22); color: var(--color-text-helper); }
+  .stat-foot { display: flex; align-items: center; gap: var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+  .tag { display: inline-flex; align-items: center; gap: var(--spacing-02); min-height: var(--size-xs); min-width: 2rem; padding: 0 var(--spacing-03); border-radius: 1rem; font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); white-space: nowrap; }
+  .tag svg { width: 16px; height: 16px; fill: currentColor; }
+  .tag--green { background: var(--color-tag-green-bg); color: var(--color-tag-green-text); }
+  .tag--red { background: var(--color-tag-red-bg); color: var(--color-tag-red-text); }
+  .tag--gray { background: var(--color-tag-gray-bg); color: var(--color-tag-gray-text); }
+  .spark { display: block; width: 100%; height: 32px; margin-top: var(--spacing-05); }
+  .spark path { fill: none; stroke: var(--color-interactive); stroke-width: 1.5; }
+
+  /* Layered nesting */
+  .layer-02 { background: var(--color-layer-02); padding: var(--spacing-05); margin-top: var(--spacing-05); }
+  .layer-03 { background: var(--color-layer-03); padding: var(--spacing-04) var(--spacing-05); margin-top: var(--spacing-04); color: var(--color-text-primary); }
+  .field-label { display: block; margin-bottom: var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-secondary); }
+  .field { display: block; width: 100%; height: var(--size-md); padding: 0 var(--spacing-05); border: 0; border-bottom: 1px solid var(--color-border-strong-01); border-radius: var(--radius-none); background: var(--color-field-02); color: var(--color-text-primary); font: inherit; outline: 2px solid transparent; outline-offset: -2px; transition: outline var(--motion-duration-fast-01) var(--motion-standard-productive); }
+  .field::placeholder { color: var(--color-text-placeholder); }
+  .field:focus { outline-color: var(--color-focus); }
+  .layer-02 .field { background: var(--color-layer-03); border-bottom-color: var(--color-border-strong-02, #8d8d8d); }
+  .layer-caption { font-family: var(--font-mono); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); margin-bottom: var(--spacing-04); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<h2>Stat tiles on the 2x grid</h2>
+<div class="grid">
+  <div class="tile">
+    <div class="stat-label">Active clusters</div>
+    <div class="stat-value">128</div>
+    <div class="stat-foot"><span class="tag tag--green"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4L6 14l1.41 1.41L15 7.83V28h2V7.83l7.59 7.58L26 14 16 4z"/></svg>12.4%</span>vs. last 30 days</div>
+  </div>
+  <div class="tile">
+    <div class="stat-label">Monthly spend</div>
+    <div class="stat-value">$48.2<small>k</small></div>
+    <div class="stat-foot"><span class="tag tag--red"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28l10-10-1.41-1.41L17 24.17V4h-2v20.17l-7.59-7.58L6 18l10 10z"/></svg>3.1%</span>over budget</div>
+  </div>
+  <div class="tile">
+    <div class="stat-label">Uptime (SLA 99.9%)</div>
+    <div class="stat-value">99.98<small>%</small></div>
+    <div class="stat-foot"><span class="tag tag--gray">Stable</span>rolling 90 days</div>
+  </div>
+  <div class="tile">
+    <div class="stat-label">Requests / min</div>
+    <div class="stat-value">18,402</div>
+    <svg class="spark" viewBox="0 0 200 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 L20 20 L40 22 L60 14 L80 17 L100 10 L120 13 L140 6 L160 11 L180 4 L200 8"/></svg>
+  </div>
+</div>
+
+<h2>Base and clickable tiles</h2>
+<div class="grid">
+  <div class="tile">
+    <p class="tile-title">Read-only tile</p>
+    <p class="tile-body">Static content on layer-01 with 16px padding and a 64px minimum height.</p>
+  </div>
+  <a class="tile tile--clickable" href="#" onclick="return false">
+    <p class="tile-title">Object storage</p>
+    <p class="tile-body">Store and retrieve unstructured data across regions.</p>
+    <p class="tile-meta">3 buckets · 1.2 TB</p>
+    <svg class="tile-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M18 6l-1.43 1.39L24.15 15H4v2h20.15l-7.58 7.57L18 26l10-10z"/></svg>
+  </a>
+  <a class="tile tile--clickable" href="#" onclick="return false">
+    <p class="tile-title">Kubernetes service</p>
+    <p class="tile-body">Deploy containerised apps on managed clusters.</p>
+    <p class="tile-meta">acme-prod-eu · 12 nodes</p>
+    <svg class="tile-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M18 6l-1.43 1.39L24.15 15H4v2h20.15l-7.58 7.57L18 26l10-10z"/></svg>
+  </a>
+  <a class="tile tile--clickable" aria-disabled="true" tabindex="-1">
+    <p class="tile-title">Quantum runtime</p>
+    <p class="tile-body">Not available in your region.</p>
+    <p class="tile-meta">Disabled</p>
+    <svg class="tile-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M18 6l-1.43 1.39L24.15 15H4v2h20.15l-7.58 7.57L18 26l10-10z"/></svg>
+  </a>
+</div>
+
+<h2>Selectable tiles (multi-select)</h2>
+<div class="grid">
+  <div>
+    <input class="tile-input" type="checkbox" id="sel-1" checked>
+    <label class="tile tile--selectable" for="sel-1">
+      <p class="tile-title">Daily backups</p>
+      <p class="tile-body">Snapshots retained for 30 days.</p>
+      <span class="tile__checkmark tile__checkmark--persistent" aria-hidden="true">
+        <svg class="off" viewBox="0 0 32 32"><path d="M26 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM6 26V6h20v20z"/></svg>
+        <svg class="on" viewBox="0 0 32 32"><path d="M26 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM14 21.5l-5-4.96L10.59 15 14 18.35 21.41 11 23 12.58z"/></svg>
+      </span>
+    </label>
+  </div>
+  <div>
+    <input class="tile-input" type="checkbox" id="sel-2">
+    <label class="tile tile--selectable" for="sel-2">
+      <p class="tile-title">Audit logging</p>
+      <p class="tile-body">Stream activity events to your SIEM.</p>
+      <span class="tile__checkmark tile__checkmark--persistent" aria-hidden="true">
+        <svg class="off" viewBox="0 0 32 32"><path d="M26 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM6 26V6h20v20z"/></svg>
+        <svg class="on" viewBox="0 0 32 32"><path d="M26 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM14 21.5l-5-4.96L10.59 15 14 18.35 21.41 11 23 12.58z"/></svg>
+      </span>
+    </label>
+  </div>
+  <div>
+    <input class="tile-input" type="checkbox" id="sel-3">
+    <label class="tile tile--selectable" for="sel-3">
+      <p class="tile-title">Private endpoints</p>
+      <p class="tile-body">Keep traffic off the public internet.</p>
+      <span class="tile__checkmark tile__checkmark--persistent" aria-hidden="true">
+        <svg class="off" viewBox="0 0 32 32"><path d="M26 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM6 26V6h20v20z"/></svg>
+        <svg class="on" viewBox="0 0 32 32"><path d="M26 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM14 21.5l-5-4.96L10.59 15 14 18.35 21.41 11 23 12.58z"/></svg>
+      </span>
+    </label>
+  </div>
+  <div>
+    <input class="tile-input" type="checkbox" id="sel-4" disabled>
+    <label class="tile tile--selectable" for="sel-4">
+      <p class="tile-title">GPU workers</p>
+      <p class="tile-body">Requires an Enterprise plan.</p>
+      <span class="tile__checkmark tile__checkmark--persistent" aria-hidden="true">
+        <svg class="off" viewBox="0 0 32 32"><path d="M26 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM6 26V6h20v20z"/></svg>
+        <svg class="on" viewBox="0 0 32 32"><path d="M26 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM14 21.5l-5-4.96L10.59 15 14 18.35 21.41 11 23 12.58z"/></svg>
+      </span>
+    </label>
+  </div>
+</div>
+
+<h2>Radio tiles (single select)</h2>
+<fieldset>
+  <legend>Plan</legend>
+  <div class="grid-3">
+    <div>
+      <input class="tile-input" type="radio" name="plan" id="plan-lite" value="lite">
+      <label class="tile tile--selectable" for="plan-lite">
+        <p class="tile-title">Lite</p>
+        <p class="tile-body">1 cluster, community support.</p>
+        <p class="price">$0 <small>/ month</small></p>
+        <span class="tile__checkmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2zm-2 19.59l-5-5L10.59 15 14 18.41 21.41 11l1.596 1.586z"/></svg></span>
+      </label>
+    </div>
+    <div>
+      <input class="tile-input" type="radio" name="plan" id="plan-std" value="standard" checked>
+      <label class="tile tile--selectable" for="plan-std">
+        <p class="tile-title">Standard</p>
+        <p class="tile-body">10 clusters, business-hours support.</p>
+        <p class="price">$240 <small>/ month</small></p>
+        <span class="tile__checkmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2zm-2 19.59l-5-5L10.59 15 14 18.41 21.41 11l1.596 1.586z"/></svg></span>
+      </label>
+    </div>
+    <div>
+      <input class="tile-input" type="radio" name="plan" id="plan-ent" value="enterprise">
+      <label class="tile tile--selectable" for="plan-ent">
+        <p class="tile-title">Enterprise</p>
+        <p class="tile-body">Unlimited clusters, 24/7 support.</p>
+        <p class="price">Custom <small>contact sales</small></p>
+        <span class="tile__checkmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2zm-2 19.59l-5-5L10.59 15 14 18.41 21.41 11l1.596 1.586z"/></svg></span>
+      </label>
+    </div>
+  </div>
+</fieldset>
+
+<h2>Expandable tiles and layered nesting</h2>
+<div class="grid-2">
+  <div>
+    <button class="tile tile--expandable" type="button" aria-expanded="false" data-expandable>
+      <span class="above-fold" style="display:block">
+        <span class="tile-title" style="display:block">acme-prod-eu</span>
+        <span class="tile-body" style="display:block">Running · 12 nodes · Frankfurt</span>
+      </span>
+      <span class="below-fold">
+        <dl class="kv">
+          <dt>Cluster ID</dt><dd>c7f2-91ab-04de</dd>
+          <dt>Version</dt><dd>1.30.4</dd>
+          <dt>Created</dt><dd>2026-11-02 09:14 UTC</dd>
+          <dt>Ingress</dt><dd>eu-de.acme.cloud</dd>
+        </dl>
+      </span>
+      <span class="tile__chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 11L3 6l.7-.7L8 9.6l4.3-4.3.7.7z"/></svg></span>
+    </button>
+    <button class="tile tile--expandable" type="button" aria-expanded="false" data-expandable style="margin-top:var(--spacing-05)">
+      <span class="above-fold" style="display:block">
+        <span class="tile-title" style="display:block">acme-staging-us</span>
+        <span class="tile-body" style="display:block">Updating · 4 nodes · Dallas</span>
+      </span>
+      <span class="below-fold">
+        <dl class="kv">
+          <dt>Cluster ID</dt><dd>a019-33fe-7c21</dd>
+          <dt>Version</dt><dd>1.29.9 → 1.30.4</dd>
+          <dt>Created</dt><dd>2026-08-17 16:40 UTC</dd>
+        </dl>
+      </span>
+      <span class="tile__chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 11L3 6l.7-.7L8 9.6l4.3-4.3.7.7z"/></svg></span>
+    </button>
+  </div>
+  <div class="tile">
+    <div class="layer-caption">layer-01</div>
+    <label class="field-label" for="f-name">Workspace name</label>
+    <input class="field" id="f-name" placeholder="e.g. analytics-prod">
+    <div class="layer-02">
+      <div class="layer-caption">layer-02</div>
+      <label class="field-label" for="f-region">Region</label>
+      <input class="field" id="f-region" value="eu-de (Frankfurt)">
+      <div class="layer-03">layer-03 · deepest nested surface</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-expandable]').forEach((tile) => {
+    const above = tile.querySelector('.above-fold');
+    const below = tile.querySelector('.below-fold');
+    const pad = () => parseFloat(getComputedStyle(tile).paddingTop) + parseFloat(getComputedStyle(tile).paddingBottom);
+    const collapsedH = () => above.offsetHeight + pad();
+    tile.style.maxHeight = collapsedH() + 'px';
+    document.fonts && document.fonts.ready.then(() => { if (!tile.classList.contains('is-expanded')) tile.style.maxHeight = collapsedH() + 'px'; });
+    tile.addEventListener('click', () => {
+      const open = tile.getAttribute('aria-expanded') !== 'true';
+      tile.setAttribute('aria-expanded', String(open));
+      tile.classList.toggle('is-expanded', open);
+      tile.style.maxHeight = (open ? above.offsetHeight + below.offsetHeight + pad() : collapsedH()) + 'px';
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Carbon g100 notifications: toast, inline and actionable notifications in error, success, warning and info kinds, plus a live toast stack.
+variants: toast, toast-low-contrast, inline, inline-low-contrast, actionable-inline, actionable-toast, error, success, warning, info, with-caption, live-stack
+notes: Follows @carbon/styles notification source. Default (high-contrast) notifications are --color-background-inverse with --color-text-inverse and a 3px left border in the support-*-inverse colour; low-contrast ones are --color-notification-background (#262626) with --color-text-primary, the support colour border, and (inline) a 1px outline at 40% opacity. Toast is 288px, 20px filled status icon, heading-compact-01 title, body-compact-01 subtitle and caption, 48px close button with outline/background 110ms standard-productive. Shadow is --shadow-menu per STYLE.md Rules (Carbon source uses 0 2px 6px rgba(0,0,0,.2)). Square corners. DESIGNED (Carbon ships no toast motion): live toasts stack top-right and enter from translateX(16px) + opacity 0 over 240ms entrance-productive, exit to translateX(16px) + opacity 0 over 110ms exit-productive and are removed on transitionend (timeout fallback); auto-dismiss after 6s. Reduced motion: opacity only, still removed.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  /* g100 values with no token in tokens.css: link-inverse #0f62fe, icon-inverse #161616, black-100 warning glyph. */
+  :root { --nt-link-inverse: var(--color-focus-inverse); --nt-icon-inverse: var(--color-text-inverse); --nt-black-100: #000000; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child, svg:first-child + h2 { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-05); }
+  .stack { display: flex; flex-direction: column; gap: var(--spacing-05); }
+
+  /* Buttons (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    min-height: var(--size-lg); max-width: 20rem; margin: 0; padding: calc(var(--spacing-05) - 3px) 63px calc(var(--spacing-05) - 3px) calc(var(--spacing-05) - 1px);
+    font: inherit; font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-regular); text-align: start;
+    color: var(--color-text-on-color); background: var(--color-button-primary);
+    border: 1px solid transparent; border-radius: var(--radius-none); cursor: pointer; text-decoration: none; vertical-align: top;
+    transition: background var(--motion-duration-fast-01) var(--motion-entrance-productive), box-shadow var(--motion-duration-fast-01) var(--motion-entrance-productive), border-color var(--motion-duration-fast-01) var(--motion-entrance-productive), outline var(--motion-duration-fast-01) var(--motion-entrance-productive), color var(--motion-duration-fast-01) var(--motion-entrance-productive);
+  }
+  .btn:hover { background: var(--color-button-primary-hover); }
+  .btn:active { background: var(--color-button-primary-active); }
+  .btn:focus-visible { outline: none; border-color: var(--color-focus); box-shadow: var(--shadow-focus-button); }
+  .btn-secondary { background: var(--color-button-secondary); }
+  .btn-secondary:hover { background: var(--color-button-secondary-hover); }
+  .btn-secondary:active { background: var(--color-button-secondary-active); }
+  .btn-sm { min-height: var(--size-sm); padding-top: calc(var(--spacing-03) - 1px); padding-bottom: calc(var(--spacing-03) - 1px); }
+  .btn-tertiary { color: var(--color-button-tertiary); background: transparent; border-color: var(--color-button-tertiary); }
+  .btn-tertiary:hover { color: var(--color-text-inverse); background: var(--color-button-tertiary-hover); }
+  .btn-tertiary:active { color: var(--color-text-inverse); background: var(--color-button-tertiary-active); }
+  .btn-ghost { color: var(--color-link-primary); background: transparent; padding-right: var(--spacing-05); }
+  .btn-ghost:hover { color: var(--color-link-primary-hover); background: var(--color-background-hover); }
+
+  /* Status icons: outer circle takes the kind colour, glyph takes --glyph */
+  .o { fill: var(--k); }
+  .g { fill: var(--glyph); }
+  .ico { width: 20px; height: 20px; flex-shrink: 0; }
+
+  /* Kinds. High contrast (default) */
+  .n { --bg: var(--color-background-inverse); --fg: var(--color-text-inverse); --glyph: var(--bg); --close: var(--nt-icon-inverse); --focus: var(--color-focus-inverse); }
+  .n.error   { --k: var(--color-support-error-inverse); }
+  .n.success { --k: var(--color-support-success-inverse); }
+  .n.info    { --k: var(--color-support-info-inverse); }
+  .n.warning { --k: var(--color-support-warning); --glyph: var(--nt-black-100); }
+  /* Low contrast */
+  .n.lc { --bg: var(--color-notification-background); --fg: var(--color-text-primary); --close: var(--color-icon-primary); --focus: var(--color-focus); }
+  .n.lc.error   { --k: var(--color-support-error); }
+  .n.lc.success { --k: var(--color-support-success); }
+  .n.lc.info    { --k: var(--color-support-info); }
+  .n.lc.warning { --k: var(--color-support-warning); }
+
+  .n-close {
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--size-lg); height: var(--size-lg); min-width: var(--size-lg); padding: 0;
+    border: none; border-radius: var(--radius-none); background-color: transparent; cursor: pointer; outline: 2px solid transparent; outline-offset: -2px;
+    transition: outline var(--motion-duration-fast-02) var(--motion-standard-productive), background-color var(--motion-duration-fast-02) var(--motion-standard-productive);
+  }
+  .n-close svg { width: 16px; height: 16px; fill: var(--close); }
+  .n-close:focus-visible { outline-color: var(--focus); }
+  .n.lc .n-close:hover { background-color: var(--color-notification-action-hover); }
+  .n:not(.lc) .n-close:hover { background-color: var(--color-background-inverse-hover); }
+
+  /* Toast notification */
+  .toast {
+    display: flex; width: 288px; height: auto; padding-left: 13px;
+    color: var(--fg); background: var(--bg); border-left: 3px solid var(--k); border-radius: var(--radius-none);
+    box-shadow: var(--shadow-menu);
+  }
+  @media (min-width: 1584px) { .toast { width: 352px; } }
+  .toast .ico { margin: var(--spacing-05) var(--spacing-05) 0 0; }
+  .toast__details { margin: 0 var(--spacing-05) var(--spacing-05) 0; }
+  .toast__title { margin: var(--spacing-05) 0 0; font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); word-break: break-word; }
+  .toast__subtitle { margin: 0 0 var(--spacing-05); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); color: var(--fg); word-break: break-word; }
+  .toast__caption { padding-top: var(--spacing-03); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); color: var(--fg); }
+  .toast__caption time { font-family: var(--font-mono); font-size: var(--font-size-12); letter-spacing: var(--letter-spacing-label); }
+  .toast .n-close { margin-left: auto; }
+
+  /* Inline notification */
+  .inline {
+    position: relative; display: flex; flex-wrap: wrap; width: 100%; min-width: 288px; max-width: 288px; min-height: var(--size-lg);
+    color: var(--fg); background: var(--bg); border-left: 3px solid var(--k); border-radius: var(--radius-none);
+  }
+  .inline.lc::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--k); border-left-width: 0; filter: opacity(0.4); pointer-events: none; }
+  @media (min-width: 672px) { .inline { flex-wrap: nowrap; max-width: 608px; } }
+  @media (min-width: 1056px) { .inline { max-width: 736px; } }
+  @media (min-width: 1584px) { .inline { max-width: 832px; } }
+  .inline__details { display: flex; flex-grow: 1; margin: 0 var(--spacing-09) 0 13px; }
+  @media (min-width: 672px) { .inline__details { margin: 0 13px; } }
+  .inline .ico { margin: 14px var(--spacing-05) 0 0; }
+  .inline__text { display: flex; flex-wrap: wrap; padding: 15px 0; }
+  .inline__title { margin: 0 var(--spacing-02) 0 0; font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); letter-spacing: var(--letter-spacing-body); }
+  .inline__subtitle { font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); word-break: break-word; }
+  .inline .n-close { position: absolute; top: 0; right: 0; }
+  @media (min-width: 672px) { .inline .n-close { position: static; } }
+  .n-link { color: var(--nt-link-inverse); text-decoration: none; }
+  .n.lc .n-link { color: var(--color-link-primary); }
+  .n-link:hover { text-decoration: underline; }
+
+  /* Actionable: inline ghost action */
+  .inline .n-action { height: var(--size-sm); min-height: var(--size-sm); padding: 0 var(--spacing-05); margin: 0 0 var(--spacing-03) var(--spacing-08); }
+  @media (min-width: 672px) { .inline .n-action { margin: var(--spacing-03) 0; } }
+  .n:not(.lc) .btn-ghost.n-action { color: var(--nt-link-inverse); }
+  .n:not(.lc) .btn-ghost.n-action:hover, .n:not(.lc) .btn-ghost.n-action:active { background-color: var(--color-background-inverse-hover); }
+  .n.lc .btn-ghost.n-action:hover, .n.lc .btn-ghost.n-action:active { background-color: var(--color-notification-action-hover); }
+  .btn-ghost.n-action:focus-visible { border-color: transparent; box-shadow: none; outline: 2px solid var(--focus); outline-offset: -2px; }
+
+  /* Actionable: toast with tertiary action */
+  .toast.actionable { position: relative; flex-wrap: wrap; padding-left: 0; }
+  .toast.actionable .toast__details { display: flex; flex: 1 0 calc(100% - 61px); margin: 0 var(--spacing-09) 0 13px; }
+  .toast.actionable .ico { margin: 14px var(--spacing-05) 0 0; }
+  .toast.actionable .toast__text { padding: 15px 0 23px; }
+  .toast.actionable .toast__title { margin: 0; }
+  .toast.actionable .toast__subtitle { margin: 0; }
+  .toast.actionable .toast__caption { padding-top: var(--spacing-06); }
+  .toast.actionable .n-close { position: absolute; top: 0; right: 0; }
+  .toast .n-action.btn-tertiary { margin: 0 0 var(--spacing-05) calc(var(--spacing-07) + 20px - 2px); padding: 0 var(--spacing-05); }
+  .n:not(.lc) .n-action.btn-tertiary { color: var(--color-button-primary); border-color: var(--color-button-primary); background: transparent; }
+  .n:not(.lc) .n-action.btn-tertiary:hover { color: var(--color-text-on-color); background: var(--color-button-primary-hover); }
+  .n:not(.lc) .n-action.btn-tertiary:active { color: var(--color-text-on-color); background: var(--color-button-primary-active); border-color: transparent; }
+  .n:not(.lc) .n-action.btn-tertiary:focus-visible { color: var(--color-text-on-color); background: var(--color-button-primary); border-color: var(--color-focus-inverse); box-shadow: inset 0 0 0 1px var(--color-focus-inverse), inset 0 0 0 2px var(--color-background-inverse); }
+
+  /* Live toast stack (designed placement) */
+  .toast-region { position: fixed; top: var(--spacing-05); right: var(--spacing-05); z-index: 9000; display: flex; flex-direction: column; gap: var(--spacing-03); pointer-events: none; }
+  .toast-region .toast { pointer-events: auto; transition: opacity var(--motion-duration-moderate-02) var(--motion-entrance-productive), transform var(--motion-duration-moderate-02) var(--motion-entrance-productive); }
+  .toast-region .toast.is-entering { opacity: 0; transform: translateX(16px); }
+  .toast-region .toast.is-exiting { opacity: 0; transform: translateX(16px); transition: opacity var(--motion-duration-fast-02) var(--motion-exit-productive), transform var(--motion-duration-fast-02) var(--motion-exit-productive); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .n-close { transition: none; }
+    .toast-region .toast, .toast-region .toast.is-entering, .toast-region .toast.is-exiting { transform: none; }
+    .toast-region .toast { transition: opacity var(--motion-duration-moderate-02) var(--motion-entrance-productive); }
+    .toast-region .toast.is-exiting { transition: opacity var(--motion-duration-fast-02) var(--motion-exit-productive); }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-error" viewBox="0 0 32 32"><path class="o" d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2z"/><path class="g" d="M21.4 23 16 17.6 10.6 23 9 21.4l5.4-5.4L9 10.6 10.6 9l5.4 5.4L21.4 9 23 10.6 17.6 16l5.4 5.4z"/></symbol>
+  <symbol id="i-success" viewBox="0 0 32 32"><path class="o" d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2z"/><path class="g" d="M14 21.5 9 16.54l1.59-1.56L14 18.35 21.41 11 23 12.58z"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 32 32"><path class="o" d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2z"/><path class="g" d="M14.9 7h2.2v11h-2.2zM16 25a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 32 32"><path class="o" d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2z"/><path class="g" d="M16 8a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 16 8zm4 13.875h-2.875v-8H13v2.25h1.875v5.75H12V24h8z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 32 32"><path d="M24 9.4 22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6L24 9.4z"/></symbol>
+</svg>
+
+<h2>Toast notification (default, high contrast)</h2>
+<div class="row">
+  <div class="n toast error" role="status"><svg class="ico" aria-hidden="true"><use href="#i-error"/></svg><div class="toast__details"><div class="toast__title">Deployment failed</div><div class="toast__subtitle">Health check timed out on 2 of 3 instances.</div><div class="toast__caption"><time>14:02:11</time></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n toast success" role="status"><svg class="ico" aria-hidden="true"><use href="#i-success"/></svg><div class="toast__details"><div class="toast__title">Cluster created</div><div class="toast__subtitle">prod-eu-de-02 is ready to accept workloads.</div><div class="toast__caption"><time>14:01:47</time></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n toast warning" role="status"><svg class="ico" aria-hidden="true"><use href="#i-warning"/></svg><div class="toast__details"><div class="toast__title">Quota at 90%</div><div class="toast__subtitle">Object storage usage is close to the plan limit.</div><div class="toast__caption"><time>13:58:30</time></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n toast info" role="status"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div class="toast__details"><div class="toast__title">Maintenance window</div><div class="toast__subtitle">Scheduled for Sunday 02:00 to 04:00 UTC.</div><div class="toast__caption"><time>13:40:02</time></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+</div>
+
+<h2>Toast notification (low contrast)</h2>
+<div class="row">
+  <div class="n lc toast error" role="status"><svg class="ico" aria-hidden="true"><use href="#i-error"/></svg><div class="toast__details"><div class="toast__title">Deployment failed</div><div class="toast__subtitle">Health check timed out on 2 of 3 instances.</div><div class="toast__caption"><time>14:02:11</time></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n lc toast success" role="status"><svg class="ico" aria-hidden="true"><use href="#i-success"/></svg><div class="toast__details"><div class="toast__title">Cluster created</div><div class="toast__subtitle">prod-eu-de-02 is ready to accept workloads.</div><div class="toast__caption"><time>14:01:47</time></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n lc toast warning" role="status"><svg class="ico" aria-hidden="true"><use href="#i-warning"/></svg><div class="toast__details"><div class="toast__title">Quota at 90%</div><div class="toast__subtitle">Object storage usage is close to the plan limit.</div><div class="toast__caption"><time>13:58:30</time></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n lc toast info" role="status"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div class="toast__details"><div class="toast__title">Maintenance window</div><div class="toast__subtitle">Scheduled for Sunday 02:00 to 04:00 UTC.</div><div class="toast__caption"><time>13:40:02</time></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+</div>
+
+<h2>Inline notification (low contrast)</h2>
+<div class="stack">
+  <div class="n lc inline error" role="alert"><div class="inline__details"><svg class="ico" aria-hidden="true"><use href="#i-error"/></svg><div class="inline__text"><div class="inline__title">Invalid configuration</div><div class="inline__subtitle">The port must be between 1024 and 65535.</div></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n lc inline success" role="status"><div class="inline__details"><svg class="ico" aria-hidden="true"><use href="#i-success"/></svg><div class="inline__text"><div class="inline__title">Changes saved</div><div class="inline__subtitle">Routing rules were applied to 4 services.</div></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n lc inline warning" role="status"><div class="inline__details"><svg class="ico" aria-hidden="true"><use href="#i-warning"/></svg><div class="inline__text"><div class="inline__title">Certificate expires soon</div><div class="inline__subtitle">api.acme.dev expires in 9 days. <a class="n-link" href="#">Renew</a></div></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n lc inline info" role="status"><div class="inline__details"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div class="inline__text"><div class="inline__title">New region available</div><div class="inline__subtitle">You can now deploy to ca-tor.</div></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+</div>
+
+<h2>Inline notification (high contrast)</h2>
+<div class="stack">
+  <div class="n inline error" role="alert"><div class="inline__details"><svg class="ico" aria-hidden="true"><use href="#i-error"/></svg><div class="inline__text"><div class="inline__title">Invalid configuration</div><div class="inline__subtitle">The port must be between 1024 and 65535.</div></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n inline info" role="status"><div class="inline__details"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div class="inline__text"><div class="inline__title">New region available</div><div class="inline__subtitle">You can now deploy to ca-tor. <a class="n-link" href="#">Learn more</a></div></div></div><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+</div>
+
+<h2>Actionable notification (inline, ghost action)</h2>
+<div class="stack">
+  <div class="n lc inline warning" role="alertdialog" aria-labelledby="an1"><div class="inline__details"><svg class="ico" aria-hidden="true"><use href="#i-warning"/></svg><div class="inline__text"><div class="inline__title" id="an1">Unsaved changes</div><div class="inline__subtitle">Leaving this page discards 3 edits.</div></div></div><button class="btn btn-ghost n-action" type="button">Save now</button><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n inline success" role="alertdialog" aria-labelledby="an2"><div class="inline__details"><svg class="ico" aria-hidden="true"><use href="#i-success"/></svg><div class="inline__text"><div class="inline__title" id="an2">Volume detached</div><div class="inline__subtitle">vol-7f21 was detached from worker-3.</div></div></div><button class="btn btn-ghost n-action" type="button">Undo</button><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+</div>
+
+<h2>Actionable notification (toast, tertiary action)</h2>
+<div class="row">
+  <div class="n toast actionable error" role="alertdialog" aria-labelledby="an3"><div class="toast__details"><svg class="ico" aria-hidden="true"><use href="#i-error"/></svg><div class="toast__text"><div class="toast__title" id="an3">Build #4821 failed</div><div class="toast__subtitle">Unit tests failed in package api-gateway.</div><div class="toast__caption"><time>14:05:19</time></div></div></div><button class="btn btn-tertiary btn-sm n-action" type="button">View logs</button><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="n lc toast actionable info" role="alertdialog" aria-labelledby="an4"><div class="toast__details"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div class="toast__text"><div class="toast__title" id="an4">Update available</div><div class="toast__subtitle">Runtime 3.12 includes security fixes.</div><div class="toast__caption"><time>14:05:19</time></div></div></div><button class="btn btn-tertiary btn-sm n-action" type="button">Update</button><button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+</div>
+
+<h2>Live toasts (top-right, auto-dismiss 6s)</h2>
+<div class="row">
+  <button class="btn" type="button" data-toast="success">Success</button>
+  <button class="btn btn-secondary" type="button" data-toast="error">Error</button>
+  <button class="btn btn-secondary" type="button" data-toast="warning">Warning</button>
+  <button class="btn btn-secondary" type="button" data-toast="info">Info</button>
+  <button class="btn btn-tertiary" type="button" data-toast="success" data-lc>Low contrast</button>
+</div>
+
+<div class="toast-region" id="toasts" aria-live="polite"></div>
+
+<script>
+  (function () {
+    const region = document.getElementById('toasts');
+    const copy = {
+      success: ['Cluster created', 'prod-eu-de-02 is ready to accept workloads.'],
+      error: ['Deployment failed', 'Health check timed out on 2 of 3 instances.'],
+      warning: ['Quota at 90%', 'Object storage usage is close to the plan limit.'],
+      info: ['Maintenance window', 'Scheduled for Sunday 02:00 to 04:00 UTC.']
+    };
+    const EXIT_MS = 110;
+
+    function dismiss(t) {
+      if (t.classList.contains('is-exiting')) return;
+      clearTimeout(t._timer);
+      t.classList.add('is-exiting');
+      const done = () => { clearTimeout(t._fallback); t.remove(); };
+      t.addEventListener('transitionend', e => { if (e.target === t && e.propertyName === 'opacity') done(); });
+      t._fallback = setTimeout(done, EXIT_MS + 80);
+    }
+
+    function show(kind, lc) {
+      const [title, sub] = copy[kind];
+      const time = new Date().toTimeString().slice(0, 8);
+      const t = document.createElement('div');
+      t.className = 'n toast ' + kind + (lc ? ' lc' : '') + ' is-entering';
+      t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+      t.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + kind + '"/></svg>' +
+        '<div class="toast__details"><div class="toast__title">' + title + '</div><div class="toast__subtitle">' + sub + '</div><div class="toast__caption"><time>' + time + '</time></div></div>' +
+        '<button class="n-close" type="button" aria-label="Close notification"><svg aria-hidden="true"><use href="#i-close"/></svg></button>';
+      t.querySelector('.n-close').addEventListener('click', () => dismiss(t));
+      region.prepend(t);
+      t.getBoundingClientRect();
+      requestAnimationFrame(() => t.classList.remove('is-entering'));
+      t._timer = setTimeout(() => dismiss(t), 6000);
+    }
+
+    document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => show(b.dataset.toast, b.hasAttribute('data-lc'))));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { const t = region.querySelector('.toast:not(.is-exiting)'); if (t) dismiss(t); } });
+    // Static examples: close removes them instantly.
+    document.querySelectorAll('body > .row .n-close, body > .stack .n-close').forEach(b => b.addEventListener('click', () => b.closest('.n').remove()));
+  })();
+</script>
+</body>
+</html>

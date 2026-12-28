@@ -1,0 +1,148 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Carbon g100 TextArea with label, character counter, helper text and validation states.
+variants: default, with-counter, focus, invalid, warning, disabled, read-only, on-layer
+notes: background-color and outline transition over 70ms (fast-01) standard-productive; focus is a 2px white outline at -2px offset. Text is body-01 (14/20), padding 11px 16px 8px, resize vertical. The live counter turns the field invalid when the limit is exceeded. Transitions are removed under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased;
+    --ctx-field: var(--color-field-01); --ctx-border-subtle: var(--color-border-subtle-00); }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, 400px); gap: var(--spacing-06) var(--spacing-07); align-items: start; }
+
+  .form-item { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
+  .label-wrapper { display: flex; justify-content: space-between; width: 100%; }
+  .label { display: inline-block; margin: 0 0 var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .counter { font-variant-numeric: tabular-nums; }
+  .counter.is-over { color: var(--color-text-error); }
+  .helper, .requirement { margin-top: var(--spacing-02); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); width: 100%; }
+  .requirement { color: var(--color-text-error); }
+  .requirement.is-warning { color: var(--color-text-primary); }
+  .requirement[hidden] { display: none; }
+  .is-disabled .label, .is-disabled .helper { color: var(--color-text-disabled); }
+
+  .ta-wrapper { position: relative; display: flex; width: 100%; }
+  .text-area {
+    width: 100%; min-width: 10rem; min-height: var(--size-md); margin: 0; padding: 11px var(--spacing-05) var(--spacing-03);
+    font-family: inherit; font-size: var(--font-size-14); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-regular);
+    color: var(--color-text-primary); background-color: var(--ctx-field); border: none; border-bottom: 1px solid var(--color-border-strong-01); border-radius: var(--radius-none);
+    outline: 2px solid transparent; outline-offset: -2px; resize: vertical;
+    transition: background-color var(--motion-duration-fast-01) var(--motion-standard-productive), outline var(--motion-duration-fast-01) var(--motion-standard-productive);
+  }
+  .text-area::placeholder { color: var(--color-text-placeholder); opacity: 1; }
+  .text-area:focus, .text-area:active, .text-area.is-focus { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .ta-wrapper[data-invalid] .text-area { outline: 2px solid var(--color-support-error); outline-offset: -2px; padding-right: var(--spacing-08); }
+  .ta-wrapper[data-invalid] .text-area:focus { outline-color: var(--color-focus); }
+  .ta-wrapper.is-warning .text-area { padding-right: var(--spacing-08); }
+  .text-area:disabled { border-bottom: 1px solid transparent; color: var(--color-text-disabled); cursor: not-allowed; outline: none; resize: none; }
+  .text-area:disabled::placeholder { color: var(--color-text-disabled); }
+  .is-readonly .text-area { background: transparent; border-bottom-color: var(--ctx-border-subtle); resize: none; }
+
+  .status-icon { position: absolute; top: var(--spacing-04); right: var(--spacing-05); width: 16px; height: 16px; pointer-events: none; display: none; }
+  .ta-wrapper[data-invalid] .status-icon.error { display: block; fill: var(--color-support-error); }
+  .ta-wrapper.is-warning .status-icon.warning { display: block; fill: var(--color-support-warning); }
+
+  .tile { background: var(--color-layer-01); padding: var(--spacing-05); width: calc(400px + var(--spacing-05) * 2); --ctx-field: var(--color-field-02); --ctx-border-subtle: var(--color-border-subtle-01); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .text-area { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-error" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3h1.5v5h-1.5zM8 10.4a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 16 16"><path fill="#000000" d="M7.25 5.5h1.5v4.25h-1.5zM8 10.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/><path fill-rule="evenodd" d="M8.87 1.5a1 1 0 0 0-1.74 0l-6.5 11.5A1 1 0 0 0 1.5 14.5h13a1 1 0 0 0 .87-1.5zM7.25 5.5h1.5v4.25h-1.5zM8 10.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></symbol>
+</svg>
+
+<h2>Text area</h2>
+<div class="grid">
+  <div class="form-item">
+    <div class="label-wrapper"><label class="label" for="a1">Description</label></div>
+    <div class="ta-wrapper"><textarea class="text-area" id="a1" rows="4" placeholder="Describe what this deployment does"></textarea></div>
+    <div class="helper">Shown on the deployment overview page.</div>
+  </div>
+  <div class="form-item" data-counter>
+    <div class="label-wrapper"><label class="label" for="a2">Release notes</label><span class="label counter" aria-live="polite">12/100</span></div>
+    <div class="ta-wrapper"><textarea class="text-area" id="a2" rows="4">Fixes timeout</textarea>
+      <svg class="status-icon error" aria-hidden="true"><use href="#i-error"/></svg></div>
+    <div class="helper">Counter updates as you type (limit 100).</div>
+    <div class="requirement" hidden>Release notes must be 100 characters or fewer.</div>
+  </div>
+</div>
+
+<h2>States</h2>
+<div class="grid">
+  <div class="form-item">
+    <div class="label-wrapper"><label class="label" for="b1">Commit message (focus)</label></div>
+    <div class="ta-wrapper"><textarea class="text-area is-focus" id="b1" rows="3">Bump runtime to 3.12</textarea></div>
+  </div>
+  <div class="form-item">
+    <div class="label-wrapper"><label class="label" for="b2">Justification</label><span class="label counter is-over">109/100</span></div>
+    <div class="ta-wrapper" data-invalid>
+      <textarea class="text-area" id="b2" rows="3" aria-invalid="true" aria-describedby="b2-err">Production access is needed to roll back the failed payment-service release and to inspect the queue backlog.</textarea>
+      <svg class="status-icon error" aria-hidden="true"><use href="#i-error"/></svg>
+    </div>
+    <div class="requirement" id="b2-err">Justification must be 100 characters or fewer.</div>
+  </div>
+  <div class="form-item">
+    <div class="label-wrapper"><label class="label" for="b3">Rollback plan</label></div>
+    <div class="ta-wrapper is-warning">
+      <textarea class="text-area" id="b3" rows="3" aria-describedby="b3-warn">Redeploy previous image.</textarea>
+      <svg class="status-icon warning" aria-hidden="true"><use href="#i-warning"/></svg>
+    </div>
+    <div class="requirement is-warning" id="b3-warn">Consider adding database migration steps.</div>
+  </div>
+  <div class="form-item is-disabled">
+    <div class="label-wrapper"><label class="label" for="b4">Audit note</label></div>
+    <div class="ta-wrapper"><textarea class="text-area" id="b4" rows="3" placeholder="Disabled" disabled></textarea></div>
+    <div class="helper">Locked while the review is pending.</div>
+  </div>
+  <div class="form-item is-readonly">
+    <div class="label-wrapper"><label class="label" for="b5">Generated summary</label></div>
+    <div class="ta-wrapper"><textarea class="text-area" id="b5" rows="3" readonly>3 services updated, 0 failed. Total duration 4m 12s.</textarea></div>
+    <div class="helper">Read-only</div>
+  </div>
+</div>
+
+<h2>On layer-01 (field-02)</h2>
+<div class="tile">
+  <div class="form-item">
+    <div class="label-wrapper"><label class="label" for="c1">Comment</label></div>
+    <div class="ta-wrapper"><textarea class="text-area" id="c1" rows="3" placeholder="Add a comment for reviewers"></textarea></div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-counter]').forEach((item) => {
+    const ta = item.querySelector('textarea');
+    const counter = item.querySelector('.counter');
+    const wrap = item.querySelector('.ta-wrapper');
+    const msg = item.querySelector('.requirement');
+    const helper = item.querySelector('.helper');
+    const max = 100;
+    const sync = () => {
+      const n = ta.value.length, over = n > max;
+      counter.textContent = n + '/' + max;
+      counter.classList.toggle('is-over', over);
+      wrap.toggleAttribute('data-invalid', over);
+      ta.setAttribute('aria-invalid', String(over));
+      msg.hidden = !over; helper.hidden = over;
+    };
+    ta.addEventListener('input', sync); sync();
+  });
+</script>
+</body>
+</html>

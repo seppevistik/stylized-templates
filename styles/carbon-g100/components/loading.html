@@ -1,0 +1,275 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Carbon g100 loading states: 88px and 16px spinners with the stop sequence, loading overlay, inline loading (active, finished, error) and skeleton placeholders.
+variants: spinner, spinner-small, spinner-stop, with-overlay, inline-loading-active, inline-loading-finished, inline-loading-error, skeleton-text, skeleton-heading, skeleton-placeholder, button-skeleton, tag-skeleton, text-input-skeleton, data-table-skeleton
+notes: Exact @carbon/styles loading. SVG viewBox -75 -75 150 150, circles r=44, stroke-width 10 (16 on small), stroke-dasharray 276.46 276.46. Track circle --color-layer-accent-01 with stroke-dashoffset -22; stroke circle --color-interactive at 52.53 (81%) or 143.76 (48%, small). Container runs cds-rotate 690ms linear infinite; circles run cds-init-stroke 10ms standard-easing. Stop: container plays rotate-end-p1 (to 360deg) 700ms ease-out forwards, then rotate-end-p2 (to -360deg) 700ms ease-out 700ms forwards, while circles play stroke-end (52.53 -> 276.46) 700ms ease-out with a 700ms delay. Overlay is --color-overlay (background-color 700ms standard-expressive) and is hidden with display none once stopped. Inline loading: 16px spinner, 8px gap, 14/18 --color-text-secondary label, CheckmarkFilled --color-support-success, ErrorFilled --color-support-error. Skeleton: --color-skeleton-background base, ::before --color-skeleton-element running cds-skeleton 3000ms ease-in-out infinite (keyframes as in STYLE.md). Reduced motion: skeleton and init/stop stroke animations off; the spinner keeps rotating at one third speed (STYLE.md rule).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  body.overlay-open { overflow: hidden; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child, svg:first-child + h2 { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-07); }
+  .cap { display: block; margin-top: var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+  .demo { display: flex; flex-direction: column; align-items: center; }
+
+  /* Buttons (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    min-height: var(--size-lg); max-width: 20rem; margin: 0; padding: calc(var(--spacing-05) - 3px) 63px calc(var(--spacing-05) - 3px) calc(var(--spacing-05) - 1px);
+    font: inherit; font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-regular); text-align: start;
+    color: var(--color-text-on-color); background: var(--color-button-primary);
+    border: 1px solid transparent; border-radius: var(--radius-none); cursor: pointer; text-decoration: none; vertical-align: top;
+    transition: background var(--motion-duration-fast-01) var(--motion-entrance-productive), box-shadow var(--motion-duration-fast-01) var(--motion-entrance-productive), border-color var(--motion-duration-fast-01) var(--motion-entrance-productive), outline var(--motion-duration-fast-01) var(--motion-entrance-productive);
+  }
+  .btn:hover { background: var(--color-button-primary-hover); }
+  .btn:active { background: var(--color-button-primary-active); }
+  .btn:focus-visible { outline: none; border-color: var(--color-focus); box-shadow: var(--shadow-focus-button); }
+  .btn-secondary { background: var(--color-button-secondary); }
+  .btn-secondary:hover { background: var(--color-button-secondary-hover); }
+  .btn-tertiary { color: var(--color-button-tertiary); background: transparent; border-color: var(--color-button-tertiary); }
+  .btn-tertiary:hover { color: var(--color-text-inverse); background: var(--color-button-tertiary-hover); }
+  .btn:disabled { cursor: not-allowed; color: var(--color-text-disabled); background: var(--color-button-disabled); border-color: transparent; }
+
+  /* Loading spinner (exact Carbon) */
+  .loading { width: var(--size-spinner); height: var(--size-spinner); animation-name: cds-rotate; animation-duration: var(--motion-duration-spinner); animation-timing-function: linear; animation-iteration-count: infinite; animation-fill-mode: forwards; }
+  .loading svg { display: block; width: 100%; height: 100%; fill: transparent; }
+  .loading svg circle { stroke-dasharray: 276.46 276.46; stroke-linecap: butt; stroke-width: 10; animation-name: cds-init-stroke; animation-duration: 10ms; animation-timing-function: var(--motion-standard-easing); }
+  .loading__stroke { stroke: var(--color-interactive); stroke-dashoffset: 52.53; }
+  .loading__background { stroke: var(--color-layer-accent-01); stroke-dashoffset: -22; }
+  .loading--small { width: var(--size-spinner-small); height: var(--size-spinner-small); line-height: 1rem; }
+  .loading--small svg circle { stroke-width: 16; }
+  .loading--small .loading__stroke { stroke-dashoffset: 143.76; }
+  .loading--stop { animation: cds-rotate-end-p1 var(--motion-duration-slow-02) var(--motion-ease-out) forwards, cds-rotate-end-p2 var(--motion-duration-slow-02) var(--motion-ease-out) var(--motion-duration-slow-02) forwards; }
+  .loading--stop svg circle { animation-name: cds-stroke-end; animation-duration: var(--motion-duration-slow-02); animation-delay: var(--motion-duration-slow-02); animation-fill-mode: forwards; animation-timing-function: var(--motion-ease-out); }
+
+  @keyframes cds-rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes cds-rotate-end-p1 { 100% { transform: rotate(360deg); } }
+  @keyframes cds-rotate-end-p2 { 100% { transform: rotate(-360deg); } }
+  @keyframes cds-init-stroke { 0% { stroke-dashoffset: 276.46; } 100% { stroke-dashoffset: 52.53; } }
+  @keyframes cds-stroke-end { 0% { stroke-dashoffset: 52.53; } 100% { stroke-dashoffset: 276.46; } }
+
+  /* Overlay */
+  .loading-overlay { position: fixed; inset: 0; z-index: 8000; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background-color: var(--color-overlay); transition: background-color var(--motion-duration-slow-02) var(--motion-standard-expressive); user-select: none; }
+  .loading-overlay--stop { display: none; }
+  .frame { position: relative; width: 100%; height: 240px; overflow: hidden; background: var(--color-background); border: 1px solid var(--color-border-subtle-00); }
+  .frame .loading-overlay { position: absolute; }
+  .frame__mock { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-05); padding: var(--spacing-05); }
+  .frame__mock div { background: var(--color-layer-01); padding: var(--spacing-05); color: var(--color-text-secondary); }
+
+  /* Inline loading */
+  .inline-loading { display: flex; align-items: center; min-height: 2rem; color: var(--color-text-secondary); }
+  .inline-loading__animation { position: relative; display: flex; align-items: center; justify-content: center; margin-right: var(--spacing-03); }
+  .inline-loading__text { font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); }
+  .il-icon { width: 16px; height: 16px; }
+  .o { fill: var(--k); }
+  .g { fill: var(--glyph); }
+  .il-icon { --glyph: var(--color-background); }
+  .il-success { --k: var(--color-support-success); }
+  .il-error { --k: var(--color-support-error); }
+  .inline-group { display: flex; flex-direction: column; gap: var(--spacing-03); min-width: 220px; }
+  .live-inline { display: flex; align-items: center; gap: var(--spacing-05); min-height: var(--size-lg); }
+
+  /* Skeleton (exact Carbon) */
+  .skeleton { position: relative; padding: 0; border: none; background: var(--color-skeleton-background); box-shadow: none; pointer-events: none; }
+  .skeleton::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--color-skeleton-element);
+    animation: var(--motion-duration-skeleton) ease-in-out cds-skeleton infinite;
+    will-change: transform-origin, transform, opacity;
+  }
+  @keyframes cds-skeleton {
+    0% { opacity: 0.3; transform: scaleX(0); transform-origin: left; }
+    20% { opacity: 1; transform: scaleX(1); transform-origin: left; }
+    28% { transform: scaleX(1); transform-origin: right; }
+    51% { transform: scaleX(0); transform-origin: right; }
+    58% { transform: scaleX(0); transform-origin: right; }
+    82% { transform: scaleX(1); transform-origin: right; }
+    83% { transform: scaleX(1); transform-origin: left; }
+    96% { transform: scaleX(0); transform-origin: left; }
+    100% { opacity: 0.3; transform: scaleX(0); transform-origin: left; }
+  }
+  .skeleton-text { display: block; width: 100%; height: 1rem; margin-bottom: var(--spacing-03); }
+  .skeleton-heading { height: 1.5rem; }
+  .skeleton-placeholder { width: 100px; height: 100px; }
+  .btn-skeleton { width: 9.375rem; height: var(--size-lg); }
+  .tag-skeleton { display: inline-block; width: 3.75rem; height: var(--size-xs); margin: var(--spacing-02); }
+  .label-skeleton { width: 4.6875rem; height: 0.875rem; margin-bottom: var(--spacing-03); }
+  .input-skeleton { width: 100%; height: var(--size-md); }
+  .w-100 { width: 100%; } .w-92 { width: 92%; } .w-96 { width: 96%; } .w-74 { width: 74%; } .w-40 { width: 40%; }
+  .sk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-07); }
+  .sk-tile { padding: var(--spacing-05); background: var(--color-layer-01); }
+  .sk-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-05); }
+
+  /* Data table skeleton */
+  .dt { width: 100%; border-collapse: collapse; background: var(--color-layer-01); }
+  .dt-header { padding: var(--spacing-05) var(--spacing-05) var(--spacing-06); background: var(--color-layer-01); }
+  .dt-header .t { width: 7.5rem; height: 1.5rem; margin-bottom: var(--spacing-03); }
+  .dt-header .d { width: 15rem; height: 1rem; }
+  .dt th { height: var(--size-lg); padding: 0 var(--spacing-05); background: var(--color-layer-accent-01); text-align: left; }
+  .dt td { height: var(--size-lg); padding: 0 var(--spacing-05); border-top: 1px solid var(--color-border-subtle-01); }
+  .dt th span, .dt td span { display: block; width: 4rem; height: 1rem; }
+  .dt tr:nth-child(3n) td span { width: 3rem; }
+  .dt tr:nth-child(3n + 2) td span { width: 5rem; }
+  .dt tr:nth-child(3n + 1) td span { width: 4rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .loading { animation-duration: calc(var(--motion-duration-spinner) * 3); }
+    .loading svg circle, .loading--stop svg circle { animation: none; }
+    .loading--stop { animation: none; opacity: 0; }
+    .skeleton::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 32 32"><path class="o" d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2z"/><path class="g" d="M14 21.5 9 16.54l1.59-1.56L14 18.35 21.41 11 23 12.58z"/></symbol>
+  <symbol id="i-err" viewBox="0 0 32 32"><path class="o" d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2z"/><path class="g" d="M21.4 23 16 17.6 10.6 23 9 21.4l5.4-5.4L9 10.6 10.6 9l5.4 5.4L21.4 9 23 10.6 17.6 16l5.4 5.4z"/></symbol>
+</svg>
+
+<h2>Loading spinner</h2>
+<div class="row">
+  <div class="demo">
+    <div class="loading" role="status" aria-live="assertive"><svg viewBox="-75 -75 150 150"><title>Loading</title><circle class="loading__background" r="44"/><circle class="loading__stroke" r="44"/></svg></div>
+    <span class="cap">88px (default)</span>
+  </div>
+  <div class="demo">
+    <div class="loading loading--small" role="status"><svg viewBox="-75 -75 150 150"><title>Loading</title><circle class="loading__background" r="44"/><circle class="loading__stroke" r="44"/></svg></div>
+    <span class="cap">16px (small)</span>
+  </div>
+  <div class="demo">
+    <div class="loading" id="stop-spinner" role="status"><svg viewBox="-75 -75 150 150"><title>Loading</title><circle class="loading__background" r="44"/><circle class="loading__stroke" r="44"/></svg></div>
+    <span class="cap">stop sequence (1400ms)</span>
+  </div>
+  <button class="btn btn-tertiary" type="button" id="stop-btn">Stop</button>
+</div>
+
+<h2>With overlay</h2>
+<div class="frame">
+  <div class="frame__mock" aria-hidden="true"><div>Instances</div><div>Throughput</div><div>Errors</div></div>
+  <div class="loading-overlay"><div class="loading" role="status"><svg viewBox="-75 -75 150 150"><title>Loading</title><circle class="loading__background" r="44"/><circle class="loading__stroke" r="44"/></svg></div></div>
+</div>
+<div class="row" style="margin-top:var(--spacing-05)">
+  <button class="btn btn-secondary" type="button" id="overlay-btn">Show overlay for 2s</button>
+</div>
+<div class="loading-overlay loading-overlay--stop" id="live-overlay"><div class="loading" role="status"><svg viewBox="-75 -75 150 150"><title>Loading</title><circle class="loading__background" r="44"/><circle class="loading__stroke" r="44"/></svg></div></div>
+
+<h2>Inline loading</h2>
+<div class="row" style="align-items:flex-start">
+  <div class="inline-group">
+    <div class="inline-loading" aria-live="assertive"><div class="inline-loading__animation"><div class="loading loading--small"><svg viewBox="-75 -75 150 150"><title>Active loading indicator</title><circle class="loading__background" r="44"/><circle class="loading__stroke" r="44"/></svg></div></div><div class="inline-loading__text">Loading data…</div></div>
+    <div class="inline-loading" aria-live="assertive"><div class="inline-loading__animation"><svg class="il-icon il-success" aria-hidden="true"><use href="#i-check"/></svg></div><div class="inline-loading__text">Data loaded</div></div>
+    <div class="inline-loading" aria-live="assertive"><div class="inline-loading__animation"><svg class="il-icon il-error" aria-hidden="true"><use href="#i-err"/></svg></div><div class="inline-loading__text">Failed to load data</div></div>
+  </div>
+  <div class="live-inline">
+    <button class="btn" type="button" id="il-btn">Load data</button>
+    <div class="inline-loading" id="il-live" aria-live="assertive" hidden></div>
+  </div>
+</div>
+
+<h2>Skeleton</h2>
+<div class="sk-grid">
+  <div>
+    <div class="skeleton skeleton-text skeleton-heading w-40"></div>
+    <div class="skeleton skeleton-text w-100"></div>
+    <div class="skeleton skeleton-text w-92"></div>
+    <div class="skeleton skeleton-text w-96"></div>
+    <div class="skeleton skeleton-text w-74"></div>
+    <div style="margin-top:var(--spacing-06)">
+      <div class="skeleton label-skeleton"></div>
+      <div class="skeleton input-skeleton"></div>
+    </div>
+  </div>
+  <div class="sk-tile">
+    <div class="sk-row">
+      <div class="skeleton skeleton-placeholder"></div>
+      <div style="flex:1">
+        <div class="skeleton skeleton-text w-74"></div>
+        <div class="skeleton skeleton-text w-96"></div>
+        <div><span class="skeleton tag-skeleton"></span><span class="skeleton tag-skeleton"></span><span class="skeleton tag-skeleton"></span></div>
+      </div>
+    </div>
+    <div class="sk-row" style="margin-top:var(--spacing-05)">
+      <div class="skeleton btn-skeleton"></div>
+      <div class="skeleton btn-skeleton"></div>
+    </div>
+  </div>
+</div>
+
+<h2>Data table skeleton</h2>
+<div class="dt-header"><div class="skeleton t"></div><div class="skeleton d"></div></div>
+<table class="dt" aria-busy="true" aria-label="Loading table">
+  <thead><tr><th><span class="skeleton"></span></th><th><span class="skeleton"></span></th><th><span class="skeleton"></span></th><th><span class="skeleton"></span></th><th><span class="skeleton"></span></th></tr></thead>
+  <tbody>
+    <tr><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td></tr>
+    <tr><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td></tr>
+    <tr><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td></tr>
+    <tr><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td></tr>
+    <tr><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton"></span></td></tr>
+  </tbody>
+</table>
+
+<script>
+  (function () {
+    const spinnerSVG = t => '<svg viewBox="-75 -75 150 150"><title>' + t + '</title><circle class="loading__background" r="44"/><circle class="loading__stroke" r="44"/></svg>';
+
+    // Stop / restart
+    const sp = document.getElementById('stop-spinner'), stopBtn = document.getElementById('stop-btn');
+    stopBtn.addEventListener('click', () => {
+      if (sp.classList.contains('loading--stop')) {
+        sp.classList.remove('loading--stop'); sp.getBoundingClientRect(); stopBtn.textContent = 'Stop';
+      } else {
+        sp.classList.add('loading--stop'); stopBtn.textContent = 'Restart';
+      }
+    });
+
+    // Live overlay: 2s active, then the stop sequence, then display none
+    const ov = document.getElementById('live-overlay'), ovBtn = document.getElementById('overlay-btn');
+    const ovSpin = ov.querySelector('.loading');
+    ovBtn.addEventListener('click', () => {
+      ovSpin.classList.remove('loading--stop');
+      ov.classList.remove('loading-overlay--stop');
+      document.body.classList.add('overlay-open');
+      setTimeout(() => {
+        ovSpin.classList.add('loading--stop');
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const done = () => { ov.classList.add('loading-overlay--stop'); document.body.classList.remove('overlay-open'); ovBtn.focus(); };
+        setTimeout(done, reduce ? 0 : 1400);
+      }, 2000);
+    });
+
+    // Inline loading: active -> finished, next run active -> error
+    const ilBtn = document.getElementById('il-btn'), il = document.getElementById('il-live');
+    let run = 0;
+    const states = {
+      active: () => '<div class="inline-loading__animation"><div class="loading loading--small">' + spinnerSVG('Active loading indicator') + '</div></div><div class="inline-loading__text">Loading data…</div>',
+      finished: () => '<div class="inline-loading__animation"><svg class="il-icon il-success" aria-hidden="true"><use href="#i-check"/></svg></div><div class="inline-loading__text">Data loaded</div>',
+      error: () => '<div class="inline-loading__animation"><svg class="il-icon il-error" aria-hidden="true"><use href="#i-err"/></svg></div><div class="inline-loading__text">Failed to load data</div>'
+    };
+    ilBtn.addEventListener('click', () => {
+      ilBtn.disabled = true;
+      il.hidden = false;
+      il.innerHTML = states.active();
+      const fail = run++ % 2 === 1;
+      setTimeout(() => {
+        il.innerHTML = fail ? states.error() : states.finished();
+        ilBtn.disabled = false;
+        ilBtn.textContent = fail ? 'Retry' : 'Load again';
+      }, 1500);
+    });
+  })();
+</script>
+</body>
+</html>

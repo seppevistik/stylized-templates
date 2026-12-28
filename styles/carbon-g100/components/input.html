@@ -1,0 +1,316 @@
+<!doctype html>
+<!--
+component: input
+purpose: Carbon g100 TextInput, PasswordInput and Search fields with label, helper text and validation states.
+variants: default, sm, md, lg, focus, invalid, warning, disabled, read-only, password, on-layer, search, search-sm, search-lg, search-expandable
+notes: Text input transitions background-color and outline over 70ms (fast-01) standard-productive; focus is a 2px white outline at -2px offset. Search transitions background-color and outline over 110ms (fast-02) standard-productive; the clear button appears (opacity/visibility) once the field has a value. Expandable search grows its width over 70ms standard-productive and fades the placeholder in over 70ms. All transitions are removed under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased;
+    /* contextual layer tokens (Carbon layer-one: fields on the background) */
+    --ctx-field: var(--color-field-01); --ctx-field-hover: var(--color-field-hover-01); --ctx-border-subtle: var(--color-border-subtle-00); }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 320px); gap: var(--spacing-06) var(--spacing-07); align-items: start; }
+
+  /* Form item */
+  .form-item { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
+  .label { display: inline-block; margin: 0 0 var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .helper, .requirement { margin-top: var(--spacing-02); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); width: 100%; }
+  .requirement { color: var(--color-text-error); }
+  .requirement.is-warning { color: var(--color-text-primary); }
+  .is-disabled .label, .is-disabled .helper { color: var(--color-text-disabled); }
+
+  /* Text input */
+  .field-wrap { position: relative; display: flex; width: 100%; }
+  .text-input {
+    width: 100%; height: var(--size-md); margin: 0; padding: 0 var(--spacing-05);
+    font-family: inherit; font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-regular);
+    color: var(--color-text-primary); caret-color: var(--color-text-primary); background-color: var(--ctx-field);
+    border: none; border-bottom: 1px solid var(--color-border-strong-01); border-radius: var(--radius-none); outline: 2px solid transparent; outline-offset: -2px;
+    transition: background-color var(--motion-duration-fast-01) var(--motion-standard-productive), outline var(--motion-duration-fast-01) var(--motion-standard-productive);
+  }
+  .text-input::placeholder { color: var(--color-text-placeholder); opacity: 1; }
+  .text-input:focus, .text-input:active, .text-input.is-focus { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .text-input.sm { height: var(--size-sm); }
+  .text-input.lg { height: var(--size-lg); }
+  .text-input[data-invalid] { outline: 2px solid var(--color-support-error); outline-offset: -2px; padding-right: var(--spacing-08); }
+  .text-input[data-invalid]:focus { outline-color: var(--color-focus); }
+  .text-input.is-warning { padding-right: var(--spacing-08); }
+  .text-input:disabled { color: var(--color-text-disabled); -webkit-text-fill-color: var(--color-text-disabled); cursor: not-allowed; outline: none; }
+  .text-input:disabled::placeholder { color: var(--color-text-disabled); }
+  .is-readonly .text-input { background: transparent; border-bottom-color: var(--ctx-border-subtle); }
+  .is-readonly .text-input:focus { outline-color: var(--color-focus); }
+
+  .status-icon { position: absolute; top: 50%; right: var(--spacing-05); width: 16px; height: 16px; transform: translateY(-50%); pointer-events: none; }
+  .status-icon.error { fill: var(--color-support-error); }
+  .status-icon.warning { fill: var(--color-support-warning); }
+
+  /* Password */
+  .password-input { padding-right: var(--size-md); }
+  .password-input[data-invalid] { padding-right: calc(var(--size-md) + var(--spacing-06)); }
+  .pw-wrap .status-icon { right: var(--size-md); }
+  .pw-toggle {
+    position: absolute; top: 0; right: 0; display: flex; align-items: center; justify-content: center;
+    width: var(--size-md); height: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-none);
+    outline: 2px solid transparent; outline-offset: -2px; transition: outline var(--motion-duration-fast-01) var(--motion-standard-productive);
+  }
+  .pw-toggle svg { width: 16px; height: 16px; fill: var(--color-icon-primary); }
+  .pw-toggle:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .pw-toggle:disabled { cursor: not-allowed; }
+  .pw-toggle:disabled svg { fill: var(--color-icon-disabled); }
+
+  /* Layer-01 tile: fields step up to field-02 */
+  .tile { background: var(--color-layer-01); padding: var(--spacing-05); --ctx-field: var(--color-field-02); --ctx-field-hover: var(--color-layer-hover-02); --ctx-border-subtle: var(--color-border-subtle-01); }
+
+  /* Search */
+  .search { position: relative; display: flex; align-items: center; width: 100%; --h: var(--size-md); }
+  .search.sm { --h: var(--size-sm); }
+  .search.lg { --h: var(--size-lg); }
+  .search-input {
+    width: 100%; height: var(--h); margin: 0; padding: 0 var(--h);
+    font-family: inherit; font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body);
+    color: var(--color-text-primary); background: var(--ctx-field); border: none; border-bottom: 1px solid var(--color-border-strong-01); border-radius: var(--radius-none);
+    outline: 2px solid transparent; outline-offset: -2px; text-overflow: ellipsis;
+    transition: background-color var(--motion-duration-fast-02) var(--motion-standard-productive), outline var(--motion-duration-fast-02) var(--motion-standard-productive);
+  }
+  .search-input::placeholder { color: var(--color-text-placeholder); opacity: 1; }
+  .search-input::-webkit-search-cancel-button { display: none; }
+  .search-input:focus { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .search-magnifier { position: absolute; top: 0; left: 0; width: var(--h); height: var(--h); display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; z-index: 2; pointer-events: none; }
+  .search-magnifier svg { width: 16px; height: 16px; fill: var(--color-icon-secondary); }
+  .search-close {
+    position: absolute; top: 0; right: 0; width: var(--h); height: var(--h); display: flex; align-items: center; justify-content: center;
+    padding: 0; border: 1px solid transparent; border-bottom: 1px solid var(--color-border-strong-01); background: var(--ctx-field); background-clip: padding-box; cursor: pointer; border-radius: var(--radius-none);
+    outline: 2px solid transparent; outline-offset: -2px; opacity: 1; visibility: inherit;
+    transition: background-color var(--motion-duration-fast-02) var(--motion-standard-productive), outline var(--motion-duration-fast-02) var(--motion-standard-productive);
+  }
+  .search-close svg { width: 16px; height: 16px; fill: var(--color-icon-primary); }
+  .search-close:hover { background-color: var(--ctx-field-hover); }
+  .search-close:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .search-close:active { background-color: var(--color-background-selected); }
+  .search-close.is-hidden { opacity: 0; visibility: hidden; }
+  .search-input:focus ~ .search-close { border-bottom-color: transparent; }
+
+  /* Expandable search */
+  .search.expandable { width: var(--h); transition: width var(--motion-duration-fast-01) var(--motion-standard-productive); }
+  .search.expandable.is-expanded { width: 320px; }
+  .search.expandable .search-input { padding: 0; width: 0; transition: transform var(--motion-duration-fast-01) var(--motion-standard-productive); }
+  .search.expandable:not(.is-expanded) .search-input { border: 0; background: none; }
+  .search.expandable .search-input::placeholder { opacity: 0; transition: padding var(--motion-duration-fast-01) var(--motion-standard-productive), opacity var(--motion-duration-fast-01) var(--motion-standard-productive); }
+  .search.expandable.is-expanded .search-input { padding: 0 var(--h); width: 100%; transition: padding var(--motion-duration-fast-01) var(--motion-standard-productive); }
+  .search.expandable.is-expanded .search-input::placeholder { opacity: 1; }
+  .search.expandable .search-magnifier { pointer-events: auto; cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; border-radius: var(--radius-none); }
+  .search.expandable .search-magnifier svg { fill: var(--color-icon-primary); }
+  .search.expandable .search-magnifier:hover { background-color: var(--color-background-hover); }
+  .search.expandable .search-magnifier:active { background-color: var(--color-background-selected); }
+  .search.expandable .search-magnifier:focus-visible { outline: 2px solid var(--color-focus); }
+  .search.expandable.is-expanded .search-magnifier { pointer-events: none; background: none; }
+  .search.expandable.is-expanded .search-magnifier svg { fill: var(--color-icon-secondary); }
+  .search.expandable:not(.is-expanded) .search-close { display: none; }
+
+  .search.is-disabled .search-input { color: var(--color-text-disabled); cursor: not-allowed; border-bottom-color: transparent; }
+  .search.is-disabled .search-input::placeholder { color: var(--color-text-disabled); }
+  .search.is-disabled .search-magnifier svg { fill: var(--color-icon-disabled); }
+
+  .mono { font-family: var(--font-mono); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-error" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3h1.5v5h-1.5zM8 10.4a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 16 16"><path fill="#000000" d="M7.25 5.5h1.5v4.25h-1.5zM8 10.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/><path fill-rule="evenodd" d="M8.87 1.5a1 1 0 0 0-1.74 0l-6.5 11.5A1 1 0 0 0 1.5 14.5h13a1 1 0 0 0 .87-1.5zM7.25 5.5h1.5v4.25h-1.5zM8 10.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></symbol>
+  <symbol id="i-view" viewBox="0 0 16 16"><path d="M15.5 7.8C14.3 4.7 11.3 2.6 8 2.5 4.7 2.6 1.7 4.7.5 7.8v.4c1.2 3.1 4.2 5.2 7.5 5.3 3.3-.1 6.3-2.2 7.5-5.3v-.4zM8 12.5c-2.7 0-5.4-2-6.5-4.5 1-2.5 3.8-4.5 6.5-4.5s5.4 2 6.5 4.5c-1.1 2.5-3.8 4.5-6.5 4.5z"/><path d="M8 5c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3zm0 5c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
+  <symbol id="i-view-off" viewBox="0 0 16 16"><path d="M2.6 11.3l.7-.7C2.6 9.9 2 9 1.5 8c1-2.5 3.8-4.5 6.5-4.5.7 0 1.3.1 1.9.3l.8-.8C9.8 2.7 8.9 2.5 8 2.5 4.7 2.6 1.7 4.7.5 7.8v.4c.5 1.2 1.2 2.3 2.1 3.1zM6 7.9c.1-1 .9-1.8 1.8-1.8l.9-.9C7.2 4.7 5.5 5.6 5.1 7.2c-.1.5-.1 1.1 0 1.6l.9-.9zM15.5 7.8c-.6-1.5-1.6-2.8-2.8-3.8L15 1.7 14.3 1 1 14.3l.7.7 2.6-2.6c1.1.7 2.4 1 3.7 1.1 3.3-.1 6.3-2.2 7.5-5.3v-.4zM10 8c0 1.1-.9 2-2 2-.3 0-.7-.1-1-.3L9.7 7c.2.3.3.6.3 1zm-2 4.5c-1 0-2.1-.3-3-.8l1.3-1.3c1.4.9 3.2.6 4.2-.8.7-1 .7-2.4 0-3.4l1.4-1.4c1.1.8 2 1.9 2.6 3.2-1.1 2.5-3.8 4.5-6.5 4.5z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><path d="M15 14.3L10.7 10c1.9-2.3 1.6-5.8-.7-7.7S4.2.7 2.3 3 .7 8.8 3 10.7c2 1.7 5 1.7 7 0l4.3 4.3.7-.7zM2 6.5C2 4 4 2 6.5 2S11 4 11 6.5 9 11 6.5 11 2 9 2 6.5z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="M12 4.7L11.3 4 8 7.3 4.7 4 4 4.7 7.3 8 4 11.3l.7.7L8 8.7l3.3 3.3.7-.7L8.7 8z"/></symbol>
+</svg>
+
+<h2>Text input</h2>
+<div class="grid">
+  <div class="form-item">
+    <label class="label" for="t1">Cluster name</label>
+    <div class="field-wrap"><input class="text-input" id="t1" type="text" placeholder="e.g. prod-us-east-1"></div>
+    <div class="helper">Lowercase letters, numbers and hyphens only.</div>
+  </div>
+  <div class="form-item">
+    <label class="label" for="t2">Region</label>
+    <div class="field-wrap"><input class="text-input" id="t2" type="text" value="us-south"></div>
+    <div class="helper">Filled value</div>
+  </div>
+  <div class="form-item">
+    <label class="label" for="t3">Namespace (focus)</label>
+    <div class="field-wrap"><input class="text-input is-focus" id="t3" type="text" value="payments"></div>
+    <div class="helper">2px white outline, offset -2px</div>
+  </div>
+</div>
+
+<h2>Sizes</h2>
+<div class="grid">
+  <div class="form-item"><label class="label" for="s1">Small (32px)</label><div class="field-wrap"><input class="text-input sm" id="s1" placeholder="Placeholder"></div></div>
+  <div class="form-item"><label class="label" for="s2">Medium (40px, default)</label><div class="field-wrap"><input class="text-input" id="s2" placeholder="Placeholder"></div></div>
+  <div class="form-item"><label class="label" for="s3">Large (48px)</label><div class="field-wrap"><input class="text-input lg" id="s3" placeholder="Placeholder"></div></div>
+</div>
+
+<h2>States</h2>
+<div class="grid">
+  <div class="form-item">
+    <label class="label" for="v1">API key</label>
+    <div class="field-wrap">
+      <input class="text-input" id="v1" type="text" value="sk_live_12" data-invalid aria-invalid="true" aria-describedby="v1-err">
+      <svg class="status-icon error" aria-hidden="true"><use href="#i-error"/></svg>
+    </div>
+    <div class="requirement" id="v1-err">Key must be 32 characters.</div>
+  </div>
+  <div class="form-item">
+    <label class="label" for="v2">Replica count</label>
+    <div class="field-wrap">
+      <input class="text-input is-warning" id="v2" type="text" value="1" aria-describedby="v2-warn">
+      <svg class="status-icon warning" aria-hidden="true"><use href="#i-warning"/></svg>
+    </div>
+    <div class="requirement is-warning" id="v2-warn">A single replica has no failover.</div>
+  </div>
+  <div class="form-item is-disabled">
+    <label class="label" for="v3">Account ID</label>
+    <div class="field-wrap"><input class="text-input" id="v3" type="text" placeholder="Disabled" disabled></div>
+    <div class="helper">Set by your administrator</div>
+  </div>
+  <div class="form-item is-readonly">
+    <label class="label" for="v4">Instance ID</label>
+    <div class="field-wrap"><input class="text-input mono" id="v4" type="text" value="crn:v1:9f2c-41ab" readonly></div>
+    <div class="helper">Read-only: transparent, subtle bottom border</div>
+  </div>
+</div>
+
+<h2>Password input</h2>
+<div class="grid">
+  <div class="form-item">
+    <label class="label" for="p1">Password</label>
+    <div class="field-wrap pw-wrap">
+      <input class="text-input password-input" id="p1" type="password" value="correct-horse" autocomplete="off">
+      <button class="pw-toggle" type="button" aria-label="Show password" aria-controls="p1"><svg aria-hidden="true"><use href="#i-view"/></svg></button>
+    </div>
+    <div class="helper">Click the eye to show or hide.</div>
+  </div>
+  <div class="form-item">
+    <label class="label" for="p2">Confirm password</label>
+    <div class="field-wrap pw-wrap">
+      <input class="text-input password-input" id="p2" type="password" value="horse" data-invalid aria-invalid="true">
+      <svg class="status-icon error" aria-hidden="true"><use href="#i-error"/></svg>
+      <button class="pw-toggle" type="button" aria-label="Show password" aria-controls="p2"><svg aria-hidden="true"><use href="#i-view"/></svg></button>
+    </div>
+    <div class="requirement">Passwords don't match.</div>
+  </div>
+  <div class="form-item is-disabled">
+    <label class="label" for="p3">Service password</label>
+    <div class="field-wrap pw-wrap">
+      <input class="text-input password-input" id="p3" type="password" value="secret" disabled>
+      <button class="pw-toggle" type="button" aria-label="Show password" disabled><svg aria-hidden="true"><use href="#i-view"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<h2>On layer-01 (field-02)</h2>
+<div class="tile" style="width: calc(320px * 2 + var(--spacing-07) + var(--spacing-05) * 2)">
+  <div class="grid" style="grid-template-columns: repeat(2, 320px)">
+    <div class="form-item"><label class="label" for="l1">Project</label><div class="field-wrap"><input class="text-input" id="l1" placeholder="Project name"></div><div class="helper">Fields on a tile use field-02</div></div>
+    <div class="form-item">
+      <label class="label" for="l2">Search on tile</label>
+      <div class="search" role="search">
+        <span class="search-magnifier"><svg aria-hidden="true"><use href="#i-search"/></svg></span>
+        <input class="search-input" id="l2" type="search" placeholder="Search resources">
+        <button class="search-close is-hidden" type="button" aria-label="Clear search input"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Search</h2>
+<div class="grid">
+  <div class="search" role="search">
+    <span class="search-magnifier"><svg aria-hidden="true"><use href="#i-search"/></svg></span>
+    <input class="search-input" type="search" placeholder="Search" aria-label="Search" value="cluster-01">
+    <button class="search-close" type="button" aria-label="Clear search input"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="search" role="search">
+    <span class="search-magnifier"><svg aria-hidden="true"><use href="#i-search"/></svg></span>
+    <input class="search-input" type="search" placeholder="Search (type to show clear)" aria-label="Search">
+    <button class="search-close is-hidden" type="button" aria-label="Clear search input"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="search is-disabled" role="search">
+    <span class="search-magnifier"><svg aria-hidden="true"><use href="#i-search"/></svg></span>
+    <input class="search-input" type="search" placeholder="Search disabled" aria-label="Search" disabled>
+    <button class="search-close is-hidden" type="button" aria-label="Clear search input" disabled><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="search sm" role="search">
+    <span class="search-magnifier"><svg aria-hidden="true"><use href="#i-search"/></svg></span>
+    <input class="search-input" type="search" placeholder="Small search (32px)" aria-label="Search">
+    <button class="search-close is-hidden" type="button" aria-label="Clear search input"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="search lg" role="search">
+    <span class="search-magnifier"><svg aria-hidden="true"><use href="#i-search"/></svg></span>
+    <input class="search-input" type="search" placeholder="Large search (48px)" aria-label="Search">
+    <button class="search-close is-hidden" type="button" aria-label="Clear search input"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+</div>
+
+<h2>Expandable search</h2>
+<div style="display:flex; gap: var(--spacing-07); align-items:center">
+  <div class="search expandable" role="search" id="exp1">
+    <button class="search-magnifier" type="button" aria-label="Open search" aria-expanded="false"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+    <input class="search-input" type="search" placeholder="Search deployments" aria-label="Search" tabindex="-1">
+    <button class="search-close is-hidden" type="button" aria-label="Clear search input"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="search expandable is-expanded" role="search" id="exp2">
+    <button class="search-magnifier" type="button" aria-label="Open search" aria-expanded="true"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+    <input class="search-input" type="search" placeholder="Expanded state" aria-label="Search">
+    <button class="search-close is-hidden" type="button" aria-label="Clear search input"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+</div>
+
+<script>
+  // Password visibility toggle
+  document.querySelectorAll('.pw-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = btn.parentElement.querySelector('input');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      btn.querySelector('use').setAttribute('href', show ? '#i-view-off' : '#i-view');
+    });
+  });
+  // Search: clear button appears when the field has a value
+  document.querySelectorAll('.search').forEach((s) => {
+    const input = s.querySelector('.search-input');
+    const close = s.querySelector('.search-close');
+    const sync = () => close.classList.toggle('is-hidden', !input.value);
+    input.addEventListener('input', sync);
+    close.addEventListener('click', () => { input.value = ''; sync(); input.focus(); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; sync(); } });
+    sync();
+  });
+  // Expandable search: grows on click, collapses on blur when empty
+  document.querySelectorAll('.search.expandable').forEach((s) => {
+    const mag = s.querySelector('.search-magnifier');
+    const input = s.querySelector('.search-input');
+    const setExpanded = (on) => { s.classList.toggle('is-expanded', on); mag.setAttribute('aria-expanded', String(on)); input.tabIndex = on ? 0 : -1; };
+    mag.addEventListener('click', () => { setExpanded(true); input.focus(); });
+    s.addEventListener('focusout', () => { setTimeout(() => { if (!s.contains(document.activeElement) && !input.value) setExpanded(false); }, 0); });
+  });
+</script>
+</body>
+</html>

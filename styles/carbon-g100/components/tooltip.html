@@ -1,0 +1,209 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Carbon g100 popover-based tooltip, icon-button tooltip, definition tooltip and toggletip.
+variants: tooltip-top, tooltip-bottom, tooltip-left, tooltip-right, icon-tooltip, definition-tooltip, toggletip
+notes: Carbon v11 popovers are high-contrast here: --color-background-inverse with --color-text-inverse, a 12x6 caret (icon tooltip 8x4), body-01 text. Tooltip padding 16px 16px, max-width 288px, offset 12px. Icon tooltip padding 2px 16px, body-compact-01, offset 8px. Definition tooltip padding 8px 16px, max-width 176px, dotted 1px --color-border-strong-01 underline that turns --color-border-interactive on hover/focus. Toggletip padding 16px, max-width 288px, 16px row gap, offset 13px, inverse link colour. Motion: Carbon popovers have no transition; they switch display none -> block. Tooltips open after a 100ms enter delay and close after a 300ms leave delay (React defaults). Corners are square per STYLE.md (Carbon popover default is 2px).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  /* g100 link-inverse (#0f62fe) and link-inverse-hover (#0043ce) have no token; they equal focus-inverse and support-info-inverse. */
+  :root { --tt-link-inverse: var(--color-focus-inverse); --tt-link-inverse-hover: var(--color-support-info-inverse); }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-05); }
+
+  /* Buttons (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    min-height: var(--size-lg); max-width: 20rem; margin: 0; padding: calc(var(--spacing-05) - 3px) 63px calc(var(--spacing-05) - 3px) calc(var(--spacing-05) - 1px);
+    font: inherit; font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); font-weight: var(--font-weight-regular); text-align: start;
+    color: var(--color-text-on-color); background: var(--color-button-primary);
+    border: 1px solid transparent; border-radius: var(--radius-none); cursor: pointer; text-decoration: none; vertical-align: top;
+    transition: background var(--motion-duration-fast-01) var(--motion-entrance-productive), box-shadow var(--motion-duration-fast-01) var(--motion-entrance-productive), border-color var(--motion-duration-fast-01) var(--motion-entrance-productive), outline var(--motion-duration-fast-01) var(--motion-entrance-productive);
+  }
+  .btn svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+  .btn:hover { background: var(--color-button-primary-hover); }
+  .btn:active { background: var(--color-button-primary-active); }
+  .btn:focus-visible { outline: none; border-color: var(--color-focus); box-shadow: var(--shadow-focus-button); }
+  .btn-sm { min-height: var(--size-sm); padding-top: calc(var(--spacing-03) - 1px); padding-bottom: calc(var(--spacing-03) - 1px); padding-right: var(--spacing-05); }
+  .btn-icon { width: var(--size-lg); padding: 0; justify-content: center; }
+  .btn-ghost { color: var(--color-icon-primary); background: transparent; }
+  .btn-ghost:hover { background: var(--color-background-hover); }
+  .btn-ghost:active { background: var(--color-background-active); }
+  .btn-secondary { background: var(--color-button-secondary); }
+  .btn-secondary:hover { background: var(--color-button-secondary-hover); }
+
+  /* Popover primitive */
+  .pop { position: relative; display: inline-block; --offset: 12px; --cw: 12px; --ch: 6px; }
+  .pop__box { position: absolute; inset: 0; z-index: 6000; pointer-events: none; }
+  .pop__content {
+    position: absolute; z-index: 6000; display: none; width: max-content; max-width: 368px; margin: 0;
+    background-color: var(--color-background-inverse); color: var(--color-text-inverse); border-radius: var(--radius-none); pointer-events: auto;
+  }
+  .pop__caret { position: absolute; z-index: 6000; display: none; }
+  .pop__caret::after { content: ''; position: absolute; inset: 0; display: block; background-color: var(--color-background-inverse); }
+  .pop.is-open > .pop__box > .pop__content, .pop.is-open > .pop__box > .pop__caret { display: block; }
+
+  .pop--top > .pop__box > .pop__content { top: 0; left: 50%; transform: translate(-50%, calc(-100% - var(--offset))); }
+  .pop--top > .pop__box > .pop__caret { top: 0; left: 50%; width: var(--cw); height: var(--ch); transform: translate(-50%, calc(-1 * var(--offset))); }
+  .pop--top > .pop__box > .pop__caret::after { clip-path: polygon(0% 0%, 50% 100%, 100% 0%); }
+
+  .pop--bottom > .pop__box > .pop__content { bottom: 0; left: 50%; transform: translate(-50%, calc(100% + var(--offset))); }
+  .pop--bottom-start > .pop__box > .pop__content { bottom: 0; left: calc(50% - var(--offset)); transform: translate(calc(-1 * var(--offset)), calc(100% + var(--offset))); }
+  .pop--bottom > .pop__box > .pop__caret, .pop--bottom-start > .pop__box > .pop__caret { bottom: 0; left: 50%; width: var(--cw); height: var(--ch); transform: translate(-50%, var(--offset)); }
+  .pop--bottom > .pop__box > .pop__caret::after, .pop--bottom-start > .pop__box > .pop__caret::after { clip-path: polygon(0% 100%, 50% 0%, 100% 100%); }
+
+  .pop--right > .pop__box > .pop__content { top: 50%; left: 100%; transform: translate(var(--offset), -50%); }
+  .pop--right > .pop__box > .pop__caret { top: 50%; left: 100%; width: var(--ch); height: var(--cw); transform: translate(calc(var(--offset) - var(--ch)), -50%); }
+  .pop--right > .pop__box > .pop__caret::after { clip-path: polygon(100% 0%, 0% 50%, 100% 100%); }
+
+  .pop--left > .pop__box > .pop__content { top: 50%; right: 100%; transform: translate(calc(-1 * var(--offset)), -50%); }
+  .pop--left > .pop__box > .pop__caret { top: 50%; right: 100%; width: var(--ch); height: var(--cw); transform: translate(calc(var(--ch) - var(--offset)), -50%); }
+  .pop--left > .pop__box > .pop__caret::after { clip-path: polygon(0% 0%, 100% 50%, 0% 100%); }
+
+  /* Tooltip */
+  .tooltip .pop__content { max-width: 288px; padding: var(--spacing-05) var(--spacing-05); font-size: var(--font-size-14); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-body); overflow-wrap: break-word; }
+  .tooltip.icon-tooltip { --offset: 8px; --cw: 8px; --ch: 4px; }
+  .tooltip.icon-tooltip .pop__content { padding: var(--spacing-01) var(--spacing-05); line-height: var(--line-height-18); }
+
+  /* Tab-tip style 32px icon trigger */
+  .tip-trigger { display: inline-flex; align-items: center; justify-content: center; width: var(--size-sm); height: var(--size-sm); padding: 0; border: 0; border-radius: var(--radius-none); background: transparent; cursor: pointer; transition: background-color var(--motion-duration-fast-01) var(--motion-standard-productive); }
+  .tip-trigger:hover { background-color: var(--color-layer-hover-01); }
+  .tip-trigger:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .tip-trigger svg { width: 16px; height: 16px; fill: var(--color-icon-primary); }
+
+  /* Placement grid */
+  .cells { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-05); }
+  .cell { position: relative; display: flex; align-items: center; justify-content: center; height: 200px; background: var(--color-layer-01); }
+  .cell--left { justify-content: flex-end; padding-right: var(--spacing-10); }
+  .cell--right { justify-content: flex-start; padding-left: var(--spacing-10); }
+  .cell .tag { position: absolute; top: var(--spacing-03); left: var(--spacing-05); font-family: var(--font-mono); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); }
+
+  /* Definition tooltip */
+  .definition { --offset: 10px; }
+  .definition-term { margin: 0; padding: 0; font: inherit; color: var(--color-text-primary); background: none; border: 0; border-bottom: 1px dotted var(--color-border-strong-01); border-radius: 0; cursor: pointer; }
+  .definition-term:hover { border-bottom-color: var(--color-border-interactive); }
+  .definition-term:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; border-bottom-color: var(--color-border-interactive); }
+  .definition .pop__content { max-width: 176px; padding: var(--spacing-03) var(--spacing-05); font-size: var(--font-size-14); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-body); word-break: break-word; }
+  .prose { max-width: 640px; margin: 0; font-size: var(--font-size-14); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-body); color: var(--color-text-primary); }
+
+  /* Toggletip */
+  .toggletip { --offset: 13px; }
+  .toggletip-label { margin-right: var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-secondary); }
+  .toggletip-wrap { display: inline-flex; align-items: center; }
+  .toggletip-button { display: flex; align-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  .toggletip-button svg { width: 16px; height: 16px; fill: var(--color-icon-secondary); }
+  .toggletip-button:hover svg, .toggletip.is-open .toggletip-button svg { fill: var(--color-icon-primary); }
+  .toggletip-button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .toggletip .pop__content { display: none; max-width: 18rem; padding: var(--spacing-05); row-gap: var(--spacing-05); font-size: var(--font-size-14); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-body); }
+  .toggletip.is-open > .pop__box > .pop__content { display: grid; }
+  .toggletip .pop__content p { margin: 0; }
+  .toggletip-actions { display: flex; align-items: center; justify-content: space-between; column-gap: var(--spacing-05); }
+  .toggletip-actions a { color: var(--tt-link-inverse); text-decoration: none; }
+  .toggletip-actions a:hover { color: var(--tt-link-inverse-hover); text-decoration: underline; }
+  .toggletip-actions a:focus-visible { outline: 1px solid var(--color-focus-inverse); }
+  .toggletip-actions .btn:focus-visible { border-color: var(--color-focus-inverse); box-shadow: inset 0 0 0 1px var(--color-focus-inverse), inset 0 0 0 2px var(--color-background-inverse); }
+
+  .space-below { padding-bottom: 168px; }
+  .space-below-sm { padding-bottom: 96px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .tip-trigger { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Tooltip placements (static, open)</h2>
+<div class="cells">
+  <div class="cell"><span class="tag">top</span>
+    <span class="pop tooltip pop--top is-open" style="margin-top:var(--spacing-10)"><button class="tip-trigger" type="button" aria-describedby="t1" aria-label="About maintenance"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2h-3zM16 8a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 16 8z"/><path d="M16 30a14 14 0 1 1 14-14 14 14 0 0 1-14 14zm0-26a12 12 0 1 0 12 12A12 12 0 0 0 16 4z"/></svg></button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" role="tooltip" id="t1">Services are updated in a scheduled window with no downtime.</span></span></span>
+  </div>
+  <div class="cell"><span class="tag">bottom</span>
+    <span class="pop tooltip pop--bottom is-open" style="margin-bottom:var(--spacing-10)"><button class="tip-trigger" type="button" aria-describedby="t2" aria-label="About maintenance"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2h-3zM16 8a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 16 8z"/><path d="M16 30a14 14 0 1 1 14-14 14 14 0 0 1-14 14zm0-26a12 12 0 1 0 12 12A12 12 0 0 0 16 4z"/></svg></button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" role="tooltip" id="t2">Services are updated in a scheduled window with no downtime.</span></span></span>
+  </div>
+  <div class="cell cell--left"><span class="tag">left</span>
+    <span class="pop tooltip pop--left is-open"><button class="tip-trigger" type="button" aria-describedby="t3" aria-label="About maintenance"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2h-3zM16 8a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 16 8z"/><path d="M16 30a14 14 0 1 1 14-14 14 14 0 0 1-14 14zm0-26a12 12 0 1 0 12 12A12 12 0 0 0 16 4z"/></svg></button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" role="tooltip" id="t3">Services are updated in a scheduled window with no downtime.</span></span></span>
+  </div>
+  <div class="cell cell--right"><span class="tag">right</span>
+    <span class="pop tooltip pop--right is-open"><button class="tip-trigger" type="button" aria-describedby="t4" aria-label="About maintenance"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2h-3zM16 8a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 16 8z"/><path d="M16 30a14 14 0 1 1 14-14 14 14 0 0 1-14 14zm0-26a12 12 0 1 0 12 12A12 12 0 0 0 16 4z"/></svg></button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" role="tooltip" id="t4">Services are updated in a scheduled window with no downtime.</span></span></span>
+  </div>
+</div>
+
+<h2>Icon button tooltips (live: hover or focus, 100ms in / 300ms out)</h2>
+<div class="row space-below-sm">
+  <span class="pop tooltip icon-tooltip pop--bottom" data-tooltip><button class="btn btn-icon btn-ghost" type="button" aria-labelledby="t5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 15V8h-2v7H8v2h7v7h2v-7h7v-2z"/></svg></button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" role="tooltip" id="t5">Add</span></span></span>
+  <span class="pop tooltip icon-tooltip pop--bottom" data-tooltip><button class="btn btn-icon btn-ghost" type="button" aria-labelledby="t6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 28h-4a2 2 0 0 1-2-2v-7.59L4.59 11A2 2 0 0 1 4 9.59V6a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v3.59a2 2 0 0 1-.59 1.41L20 18.41V26a2 2 0 0 1-2 2ZM6 6v3.59l8 8V26h4v-8.41l8-8V6Z"/></svg></button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" role="tooltip" id="t6">Filter</span></span></span>
+  <span class="pop tooltip icon-tooltip pop--bottom" data-tooltip><button class="btn btn-icon btn-ghost" type="button" aria-labelledby="t7"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 15v-1h-2v1a1 1 0 0 1-1 1h-1v2h1a3 3 0 0 0 3-3z"/><path d="M28 2H10a2 2 0 0 0-2 2v4H4a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-4h4a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-6 26H4V10h18zm6-6h-4V10a2 2 0 0 0-2-2H10V4h18z"/></svg></button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" role="tooltip" id="t7">Copy to clipboard</span></span></span>
+  <span class="pop tooltip pop--top" data-tooltip style="margin-left:var(--spacing-07)"><button class="btn btn-secondary" type="button" aria-describedby="t8">Hover for details</button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" role="tooltip" id="t8">Restarts every instance in sequence, waiting for each health check.</span></span></span>
+</div>
+
+<h2>Definition tooltip</h2>
+<div class="row space-below-sm" style="gap:var(--spacing-13)">
+  <p class="prose">Each <span class="pop definition pop--bottom-start is-open"><button class="definition-term" type="button" aria-controls="d1" aria-expanded="true">worker pool</button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" id="d1" role="tooltip">A group of nodes with the same flavor and zone.</span></span></span> scales independently.</p>
+  <p class="prose">Traffic uses <span class="pop definition pop--bottom-start" data-definition><button class="definition-term" type="button" aria-controls="d2" aria-expanded="false">ingress subdomains</button><span class="pop__box"><span class="pop__caret"></span><span class="pop__content" id="d2" role="tooltip">Public hostnames that route traffic to your apps.</span></span></span> (live: click or hover).</p>
+</div>
+
+<h2>Toggletip (click)</h2>
+<div class="row space-below">
+  <div class="toggletip-wrap">
+    <span class="toggletip-label" id="tl1">Retention policy (static)</span>
+    <span class="pop toggletip pop--bottom is-open">
+      <button class="toggletip-button" type="button" aria-labelledby="tl1" aria-expanded="true" aria-controls="tg1"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2h-3zM16 8a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 16 8z"/><path d="M16 30a14 14 0 1 1 14-14 14 14 0 0 1-14 14zm0-26a12 12 0 1 0 12 12A12 12 0 0 0 16 4z"/></svg></button>
+      <span class="pop__box"><span class="pop__caret"></span><span class="pop__content" id="tg1"><p>Logs are kept for 30 days, then moved to archive storage.</p><span class="toggletip-actions"><a href="#">Learn more</a><button class="btn btn-sm" type="button">Change</button></span></span></span>
+    </span>
+  </div>
+  <div class="toggletip-wrap" style="margin-left:360px">
+    <span class="toggletip-label" id="tl2">Retention policy (live)</span>
+    <span class="pop toggletip pop--bottom" data-toggletip>
+      <button class="toggletip-button" type="button" aria-labelledby="tl2" aria-expanded="false" aria-controls="tg2"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 22v-8h-4v2h2v6h-3v2h8v-2h-3zM16 8a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 16 8z"/><path d="M16 30a14 14 0 1 1 14-14 14 14 0 0 1-14 14zm0-26a12 12 0 1 0 12 12A12 12 0 0 0 16 4z"/></svg></button>
+      <span class="pop__box"><span class="pop__caret"></span><span class="pop__content" id="tg2"><p>Logs are kept for 30 days, then moved to archive storage.</p><span class="toggletip-actions"><a href="#">Learn more</a><button class="btn btn-sm" type="button">Change</button></span></span></span>
+    </span>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const ENTER = 100, LEAVE = 300;
+    // Tooltips: hover/focus with Carbon's default delays.
+    document.querySelectorAll('[data-tooltip]').forEach(p => {
+      let t;
+      const set = (open, delay) => { clearTimeout(t); t = setTimeout(() => p.classList.toggle('is-open', open), delay); };
+      p.addEventListener('mouseenter', () => set(true, ENTER));
+      p.addEventListener('mouseleave', () => set(false, LEAVE));
+      p.addEventListener('focusin', () => set(true, 0));
+      p.addEventListener('focusout', () => set(false, 0));
+      p.addEventListener('keydown', e => { if (e.key === 'Escape') set(false, 0); });
+    });
+    // Definition tooltip: click toggles, hover opens, Esc/blur closes.
+    document.querySelectorAll('[data-definition]').forEach(p => {
+      const term = p.querySelector('.definition-term');
+      const set = open => { p.classList.toggle('is-open', open); term.setAttribute('aria-expanded', open); };
+      term.addEventListener('click', () => set(!p.classList.contains('is-open')));
+      p.addEventListener('mouseenter', () => set(true));
+      p.addEventListener('mouseleave', () => set(false));
+      term.addEventListener('blur', () => set(false));
+      term.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+    });
+    // Toggletip: click toggles; Esc and outside click close.
+    document.querySelectorAll('[data-toggletip]').forEach(p => {
+      const btn = p.querySelector('.toggletip-button');
+      const set = open => { p.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open); };
+      btn.addEventListener('click', () => set(!p.classList.contains('is-open')));
+      p.addEventListener('keydown', e => { if (e.key === 'Escape' && p.classList.contains('is-open')) { set(false); btn.focus(); } });
+      document.addEventListener('click', e => { if (!p.contains(e.target)) set(false); });
+    });
+  })();
+</script>
+</body>
+</html>

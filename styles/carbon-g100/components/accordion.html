@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+component: accordion
+purpose: Carbon g100 accordion with end and start aligned chevrons, flush variant, sizes and a disabled item.
+variants: default-md, sm, lg, chevron-start, flush, disabled, open-by-default
+notes: From @carbon/styles accordion. Items have a 1px border-subtle top border (the last also has a bottom border); on hover the item and next item borders turn layer-hover over fast-02 (110ms) standard-productive. Headings are 40px (sm 32, lg 48) with body-01 titles and hover to layer-hover-01 (background-color 110ms standard-productive). The 16px chevron sits at rotate(-270deg) when collapsed and rotate(-90deg) when open, transitioning all 110ms standard-productive. The content wrapper goes from display:none, max-block-size 0, opacity 0 to display:block, max-block-size fit-content, opacity 1, padding 8px 0 24px with `all 110ms entrance-productive allow-discrete` plus @starting-style, as in source (interpolate-size: allow-keywords enables the height animation in Chromium). Content keeps 16px side padding and 25% right padding at 640px and up. Escape closes the focused item. Reduced motion removes transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>accordion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root { interpolate-size: allow-keywords; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased; }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-07); align-items: start; }
+
+  .accordion { --acc-h: var(--size-md); width: 100%; margin: 0; padding: 0; list-style: none; }
+  .accordion--sm { --acc-h: var(--size-sm); }
+  .accordion--lg { --acc-h: var(--size-lg); }
+  .accordion__item { display: list-item; overflow: visible; border-top: 1px solid var(--color-border-subtle-00); transition: border-color var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .accordion__item:last-child { border-bottom: 1px solid var(--color-border-subtle-00); }
+  .accordion__item:not(.is-active):not(.is-disabled):hover, .accordion__item:not(.is-active):not(.is-disabled):hover + .accordion__item { border-top-color: var(--color-layer-hover-01); }
+  .accordion__item:not(.is-active):not(.is-disabled):last-child:hover { border-bottom-color: var(--color-layer-hover-01); }
+
+  .accordion__heading {
+    position: relative; display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-start;
+    width: 100%; min-height: var(--acc-h); margin: 0; padding: 0 var(--spacing-05) 0 0; border: 0; background: transparent; color: var(--color-text-primary); cursor: pointer; font: inherit; text-align: start;
+    transition: background-color var(--motion-duration-fast-02) var(--motion-standard-productive);
+  }
+  .accordion__heading:hover { background-color: var(--color-layer-hover-01); outline: none; }
+  .accordion__heading:focus { outline: none; }
+  .accordion__heading:focus-visible { position: relative; z-index: 2; box-shadow: 0 -1px 0 0 var(--color-focus), inset 0 1px 0 0 var(--color-focus), inset 0 -1px 0 0 var(--color-focus), inset 1px 0 0 0 var(--color-focus), inset -1px 0 0 0 var(--color-focus), 0 1px 0 0 var(--color-focus); }
+  .accordion__heading:disabled { background-color: transparent; color: var(--color-text-disabled); cursor: not-allowed; }
+  .accordion__arrow { flex: 0 0 1rem; width: 1rem; height: 1rem; fill: var(--color-icon-primary); transform: rotate(-270deg); transition: all var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .accordion__heading:disabled .accordion__arrow { fill: var(--color-icon-disabled); }
+  .accordion__title { z-index: 1; width: 100%; padding-left: var(--spacing-05); font-size: var(--font-size-14); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-body); text-align: start; }
+
+  .accordion__wrapper { display: none; overflow: hidden; padding: 0; max-block-size: 0; opacity: 0; transition: all var(--motion-duration-fast-02) var(--motion-entrance-productive) allow-discrete; }
+  .accordion__content { padding-inline: var(--spacing-05); }
+  @media (min-width: 480px) { .accordion__content { padding-inline-end: var(--spacing-09); } }
+  @media (min-width: 640px) { .accordion__content { padding-inline-end: 25%; } }
+  .accordion__content p { margin: 0; font-size: var(--font-size-14); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-body); color: var(--color-text-primary); }
+  .accordion__content p + p { margin-top: var(--spacing-05); }
+  .accordion__content code { font-family: var(--font-mono); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-secondary); }
+
+  .accordion__item.is-active { overflow: visible; }
+  .accordion__item.is-active > .accordion__wrapper { display: block; overflow: visible; max-block-size: fit-content; opacity: 1; padding-block: var(--spacing-03) var(--spacing-06); }
+  .accordion__item.is-active > .accordion__heading > .accordion__arrow { fill: var(--color-icon-primary); transform: rotate(-90deg); }
+  @starting-style {
+    .accordion__item.is-active > .accordion__wrapper { padding: 0; max-block-size: 0; opacity: 0; }
+  }
+
+  /* Chevron at start */
+  .accordion--start .accordion__heading { flex-direction: row; }
+  .accordion--start .accordion__arrow { margin: 2px 0 0 var(--spacing-05); }
+  .accordion--start .accordion__title { margin-right: var(--spacing-05); }
+  .accordion--start .accordion__content { margin-left: calc(var(--spacing-05) + var(--spacing-05)); }
+
+  /* Flush: borders inset 16px, heading hover stays full width */
+  .accordion--flush .accordion__item { position: relative; border-color: transparent; }
+  .accordion--flush .accordion__item:last-child { border-color: transparent; }
+  .accordion--flush .accordion__item:not(.is-active):hover, .accordion--flush .accordion__item:not(.is-active):hover + .accordion__item, .accordion--flush .accordion__item:not(.is-active):last-child:hover { border-color: transparent; }
+  .accordion--flush .accordion__item::before, .accordion--flush .accordion__item::after { content: ''; position: absolute; display: block; height: 1px; width: calc(100% - var(--spacing-05) - var(--spacing-05)); margin-left: var(--spacing-05); transition: background var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .accordion--flush .accordion__item::before { top: -1px; background: var(--color-border-subtle-00); }
+  .accordion--flush .accordion__item:last-child::after { bottom: -1px; background: var(--color-border-subtle-00); }
+  .accordion--flush .accordion__heading:hover { z-index: 1; }
+  .accordion--flush .accordion__heading:hover::before, .accordion--flush .accordion__heading:hover::after { content: ''; position: absolute; left: 0; display: block; width: 100%; height: 1px; background: var(--color-layer-hover-01); transition: background var(--motion-duration-fast-02) var(--motion-standard-productive); }
+  .accordion--flush .accordion__heading:hover::before { top: -1px; }
+  .accordion--flush .accordion__heading:hover::after { bottom: -1px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<h2>Default (md 40px, chevron at end)</h2>
+<ul class="accordion" data-accordion>
+  <li class="accordion__item is-active">
+    <button class="accordion__heading" type="button" aria-expanded="true" aria-controls="a1"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">What is a worker pool?</span></button>
+    <div class="accordion__wrapper" id="a1"><div class="accordion__content"><p>A worker pool is a group of worker nodes with the same flavour, such as <code>b3c.8x32</code>. Pools can span multiple zones in a region and scale independently.</p></div></div>
+  </li>
+  <li class="accordion__item">
+    <button class="accordion__heading" type="button" aria-expanded="false" aria-controls="a2"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">How are clusters billed?</span></button>
+    <div class="accordion__wrapper" id="a2"><div class="accordion__content"><p>Worker nodes are billed hourly from provisioning until deletion. Storage, load balancers and outbound traffic are billed separately on your monthly Acme Platform invoice.</p><p>Reserved capacity contracts can lower the hourly rate by up to 40%.</p></div></div>
+  </li>
+  <li class="accordion__item">
+    <button class="accordion__heading" type="button" aria-expanded="false" aria-controls="a3"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Can I upgrade the Kubernetes version in place?</span></button>
+    <div class="accordion__wrapper" id="a3"><div class="accordion__content"><p>Yes. Upgrade the master first, then update worker nodes one pool at a time. Each node is cordoned and drained before it is replaced.</p></div></div>
+  </li>
+  <li class="accordion__item is-disabled">
+    <button class="accordion__heading" type="button" aria-expanded="false" disabled><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Dedicated hosts (disabled)</span></button>
+    <div class="accordion__wrapper"><div class="accordion__content"><p>Not available.</p></div></div>
+  </li>
+  <li class="accordion__item">
+    <button class="accordion__heading" type="button" aria-expanded="false" aria-controls="a5"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Where are audit events stored?</span></button>
+    <div class="accordion__wrapper" id="a5"><div class="accordion__content"><p>Audit events are retained for 90 days in the activity tracker and can be routed to your own bucket for long-term storage.</p></div></div>
+  </li>
+</ul>
+
+<h2>Chevron at start and flush</h2>
+<div class="grid">
+  <ul class="accordion accordion--start" data-accordion>
+    <li class="accordion__item">
+      <button class="accordion__heading" type="button" aria-expanded="false" aria-controls="b1"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Networking</span></button>
+      <div class="accordion__wrapper" id="b1"><div class="accordion__content"><p>Public and private service endpoints, VPC subnets and ingress.</p></div></div>
+    </li>
+    <li class="accordion__item is-active">
+      <button class="accordion__heading" type="button" aria-expanded="true" aria-controls="b2"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Security</span></button>
+      <div class="accordion__wrapper" id="b2"><div class="accordion__content"><p>Encryption at rest with your own keys, pod security admission and image signing.</p></div></div>
+    </li>
+    <li class="accordion__item">
+      <button class="accordion__heading" type="button" aria-expanded="false" aria-controls="b3"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Observability</span></button>
+      <div class="accordion__wrapper" id="b3"><div class="accordion__content"><p>Logs, metrics and traces streamed to Acme Monitoring.</p></div></div>
+    </li>
+  </ul>
+  <ul class="accordion accordion--flush" data-accordion>
+    <li class="accordion__item">
+      <button class="accordion__heading" type="button" aria-expanded="false" aria-controls="c1"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Flush item one</span></button>
+      <div class="accordion__wrapper" id="c1"><div class="accordion__content"><p>Flush accordions inset their dividers 16px so they align with surrounding text.</p></div></div>
+    </li>
+    <li class="accordion__item">
+      <button class="accordion__heading" type="button" aria-expanded="false" aria-controls="c2"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Flush item two</span></button>
+      <div class="accordion__wrapper" id="c2"><div class="accordion__content"><p>The hover background still spans the full width.</p></div></div>
+    </li>
+    <li class="accordion__item">
+      <button class="accordion__heading" type="button" aria-expanded="false" aria-controls="c3"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Flush item three</span></button>
+      <div class="accordion__wrapper" id="c3"><div class="accordion__content"><p>Use in side panels and narrow columns.</p></div></div>
+    </li>
+  </ul>
+</div>
+
+<h2>Sizes: sm 32px and lg 48px</h2>
+<div class="grid">
+  <ul class="accordion accordion--sm" data-accordion>
+    <li class="accordion__item"><button class="accordion__heading" type="button" aria-expanded="false" aria-controls="d1"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Small item</span></button><div class="accordion__wrapper" id="d1"><div class="accordion__content"><p>32px heading.</p></div></div></li>
+    <li class="accordion__item"><button class="accordion__heading" type="button" aria-expanded="false" aria-controls="d2"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Small item</span></button><div class="accordion__wrapper" id="d2"><div class="accordion__content"><p>32px heading.</p></div></div></li>
+  </ul>
+  <ul class="accordion accordion--lg" data-accordion>
+    <li class="accordion__item"><button class="accordion__heading" type="button" aria-expanded="false" aria-controls="e1"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Large item</span></button><div class="accordion__wrapper" id="e1"><div class="accordion__content"><p>48px heading.</p></div></div></li>
+    <li class="accordion__item"><button class="accordion__heading" type="button" aria-expanded="false" aria-controls="e2"><svg class="accordion__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 8l-5 5-.7-.7L9.6 8 5.3 3.7 6 3z"/></svg><span class="accordion__title">Large item</span></button><div class="accordion__wrapper" id="e2"><div class="accordion__content"><p>48px heading.</p></div></div></li>
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll('[data-accordion] .accordion__heading').forEach((h) => {
+    const item = h.closest('.accordion__item');
+    const set = (open) => { item.classList.toggle('is-active', open); h.setAttribute('aria-expanded', String(open)); };
+    h.addEventListener('click', () => set(!item.classList.contains('is-active')));
+    h.addEventListener('keydown', (e) => { if (e.key === 'Escape' && item.classList.contains('is-active')) { e.preventDefault(); set(false); } });
+  });
+</script>
+</body>
+</html>

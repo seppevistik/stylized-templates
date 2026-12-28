@@ -1,0 +1,390 @@
+<!doctype html>
+<!--
+component: select
+purpose: Carbon g100 native Select and custom Dropdown (ListBox) with label, helper, inline, invalid and disabled states.
+variants: select, select-sm, select-lg, select-inline, select-invalid, select-disabled, dropdown, dropdown-open, dropdown-inline, dropdown-invalid, dropdown-disabled, dropdown-on-layer
+notes: Fields transition outline over 70ms (fast-01) standard-productive and hover to field-hover. The dropdown menu opens by animating max-height from 0 to its content height over 110ms (fast-02) entrance-productive and closes over 110ms standard-productive (visibility is hidden after the close finishes). The chevron rotates 180deg with transform 110ms standard-productive. Menu items change background over 70ms standard-productive; hover uses layer-hover, the selected item uses layer-selected with a 16px checkmark. Live dropdowns support click, Escape, outside click, Arrow Up/Down, Home/End, Enter and Space. Transitions are removed under prefers-reduced-motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--spacing-07); background: var(--color-background); color: var(--color-text-primary); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); -webkit-font-smoothing: antialiased;
+    /* contextual layer tokens: controls on the background */
+    --ctx-field: var(--color-field-01); --ctx-field-hover: var(--color-field-hover-01);
+    --ctx-layer: var(--color-layer-01); --ctx-layer-hover: var(--color-layer-hover-01); --ctx-layer-selected: var(--color-layer-selected-01);
+    --ctx-layer-selected-hover: var(--color-layer-selected-hover-01, var(--color-layer-hover-02)); --ctx-menu-divider: var(--color-border-subtle-01); }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-18); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin: var(--spacing-07) 0 var(--spacing-04); }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 300px); gap: var(--spacing-06) var(--spacing-07); align-items: start; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--spacing-07); align-items: center; }
+
+  .form-item { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
+  .label { display: inline-block; margin: 0 0 var(--spacing-03); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .helper, .requirement { margin-top: var(--spacing-02); font-size: var(--font-size-12); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-label); color: var(--color-text-helper); width: 100%; }
+  .requirement { color: var(--color-text-error); }
+  .is-disabled .label, .is-disabled .helper { color: var(--color-text-disabled); }
+  svg.icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ---------- Native select ---------- */
+  .select-wrap { position: relative; display: flex; align-items: center; width: 100%; --h: var(--size-md); }
+  .select-wrap.sm { --h: var(--size-sm); }
+  .select-wrap.lg { --h: var(--size-lg); }
+  .select-input {
+    display: block; width: 100%; height: var(--h); margin: 0; padding: 0 var(--spacing-09) 0 var(--spacing-05);
+    font-family: inherit; font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body);
+    color: var(--color-text-primary); background: var(--ctx-field); border: none; border-bottom: 1px solid var(--color-border-strong-01); border-radius: var(--radius-none);
+    appearance: none; -webkit-appearance: none; cursor: pointer; text-overflow: ellipsis; outline: 2px solid transparent; outline-offset: -2px;
+    transition: outline var(--motion-duration-fast-01) var(--motion-standard-productive), background-color var(--motion-duration-fast-01) var(--motion-standard-productive);
+  }
+  .select-input:hover { background-color: var(--ctx-field-hover); }
+  .select-input:focus { outline: 2px solid var(--color-focus); outline-offset: -2px; color: var(--color-text-primary); }
+  .select-input option, .select-input optgroup { background-color: var(--ctx-layer-hover); color: var(--color-text-primary); }
+  .select-input:disabled, .select-input:disabled:hover { background: var(--ctx-field); border-bottom-color: transparent; color: var(--color-text-disabled); cursor: not-allowed; }
+  .select-arrow { position: absolute; right: var(--spacing-05); top: 50%; transform: translateY(-50%); fill: var(--color-icon-primary); pointer-events: none; }
+  .select-input:disabled ~ .select-arrow { fill: var(--color-icon-disabled); }
+  .select-wrap[data-invalid] .select-input { outline: 2px solid var(--color-support-error); outline-offset: -2px; padding-right: var(--spacing-10); }
+  .select-wrap[data-invalid] .select-input:focus { outline-color: var(--color-focus); }
+  .invalid-icon { position: absolute; top: 50%; transform: translateY(-50%); right: var(--spacing-08); fill: var(--color-support-error); pointer-events: none; }
+
+  .select-inline { display: flex; flex-direction: row; align-items: center; }
+  .select-inline .label { margin: 0 var(--spacing-03) 0 0; white-space: nowrap; }
+  .select-inline .select-wrap { width: auto; }
+  .select-inline .select-input { background-color: transparent; border-bottom: none; padding: 0 var(--spacing-09) 0 var(--spacing-03); }
+  .select-inline .select-input:hover { background-color: var(--ctx-field-hover); }
+  .select-inline .select-arrow { right: var(--spacing-03); }
+  .select-inline .select-input:disabled, .select-inline .select-input:disabled:hover { background-color: var(--color-background); }
+
+  /* ---------- Dropdown / ListBox ---------- */
+  .list-box { position: relative; width: 100%; --h: var(--size-md); color: var(--color-text-primary); }
+  .list-box.sm { --h: var(--size-sm); }
+  .list-box.lg { --h: var(--size-lg); }
+  .list-box__field {
+    position: relative; display: flex; align-items: center; width: 100%; height: var(--h); margin: 0; padding: 0 var(--spacing-09) 0 var(--spacing-05);
+    font: inherit; font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body); text-align: left;
+    color: var(--color-text-primary); background-color: var(--ctx-field); border: none; border-bottom: 1px solid var(--color-border-strong-01); border-radius: var(--radius-none);
+    cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; user-select: none;
+    transition: background-color var(--motion-duration-fast-01) var(--motion-standard-productive), border-color var(--motion-duration-fast-01) var(--motion-standard-productive), outline var(--motion-duration-fast-01) var(--motion-standard-productive);
+  }
+  .list-box__field:hover { background-color: var(--ctx-field-hover); }
+  .list-box__field:focus-visible, .list-box.is-open .list-box__field:focus { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .list-box.is-open .list-box__field { border-bottom-color: var(--color-border-subtle-01); }
+  .list-box.is-open .list-box__field:hover { background-color: var(--ctx-field); }
+  .list-box__label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .list-box__label.is-placeholder { color: var(--color-text-placeholder); }
+  .list-box__menu-icon {
+    position: absolute; right: var(--spacing-04); top: 50%; width: 24px; height: 24px; margin-top: -12px; display: flex; align-items: center; justify-content: center;
+    fill: var(--color-icon-primary); transition: transform var(--motion-duration-fast-02) var(--motion-standard-productive);
+  }
+  .list-box.is-open .list-box__menu-icon { transform: rotate(180deg); }
+
+  .list-box__menu {
+    position: absolute; z-index: 9100; top: 100%; left: 0; right: 0; margin: 0; padding: 0; list-style: none;
+    background-color: var(--ctx-layer); box-shadow: var(--shadow-menu); overflow-y: auto; outline: none;
+    max-height: 0; visibility: hidden;
+    transition: max-height var(--motion-duration-fast-02) var(--motion-standard-productive), visibility 0s linear var(--motion-duration-fast-02);
+  }
+  .list-box.is-open .list-box__menu {
+    max-height: var(--menu-h, calc(var(--h) * 5.5)); visibility: visible;
+    transition: max-height var(--motion-duration-fast-02) var(--motion-entrance-productive), visibility 0s linear 0s;
+  }
+  .list-box.is-inflow .list-box__menu { position: relative; top: 0; }
+
+  .list-box__menu-item {
+    position: relative; height: var(--h); color: var(--color-text-secondary); cursor: pointer; user-select: none;
+    font-size: var(--font-size-14); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-body);
+    transition: background-color var(--motion-duration-fast-01) var(--motion-standard-productive);
+  }
+  .list-box__menu-item:hover { background-color: var(--ctx-layer-hover); }
+  .list-box__menu-item:active { background-color: var(--ctx-layer-selected); }
+  .list-box__menu-item__option {
+    display: block; overflow: hidden; height: var(--h); margin: 0 var(--spacing-05); padding: calc((var(--h) - 16px) / 2 - 1px) var(--spacing-06) calc((var(--h) - 16px) / 2 - 1px) 0;
+    line-height: 16px; white-space: nowrap; text-overflow: ellipsis; color: var(--color-text-secondary);
+    border-top: 1px solid var(--ctx-menu-divider); border-bottom: 1px solid transparent;
+    transition: border-color var(--motion-duration-fast-01) var(--motion-standard-productive), color var(--motion-duration-fast-01) var(--motion-standard-productive);
+  }
+  .list-box__menu-item:first-child .list-box__menu-item__option { border-top-color: transparent; }
+  .list-box__menu-item:hover .list-box__menu-item__option { border-color: transparent; color: var(--color-text-primary); }
+  .list-box__menu-item:hover + .list-box__menu-item .list-box__menu-item__option { border-top-color: transparent; }
+  .list-box__menu-item.is-highlighted { outline: 2px solid var(--color-focus); outline-offset: -2px; color: var(--color-text-primary); }
+  .list-box__menu-item.is-highlighted .list-box__menu-item__option,
+  .list-box__menu-item.is-highlighted + .list-box__menu-item .list-box__menu-item__option { border-top-color: transparent; }
+  .list-box__menu-item.is-highlighted .list-box__menu-item__option { color: var(--color-text-primary); }
+  .list-box__menu-item[aria-selected="true"] { background-color: var(--ctx-layer-selected); color: var(--color-text-primary); }
+  .list-box__menu-item[aria-selected="true"]:hover { background-color: var(--ctx-layer-selected-hover); }
+  .list-box__menu-item[aria-selected="true"] .list-box__menu-item__option { border-top-color: transparent; color: var(--color-text-primary); }
+  .list-box__menu-item[aria-selected="true"] + .list-box__menu-item .list-box__menu-item__option { border-top-color: transparent; }
+  .list-box__menu-item__selected-icon { position: absolute; top: 50%; right: var(--spacing-05); transform: translateY(-50%); fill: var(--color-icon-primary); display: none; }
+  .list-box__menu-item[aria-selected="true"] .list-box__menu-item__selected-icon { display: block; }
+  .list-box__menu-item[aria-disabled="true"], .list-box__menu-item[aria-disabled="true"] .list-box__menu-item__option { color: var(--color-text-disabled); cursor: not-allowed; }
+  .list-box__menu-item[aria-disabled="true"]:hover { background-color: transparent; }
+  .list-box__menu-item[aria-disabled="true"]:hover .list-box__menu-item__option { border-top-color: var(--ctx-menu-divider); }
+
+  /* invalid */
+  .list-box[data-invalid] .list-box__field { outline: 2px solid var(--color-support-error); outline-offset: -2px; padding-right: var(--spacing-10); }
+  .list-box[data-invalid] .list-box__field:focus-visible { outline-color: var(--color-focus); }
+  .list-box .invalid-icon { right: var(--spacing-08); z-index: 1; }
+
+  /* disabled */
+  .list-box.is-disabled .list-box__field, .list-box.is-disabled .list-box__field:hover { background-color: var(--ctx-field); border-bottom-color: transparent; color: var(--color-text-disabled); cursor: not-allowed; outline: none; }
+  .list-box.is-disabled .list-box__menu-icon { fill: var(--color-icon-disabled); }
+
+  /* inline */
+  .dropdown-inline { display: inline-flex; align-items: center; gap: 0; }
+  .dropdown-inline .label { margin: 0 var(--spacing-03) 0 0; white-space: nowrap; }
+  .list-box.is-inline { width: auto; display: inline-block; }
+  .list-box.is-inline .list-box__field { background-color: transparent; border-bottom: none; padding: 0 var(--spacing-07) 0 var(--spacing-03); width: auto; }
+  .list-box.is-inline .list-box__field:hover { background-color: var(--ctx-layer-hover); }
+  .list-box.is-inline.is-open .list-box__field:hover { background-color: transparent; }
+  .list-box.is-inline .list-box__menu-icon { right: var(--spacing-03); }
+  .list-box.is-inline .list-box__menu { right: auto; min-width: 288px; max-width: 480px; }
+  .list-box.is-inline .list-box__menu-item__selected-icon { right: var(--spacing-03); }
+
+  /* On layer-01: controls step up one layer */
+  .tile { background: var(--color-layer-01); padding: var(--spacing-05); width: calc(300px * 2 + var(--spacing-07) + var(--spacing-05) * 2);
+    --ctx-field: var(--color-field-02); --ctx-field-hover: var(--color-layer-hover-02);
+    --ctx-layer: var(--color-layer-02); --ctx-layer-hover: var(--color-layer-hover-02); --ctx-layer-selected: var(--color-layer-03);
+    --ctx-layer-selected-hover: var(--color-layer-accent-hover-02, #636363); --ctx-menu-divider: var(--color-border-subtle-02, var(--color-border-strong-01)); }
+  .tile .grid { grid-template-columns: repeat(2, 300px); }
+
+  .open-demo { display: grid; grid-template-columns: 300px 300px; gap: var(--spacing-07); align-items: start; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M8 11L3 6l.7-.7L8 9.6l4.3-4.3L13 6z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M6 10.6L2.7 7.3 2 8l4 4 8-8-.7-.7z"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3h1.5v5h-1.5zM8 10.4a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></symbol>
+</svg>
+
+<h2>Select (native)</h2>
+<div class="grid">
+  <div class="form-item">
+    <label class="label" for="s1">Region</label>
+    <div class="select-wrap">
+      <select class="select-input" id="s1">
+        <option>Dallas (us-south)</option><option>Washington DC (us-east)</option><option>Frankfurt (eu-de)</option><option>Tokyo (jp-tok)</option>
+      </select>
+      <svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron"/></svg>
+    </div>
+    <div class="helper">Choose the closest region to your users.</div>
+  </div>
+  <div class="form-item">
+    <label class="label" for="s2">Plan</label>
+    <div class="select-wrap" data-invalid>
+      <select class="select-input" id="s2" aria-invalid="true">
+        <option value="">Choose a plan</option><option>Lite</option><option>Standard</option><option>Enterprise</option>
+      </select>
+      <svg class="icon invalid-icon" aria-hidden="true"><use href="#i-error"/></svg>
+      <svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron"/></svg>
+    </div>
+    <div class="requirement">A plan is required.</div>
+  </div>
+  <div class="form-item is-disabled">
+    <label class="label" for="s3">Resource group</label>
+    <div class="select-wrap">
+      <select class="select-input" id="s3" disabled><option>Default</option></select>
+      <svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron"/></svg>
+    </div>
+    <div class="helper">Disabled</div>
+  </div>
+  <div class="form-item">
+    <label class="label" for="s4">Small (32px)</label>
+    <div class="select-wrap sm"><select class="select-input" id="s4"><option>Option 1</option><option>Option 2</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+  </div>
+  <div class="form-item">
+    <label class="label" for="s5">Large (48px)</label>
+    <div class="select-wrap lg"><select class="select-input" id="s5"><option>Option 1</option><option>Option 2</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+  </div>
+  <div class="select-inline" style="align-self:end; height:var(--size-md)">
+    <label class="label" for="s6">Items per page</label>
+    <div class="select-wrap"><select class="select-input" id="s6"><option>10</option><option selected>25</option><option>50</option><option>100</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+  </div>
+</div>
+
+<h2>Dropdown (open, in flow) and closed</h2>
+<div class="open-demo">
+  <div class="form-item">
+    <span class="label" id="d1-label">Instance profile</span>
+    <div class="list-box is-open is-inflow" data-static>
+      <button class="list-box__field" type="button" aria-haspopup="listbox" aria-expanded="true" aria-labelledby="d1-label d1-value">
+        <span class="list-box__label" id="d1-value">Balanced: bx2.4x16</span>
+        <span class="list-box__menu-icon"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+      </button>
+      <ul class="list-box__menu" role="listbox" aria-labelledby="d1-label">
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Balanced: bx2.2x8</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option" aria-selected="true"><div class="list-box__menu-item__option">Balanced: bx2.4x16</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Compute: cx2.8x16</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Memory: mx2.8x64</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option" aria-disabled="true"><div class="list-box__menu-item__option">GPU: gx2.16x128 (unavailable)</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+      </ul>
+    </div>
+  </div>
+  <div class="form-item">
+    <span class="label" id="d2-label">Runtime</span>
+    <div class="list-box" id="live-dropdown">
+      <button class="list-box__field" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="d2-label d2-value">
+        <span class="list-box__label is-placeholder" id="d2-value">Choose a runtime</span>
+        <span class="list-box__menu-icon"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+      </button>
+      <ul class="list-box__menu" role="listbox" aria-labelledby="d2-label">
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Node.js 22</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Python 3.12</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Go 1.23</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Java 21</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+      </ul>
+    </div>
+    <div class="helper">Click, or focus and use the arrow keys.</div>
+  </div>
+</div>
+
+<h2>Dropdown states</h2>
+<div class="grid">
+  <div class="form-item">
+    <span class="label" id="d3-label">Storage class</span>
+    <div class="list-box" data-invalid>
+      <button class="list-box__field" type="button" aria-haspopup="listbox" aria-expanded="false" aria-invalid="true" aria-labelledby="d3-label d3-value">
+        <span class="list-box__label is-placeholder" id="d3-value">Choose a class</span>
+        <svg class="icon invalid-icon" aria-hidden="true"><use href="#i-error"/></svg>
+        <span class="list-box__menu-icon"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+      </button>
+      <ul class="list-box__menu" role="listbox" aria-labelledby="d3-label">
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Block (general purpose)</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Block (10 IOPS/GB)</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">File (NFS)</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+      </ul>
+    </div>
+    <div class="requirement">Select a storage class to continue.</div>
+  </div>
+  <div class="form-item is-disabled">
+    <span class="label" id="d4-label">Network zone</span>
+    <div class="list-box is-disabled">
+      <button class="list-box__field" type="button" aria-haspopup="listbox" aria-expanded="false" disabled aria-labelledby="d4-label d4-value">
+        <span class="list-box__label" id="d4-value">us-south-1</span>
+        <span class="list-box__menu-icon"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+      </button>
+    </div>
+    <div class="helper">Disabled</div>
+  </div>
+  <div class="dropdown-inline" style="align-self:end">
+    <span class="label" id="d5-label">Show:</span>
+    <div class="list-box is-inline">
+      <button class="list-box__field" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="d5-label d5-value">
+        <span class="list-box__label" id="d5-value">All resources</span>
+        <span class="list-box__menu-icon"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+      </button>
+      <ul class="list-box__menu" role="listbox" aria-labelledby="d5-label">
+        <li class="list-box__menu-item" role="option" aria-selected="true"><div class="list-box__menu-item__option">All resources</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Clusters</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Databases</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Functions</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2>On layer-01</h2>
+<div class="tile">
+  <div class="grid">
+    <div class="form-item">
+      <label class="label" for="t1">Visibility</label>
+      <div class="select-wrap"><select class="select-input" id="t1"><option>Private</option><option>Public</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    </div>
+    <div class="form-item">
+      <span class="label" id="t2-label">Owner</span>
+      <div class="list-box">
+        <button class="list-box__field" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="t2-label t2-value">
+          <span class="list-box__label" id="t2-value">Platform team</span>
+          <span class="list-box__menu-icon"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </button>
+        <ul class="list-box__menu" role="listbox" aria-labelledby="t2-label">
+          <li class="list-box__menu-item" role="option" aria-selected="true"><div class="list-box__menu-item__option">Platform team</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+          <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Payments</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+          <li class="list-box__menu-item" role="option"><div class="list-box__menu-item__option">Data science</div><svg class="icon list-box__menu-item__selected-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="height: 160px" aria-hidden="true"></div>
+
+<script>
+  const boxes = [...document.querySelectorAll('.list-box:not(.is-disabled)')];
+  boxes.forEach((box, bi) => {
+    const field = box.querySelector('.list-box__field');
+    const menu = box.querySelector('.list-box__menu');
+    const label = box.querySelector('.list-box__label');
+    const items = [...menu.querySelectorAll('.list-box__menu-item')];
+    const isStatic = box.hasAttribute('data-static');
+    let hi = -1;
+    menu.id = menu.id || 'lb-menu-' + bi;
+    field.setAttribute('aria-controls', menu.id);
+    items.forEach((it, i) => { it.id = it.id || menu.id + '-opt-' + i; if (!it.hasAttribute('aria-selected')) it.setAttribute('aria-selected', 'false'); });
+    const enabled = (i) => items[i] && items[i].getAttribute('aria-disabled') !== 'true';
+    const setMenuHeight = () => { box.style.setProperty('--menu-h', menu.scrollHeight + 'px'); };
+    const highlight = (i) => {
+      items.forEach((it) => it.classList.remove('is-highlighted'));
+      hi = i;
+      if (i >= 0) { items[i].classList.add('is-highlighted'); field.setAttribute('aria-activedescendant', items[i].id); items[i].scrollIntoView({ block: 'nearest' }); }
+      else field.removeAttribute('aria-activedescendant');
+    };
+    const open = () => {
+      if (box.classList.contains('is-open')) return;
+      boxes.forEach((b) => b !== box && b._close && b._close());
+      setMenuHeight();
+      box.classList.add('is-open'); field.setAttribute('aria-expanded', 'true');
+    };
+    const close = () => {
+      if (isStatic) { highlight(-1); return; }
+      if (!box.classList.contains('is-open')) return;
+      box.classList.remove('is-open'); field.setAttribute('aria-expanded', 'false'); highlight(-1);
+    };
+    box._close = close;
+    const select = (i) => {
+      if (!enabled(i)) return;
+      items.forEach((it, j) => it.setAttribute('aria-selected', String(i === j)));
+      label.textContent = items[i].querySelector('.list-box__menu-item__option').textContent;
+      label.classList.remove('is-placeholder');
+      box.removeAttribute('data-invalid');
+      const req = box.parentElement.querySelector('.requirement'); if (req) req.remove();
+      const inv = box.querySelector('.invalid-icon'); if (inv) inv.remove();
+      field.removeAttribute('aria-invalid');
+      close(); field.focus();
+    };
+    const step = (dir) => {
+      let i = hi < 0 ? items.findIndex((it) => it.getAttribute('aria-selected') === 'true') : hi;
+      if (i < 0) i = dir > 0 ? -1 : items.length;
+      for (let n = 0; n < items.length; n++) { i = (i + dir + items.length) % items.length; if (enabled(i)) break; }
+      highlight(i);
+    };
+    if (isStatic) setMenuHeight();
+    field.addEventListener('click', () => { box.classList.contains('is-open') && !isStatic ? close() : open(); });
+    field.addEventListener('keydown', (e) => {
+      const isOpen = box.classList.contains('is-open');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!isOpen) open(); step(e.key === 'ArrowDown' ? 1 : -1); }
+      else if (e.key === 'Home' && isOpen) { e.preventDefault(); hi = -1; highlight(items.findIndex((_, i) => enabled(i))); }
+      else if (e.key === 'End' && isOpen) { e.preventDefault(); for (let i = items.length - 1; i >= 0; i--) if (enabled(i)) { highlight(i); break; } }
+      else if (e.key === 'Enter' || e.key === ' ') { if (isOpen && hi >= 0) { e.preventDefault(); select(hi); } }
+      else if (e.key === 'Escape') { if (isOpen) { e.preventDefault(); close(); field.focus(); } }
+      else if (e.key === 'Tab') close();
+    });
+    items.forEach((it, i) => {
+      it.addEventListener('mousedown', (e) => e.preventDefault());
+      it.addEventListener('click', () => select(i));
+    });
+    document.addEventListener('mousedown', (e) => { if (!box.contains(e.target)) close(); });
+  });
+</script>
+</body>
+</html>
