@@ -1,0 +1,47 @@
+<!doctype html>
+<!--
+component: comment
+purpose: Comment thread rows with inline like and add-comment field.
+variants: default, liked, composer
+notes: Username bold inline with text.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>comment</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:14px; line-height:18px; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+  svg.i { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .av { width:32px; height:32px; border-radius:var(--radius-full); background:var(--color-surface-raised); flex:none; }
+  .btn { font:inherit; font-size:14px; font-weight:600; padding:7px var(--space-4); border-radius:var(--radius-md); border:0; cursor:pointer; background:var(--color-surface-raised); color:var(--color-text); transition:background var(--motion-duration-fast), opacity var(--motion-duration-fast); }
+  .btn:hover { opacity:.8; }
+  .btn-primary { background:var(--color-primary); color:var(--color-on-primary); }
+  .btn-primary:hover { background:var(--color-primary-hover); opacity:1; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+
+  .thread { max-width:470px; display:flex; flex-direction:column; gap:var(--space-4); }
+  .c { display:flex; gap:var(--space-3); align-items:flex-start; }
+  .c .body { flex:1; }
+  .c b { font-weight:600; margin-right:var(--space-1); }
+  .meta { color:var(--color-muted); font-size:12px; margin-top:var(--space-1); display:flex; gap:var(--space-3); }
+  .heart { background:transparent; border:0; padding:0; color:var(--color-muted); cursor:pointer; }
+  .heart svg { width:12px; height:12px; }
+  .heart.liked { color:var(--color-like); }
+  .heart.liked svg { fill:currentColor; }
+  .add { display:flex; align-items:center; gap:var(--space-3); border-top:1px solid var(--color-border); padding-top:var(--space-3); }
+  .add input { flex:1; background:transparent; border:0; outline:0; color:var(--color-text); font:inherit; }
+  .add input::placeholder { color:var(--color-muted); }
+  .post { background:transparent; border:0; color:var(--color-primary); font:inherit; font-weight:600; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="thread">
+  <div class="c"><div class="av"></div><div class="body"><b>friend_one</b>Love this!<div class="meta"><span>1h</span><span>12 likes</span><span>Reply</span></div></div><button class="heart liked" aria-label="Unlike"><svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
+  <div class="c"><div class="av"></div><div class="body"><b>friend_two</b>Where was this taken?<div class="meta"><span>45m</span><span>Reply</span></div></div><button class="heart" aria-label="Like"><svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
+  <div class="add"><input placeholder="Add a comment..."><button class="post">Post</button></div>
+</div>
+</body>
+</html>

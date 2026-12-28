@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+component: post-card
+purpose: Feed post with header, media, actions, likes and caption.
+variants: default, liked
+notes: Media is full width, no card border radius.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>post-card</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:14px; line-height:18px; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+  svg.i { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .av { width:32px; height:32px; border-radius:var(--radius-full); background:var(--color-surface-raised); flex:none; }
+  .btn { font:inherit; font-size:14px; font-weight:600; padding:7px var(--space-4); border-radius:var(--radius-md); border:0; cursor:pointer; background:var(--color-surface-raised); color:var(--color-text); transition:background var(--motion-duration-fast), opacity var(--motion-duration-fast); }
+  .btn:hover { opacity:.8; }
+  .btn-primary { background:var(--color-primary); color:var(--color-on-primary); }
+  .btn-primary:hover { background:var(--color-primary-hover); opacity:1; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+
+  .post { max-width:470px; border-bottom:1px solid var(--color-border); padding-bottom:var(--space-3); }
+  .head { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) 0; }
+  .head b { font-weight:600; }
+  .head .time { color:var(--color-muted); }
+  .head .more { margin-left:auto; background:transparent; border:0; color:var(--color-text); font-size:18px; cursor:pointer; }
+  .media { aspect-ratio:4/5; background:var(--color-surface-raised); border:1px solid var(--color-border); border-radius:var(--radius-sm); }
+  .acts { display:flex; align-items:center; gap:var(--space-4); padding:var(--space-3) 0 var(--space-2); }
+  .acts button { background:transparent; border:0; padding:0; color:var(--color-text); cursor:pointer; display:grid; transition:opacity var(--motion-duration-fast); }
+  .acts button:hover { opacity:.6; }
+  .acts .save { margin-left:auto; }
+  .acts .liked { color:var(--color-like); }
+  .acts .liked svg { fill:currentColor; }
+  .likes { font-weight:600; margin-bottom:var(--space-1); }
+  .cap b { font-weight:600; margin-right:var(--space-1); }
+  .more-c { color:var(--color-muted); margin-top:var(--space-1); }
+</style>
+</head>
+<body>
+<article class="post">
+  <div class="head"><div class="av"></div><b>username</b><span class="time">• 2h</span><button class="more" aria-label="More">···</button></div>
+  <div class="media"></div>
+  <div class="acts"><button class="liked" aria-label="Unlike"><svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><button aria-label="Comment"><svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg></button><button aria-label="Share"><svg class="i" viewBox="0 0 24 24"><path d="M22 3 9 12.5M22 3l-7 18-3.5-8.5L3 9z"/></svg></button><button class="save" aria-label="Save"><svg class="i" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/></svg></button></div>
+  <div class="likes">1,284 likes</div>
+  <div class="cap"><b>username</b>Sunday light, no filter.</div>
+  <div class="more-c">View all 42 comments</div>
+</article>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+component: profile-header
+purpose: Profile header with avatar, stats and actions.
+variants: default
+notes: Stats are bold number plus regular label.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>profile-header</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body { margin:0; padding:var(--space-8); background:var(--color-background); color:var(--color-text); font-family:var(--font-body); font-size:14px; line-height:18px; }
+  .row { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+  svg.i { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .av { width:32px; height:32px; border-radius:var(--radius-full); background:var(--color-surface-raised); flex:none; }
+  .btn { font:inherit; font-size:14px; font-weight:600; padding:7px var(--space-4); border-radius:var(--radius-md); border:0; cursor:pointer; background:var(--color-surface-raised); color:var(--color-text); transition:background var(--motion-duration-fast), opacity var(--motion-duration-fast); }
+  .btn:hover { opacity:.8; }
+  .btn-primary { background:var(--color-primary); color:var(--color-on-primary); }
+  .btn-primary:hover { background:var(--color-primary-hover); opacity:1; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+
+  .profile { display:flex; gap:var(--space-8); max-width:640px; align-items:center; }
+  .big { width:150px; height:150px; border-radius:var(--radius-full); background:var(--color-surface-raised); flex:none; }
+  .top { display:flex; align-items:center; gap:var(--space-3); margin-bottom:var(--space-4); flex-wrap:wrap; }
+  h1 { font-family:var(--font-heading); font-size:20px; font-weight:400; margin:0 var(--space-2) 0 0; }
+  .stats { display:flex; gap:var(--space-8); margin-bottom:var(--space-4); }
+  .stats b { font-weight:600; }
+  .bio b { font-weight:600; display:block; }
+</style>
+</head>
+<body>
+<section class="profile">
+  <div class="big"></div>
+  <div>
+    <div class="top"><h1>username</h1><button class="btn btn-primary">Follow</button><button class="btn">Message</button></div>
+    <div class="stats"><span><b>128</b> posts</span><span><b>12.4k</b> followers</span><span><b>310</b> following</span></div>
+    <div class="bio"><b>Display Name</b>Short bio goes here.</div>
+  </div>
+</section>
+</body>
+</html>

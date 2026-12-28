@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T13:20:14.624Z",
+  "generated": "2026-12-28T13:23:49.083Z",
   "styles": [
     {
       "slug": "grok-dark",
@@ -188,6 +188,262 @@
             "tab active"
           ],
           "path": "styles/grok-dark/components/toggle.html"
+        }
+      ]
+    },
+    {
+      "slug": "instagram-dark",
+      "name": "Instagram Dark",
+      "description": "Clean photo-first social app UI, dark theme: hairline dividers, system sans at 14px, single blue action color, gradient story rings.",
+      "tags": [
+        "social",
+        "dark",
+        "minimal",
+        "feed",
+        "mobile"
+      ],
+      "mood": [
+        "friendly",
+        "clean",
+        "content-first"
+      ],
+      "use_cases": [
+        "social feed",
+        "profile page",
+        "photo sharing app",
+        "mobile app"
+      ],
+      "color_scheme": "dark",
+      "fonts": [
+        "system-ui"
+      ],
+      "source": {
+        "type": "description",
+        "ref": "Instagram-style social app UI, dark mode. Style only, no logos, brand assets or copy.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/instagram-dark/STYLE.md",
+        "tokens": "styles/instagram-dark/tokens.json",
+        "tokens_css": "styles/instagram-dark/tokens.css",
+        "preview": "styles/instagram-dark/preview.png"
+      },
+      "components": [
+        {
+          "name": "badge",
+          "purpose": "Notification badge and verified-style labels.",
+          "variants": [
+            "count dot",
+            "count",
+            "tag"
+          ],
+          "path": "styles/instagram-dark/components/badge.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Follow, message and secondary actions.",
+          "variants": [
+            "primary",
+            "secondary",
+            "text link",
+            "disabled"
+          ],
+          "path": "styles/instagram-dark/components/button.html"
+        },
+        {
+          "name": "comment",
+          "purpose": "Comment thread rows with inline like and add-comment field.",
+          "variants": [
+            "default",
+            "liked",
+            "composer"
+          ],
+          "path": "styles/instagram-dark/components/comment.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Login-style text field with hairline border.",
+          "variants": [
+            "default",
+            "focus",
+            "error",
+            "search"
+          ],
+          "path": "styles/instagram-dark/components/input.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Centered action sheet and confirm dialog.",
+          "variants": [
+            "action sheet",
+            "confirm"
+          ],
+          "path": "styles/instagram-dark/components/modal.html"
+        },
+        {
+          "name": "post-card",
+          "purpose": "Feed post with header, media, actions, likes and caption.",
+          "variants": [
+            "default",
+            "liked"
+          ],
+          "path": "styles/instagram-dark/components/post-card.html"
+        },
+        {
+          "name": "profile-header",
+          "purpose": "Profile header with avatar, stats and actions.",
+          "variants": [
+            "default"
+          ],
+          "path": "styles/instagram-dark/components/profile-header.html"
+        },
+        {
+          "name": "story-ring",
+          "purpose": "Circular avatar with gradient story ring.",
+          "variants": [
+            "unseen",
+            "seen",
+            "no story",
+            "row"
+          ],
+          "path": "styles/instagram-dark/components/story-ring.html"
+        },
+        {
+          "name": "tab-bar",
+          "purpose": "Bottom tab bar with outline icons.",
+          "variants": [
+            "default",
+            "active"
+          ],
+          "path": "styles/instagram-dark/components/tab-bar.html"
+        }
+      ]
+    },
+    {
+      "slug": "instagram-light",
+      "name": "Instagram Light",
+      "description": "Clean photo-first social app UI, light theme: hairline dividers, system sans at 14px, single blue action color, gradient story rings.",
+      "tags": [
+        "social",
+        "light",
+        "minimal",
+        "feed",
+        "mobile"
+      ],
+      "mood": [
+        "friendly",
+        "clean",
+        "content-first"
+      ],
+      "use_cases": [
+        "social feed",
+        "profile page",
+        "photo sharing app",
+        "mobile app"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "system-ui"
+      ],
+      "source": {
+        "type": "description",
+        "ref": "Instagram-style social app UI, light mode. Style only, no logos, brand assets or copy.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/instagram-light/STYLE.md",
+        "tokens": "styles/instagram-light/tokens.json",
+        "tokens_css": "styles/instagram-light/tokens.css",
+        "preview": "styles/instagram-light/preview.png"
+      },
+      "components": [
+        {
+          "name": "badge",
+          "purpose": "Notification badge and verified-style labels.",
+          "variants": [
+            "count dot",
+            "count",
+            "tag"
+          ],
+          "path": "styles/instagram-light/components/badge.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Follow, message and secondary actions.",
+          "variants": [
+            "primary",
+            "secondary",
+            "text link",
+            "disabled"
+          ],
+          "path": "styles/instagram-light/components/button.html"
+        },
+        {
+          "name": "comment",
+          "purpose": "Comment thread rows with inline like and add-comment field.",
+          "variants": [
+            "default",
+            "liked",
+            "composer"
+          ],
+          "path": "styles/instagram-light/components/comment.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Login-style text field with hairline border.",
+          "variants": [
+            "default",
+            "focus",
+            "error",
+            "search"
+          ],
+          "path": "styles/instagram-light/components/input.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Centered action sheet and confirm dialog.",
+          "variants": [
+            "action sheet",
+            "confirm"
+          ],
+          "path": "styles/instagram-light/components/modal.html"
+        },
+        {
+          "name": "post-card",
+          "purpose": "Feed post with header, media, actions, likes and caption.",
+          "variants": [
+            "default",
+            "liked"
+          ],
+          "path": "styles/instagram-light/components/post-card.html"
+        },
+        {
+          "name": "profile-header",
+          "purpose": "Profile header with avatar, stats and actions.",
+          "variants": [
+            "default"
+          ],
+          "path": "styles/instagram-light/components/profile-header.html"
+        },
+        {
+          "name": "story-ring",
+          "purpose": "Circular avatar with gradient story ring.",
+          "variants": [
+            "unseen",
+            "seen",
+            "no story",
+            "row"
+          ],
+          "path": "styles/instagram-light/components/story-ring.html"
+        },
+        {
+          "name": "tab-bar",
+          "purpose": "Bottom tab bar with outline icons.",
+          "variants": [
+            "default",
+            "active"
+          ],
+          "path": "styles/instagram-light/components/tab-bar.html"
         }
       ]
     }
