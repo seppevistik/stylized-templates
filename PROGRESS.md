@@ -3,7 +3,7 @@
 Plan: `docs/superpowers/plans/2026-12-28-style-library.md`
 Spec: `docs/superpowers/specs/2026-12-28-style-library-design.md`
 
-## Status (last survey 2026-12-28, after commit 6be2f2d)
+## Status (last survey 2026-12-28, after commit 4666748)
 
 Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 available.
 
@@ -50,8 +50,23 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
 
 ## Next: Task 9 — Gallery (plan lines 1542–1807)
 
-Use the uncommitted `styles/style-slug/` for the gallery check, then delete it at the end of Task 9 and re-run `npm run build`
-so that `catalog.json` is back to 0 styles.
+Files: `index.html` (plan 1560–1572), `gallery/gallery.js` (1578–1705), `gallery/gallery.css` (1711–1757). Copy verbatim.
+Acceptance criteria (spec "Gallery" + plan interfaces):
+- Plain JS and CSS, no build step. All URLs are relative (it must work under the Pages subpath and the preview proxy).
+- The `#/` route (or no hash) is a list of cards (preview, name, description, tags) with a search filter on name, tags, mood and use case.
+  When nothing matches it shows `.empty` with "No styles match."
+- The `#/style/<slug>` route is a detail page: each component in an iframe with a link to its source file and a "copy HTML" button.
+Test steps (no unit tests, checked in a real browser):
+1. Write the 3 files.
+2. With the uncommitted `styles/style-slug/` present, run `npm run build`, then start `node scripts/serve.mjs` in the background
+   (directly, not via `npm`, so the kill hits node). Run the plan's Playwright snippet (lines 1768–1786).
+   Expect `empty text: No styles match.` and `page errors: 0`.
+3. Read `/tmp/gallery-list.png` (one "Style Name" card with its preview) and `/tmp/gallery-detail.png` (a "button" section
+   whose iframe shows 3 buttons, not clipped). Also try "copy HTML" and the source link if possible.
+4. Cleanup (plan Step 5): `rm -rf styles/style-slug`, remove the empty `styles/`, then `git checkout -- catalog.json`
+   (not a rebuild, which would change the timestamp). `npm run check` should then show 0 styles, with no `styles/` dir.
+5. Commit `feat: add static gallery` (index.html + gallery/).
+Optional: start the server on 8021 and signal the preview so the operator can view it.
 
 ## Done: Task 7 — Static file server (plan lines 1264–1415)
 
