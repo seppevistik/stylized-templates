@@ -1,0 +1,146 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: Contributor cutouts on pillar-tinted discs, byline rows, circular discussion avatars with a staff badge, and a contributor avatar group.
+variants: cutout-60, cutout-96, cutout-140, pillar-tints, initials, byline, byline-with-cutout, comment-avatar, reply-avatar, staff-badge, avatar-group
+notes: Inferred house-idiom designs (Source has no avatar). Cutouts are circular discs in the pillar 800 tint (opinion-800 by default) with a grayscale CSS/SVG silhouette standing in for a photo cut-out. Discussion avatars are 48px circles (36px for replies). Byline links transition their underline colour with medium (.3s ease-in-out). No other motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-6); }
+
+  .sprite { position: absolute; }
+  .news { --pillar: var(--color-news-400); --tint: var(--color-news-800); }
+  .opinion { --pillar: var(--color-opinion-400); --tint: var(--color-opinion-800); }
+  .sport { --pillar: var(--color-sport-400); --tint: var(--color-sport-800); }
+  .culture { --pillar: var(--color-culture-400); --tint: var(--color-culture-800); }
+  .lifestyle { --pillar: var(--color-lifestyle-400); --tint: var(--color-lifestyle-800); }
+
+  /* Cutout */
+  .cutout { --size: 96px; position: relative; flex: none; width: var(--size); height: var(--size); border-radius: 50%; overflow: hidden; background: var(--tint, var(--color-opinion-800)); }
+  .cutout svg { position: absolute; left: 50%; bottom: 0; width: 86%; height: 92%; transform: translateX(-50%); }
+  #figure .skin { fill: var(--color-neutral-73); }
+  #figure .hair { fill: var(--color-neutral-20); }
+  #figure .coat { fill: var(--color-neutral-38); }
+  #figure .shirt { fill: var(--color-neutral-93); }
+  .cutout.s60 { --size: 60px; }
+  .cutout.s140 { --size: 140px; }
+  .cutout.initials { display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-headline); font-weight: var(--font-weight-bold); font-size: calc(var(--size) * 0.36); color: var(--pillar, var(--color-opinion-400)); }
+  .size-label { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-size: var(--font-size-12); color: var(--color-text-supporting); }
+
+  /* Byline */
+  .byline { display: flex; align-items: center; gap: var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); max-width: 380px; }
+  .byline .who { display: flex; flex-direction: column; }
+  .byline a { font-family: var(--font-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-15); color: var(--pillar, var(--color-news-400)); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: transparent; transition: text-decoration-color var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .byline a:hover { text-decoration-color: currentColor; }
+  .byline a:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .byline .role { font-size: var(--font-size-12); color: var(--color-text-supporting); }
+  .byline.text-only { border-top: 0; padding: 0; }
+  .byline.text-only .who { flex-direction: row; flex-wrap: wrap; gap: 0 var(--space-1); align-items: baseline; font-size: var(--font-size-15); }
+  .bylines { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-8); }
+  .opinion-card { display: flex; justify-content: space-between; gap: var(--space-3); max-width: 380px; padding: var(--space-1) var(--space-3) 0; background: var(--color-opinion-800); border-top: var(--border-width-pillar) solid var(--color-opinion-400); }
+  .opinion-card p { margin: 0 0 var(--space-3); font-family: var(--font-headline); font-weight: var(--font-weight-light); font-size: var(--font-size-20); line-height: var(--line-height-headline); }
+  .opinion-card .name { display: block; font-weight: var(--font-weight-medium); color: var(--color-opinion-400); }
+  .opinion-card .cutout { align-self: flex-end; border-radius: 50% 50% 0 0; }
+
+  /* Discussion */
+  .comments { max-width: 620px; border-top: var(--border-width-rule) solid var(--color-border); }
+  .comment { display: flex; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: var(--border-width-rule) solid var(--color-border); }
+  .comment.reply { margin-left: var(--space-14); }
+  .avatar { flex: none; width: var(--space-12); height: var(--space-12); border-radius: 50%; overflow: hidden; background: var(--color-neutral-93); display: inline-flex; align-items: center; justify-content: center; }
+  .avatar svg { width: 84%; height: 84%; fill: var(--color-neutral-60); margin-top: 24%; }
+  .avatar.staff { background: var(--color-brand-800); }
+  .avatar.staff svg { fill: var(--color-brand-400); }
+  .avatar.ini { font-family: var(--font-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-17); color: var(--color-neutral-100); background: var(--color-brand-600); }
+  .reply .avatar { width: var(--space-9); height: var(--space-9); }
+  .reply .avatar.ini { font-size: var(--font-size-14); }
+  .c-body { flex: 1; min-width: 0; }
+  .c-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .c-name { font-family: var(--font-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-15); color: var(--color-brand-500); text-decoration: none; }
+  .c-name:hover { text-decoration: underline; }
+  .c-time { font-size: var(--font-size-12); color: var(--color-text-supporting); }
+  .c-text { margin: var(--space-1) 0 0; font-family: var(--font-body); font-size: var(--font-size-15); line-height: var(--line-height-article); }
+  .badge-staff { display: inline-flex; align-items: center; padding: 0 var(--space-1); background: var(--color-brand-400); color: var(--color-neutral-100); font-family: var(--font-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-12); line-height: var(--line-height-text); border-radius: var(--radius-none); }
+  .badge-pick { display: inline-flex; align-items: center; gap: var(--space-0); font-size: var(--font-size-12); font-weight: var(--font-weight-bold); color: var(--color-neutral-7); background: var(--color-brand-alt-400); padding: 0 var(--space-1); }
+
+  /* Group */
+  .group { display: flex; align-items: center; }
+  .group .cutout, .group .more { --size: var(--space-12); border: var(--space-0) solid var(--color-neutral-100); box-sizing: content-box; }
+  .group > * + * { margin-left: calc(var(--space-3) * -1); }
+  .group .more { width: var(--size); height: var(--size); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--color-neutral-93); font-size: var(--font-size-14); font-weight: var(--font-weight-bold); color: var(--color-text-secondary); }
+  .group-row { display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-15); }
+  .group-row strong { display: block; }
+  .group-row span { font-size: var(--font-size-12); color: var(--color-text-supporting); }
+
+  @media (prefers-reduced-motion: reduce) { .byline a { transition: none; } }
+</style>
+</head>
+<body>
+<h2>Contributor cutouts</h2>
+<div class="row">
+  <div class="size-label"><span class="cutout s60" role="img" aria-label="Ana Silva"><svg><use href="#figure"/></svg></span>60px</div>
+  <div class="size-label"><span class="cutout" role="img" aria-label="Ana Silva"><svg><use href="#figure"/></svg></span>96px</div>
+  <div class="size-label"><span class="cutout s140" role="img" aria-label="Ana Silva"><svg><use href="#figure"/></svg></span>140px</div>
+  <div class="size-label"><span class="cutout news" role="img" aria-label="Contributor"><svg><use href="#figure"/></svg></span>News</div>
+  <div class="size-label"><span class="cutout sport" role="img" aria-label="Contributor"><svg><use href="#figure"/></svg></span>Sport</div>
+  <div class="size-label"><span class="cutout culture" role="img" aria-label="Contributor"><svg><use href="#figure"/></svg></span>Culture</div>
+  <div class="size-label"><span class="cutout lifestyle" role="img" aria-label="Contributor"><svg><use href="#figure"/></svg></span>Lifestyle</div>
+  <div class="size-label"><span class="cutout initials opinion" role="img" aria-label="Marcus Obi">MO</span>Initials</div>
+</div>
+
+<h2>Bylines</h2>
+<div class="bylines">
+  <div class="byline news"><span class="cutout s60 news"><svg aria-hidden="true"><use href="#figure"/></svg></span><div class="who"><a href="#ana">Ana Silva</a><span class="role">Political correspondent</span></div></div>
+  <div class="byline sport"><span class="cutout s60 sport"><svg aria-hidden="true"><use href="#figure"/></svg></span><div class="who"><a href="#jon">Jonah Reyes</a><span class="role">at the Emirates Stadium</span></div></div>
+  <div class="byline text-only culture"><div class="who">By <a href="#lea">Léa Martin</a> and <a href="#tom">Tom Adeyemi</a><span class="role">Sat 28 Dec 2026 09.00 GMT</span></div></div>
+  <div class="opinion-card"><p><span class="name">Marcus Obi</span>Our high streets don't need saving. They need reinventing</p><span class="cutout opinion"><svg aria-hidden="true"><use href="#figure"/></svg></span></div>
+</div>
+
+<h2>Comment avatars</h2>
+<div class="comments">
+  <div class="comment">
+    <span class="avatar" aria-hidden="true"><svg><use href="#person"/></svg></span>
+    <div class="c-body"><div class="c-head"><a class="c-name" href="#u1">northernreader</a><span class="badge-pick">Acme pick</span><span class="c-time">3h ago</span></div><p class="c-text">The costings in the second option look far more realistic than anything we were shown last year.</p></div>
+  </div>
+  <div class="comment reply">
+    <span class="avatar staff" aria-hidden="true"><svg><use href="#person"/></svg></span>
+    <div class="c-body"><div class="c-head"><a class="c-name" href="#u2">AnaSilva</a><span class="badge-staff">Staff</span><span class="c-time">2h ago</span></div><p class="c-text">Thanks – we'll publish the full council report alongside the follow-up piece on Thursday.</p></div>
+  </div>
+  <div class="comment reply">
+    <span class="avatar ini" aria-hidden="true">KP</span>
+    <div class="c-body"><div class="c-head"><a class="c-name" href="#u3">kpatel_62</a><span class="c-time">1h ago</span></div><p class="c-text">Good to hear. Will it include the school relocation timeline?</p></div>
+  </div>
+</div>
+
+<h2>Contributor group</h2>
+<div class="group-row">
+  <div class="group">
+    <span class="cutout news" role="img" aria-label="Ana Silva"><svg><use href="#figure"/></svg></span>
+    <span class="cutout opinion" role="img" aria-label="Marcus Obi"><svg><use href="#figure"/></svg></span>
+    <span class="cutout culture" role="img" aria-label="Léa Martin"><svg><use href="#figure"/></svg></span>
+    <span class="cutout initials sport" role="img" aria-label="Jonah Reyes">JR</span>
+    <span class="more" aria-label="3 more">+3</span>
+  </div>
+  <div><strong>7 contributors</strong><span>Live coverage team</span></div>
+</div>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="figure" viewBox="0 0 100 100">
+    <path class="coat" d="M8 100c2-20 12-30 26-34l16 10 16-10c14 4 24 14 26 34Z"/>
+    <path class="shirt" d="M40 68l10 12 10-12-4-6H44Z"/>
+    <rect class="skin" x="43" y="52" width="14" height="14"/>
+    <ellipse class="skin" cx="50" cy="38" rx="16" ry="20"/>
+    <path class="hair" d="M33 36c-2-14 6-24 18-24s19 9 16 24c-2-6-6-10-10-11-6 4-16 5-24 11Z"/>
+  </symbol>
+  <symbol id="person" viewBox="-3 -3 30 30"><path d="M15.975 4.95c0 2.5-2.15 4.55-3.975 4.55-1.625 0-3.95-2.05-3.95-4.55S9.5 1 12 1s3.975 1.45 3.975 3.95m-11 8.407L6 12.303c2-.694 3.8-1.003 6-1.003 2.175 0 4 .36 6 1.003l1 1.054 2 7.714-1.025 1.029h-16L3 21.071z"/></symbol>
+</svg>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+component: button
+purpose: Guardian Source pill buttons for primary, secondary, tertiary, subdued and reader-revenue actions.
+variants: primary, secondary, tertiary, subdued, reader-revenue, on-brand, medium, small, xsmall, icon-right, icon-left, icon-only, loading, disabled
+notes: Background and colour transition .3s ease-in-out (medium). Arrow icons nudge 2px on hover with the springy short transition (.2s cubic-bezier(.64,.57,.67,1.53)). The spinner rotates over 2.5s and its dash over 3.5s, matching the Source SMIL spinner.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>button</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .band { background: var(--color-brand-400); padding: var(--space-5); margin-top: var(--space-3); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+    height: var(--size-cta-medium); min-height: var(--size-cta-medium); padding: 0 var(--space-5) var(--space-0);
+    font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold);
+    color: var(--color-neutral-100); background: var(--color-brand-400);
+    border: var(--border-width-rule) solid transparent; border-radius: var(--size-cta-medium); cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: all var(--motion-duration-medium) var(--motion-ease-in-out);
+  }
+  .btn svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; margin-inline-end: calc(var(--space-1) * -1); transform: translate(0, 0); transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  .btn.icon-left svg { margin-inline-end: 0; margin-inline-start: calc(var(--space-1) * -1); }
+  .btn:hover svg, .btn:focus-visible svg { transform: translate(calc(var(--space-1) / 2), 0); }
+  .btn.icon-left:hover svg, .btn.icon-left:focus-visible svg { transform: translate(calc(var(--space-1) / -2), 0); }
+  .btn:hover { background: var(--color-hover-primary); }
+  .btn:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+
+  .btn-secondary { color: var(--color-brand-400); background: var(--color-brand-800); }
+  .btn-secondary:hover { background: var(--color-hover-secondary); }
+  .btn-tertiary { color: var(--color-brand-400); background: transparent; border-color: var(--color-brand-400); }
+  .btn-tertiary:hover { background: var(--color-hover-tertiary); }
+  .btn-subdued { height: auto; min-height: 0; padding: 0; color: var(--color-brand-400); background: transparent; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--color-border); }
+  .btn-subdued:hover { background: transparent; text-decoration-color: currentColor; }
+  .btn-rr { color: var(--color-brand-400); background: var(--color-brand-alt-400); }
+  .btn-rr:hover { background: var(--color-hover-reader-revenue); }
+  .btn-on-brand { color: var(--color-brand-400); background: var(--color-neutral-100); }
+  .btn-on-brand:hover { background: var(--color-hover-on-brand); }
+  .btn-on-brand-tertiary { color: var(--color-neutral-100); background: transparent; border-color: var(--color-neutral-100); }
+  .btn-on-brand-tertiary:hover { background: rgba(255, 255, 255, 0.1); }
+
+  .btn-sm { height: var(--size-cta-small); min-height: var(--size-cta-small); padding: 0 var(--space-4) var(--space-0); font-size: var(--font-size-15); border-radius: var(--size-cta-small); }
+  .btn-sm svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); }
+  .btn-xs { height: var(--size-cta-xsmall); min-height: var(--size-cta-xsmall); padding: 0 var(--space-3) 1px; font-size: var(--font-size-14); border-radius: var(--size-cta-xsmall); }
+  .btn-xs svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); }
+  .btn-icon { width: var(--size-cta-medium); padding: 0; }
+  .btn-icon svg { margin: 0; }
+  .btn-icon.btn-sm { width: var(--size-cta-small); }
+
+  .btn:disabled { cursor: not-allowed; opacity: 0.4; }
+  .btn:disabled:hover { background: var(--color-brand-400); }
+  .btn:disabled:hover svg { transform: none; }
+
+  /* Source Spinner: group rotates 2.5s linear; arc dashoffset 164 -> 0 over 3.5s. */
+  .spinner { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); animation: gu-rotate var(--motion-duration-spinner-rotate) linear infinite; }
+  .spinner circle { fill: transparent; stroke-width: 5; }
+  .spinner .track { stroke: var(--color-brand-800); }
+  .spinner .arc { stroke: currentColor; stroke-dasharray: 82; stroke-dashoffset: 82; animation: gu-dash var(--motion-duration-spinner-dash) linear infinite; }
+  .btn-primary .spinner .track, .btn:not([class*="btn-"]) .spinner .track { stroke: rgba(255, 255, 255, 0.3); }
+  @keyframes gu-rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes gu-dash { from { stroke-dashoffset: 164; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .btn svg { transition: none; }
+    .btn:hover svg { transform: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Priorities</h2>
+<div class="row">
+  <button class="btn" type="button">Sign in</button>
+  <button class="btn btn-secondary" type="button">Register</button>
+  <button class="btn btn-tertiary" type="button">Cancel</button>
+  <button class="btn btn-subdued" type="button">Manage preferences</button>
+  <button class="btn btn-rr" type="button">Support us<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M22.8 14.6 15.2 7l-.7.7 5.5 6.6H6v1.5h14l-5.5 6.6.7.7 7.6-7.6v-.9Z"/></svg></button>
+</div>
+
+<h2>Sizes</h2>
+<div class="row">
+  <button class="btn" type="button">Medium 44px</button>
+  <button class="btn btn-sm" type="button">Small 36px</button>
+  <button class="btn btn-xs" type="button">Xsmall 24px</button>
+  <button class="btn btn-tertiary btn-sm" type="button">Small tertiary</button>
+</div>
+
+<h2>Icons (hover to see the arrow nudge)</h2>
+<div class="row">
+  <button class="btn" type="button">Continue<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M22.8 14.6 15.2 7l-.7.7 5.5 6.6H6v1.5h14l-5.5 6.6.7.7 7.6-7.6v-.9Z"/></svg></button>
+  <button class="btn btn-secondary icon-left" type="button"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M7.2 15.4 14.8 23l.7-.7-5.5-6.6H24v-1.5H10l5.5-6.6-.7-.7-7.6 7.6v.9Z"/></svg>Back</button>
+  <button class="btn btn-tertiary btn-sm" type="button">Read more<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M22.8 14.6 15.2 7l-.7.7 5.5 6.6H6v1.5h14l-5.5 6.6.7.7 7.6-7.6v-.9Z"/></svg></button>
+  <button class="btn btn-icon" type="button" aria-label="Search"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M12.5 5a7.5 7.5 0 0 1 6.07 11.9l5.77 5.77-1.06 1.06-5.77-5.77A7.5 7.5 0 1 1 12.5 5Zm0 1.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg></button>
+  <button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Share"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M20 6a3 3 0 1 1-2.6 4.5l-5.6 3.2a3 3 0 0 1 0 2.6l5.6 3.2a3 3 0 1 1-.7 1.3l-5.6-3.2a3 3 0 1 1 0-4.2l5.6-3.2A3 3 0 0 1 20 6Z"/></svg></button>
+</div>
+
+<h2>States</h2>
+<div class="row">
+  <button class="btn" type="button" id="submit">Submit comment</button>
+  <button class="btn" type="button" aria-busy="true">Saving<svg class="spinner" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg></button>
+  <button class="btn" type="button" disabled>Disabled</button>
+</div>
+
+<h2>On brand (navy)</h2>
+<div class="band row">
+  <button class="btn btn-rr" type="button">Support the Daily Acme<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M22.8 14.6 15.2 7l-.7.7 5.5 6.6H6v1.5h14l-5.5 6.6.7.7 7.6-7.6v-.9Z"/></svg></button>
+  <button class="btn btn-on-brand btn-sm" type="button">Subscribe</button>
+  <button class="btn btn-on-brand-tertiary btn-sm" type="button">Sign in</button>
+</div>
+
+<script>
+  const submit = document.getElementById('submit');
+  const label = submit.textContent;
+  submit.addEventListener('click', () => {
+    if (submit.getAttribute('aria-busy') === 'true') return;
+    submit.setAttribute('aria-busy', 'true');
+    submit.innerHTML = 'Posting<svg class="spinner" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>';
+    setTimeout(() => { submit.textContent = label; submit.removeAttribute('aria-busy'); }, 1500);
+  });
+</script>
+</body>
+</html>

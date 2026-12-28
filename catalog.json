@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T14:17:45.526Z",
+  "generated": "2026-12-28T14:26:54.592Z",
   "styles": [
     {
       "slug": "atlassian-light",
@@ -1034,6 +1034,374 @@
             "tab active"
           ],
           "path": "styles/grok-dark/components/toggle.html"
+        }
+      ]
+    },
+    {
+      "slug": "guardian-light",
+      "name": "Guardian Light",
+      "description": "Editorial news UI in The Guardian's Source design system, with a navy masthead, serif headlines with coloured pillar kickers, hairline column rules, square image cards, pill call-to-action buttons and a springy 0.2s overshoot ease.",
+      "tags": [
+        "light",
+        "editorial",
+        "news",
+        "media",
+        "serif",
+        "publishing"
+      ],
+      "mood": [
+        "authoritative",
+        "editorial",
+        "warm",
+        "trustworthy"
+      ],
+      "use_cases": [
+        "news site",
+        "magazine",
+        "blog",
+        "long-form article",
+        "newsletter landing",
+        "media homepage"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "Guardian Headline",
+        "Guardian Text Egyptian",
+        "Guardian Text Sans",
+        "Georgia"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://theguardian.design (Guardian Source design system: @guardian/source 14.0.0 palette, typography, space, size, transitions, focus-halo and component styles). Visual style only; no Guardian wordmark, logo or proprietary fonts are reproduced.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/guardian-light/STYLE.md",
+        "tokens": "styles/guardian-light/tokens.json",
+        "tokens_css": "styles/guardian-light/tokens.css",
+        "preview": "styles/guardian-light/preview.png"
+      },
+      "components": [
+        {
+          "name": "accordion",
+          "purpose": "Guardian Source Accordion with headline-bold row labels, a Show/Hide toggle and a springy chevron.",
+          "variants": [
+            "collapsed",
+            "expanded",
+            "with-toggle-label",
+            "hidden-toggle-label"
+          ],
+          "path": "styles/guardian-light/components/accordion.html"
+        },
+        {
+          "name": "article",
+          "purpose": "Long-form article page with pillar kicker, serif headline, standfirst, byline with cutout, meta and share pills, captioned image, drop cap body, pull quote, blockquote and related stories.",
+          "variants": [
+            "news-article",
+            "opinion-article",
+            "drop-cap",
+            "body-link",
+            "subheading",
+            "pull-quote",
+            "blockquote",
+            "caption",
+            "share-buttons",
+            "related"
+          ],
+          "path": "styles/guardian-light/components/article.html"
+        },
+        {
+          "name": "avatar",
+          "purpose": "Contributor cutouts on pillar-tinted discs, byline rows, circular discussion avatars with a staff badge, and a contributor avatar group.",
+          "variants": [
+            "cutout-60",
+            "cutout-96",
+            "cutout-140",
+            "pillar-tints",
+            "initials",
+            "byline",
+            "byline-with-cutout",
+            "comment-avatar",
+            "reply-avatar",
+            "staff-badge",
+            "avatar-group"
+          ],
+          "path": "styles/guardian-light/components/avatar.html"
+        },
+        {
+          "name": "badge",
+          "purpose": "Pillar kickers, live markers, editorial and commercial labels, topic tags, comment counts and review star ratings.",
+          "variants": [
+            "kicker-news",
+            "kicker-opinion",
+            "kicker-sport",
+            "kicker-culture",
+            "kicker-lifestyle",
+            "live-kicker",
+            "live-block",
+            "on-brand-live",
+            "label-exclusive",
+            "label-analysis",
+            "label-explainer",
+            "label-sponsored",
+            "label-paid-content",
+            "tag",
+            "comment-count",
+            "star-rating"
+          ],
+          "path": "styles/guardian-light/components/badge.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Guardian Source pill buttons for primary, secondary, tertiary, subdued and reader-revenue actions.",
+          "variants": [
+            "primary",
+            "secondary",
+            "tertiary",
+            "subdued",
+            "reader-revenue",
+            "on-brand",
+            "medium",
+            "small",
+            "xsmall",
+            "icon-right",
+            "icon-left",
+            "icon-only",
+            "loading",
+            "disabled"
+          ],
+          "path": "styles/guardian-light/components/button.html"
+        },
+        {
+          "name": "card",
+          "purpose": "Front-page news cards with pillar kickers, 5:3 square-cornered images and hairline column rules, plus a front container row.",
+          "variants": [
+            "standard",
+            "no-image",
+            "opinion",
+            "live",
+            "special-report",
+            "video",
+            "container-row"
+          ],
+          "path": "styles/guardian-light/components/card.html"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Guardian Source Checkbox with a self-drawing tick, supporting text, indeterminate and error states, and a CheckboxGroup with legend.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "supporting-text",
+            "indeterminate",
+            "error",
+            "disabled",
+            "group",
+            "group-error"
+          ],
+          "path": "styles/guardian-light/components/checkbox.html"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Edition switcher and \"My account\" menu on the navy masthead strip, opening square white menus with ruled rows.",
+          "variants": [
+            "edition-switcher",
+            "account-menu",
+            "selected-item",
+            "static-open",
+            "live"
+          ],
+          "path": "styles/guardian-light/components/dropdown.html"
+        },
+        {
+          "name": "footer",
+          "purpose": "Navy Source footer with newsletter signup, link columns split by brand-600 rules, a reader-revenue block, back-to-top and the legal line.",
+          "variants": [
+            "desktop",
+            "mobile",
+            "newsletter-signup",
+            "newsletter-error",
+            "newsletter-success",
+            "reader-revenue",
+            "back-to-top"
+          ],
+          "path": "styles/guardian-light/components/footer.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Guardian Source TextInput with label, optional marker, supporting text and inline error or success messages.",
+          "variants": [
+            "default",
+            "optional",
+            "supporting-text",
+            "error",
+            "success",
+            "focus",
+            "width-30",
+            "width-10",
+            "width-4",
+            "small",
+            "disabled"
+          ],
+          "path": "styles/guardian-light/components/input.html"
+        },
+        {
+          "name": "loading",
+          "purpose": "Source spinner at every size and on navy, Guardian-style skeleton story cards and a \"Loading comments\" row.",
+          "variants": [
+            "spinner-20",
+            "spinner-26",
+            "spinner-30",
+            "spinner-60",
+            "on-brand",
+            "skeleton-card",
+            "skeleton-row",
+            "loading-comments"
+          ],
+          "path": "styles/guardian-light/components/loading.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Guardian-style sign-in gate over a fading article and a square-cornered consent/confirm dialog on a dark blanket.",
+          "variants": [
+            "sign-in-gate",
+            "sign-in-gate-overlay",
+            "consent-dialog",
+            "confirm-dialog",
+            "static",
+            "live"
+          ],
+          "path": "styles/guardian-light/components/modal.html"
+        },
+        {
+          "name": "nav",
+          "purpose": "Navy masthead with reader-revenue message, generic serif title, pillar navigation with coloured bars, white sub-nav and a mobile menu.",
+          "variants": [
+            "desktop-masthead",
+            "pillar-nav",
+            "selected-pillar",
+            "sub-nav",
+            "edition-menu",
+            "expanded-menu",
+            "mobile-masthead",
+            "mobile-menu"
+          ],
+          "path": "styles/guardian-light/components/nav.html"
+        },
+        {
+          "name": "radio",
+          "purpose": "Guardian Source Radio and RadioGroup with a pop-in dot, legend, supporting text, error state and horizontal orientation.",
+          "variants": [
+            "unselected",
+            "selected",
+            "supporting-text",
+            "group",
+            "group-error",
+            "horizontal",
+            "disabled"
+          ],
+          "path": "styles/guardian-light/components/radio.html"
+        },
+        {
+          "name": "select",
+          "purpose": "Guardian Source Select with native options, a single-chevron icon, supporting text and error or success states.",
+          "variants": [
+            "default",
+            "optional",
+            "supporting-text",
+            "error",
+            "success",
+            "focus",
+            "disabled"
+          ],
+          "path": "styles/guardian-light/components/select.html"
+        },
+        {
+          "name": "table",
+          "purpose": "Football league table and results list with hairline rules, tabular figures, zone markers and a highlighted team row.",
+          "variants": [
+            "league-table",
+            "highlighted-row",
+            "zone-markers",
+            "form-guide",
+            "results-list",
+            "compact-table",
+            "view-full-link"
+          ],
+          "path": "styles/guardian-light/components/table.html"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Guardian-style tabs for \"Most viewed\" / \"Latest\" lists and sport \"Fixtures / Results / Tables\" panels.",
+          "variants": [
+            "most-viewed",
+            "latest",
+            "sport-tabs",
+            "numbered-list",
+            "compact-table"
+          ],
+          "path": "styles/guardian-light/components/tabs.html"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Guardian Source TextArea for comments and feedback, with supporting text, a live character count and error or success states.",
+          "variants": [
+            "default",
+            "optional",
+            "supporting-text",
+            "character-count",
+            "error",
+            "success",
+            "focus",
+            "small"
+          ],
+          "path": "styles/guardian-light/components/textarea.html"
+        },
+        {
+          "name": "toast",
+          "purpose": "Guardian-style confirmation toasts with a 4px status rule and a full-width navy reader-revenue support banner.",
+          "variants": [
+            "success",
+            "error",
+            "info",
+            "dismissible",
+            "auto-dismiss",
+            "support-banner",
+            "static",
+            "live"
+          ],
+          "path": "styles/guardian-light/components/toast.html"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Settings toggle switches (house idiom) and Guardian Source ChoiceCards with the label-fade and tick-flash selection animation.",
+          "variants": [
+            "toggle-off",
+            "toggle-on",
+            "toggle-disabled",
+            "settings-row",
+            "choice-card",
+            "choice-card-selected",
+            "choice-card-multi",
+            "choice-card-error"
+          ],
+          "path": "styles/guardian-light/components/toggle.html"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Dark square tooltip with a small arrow, plus a white info popover with headline title, Egyptian body and a subdued link.",
+          "variants": [
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "on-icon",
+            "on-text",
+            "info-popover",
+            "static",
+            "live"
+          ],
+          "path": "styles/guardian-light/components/tooltip.html"
         }
       ]
     },

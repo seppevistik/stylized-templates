@@ -1,0 +1,250 @@
+<!doctype html>
+<!--
+component: nav
+purpose: Navy masthead with reader-revenue message, generic serif title, pillar navigation with coloured bars, white sub-nav and a mobile menu.
+variants: desktop-masthead, pillar-nav, selected-pillar, sub-nav, edition-menu, expanded-menu, mobile-masthead, mobile-menu
+notes: Pillar bars (4px, pillar 500) rise from translateY(100%) to 0 on hover with the springy short transition (designed; the selected pillar shows its bar). The expanded and mobile menus slide down via max-height 0 -> 640px over medium (.3s ease-in-out), matching the Source accordion panel. The yellow burger morphs to a cross with short (designed). The edition menu fades and drops 4px with short (STYLE overlays). Arrow and chevron icons follow Source (2px nudge, 180deg rotate). Reduced motion removes transforms and transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nav</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  body > h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-9) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  body > h2:first-child { margin-top: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .sprite { position: absolute; }
+
+  .news      { --pillar: var(--color-news-500); }
+  .opinion   { --pillar: var(--color-opinion-500); }
+  .sport     { --pillar: var(--color-sport-500); }
+  .culture   { --pillar: var(--color-culture-500); }
+  .lifestyle { --pillar: var(--color-lifestyle-500); }
+
+  /* Buttons (from button.html) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); height: var(--size-cta-small); padding: 0 var(--space-4) var(--space-0); font-family: var(--font-sans); font-size: var(--font-size-15); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-brand-400); background: var(--color-brand-alt-400); border: 0; border-radius: var(--size-cta-small); cursor: pointer; text-decoration: none; white-space: nowrap; transition: all var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .btn:hover { background: var(--color-hover-reader-revenue); }
+  .btn svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); fill: currentColor; margin-inline-end: calc(var(--space-1) * -1); transform: translate(0, 0); transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  .btn:hover svg, .btn:focus-visible svg { transform: translate(calc(var(--space-1) / 2), 0); }
+
+  /* Masthead */
+  .masthead { position: relative; background: var(--color-brand-400); color: var(--color-neutral-100); }
+  .mh-inner { padding: 0 var(--space-5); }
+  .toplinks { display: flex; justify-content: flex-end; }
+  .toplinks > li { display: flex; border-left: var(--border-width-rule) solid var(--color-brand-600); }
+  .toplinks > li:first-child { border-left: 0; }
+  .toplink { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); height: var(--size-cta-small); padding: 0 var(--space-3); font-family: var(--font-sans); font-size: var(--font-size-15); font-weight: var(--font-weight-bold); color: var(--color-neutral-100); background: none; border: 0; text-decoration: none; cursor: pointer; }
+  .toplink:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .toplink svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); fill: currentColor; }
+  .chev { transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  [aria-expanded="true"] > .chev { transform: rotate(180deg); }
+
+  .mh-main { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); padding: var(--space-1) 0 var(--space-3); }
+  .support h3 { margin: 0; font-family: var(--font-headline); font-size: var(--font-size-24); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); color: var(--color-brand-alt-400); }
+  .support p { margin: var(--space-1) 0 var(--space-3); font-size: var(--font-size-15); color: var(--color-neutral-100); }
+  .support .ctas { display: flex; gap: var(--space-2); }
+  .title { margin: 0; font-family: var(--font-titlepiece); font-size: var(--font-size-70); line-height: 1; font-weight: var(--font-weight-bold); letter-spacing: -0.01em; color: var(--color-neutral-100); text-decoration: none; white-space: nowrap; }
+
+  /* Pillar nav */
+  .pillars-row { display: flex; align-items: stretch; border-top: var(--border-width-rule) solid var(--color-brand-600); }
+  .pillars { display: flex; }
+  .pillars > li { display: flex; border-left: var(--border-width-rule) solid var(--color-brand-600); }
+  .pillars > li:first-child { border-left: 0; }
+  .pillar { position: relative; display: flex; align-items: flex-start; min-width: 132px; height: var(--space-12); padding: var(--space-1) var(--space-5) 0 var(--space-2); overflow: hidden; font-family: var(--font-headline); font-size: var(--font-size-24); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); color: var(--color-neutral-100); text-decoration: none; }
+  .pillars > li:first-child .pillar { padding-left: 0; }
+  .pillar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--border-width-pillar); background: var(--pillar); transform: translateY(100%); transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  .pillar:hover::after, .pillar:focus-visible::after, .pillar[aria-current="page"]::after { transform: translateY(0); }
+  .more { display: inline-flex; align-items: flex-start; gap: var(--space-1); padding: var(--space-1) var(--space-5) 0 var(--space-2); border: 0; border-left: var(--border-width-rule) solid var(--color-brand-600); background: none; color: var(--color-neutral-100); font-family: var(--font-headline); font-size: var(--font-size-24); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); cursor: pointer; }
+  .more .chev { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); margin-top: var(--space-1); fill: currentColor; }
+
+  /* Expanded menu (desktop "More" and mobile burger) */
+  .menu { max-height: 0; overflow: hidden; visibility: hidden; background: var(--color-brand-400); color: var(--color-neutral-100); transition: max-height var(--motion-duration-medium) var(--motion-ease-in-out), visibility 0s linear var(--motion-duration-medium); }
+  .menu.open { max-height: 640px; visibility: visible; transition: max-height var(--motion-duration-medium) var(--motion-ease-in-out), visibility 0s; }
+  .menu-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 1.2fr; border-top: var(--border-width-rule) solid var(--color-brand-600); padding: 0 var(--space-5) var(--space-6); }
+  .menu-col { padding: var(--space-2) var(--space-3) 0; border-left: var(--border-width-rule) solid var(--color-brand-600); }
+  .menu-col:first-child { border-left: 0; padding-left: 0; }
+  .menu-col h4 { margin: 0 0 var(--space-2); font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); }
+  .menu-col h4 a { text-decoration: none; }
+  .menu-col li a { display: block; padding: var(--space-1) 0; font-size: var(--font-size-15); text-decoration: none; }
+  .menu-col a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .menu-col.brand-ext { background: var(--color-brand-300); padding-left: var(--space-3); }
+
+  /* Edition dropdown */
+  .has-pop { position: relative; }
+  .pop { position: absolute; top: 100%; right: 0; z-index: 3; min-width: 200px; padding: var(--space-1) 0; background: var(--color-neutral-100); color: var(--color-text); box-shadow: var(--shadow-overlay); opacity: 0; visibility: hidden; transform: translateY(calc(var(--space-1) * -1)); transition: opacity var(--motion-duration-short) var(--motion-ease-short), transform var(--motion-duration-short) var(--motion-ease-short), visibility 0s linear var(--motion-duration-short); }
+  .pop.open { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity var(--motion-duration-short) var(--motion-ease-short), transform var(--motion-duration-short) var(--motion-ease-short), visibility 0s; }
+  .pop a { display: flex; justify-content: space-between; padding: var(--space-2) var(--space-4); font-size: var(--font-size-15); text-decoration: none; }
+  .pop a:hover { background: var(--color-neutral-97); }
+  .pop a[aria-current="true"] { font-weight: var(--font-weight-bold); }
+
+  /* Sub-nav */
+  .subnav { display: flex; gap: 0; padding: 0 var(--space-5); background: var(--color-neutral-100); border-bottom: var(--border-width-rule) solid var(--color-border); overflow: hidden; }
+  .subnav a { display: block; padding: var(--space-2) var(--space-3) var(--space-2) 0; margin-right: var(--space-0); font-size: var(--font-size-15); color: var(--color-text); text-decoration: none; white-space: nowrap; }
+  .subnav a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .subnav a[aria-current="page"] { font-weight: var(--font-weight-bold); }
+
+  /* Mobile (375px frame) */
+  .phone { width: 375px; border: var(--border-width-rule) solid var(--color-border); }
+  .phone .mh-inner { padding: 0 var(--space-3); }
+  .phone .mh-main { align-items: flex-start; padding: var(--space-2) 0 var(--space-3); gap: var(--space-3); }
+  .phone .support h3 { font-size: var(--font-size-17); }
+  .phone .support p { display: none; }
+  .phone .support .btn { margin-top: var(--space-2); }
+  .phone .title { font-size: var(--font-size-42); text-align: right; white-space: normal; line-height: 0.95; }
+  .phone .pillars-row { padding-right: var(--space-14); }
+  .phone .pillars { overflow: hidden; }
+  .phone .pillar { min-width: 0; height: var(--space-9); padding: var(--space-1) var(--space-2) 0 var(--space-1); font-size: var(--font-size-15); }
+  .phone .menu-list { padding: 0 var(--space-3) var(--space-4); border-top: var(--border-width-rule) solid var(--color-brand-600); }
+  .menu-list > li { border-bottom: var(--border-width-rule) solid var(--color-brand-600); }
+  .menu-list .m-pillar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; font-family: var(--font-headline); font-size: var(--font-size-24); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); text-decoration: none; }
+  .menu-list .m-pillar::before { content: ""; width: var(--border-width-pillar); align-self: stretch; background: var(--pillar); }
+  .menu-list .m-subs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: 0 0 var(--space-3) var(--space-4); font-size: var(--font-size-15); }
+  .menu-list .m-subs a { text-decoration: none; }
+  .menu-list .m-account { display: flex; gap: var(--space-2); padding-top: var(--space-4); border: 0; }
+  .menu-list .m-account .btn-ghost { display: inline-flex; align-items: center; height: var(--size-cta-small); padding: 0 var(--space-4) var(--space-0); border: var(--border-width-rule) solid var(--color-neutral-100); border-radius: var(--size-cta-small); font-size: var(--font-size-15); font-weight: var(--font-weight-bold); text-decoration: none; transition: all var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .menu-list .m-account .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+
+  .burger { position: absolute; right: var(--space-3); bottom: calc(var(--space-2) * -1 - var(--space-1)); z-index: 2; display: grid; place-items: center; width: var(--size-cta-medium); height: var(--size-cta-medium); padding: 0; border: 0; border-radius: 50%; background: var(--color-brand-alt-400); cursor: pointer; transition: background var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .burger:hover { background: var(--color-hover-reader-revenue); }
+  .burger span { position: absolute; left: 50%; top: 50%; width: var(--space-5); height: var(--space-0); margin: calc(var(--space-0) / -2) 0 0 calc(var(--space-5) / -2); background: var(--color-brand-400); transition: transform var(--motion-duration-short) var(--motion-ease-short), opacity var(--motion-duration-short) var(--motion-ease-short); }
+  .burger span:nth-child(1) { transform: translateY(-6px); }
+  .burger span:nth-child(3) { transform: translateY(6px); }
+  .burger[aria-expanded="true"] span:nth-child(1) { transform: rotate(45deg); }
+  .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .burger[aria-expanded="true"] span:nth-child(3) { transform: rotate(-45deg); }
+  .phone-page { padding: var(--space-6) var(--space-3); font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-medium); }
+  .phone-page span { display: block; font-weight: var(--font-weight-bold); color: var(--color-news-400); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .btn svg, .chev, .pillar::after, .menu, .menu.open, .pop, .pop.open, .burger, .burger span { transition: none; }
+    .btn:hover svg { transform: none; }
+    .pop { transform: none; }
+  }
+</style>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 30 30"><path d="M22.8 14.6 15.2 7l-.7.7 5.5 6.6H6v1.5h14l-5.5 6.6.7.7 7.6-7.6v-.9Z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 30 30"><path d="m6.5 11.5 8 8h1l8-8-.8-.8-7.7 6.1-7.7-6.1-.8.8Z"/></symbol>
+  <symbol id="i-account" viewBox="0 0 30 30"><path d="M15 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM6 25c0-5 4-8.5 9-8.5s9 3.5 9 8.5h-1.5c0-4-3.3-7-7.5-7s-7.5 3-7.5 7H6Z"/></symbol>
+</svg>
+
+<h2>Desktop masthead (hover a pillar; "More" opens the full menu)</h2>
+<header class="masthead">
+  <div class="mh-inner">
+    <ul class="toplinks">
+      <li><a class="toplink" href="#">Print subscriptions</a></li>
+      <li><a class="toplink" href="#"><svg aria-hidden="true"><use href="#i-account"/></svg>Sign in</a></li>
+      <li><a class="toplink" href="#">Search jobs</a></li>
+      <li class="has-pop">
+        <button class="toplink" type="button" aria-expanded="false" aria-controls="edition-pop" data-toggle="pop">UK edition<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div class="pop" id="edition-pop">
+          <a href="#" aria-current="true">UK edition</a>
+          <a href="#">US edition</a>
+          <a href="#">Australia edition</a>
+          <a href="#">Europe edition</a>
+          <a href="#">International edition</a>
+        </div>
+      </li>
+    </ul>
+    <div class="mh-main">
+      <div class="support">
+        <h3>Support the Daily Acme</h3>
+        <p>Fund independent journalism with £5 per month</p>
+        <div class="ctas"><a class="btn" href="#">Support us<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      </div>
+      <a class="title" href="#">The Daily Acme</a>
+    </div>
+    <nav class="pillars-row" aria-label="Sections">
+      <ul class="pillars">
+        <li><a class="pillar news" href="#" aria-current="page">News</a></li>
+        <li><a class="pillar opinion" href="#">Opinion</a></li>
+        <li><a class="pillar sport" href="#">Sport</a></li>
+        <li><a class="pillar culture" href="#">Culture</a></li>
+        <li><a class="pillar lifestyle" href="#">Lifestyle</a></li>
+      </ul>
+      <button class="more" type="button" aria-expanded="false" aria-controls="desk-menu" data-toggle="menu">More<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+    </nav>
+  </div>
+  <div class="menu" id="desk-menu">
+    <div class="menu-cols">
+      <div class="menu-col news"><h4><a href="#">News</a></h4><ul><li><a href="#">UK news</a></li><li><a href="#">World news</a></li><li><a href="#">Climate crisis</a></li><li><a href="#">Business</a></li><li><a href="#">Science</a></li></ul></div>
+      <div class="menu-col opinion"><h4><a href="#">Opinion</a></h4><ul><li><a href="#">Editorials</a></li><li><a href="#">Columnists</a></li><li><a href="#">Cartoons</a></li><li><a href="#">Letters</a></li></ul></div>
+      <div class="menu-col sport"><h4><a href="#">Sport</a></h4><ul><li><a href="#">Football</a></li><li><a href="#">Cricket</a></li><li><a href="#">Rugby union</a></li><li><a href="#">Tennis</a></li><li><a href="#">Cycling</a></li></ul></div>
+      <div class="menu-col culture"><h4><a href="#">Culture</a></h4><ul><li><a href="#">Books</a></li><li><a href="#">Music</a></li><li><a href="#">TV &amp; radio</a></li><li><a href="#">Art &amp; design</a></li><li><a href="#">Film</a></li></ul></div>
+      <div class="menu-col lifestyle"><h4><a href="#">Lifestyle</a></h4><ul><li><a href="#">Fashion</a></li><li><a href="#">Food</a></li><li><a href="#">Recipes</a></li><li><a href="#">Travel</a></li><li><a href="#">Health &amp; fitness</a></li></ul></div>
+      <div class="menu-col brand-ext"><h4>Daily Acme</h4><ul><li><a href="#">Search jobs</a></li><li><a href="#">Holidays</a></li><li><a href="#">Digital archive</a></li><li><a href="#">Puzzles app</a></li><li><a href="#">Newsletters</a></li></ul></div>
+    </div>
+  </div>
+</header>
+<nav class="subnav" aria-label="News sections">
+  <a href="#" aria-current="page">UK</a><a href="#">World</a><a href="#">Climate crisis</a><a href="#">Ukraine</a><a href="#">Environment</a><a href="#">Science</a><a href="#">Global development</a><a href="#">Football</a><a href="#">Tech</a><a href="#">Business</a><a href="#">Obituaries</a>
+</nav>
+
+<h2>Mobile masthead (375px; tap the yellow burger)</h2>
+<div class="phone">
+  <header class="masthead">
+    <div class="mh-inner">
+      <div class="mh-main">
+        <div class="support">
+          <h3>Support the Daily Acme</h3>
+          <a class="btn" href="#">Support us<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <a class="title" href="#">The Daily Acme</a>
+      </div>
+      <nav class="pillars-row" aria-label="Sections (mobile)">
+        <ul class="pillars">
+          <li><a class="pillar news" href="#" aria-current="page">News</a></li>
+          <li><a class="pillar opinion" href="#">Opinion</a></li>
+          <li><a class="pillar sport" href="#">Sport</a></li>
+          <li><a class="pillar culture" href="#">Culture</a></li>
+          <li><a class="pillar lifestyle" href="#">Lifestyle</a></li>
+        </ul>
+      </nav>
+    </div>
+    <button class="burger" type="button" aria-label="Show more" aria-expanded="false" aria-controls="mob-menu" data-toggle="menu"><span></span><span></span><span></span></button>
+  </header>
+  <div class="menu" id="mob-menu">
+    <ul class="menu-list">
+      <li class="news"><a class="m-pillar" href="#">News</a><div class="m-subs"><a href="#">UK</a><a href="#">World</a><a href="#">Climate crisis</a><a href="#">Business</a></div></li>
+      <li class="opinion"><a class="m-pillar" href="#">Opinion</a><div class="m-subs"><a href="#">Editorials</a><a href="#">Columnists</a><a href="#">Letters</a></div></li>
+      <li class="sport"><a class="m-pillar" href="#">Sport</a><div class="m-subs"><a href="#">Football</a><a href="#">Cricket</a><a href="#">Tennis</a></div></li>
+      <li class="culture"><a class="m-pillar" href="#">Culture</a><div class="m-subs"><a href="#">Books</a><a href="#">Music</a><a href="#">Film</a></div></li>
+      <li class="lifestyle"><a class="m-pillar" href="#">Lifestyle</a><div class="m-subs"><a href="#">Food</a><a href="#">Travel</a><a href="#">Fashion</a></div></li>
+      <li class="m-account"><a class="btn-ghost" href="#">Sign in</a><a class="btn" href="#">Subscribe<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    </ul>
+  </div>
+  <div class="phone-page"><span>Live</span>Storm Edith: flood warnings issued across the north</div>
+</div>
+
+<script>
+  // Menus and the edition popover: toggle aria-expanded + .open on the controlled element.
+  const toggles = document.querySelectorAll('[data-toggle]');
+  function setOpen(btn, open) {
+    btn.setAttribute('aria-expanded', String(open));
+    document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('open', open);
+    if (btn.classList.contains('burger')) btn.setAttribute('aria-label', open ? 'Hide menu' : 'Show more');
+  }
+  toggles.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(btn, btn.getAttribute('aria-expanded') !== 'true');
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    toggles.forEach((btn) => { if (btn.getAttribute('aria-expanded') === 'true') { setOpen(btn, false); btn.focus(); } });
+  });
+  document.addEventListener('click', (e) => {
+    const pop = document.querySelector('[data-toggle="pop"]');
+    if (!document.getElementById('edition-pop').contains(e.target)) setOpen(pop, false);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Guardian-style sign-in gate over a fading article and a square-cornered consent/confirm dialog on a dark blanket.
+variants: sign-in-gate, sign-in-gate-overlay, consent-dialog, confirm-dialog, static, live
+notes: Inferred (Source has no modal): designed in the house idiom with square corners, rules, navy actions, headline-font titles and sans UI text. Live dialogs slide up 16px and fade in over medium (.3s ease-in-out); the --color-backdrop blanket fades over medium. Close reverses the same transition and hides on transitionend with a timeout fallback. Esc, blanket click and the close button all close; focus is trapped and returned. The article fade uses a linear-gradient to white as a content fade only. Reduced motion: opacity only, no transform.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  body.no-scroll { overflow: hidden; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+  /* Buttons (from button.html) */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+    height: var(--size-cta-medium); min-height: var(--size-cta-medium); padding: 0 var(--space-5) var(--space-0);
+    font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold);
+    color: var(--color-neutral-100); background: var(--color-brand-400);
+    border: var(--border-width-rule) solid transparent; border-radius: var(--size-cta-medium); cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: all var(--motion-duration-medium) var(--motion-ease-in-out);
+  }
+  .btn svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; margin-inline-end: calc(var(--space-1) * -1); transform: translate(0, 0); transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  .btn:hover svg, .btn:focus-visible svg { transform: translate(calc(var(--space-1) / 2), 0); }
+  .btn:hover { background: var(--color-hover-primary); }
+  .btn:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .btn-secondary { color: var(--color-brand-400); background: var(--color-brand-800); }
+  .btn-secondary:hover { background: var(--color-hover-secondary); }
+  .btn-tertiary { color: var(--color-brand-400); background: transparent; border-color: var(--color-brand-400); }
+  .btn-tertiary:hover { background: var(--color-hover-tertiary); }
+  .btn-subdued { height: auto; min-height: 0; padding: 0; color: var(--color-brand-400); background: transparent; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--color-border); }
+  .btn-subdued:hover { background: transparent; text-decoration-color: currentColor; }
+  .btn-sm { height: var(--size-cta-small); min-height: var(--size-cta-small); padding: 0 var(--space-4) var(--space-0); font-size: var(--font-size-15); border-radius: var(--size-cta-small); }
+  .btn-icon { width: var(--size-cta-medium); padding: 0; }
+  .btn-icon svg { margin: 0; }
+  .btn-icon.btn-sm { width: var(--size-cta-small); }
+  .btn-icon:hover svg, .btn-icon:focus-visible svg { transform: none; }
+
+  /* Article + sign-in gate */
+  .article { max-width: 620px; }
+  .article .kicker { font-family: var(--font-headline); font-weight: var(--font-weight-bold); font-size: var(--font-size-17); color: var(--color-news-400); margin: 0 0 var(--space-1); }
+  .article h3 { font-family: var(--font-headline); font-weight: var(--font-weight-medium); font-size: var(--font-size-28); line-height: var(--line-height-headline); margin: 0 0 var(--space-4); }
+  .article p { font-family: var(--font-body); font-size: var(--font-size-17); line-height: var(--line-height-article); margin: 0 0 var(--space-4); }
+  .article .fade { position: relative; max-height: 96px; overflow: hidden; margin-bottom: 0; }
+  .article .fade::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--color-neutral-100)); }
+
+  .gate { background: var(--color-neutral-100); border-top: var(--border-width-pillar) solid var(--color-brand-400); padding: var(--space-3) 0 var(--space-6); max-width: 620px; }
+  .gate h3 { font-family: var(--font-headline); font-weight: var(--font-weight-bold); font-size: var(--font-size-28); line-height: 34px; margin: 0 0 var(--space-3); }
+  .gate p { font-family: var(--font-body); font-size: var(--font-size-17); line-height: var(--line-height-article); margin: 0 0 var(--space-5); }
+  .gate .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); }
+  .gate .more { display: flex; flex-wrap: wrap; gap: var(--space-5); padding-top: var(--space-3); border-top: var(--border-width-rule) solid var(--color-border); font-size: var(--font-size-15); }
+  .gate .more .btn-subdued { font-size: var(--font-size-15); font-weight: var(--font-weight-bold); }
+
+  /* Dialog */
+  .dialog { background: var(--color-neutral-100); border-radius: var(--radius-none); box-shadow: var(--shadow-overlay); width: 100%; max-width: 620px; }
+  .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-5) var(--space-3); border-top: var(--border-width-pillar) solid var(--color-brand-400); border-bottom: var(--border-width-rule) solid var(--color-border); }
+  .dialog-head h3 { font-family: var(--font-headline); font-weight: var(--font-weight-bold); font-size: var(--font-size-24); line-height: var(--line-height-headline); margin: var(--space-1) 0 0; }
+  .dialog-body { padding: var(--space-4) var(--space-5) var(--space-5); font-size: var(--font-size-17); }
+  .dialog-body p { margin: 0 0 var(--space-3); }
+  .dialog-body p:last-child { margin-bottom: 0; }
+  .dialog-body a { color: var(--color-brand-500); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--color-border); transition: text-decoration-color var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .dialog-body a:hover { text-decoration-color: currentColor; }
+  .dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); padding: var(--space-3) var(--space-5) var(--space-5); border-top: var(--border-width-rule) solid var(--color-border); }
+  .dialog-foot .left { margin-inline-end: auto; align-self: center; }
+  .gate-dialog { padding: var(--space-3) var(--space-5) var(--space-6); border-top: var(--border-width-pillar) solid var(--color-brand-400); position: relative; }
+  .gate-dialog .gate { border-top: 0; padding: 0; }
+  .gate-dialog .close-corner { position: absolute; top: var(--space-3); right: var(--space-3); }
+  .gate-dialog .gate h3 { padding-right: var(--space-12); }
+
+  /* Static stage: blanket shown in flow */
+  .stage { position: relative; background: var(--color-backdrop); padding: var(--space-10) var(--space-5); display: flex; justify-content: center; }
+
+  /* Live overlay */
+  .blanket { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: var(--space-5); background: var(--color-backdrop); opacity: 0; transition: opacity var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .blanket[hidden] { display: none; }
+  .blanket .dialog { opacity: 0; transform: translateY(var(--space-4)); transition: opacity var(--motion-duration-medium) var(--motion-ease-in-out), transform var(--motion-duration-medium) var(--motion-ease-in-out); max-height: calc(100vh - var(--space-10)); overflow: auto; }
+  .blanket.is-open { opacity: 1; }
+  .blanket.is-open .dialog { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .btn svg { transition: none; }
+    .btn:hover svg { transform: none; }
+    .blanket .dialog, .blanket.is-open .dialog { transform: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Sign-in gate (in article)</h2>
+<div class="article">
+  <p class="kicker">Climate crisis</p>
+  <h3>Coastal towns draw up plans for a managed retreat from the sea</h3>
+  <p>Residents of the eastern shoreline met on Tuesday evening to hear the first detailed proposals for moving homes, roads and a primary school away from cliffs that have lost more than 20 metres in a decade.</p>
+  <p class="fade">The council's report, seen by the Daily Acme, sets out three options, each costed over 50 years, and asks for a decision by the spring so that funding bids can be lodged before the next national budget round closes.</p>
+</div>
+<div class="gate" role="region" aria-labelledby="gate-title">
+  <h3 id="gate-title">Register: it's quick and easy</h3>
+  <p>It's still free to read. This is not a paywall. We're asking you to sign in so that we can keep bringing you our quality reporting, and to show you less of the same.</p>
+  <div class="actions">
+    <a class="btn" href="#register">Register for free</a>
+    <button class="btn btn-tertiary" type="button">I'll do it later</button>
+  </div>
+  <div class="more">
+    <a class="btn-subdued" href="#why">Why register &amp; how does it help?</a>
+    <a class="btn-subdued" href="#signin">Already registered? Sign in</a>
+  </div>
+</div>
+
+<h2>Consent dialog (static, on blanket)</h2>
+<div class="stage">
+  <div class="dialog" role="dialog" aria-modal="false" aria-labelledby="static-consent-title">
+    <div class="dialog-head">
+      <h3 id="static-consent-title">Your privacy choices</h3>
+      <button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Close"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12.015 14.042 20.707 22 22 20.709 14.06 12 22 3.291 20.707 2l-8.692 7.958L3.293 2.03 2 3.321 9.97 12 2 20.679l1.293 1.291z"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <p>We and our partners use cookies to personalise content and measure how our journalism is read. You can change your choices at any time from <a href="#privacy">Privacy settings</a> at the bottom of every page.</p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-subdued left" type="button">Manage or reject</button>
+      <button class="btn btn-tertiary" type="button">Not now</button>
+      <button class="btn" type="button">Yes, I'm happy</button>
+    </div>
+  </div>
+</div>
+
+<h2>Live (click to open; Esc, blanket or close button to dismiss)</h2>
+<div class="row">
+  <button class="btn" type="button" data-open="live-consent">Open consent dialog</button>
+  <button class="btn btn-secondary" type="button" data-open="live-confirm">Delete comment</button>
+  <button class="btn btn-tertiary" type="button" data-open="live-gate">Open sign-in gate</button>
+</div>
+
+<div class="blanket" id="live-consent" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lc-title">
+    <div class="dialog-head">
+      <h3 id="lc-title">Your privacy choices</h3>
+      <button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Close" data-close><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12.015 14.042 20.707 22 22 20.709 14.06 12 22 3.291 20.707 2l-8.692 7.958L3.293 2.03 2 3.321 9.97 12 2 20.679l1.293 1.291z"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <p>We and our partners use cookies to personalise content and measure how our journalism is read. You can change your choices at any time from <a href="#privacy">Privacy settings</a> at the bottom of every page.</p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-subdued left" type="button" data-close>Manage or reject</button>
+      <button class="btn btn-tertiary" type="button" data-close>Not now</button>
+      <button class="btn" type="button" data-close>Yes, I'm happy</button>
+    </div>
+  </div>
+</div>
+
+<div class="blanket" id="live-confirm" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-desc">
+    <div class="dialog-head">
+      <h3 id="cf-title">Delete this comment?</h3>
+      <button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Close" data-close><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12.015 14.042 20.707 22 22 20.709 14.06 12 22 3.291 20.707 2l-8.692 7.958L3.293 2.03 2 3.321 9.97 12 2 20.679l1.293 1.291z"/></svg></button>
+    </div>
+    <div class="dialog-body"><p id="cf-desc">Replies to your comment will stay visible. This can't be undone.</p></div>
+    <div class="dialog-foot">
+      <button class="btn btn-tertiary" type="button" data-close>Cancel</button>
+      <button class="btn" type="button" data-close>Delete comment</button>
+    </div>
+  </div>
+</div>
+
+<div class="blanket" id="live-gate" hidden>
+  <div class="dialog gate-dialog" role="dialog" aria-modal="true" aria-labelledby="lg-title">
+    <button class="btn btn-secondary btn-icon btn-sm close-corner" type="button" aria-label="Close" data-close><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12.015 14.042 20.707 22 22 20.709 14.06 12 22 3.291 20.707 2l-8.692 7.958L3.293 2.03 2 3.321 9.97 12 2 20.679l1.293 1.291z"/></svg></button>
+    <div class="gate">
+      <h3 id="lg-title">Register: it's quick and easy</h3>
+      <p>It's still free to read. This is not a paywall. We're asking you to sign in so that we can keep bringing you our quality reporting.</p>
+      <div class="actions">
+        <a class="btn" href="#register" data-close>Register for free</a>
+        <button class="btn btn-tertiary" type="button" data-close>I'll do it later</button>
+      </div>
+      <div class="more"><a class="btn-subdued" href="#why">Why register?</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Open: unhide, flush styles, add .is-open so the transition runs.
+  // Close: remove .is-open, hide on transitionend or after a timeout fallback.
+  const EXIT_MS = 400; // medium (300ms) + buffer
+  let openEl = null, returnFocus = null;
+
+  function openModal(id, trigger) {
+    if (openEl) closeModal(openEl, true);
+    const el = document.getElementById(id);
+    returnFocus = trigger || document.activeElement;
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add('is-open');
+    document.body.classList.add('no-scroll');
+    openEl = el;
+    const f = el.querySelector('[data-close][aria-label="Close"]') || el.querySelector('button, a');
+    if (f) f.focus({ preventScroll: true });
+  }
+
+  function closeModal(el, instant) {
+    if (!el || !el.classList.contains('is-open')) return;
+    el.classList.remove('is-open');
+    if (openEl === el) openEl = null;
+    document.body.classList.remove('no-scroll');
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      el.removeEventListener('transitionend', onEnd);
+      if (!el.classList.contains('is-open')) el.hidden = true;
+    };
+    const onEnd = (e) => { if (e.target === el) finish(); };
+    if (instant) { finish(); return; }
+    el.addEventListener('transitionend', onEnd);
+    setTimeout(finish, EXIT_MS);
+    if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.open, b)));
+  document.querySelectorAll('.blanket').forEach(bl => bl.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-close]');
+    if (c) { if (c.tagName === 'A') e.preventDefault(); closeModal(bl); }
+    else if (e.target === bl) closeModal(bl);
+  }));
+  document.addEventListener('keydown', (e) => {
+    if (!openEl) return;
+    if (e.key === 'Escape') { closeModal(openEl); return; }
+    if (e.key === 'Tab') {
+      const items = [...openEl.querySelectorAll('button, a[href]')];
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+</script>
+</body>
+</html>

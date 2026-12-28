@@ -1,0 +1,123 @@
+<!doctype html>
+<!--
+component: input
+purpose: Guardian Source TextInput with label, optional marker, supporting text and inline error or success messages.
+variants: default, optional, supporting-text, error, success, focus, width-30, width-10, width-4, small, disabled
+notes: Source TextInput has no transitions; focus applies the focus halo (box-shadow 0 0 0 3px focus-400) instantly. Error and success swap the 1px neutral-46 border for 2px error-400 / success-400 and add an InlineError / InlineSuccess (alert or tick icon) between label and field. Widths follow the Source width prop (30 = 40ex, 10 = 18ex, 4 = 9ex). Disabled styling is inferred (Source defines none).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); max-width: 920px; }
+  .stack > * + * { margin-top: var(--space-5); }
+  .field { min-width: 0; }
+
+  /* Label (Source label/styles.js) */
+  .label { display: block; }
+  .label-text { font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .optional { font-size: var(--font-size-15); font-weight: var(--font-weight-regular); font-style: italic; color: var(--color-text-supporting); }
+  .supporting { margin: var(--space-0) 0 0; font-size: var(--font-size-15); line-height: var(--line-height-text); color: var(--color-text-supporting); }
+
+  /* InlineError / InlineSuccess (Source user-feedback/styles.js) */
+  .inline-msg { display: flex; align-items: flex-start; margin-top: var(--space-0); font-size: var(--font-size-15); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); }
+  .inline-msg svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; transform: translate(calc(var(--space-1) * -1), calc(var(--space-1) * -1)); margin-bottom: calc(var(--space-1) * -1); }
+  .inline-error { color: var(--color-error-400); }
+  .inline-success { color: var(--color-success-400); }
+
+  /* TextInput (Source text-input/styles.js) */
+  .input {
+    display: block; width: 100%; height: var(--size-input-medium); margin-top: var(--space-1); padding: 0 var(--space-2);
+    font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text);
+    color: var(--color-text); background-color: var(--color-neutral-100);
+    border: var(--border-width-input) solid var(--color-border-input); border-radius: var(--radius-control);
+  }
+  .label:has(.supporting) + .input:not(.is-error, .is-success) { margin-top: 6px; }
+  .input:focus, .input.is-focus { outline: 0; box-shadow: var(--shadow-focus-halo); }
+  .input.is-error { border: var(--border-width-input-state) solid var(--color-error-400); color: var(--color-text); margin-top: 0; }
+  .input.is-success { border: var(--border-width-input-state) solid var(--color-success-400); color: var(--color-success-400); margin-top: 0; }
+  .input::placeholder { color: var(--color-text-supporting); }
+  .input:disabled { cursor: not-allowed; color: var(--color-text-supporting); background-color: var(--color-neutral-97); border-color: var(--color-neutral-73); }
+  .label.is-disabled .label-text { color: var(--color-text-supporting); }
+
+  .w-30 { width: 40ex; max-width: 100%; }
+  .w-10 { width: 18ex; }
+  .w-4 { width: 9ex; }
+
+  .input.sm { height: var(--size-input-small); font-size: var(--font-size-14); }
+  .label.sm .label-text { font-size: var(--font-size-14); }
+</style>
+</head>
+<body>
+<h2>Default</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="email"><div class="label-text">Email address</div></label>
+    <input class="input" id="email" type="email" value="reader@example.com" required>
+  </div>
+  <div class="field">
+    <label class="label" for="name"><div class="label-text">Display name</div><p class="supporting">This will appear next to your comments</p></label>
+    <input class="input" id="name" type="text" placeholder="e.g. GuardianReader" required>
+  </div>
+  <div class="field">
+    <label class="label" for="phone"><div class="label-text">Phone number <span class="optional">Optional</span></div></label>
+    <input class="input" id="phone" type="tel">
+  </div>
+  <div class="field">
+    <label class="label" for="focused"><div class="label-text">Search the archive</div></label>
+    <input class="input is-focus" id="focused" type="search" value="Climate crisis">
+  </div>
+</div>
+
+<h2>Error and success</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="pw"><div class="label-text">Password</div><p class="supporting">Must be between 8 and 72 characters</p>
+      <div class="inline-msg inline-error" id="pw-msg" role="alert"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-10.704 1.818h1.386l.659-8.636-.91-.91h-.885l-.91.91zm2.068 3.637c0-.75-.614-1.364-1.364-1.364s-1.364.614-1.364 1.364.614 1.363 1.364 1.363 1.364-.613 1.364-1.363"/></svg>Please enter at least 8 characters</div>
+    </label>
+    <input class="input is-error" id="pw" type="password" value="short" aria-invalid="true" aria-describedby="pw-msg">
+  </div>
+  <div class="field">
+    <label class="label" for="user"><div class="label-text">Username</div>
+      <div class="inline-msg inline-success" id="user-msg" role="alert"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2m-1.773 12.147-2.27-2.17-.8.8 2.71 3.791h.452l7.456-7.716-.82-.8z"/></svg>That username is available</div>
+    </label>
+    <input class="input is-success" id="user" type="text" value="dailyreader" aria-describedby="user-msg">
+  </div>
+</div>
+
+<h2>Widths</h2>
+<div class="stack">
+  <div class="field">
+    <label class="label" for="addr"><div class="label-text">Street address <span class="optional">Optional</span></div></label>
+    <input class="input w-30" id="addr" type="text" value="Kings Place, 90 York Way">
+  </div>
+  <div class="field">
+    <label class="label" for="postcode"><div class="label-text">Postcode</div></label>
+    <input class="input w-10" id="postcode" type="text" value="N1 9GU">
+  </div>
+  <div class="field">
+    <label class="label" for="year"><div class="label-text">Year</div></label>
+    <input class="input w-4" id="year" type="text" inputmode="numeric" value="1821">
+  </div>
+</div>
+
+<h2>Small and disabled</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label sm" for="small"><div class="label-text">Small (36px)</div></label>
+    <input class="input sm" id="small" type="text" value="Compact field">
+  </div>
+  <div class="field">
+    <label class="label is-disabled" for="dis"><div class="label-text">Membership number</div></label>
+    <input class="input" id="dis" type="text" value="GU-004512" disabled>
+  </div>
+</div>
+</body>
+</html>

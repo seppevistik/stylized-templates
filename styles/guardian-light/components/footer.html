@@ -1,0 +1,201 @@
+<!doctype html>
+<!--
+component: footer
+purpose: Navy Source footer with newsletter signup, link columns split by brand-600 rules, a reader-revenue block, back-to-top and the legal line.
+variants: desktop, mobile, newsletter-signup, newsletter-error, newsletter-success, reader-revenue, back-to-top
+notes: Structure and colours follow Source react-components/footer (brand-400 bg, white text, brand-600 rules, links turn brand-alt-400 on hover instantly, Back to top masks the bottom rule with a white 44px circle). The back-to-top chevron nudges up 2px with the springy short transition (designed, mirroring the Source arrow nudge). Buttons keep the .3s ease-in-out hover and 2px arrow nudge. Newsletter validation states are designed (error uses a 2px error-400 input border). Reduced motion removes transforms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>footer</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  body > h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-9) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  body > h2:first-child { margin-top: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  a:focus-visible, button:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .sprite { position: absolute; }
+
+  /* Buttons (from button.html) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); height: var(--size-cta-small); padding: 0 var(--space-4) var(--space-0); font-family: var(--font-sans); font-size: var(--font-size-15); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-brand-400); background: var(--color-brand-alt-400); border: 0; border-radius: var(--size-cta-small); cursor: pointer; text-decoration: none; white-space: nowrap; transition: all var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .btn:hover { background: var(--color-hover-reader-revenue); }
+  .btn svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); fill: currentColor; margin-inline-end: calc(var(--space-1) * -1); transform: translate(0, 0); transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  .btn:hover svg, .btn:focus-visible svg { transform: translate(calc(var(--space-1) / 2), 0); }
+  .btn-on-brand { height: var(--size-cta-medium); padding: 0 var(--space-5) var(--space-0); font-size: var(--font-size-17); border-radius: var(--size-cta-medium); background: var(--color-neutral-100); }
+  .btn-on-brand:hover { background: var(--color-hover-on-brand); }
+
+  /* Footer */
+  .footer { color: var(--color-neutral-100); background: var(--color-brand-400); padding: 0 var(--space-5) var(--space-6); }
+  .f-links { position: relative; border-bottom: var(--border-width-rule) solid var(--color-brand-600); margin-bottom: calc(var(--size-cta-medium) / 2 + var(--space-3)); }
+  .f-grid { display: grid; grid-template-columns: 300px repeat(3, minmax(0, 1fr)) 300px; }
+  .f-col { padding: var(--space-3) var(--space-3) var(--space-12); border-left: var(--border-width-rule) solid var(--color-brand-600); }
+  .f-col:first-child { padding-left: 0; border-left: 0; }
+  .f-col:last-child { padding-right: 0; }
+  .f-col li a { display: block; padding: var(--space-1) 0; font-size: var(--font-size-15); line-height: var(--line-height-text); color: var(--color-neutral-100); text-decoration: none; }
+  .f-col li a:hover { color: var(--color-brand-alt-400); }
+
+  .nl-label { display: block; margin-bottom: var(--space-1); font-size: var(--font-size-17); font-weight: var(--font-weight-bold); }
+  .nl-help { display: block; margin-bottom: var(--space-2); font-size: var(--font-size-15); color: var(--color-brand-800); }
+  .nl-row { display: flex; gap: var(--space-2); }
+  .input { flex: 1; min-width: 0; height: var(--size-input-medium); padding: 0 var(--space-2); font-family: var(--font-sans); font-size: var(--font-size-17); color: var(--color-text); background: var(--color-neutral-100); border: var(--border-width-input) solid var(--color-border-input); border-radius: var(--radius-control); }
+  .input:focus { outline: 0; box-shadow: var(--shadow-focus-halo); }
+  .input[aria-invalid="true"] { border: var(--border-width-input-state) solid var(--color-error-400); }
+  .nl-msg { display: none; align-items: flex-start; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--font-size-15); font-weight: var(--font-weight-bold); }
+  .nl-msg svg { flex: none; width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); fill: currentColor; }
+  .nl-msg.show { display: flex; }
+  .nl-msg.ok svg { fill: var(--color-brand-alt-400); }
+  .nl-legal { margin: var(--space-3) 0 0; font-size: var(--font-size-12); color: var(--color-brand-800); }
+  .nl-legal a { color: inherit; }
+
+  .rr h3 { margin: 0 0 var(--space-1); font-family: var(--font-headline); font-size: var(--font-size-24); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); color: var(--color-brand-alt-400); }
+  .rr p { margin: 0 0 var(--space-3); font-size: var(--font-size-15); }
+  .rr .ctas { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+  /* Back to top (Source BackToTop) */
+  .btt { position: absolute; right: 0; bottom: calc(var(--size-cta-medium) / -2); display: flex; align-items: center; height: var(--size-cta-medium); padding-left: var(--space-2); font-family: var(--font-sans); font-size: var(--font-size-15); font-weight: var(--font-weight-bold); color: var(--color-neutral-100); background: var(--color-brand-400); text-decoration: none; white-space: nowrap; }
+  .btt:hover { color: var(--color-brand-alt-400); }
+  .btt-icon { display: flex; align-items: center; justify-content: center; width: var(--size-cta-medium); height: var(--size-cta-medium); margin-left: var(--space-2); border-radius: var(--size-cta-medium); background: currentColor; }
+  .btt-icon svg { width: var(--size-icon-small); height: var(--size-icon-small); fill: var(--color-brand-400); transform: translate(0, 0); transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  .btt:hover .btt-icon svg, .btt:focus-visible .btt-icon svg { transform: translate(0, calc(var(--space-1) / -2)); }
+
+  .copyright { display: block; font-size: var(--font-size-12); line-height: var(--line-height-text); color: var(--color-neutral-100); }
+
+  /* Mobile (375px frame) */
+  .phone { width: 375px; }
+  .phone .footer { padding: 0 var(--space-3) var(--space-3); }
+  .phone .f-grid { grid-template-columns: 1fr 1fr; }
+  .phone .f-col { padding: var(--space-3) 0 var(--space-4); border-left: 0; border-top: var(--border-width-rule) solid var(--color-brand-600); }
+  .phone .f-col:first-child, .phone .f-col.rr { grid-column: 1 / -1; }
+  .phone .f-col:first-child { border-top: 0; }
+  .phone .f-col.links-b { padding-left: var(--space-3); border-left: var(--border-width-rule) solid var(--color-brand-600); }
+  .phone .f-col.rr { padding-bottom: var(--space-12); }
+  .phone .copyright { padding-right: var(--size-cta-medium); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .btn svg, .btt-icon svg { transition: none; }
+    .btn:hover svg, .btt:hover .btt-icon svg, .btt:focus-visible .btt-icon svg { transform: none; }
+  }
+</style>
+</head>
+<body id="top">
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 30 30"><path d="M22.8 14.6 15.2 7l-.7.7 5.5 6.6H6v1.5h14l-5.5 6.6.7.7 7.6-7.6v-.9Z"/></symbol>
+  <symbol id="i-up" viewBox="-3 -3 30 30"><path d="M23 16.768 12.502 6.27h-1.004L1 16.768l.98.954L12 9.284l10.02 8.438z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 30 30"><path d="M15 4a11 11 0 1 1 0 22 11 11 0 0 1 0-22Zm-1.2 5.5.4 8h1.6l.4-8h-2.4Zm1.2 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 30 30"><path d="m12 20.4-5.2-5.2-1.1 1.1 5.8 6.2h1l11.8-12.4-1.1-1.1L12 20.4Z"/></symbol>
+</svg>
+
+<h2>Desktop footer (hover links and Back to top; submit the form empty to see the error)</h2>
+<footer class="footer" data-footer>
+  <div class="f-links">
+    <div class="f-grid">
+      <div class="f-col">
+        <form class="nl" novalidate>
+          <label class="nl-label" for="nl-email">Sign up for the Morning Briefing</label>
+          <span class="nl-help" id="nl-email-help">The day's top stories in your inbox at 6am</span>
+          <div class="nl-row">
+            <input class="input" id="nl-email" type="email" placeholder="Your email address" aria-describedby="nl-email-help nl-email-msg" autocomplete="email">
+            <button class="btn btn-on-brand" type="submit">Sign up</button>
+          </div>
+          <p class="nl-msg" id="nl-email-msg" role="status"></p>
+          <p class="nl-legal">We operate a fictional <a href="#">privacy policy</a>. Unsubscribe at any time.</p>
+        </form>
+      </div>
+      <div class="f-col">
+        <ul>
+          <li><a href="#">About us</a></li>
+          <li><a href="#">Contact us</a></li>
+          <li><a href="#">Complaints &amp; corrections</a></li>
+          <li><a href="#">Secure tips</a></li>
+          <li><a href="#">Work for us</a></li>
+          <li><a href="#">Privacy settings</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <ul>
+          <li><a href="#">Privacy policy</a></li>
+          <li><a href="#">Cookie policy</a></li>
+          <li><a href="#">Terms &amp; conditions</a></li>
+          <li><a href="#">Help</a></li>
+          <li><a href="#">Accessibility</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <ul>
+          <li><a href="#">All topics</a></li>
+          <li><a href="#">All writers</a></li>
+          <li><a href="#">Newsletters</a></li>
+          <li><a href="#">Digital archive</a></li>
+          <li><a href="#">Tax strategy</a></li>
+        </ul>
+      </div>
+      <div class="f-col rr">
+        <h3>Support the Daily Acme</h3>
+        <p>Available for everyone, funded by readers</p>
+        <div class="ctas">
+          <a class="btn" href="#">Contribute<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn" href="#">Subscribe<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <a class="btt" href="#top">Back to top<span class="btt-icon"><svg aria-hidden="true"><use href="#i-up"/></svg></span></a>
+  </div>
+  <small class="copyright">© 2026 Acme Media Limited or its affiliated companies. All rights reserved.</small>
+</footer>
+
+<h2>Mobile footer (375px)</h2>
+<div class="phone">
+  <footer class="footer" data-footer>
+    <div class="f-links">
+      <div class="f-grid">
+        <div class="f-col">
+          <form class="nl" novalidate>
+            <label class="nl-label" for="nl-email-m">Sign up for the Morning Briefing</label>
+            <div class="nl-row">
+              <input class="input" id="nl-email-m" type="email" placeholder="Your email address" aria-describedby="nl-email-m-msg" autocomplete="email">
+              <button class="btn btn-on-brand" type="submit">Sign up</button>
+            </div>
+            <p class="nl-msg" id="nl-email-m-msg" role="status"></p>
+          </form>
+        </div>
+        <div class="f-col">
+          <ul><li><a href="#">About us</a></li><li><a href="#">Contact us</a></li><li><a href="#">Work for us</a></li><li><a href="#">Help</a></li></ul>
+        </div>
+        <div class="f-col links-b">
+          <ul><li><a href="#">Privacy policy</a></li><li><a href="#">Cookie policy</a></li><li><a href="#">Terms</a></li><li><a href="#">All topics</a></li></ul>
+        </div>
+        <div class="f-col rr">
+          <h3>Support the Daily Acme</h3>
+          <p>Available for everyone, funded by readers</p>
+          <div class="ctas"><a class="btn" href="#">Contribute<svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn" href="#">Subscribe<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </div>
+      </div>
+      <a class="btt" href="#top">Back to top<span class="btt-icon"><svg aria-hidden="true"><use href="#i-up"/></svg></span></a>
+    </div>
+    <small class="copyright">© 2026 Acme Media Limited or its affiliated companies. All rights reserved.</small>
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('form.nl').forEach((form) => {
+    const input = form.querySelector('input');
+    const msg = form.querySelector('.nl-msg');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim());
+      input.setAttribute('aria-invalid', String(!ok));
+      msg.className = 'nl-msg show' + (ok ? ' ok' : '');
+      msg.innerHTML = ok
+        ? '<svg aria-hidden="true"><use href="#i-tick"/></svg>Thanks for signing up. Check your inbox to confirm.'
+        : '<svg aria-hidden="true"><use href="#i-alert"/></svg>Please enter a valid email address.';
+      if (!ok) input.focus();
+    });
+    input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') input.removeAttribute('aria-invalid'); });
+  });
+</script>
+</body>
+</html>

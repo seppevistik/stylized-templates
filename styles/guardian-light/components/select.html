@@ -1,0 +1,119 @@
+<!doctype html>
+<!--
+component: select
+purpose: Guardian Source Select with native options, a single-chevron icon, supporting text and error or success states.
+variants: default, optional, supporting-text, error, success, focus, disabled
+notes: Source Select has no transitions. appearance: none with a 30px SvgChevronDownSingle positioned right 12px / top 8px (pointer-events none). Focus halo (3px focus-400) on focus; error and success use a 2px error-400 / success-400 border, and success also tints the text and chevron. Disabled styling is inferred (Source defines none).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); max-width: 1000px; }
+  .field { min-width: 0; }
+
+  .label { display: block; }
+  .label-text { font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .optional { font-size: var(--font-size-15); font-weight: var(--font-weight-regular); font-style: italic; color: var(--color-text-supporting); }
+  .supporting { margin: var(--space-0) 0 0; font-size: var(--font-size-15); line-height: var(--line-height-text); color: var(--color-text-supporting); }
+
+  .inline-msg { display: flex; align-items: flex-start; margin-top: var(--space-1); font-size: var(--font-size-15); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); }
+  .inline-msg svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; transform: translate(calc(var(--space-1) * -1), calc(var(--space-1) * -1)); margin-bottom: calc(var(--space-1) * -1); }
+  .inline-error { color: var(--color-error-400); }
+  .inline-success { color: var(--color-success-400); }
+
+  /* Select (Source select/styles.js) */
+  .select-wrap { position: relative; margin-top: 6px; }
+  .select-wrap.is-error, .select-wrap.is-success { margin-top: 0; }
+  .select-wrap svg { position: absolute; right: var(--space-3); top: var(--space-2); width: var(--size-icon-medium); height: var(--size-icon-medium); fill: var(--color-text); pointer-events: none; }
+  .select {
+    display: block; width: 100%; height: var(--size-input-medium); padding-left: var(--space-2); padding-right: var(--space-2);
+    font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text);
+    color: var(--color-text); background-color: var(--color-neutral-100);
+    border: var(--border-width-input) solid var(--color-border-input); border-radius: var(--radius-control);
+    appearance: none; -webkit-appearance: none; cursor: pointer;
+  }
+  .select:focus, .select.is-focus { outline: 0; box-shadow: var(--shadow-focus-halo); }
+  .is-error .select, .is-error .select:active { border: var(--border-width-input-state) solid var(--color-error-400); }
+  .is-success .select, .is-success .select:active { border: var(--border-width-input-state) solid var(--color-success-400); color: var(--color-success-400); }
+  .is-success svg { fill: var(--color-success-400); }
+  .select:disabled { cursor: not-allowed; color: var(--color-text-supporting); background-color: var(--color-neutral-97); border-color: var(--color-neutral-73); }
+  .select:disabled ~ svg { fill: var(--color-neutral-73); }
+  .label.is-disabled .label-text { color: var(--color-text-supporting); }
+</style>
+</head>
+<body>
+<h2>Default</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="edition"><div class="label-text">Edition</div><p class="supporting">Choose which front page you see first</p></label>
+    <div class="select-wrap">
+      <select class="select" id="edition">
+        <option>UK edition</option><option>US edition</option><option>Australia edition</option><option>Europe edition</option><option>International edition</option>
+      </select>
+      <svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="m1 7.224 10.498 10.498h1.004L23 7.224l-.98-.954L12 14.708 1.98 6.27z"/></svg>
+    </div>
+  </div>
+  <div class="field">
+    <label class="label" for="title"><div class="label-text">Title <span class="optional">Optional</span></div></label>
+    <div class="select-wrap">
+      <select class="select" id="title">
+        <option value="">Select a title</option><option>Mr</option><option>Ms</option><option>Mx</option><option>Dr</option>
+      </select>
+      <svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="m1 7.224 10.498 10.498h1.004L23 7.224l-.98-.954L12 14.708 1.98 6.27z"/></svg>
+    </div>
+  </div>
+  <div class="field">
+    <label class="label" for="freq"><div class="label-text">Email frequency</div></label>
+    <div class="select-wrap">
+      <select class="select is-focus" id="freq">
+        <option>Daily</option><option>Weekly</option><option>Monthly</option>
+      </select>
+      <svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="m1 7.224 10.498 10.498h1.004L23 7.224l-.98-.954L12 14.708 1.98 6.27z"/></svg>
+    </div>
+  </div>
+</div>
+
+<h2>Error, success and disabled</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="country"><div class="label-text">Country</div>
+      <div class="inline-msg inline-error" id="country-msg" role="alert"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-10.704 1.818h1.386l.659-8.636-.91-.91h-.885l-.91.91zm2.068 3.637c0-.75-.614-1.364-1.364-1.364s-1.364.614-1.364 1.364.614 1.363 1.364 1.363 1.364-.613 1.364-1.363"/></svg>Please select your country</div>
+    </label>
+    <div class="select-wrap is-error">
+      <select class="select" id="country" aria-invalid="true" aria-describedby="country-msg">
+        <option value="">Select a country</option><option>United Kingdom</option><option>United States</option><option>Australia</option>
+      </select>
+      <svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="m1 7.224 10.498 10.498h1.004L23 7.224l-.98-.954L12 14.708 1.98 6.27z"/></svg>
+    </div>
+  </div>
+  <div class="field">
+    <label class="label" for="plan"><div class="label-text">Support frequency</div>
+      <div class="inline-msg inline-success" id="plan-msg" role="alert"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2m-1.773 12.147-2.27-2.17-.8.8 2.71 3.791h.452l7.456-7.716-.82-.8z"/></svg>Monthly support saved</div>
+    </label>
+    <div class="select-wrap is-success">
+      <select class="select" id="plan" aria-describedby="plan-msg">
+        <option>Monthly</option><option>Annual</option><option>Single</option>
+      </select>
+      <svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="m1 7.224 10.498 10.498h1.004L23 7.224l-.98-.954L12 14.708 1.98 6.27z"/></svg>
+    </div>
+  </div>
+  <div class="field">
+    <label class="label is-disabled" for="region"><div class="label-text">Region</div></label>
+    <div class="select-wrap">
+      <select class="select" id="region" disabled>
+        <option>Not available in your edition</option>
+      </select>
+      <svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="m1 7.224 10.498 10.498h1.004L23 7.224l-.98-.954L12 14.708 1.98 6.27z"/></svg>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Guardian-style confirmation toasts with a 4px status rule and a full-width navy reader-revenue support banner.
+variants: success, error, info, dismissible, auto-dismiss, support-banner, static, live
+notes: Inferred (Source has no toast or banner): designed in the house idiom with square corners, a 4px left rule, sans UI text and headline-font banner titles. Toasts sit bottom-centre, slide up 8px and fade in over medium (.3s ease-in-out), fade out over 200ms and auto-dismiss after 5s. The support banner slides up from translateY(100%) over long (.65s ease-in-out) and reverses on close. Removal always uses a timeout fallback, not only transitionend. Reduced motion: opacity only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+  /* Buttons (from button.html) */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+    height: var(--size-cta-medium); min-height: var(--size-cta-medium); padding: 0 var(--space-5) var(--space-0);
+    font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold);
+    color: var(--color-neutral-100); background: var(--color-brand-400);
+    border: var(--border-width-rule) solid transparent; border-radius: var(--size-cta-medium); cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: all var(--motion-duration-medium) var(--motion-ease-in-out);
+  }
+  .btn svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; margin-inline-end: calc(var(--space-1) * -1); transform: translate(0, 0); transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  .btn:hover svg, .btn:focus-visible svg { transform: translate(calc(var(--space-1) / 2), 0); }
+  .btn:hover { background: var(--color-hover-primary); }
+  .btn:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .btn-secondary { color: var(--color-brand-400); background: var(--color-brand-800); }
+  .btn-secondary:hover { background: var(--color-hover-secondary); }
+  .btn-tertiary { color: var(--color-brand-400); background: transparent; border-color: var(--color-brand-400); }
+  .btn-tertiary:hover { background: var(--color-hover-tertiary); }
+  .btn-rr { color: var(--color-brand-400); background: var(--color-brand-alt-400); }
+  .btn-rr:hover { background: var(--color-hover-reader-revenue); }
+  .btn-on-brand-tertiary { color: var(--color-neutral-100); background: transparent; border-color: var(--color-neutral-100); }
+  .btn-on-brand-tertiary:hover { background: rgba(255, 255, 255, 0.1); }
+  .btn-icon { width: var(--size-cta-medium); padding: 0; }
+  .btn-icon svg { margin: 0; }
+  .btn-icon:hover svg, .btn-icon:focus-visible svg { transform: none; }
+  .btn-sm { height: var(--size-cta-small); min-height: var(--size-cta-small); padding: 0 var(--space-4) var(--space-0); font-size: var(--font-size-15); border-radius: var(--size-cta-small); }
+  .btn-icon.btn-sm { width: var(--size-cta-small); }
+
+  /* Toast */
+  .toast { display: flex; align-items: flex-start; gap: var(--space-2); width: 100%; max-width: 460px; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3); background: var(--color-neutral-100); border-left: var(--border-width-pillar) solid var(--color-success-400); border-radius: var(--radius-none); box-shadow: var(--shadow-overlay); font-size: var(--font-size-17); }
+  .toast .icon { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); margin-top: calc(var(--space-0) * -1); fill: var(--color-success-400); }
+  .toast .msg { flex: 1; padding-top: var(--space-0); }
+  .toast .msg strong { display: block; font-weight: var(--font-weight-bold); }
+  .toast .msg span { font-size: var(--font-size-15); color: var(--color-text-secondary); }
+  .toast .msg a { color: var(--color-brand-400); font-weight: var(--font-weight-bold); font-size: var(--font-size-15); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--color-border); }
+  .toast .msg a:hover { text-decoration-color: currentColor; }
+  .toast .dismiss { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--size-icon-medium); height: var(--size-icon-medium); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text); cursor: pointer; transition: background var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .toast .dismiss:hover { background: var(--color-neutral-93); }
+  .toast .dismiss:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .toast .dismiss svg { width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; }
+  .toast.error { border-left-color: var(--color-error-400); }
+  .toast.error .icon { fill: var(--color-error-400); }
+  .toast.info { border-left-color: var(--color-brand-500); }
+  .toast.info .icon { fill: var(--color-brand-500); }
+  .stack { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--color-neutral-97); align-items: center; }
+
+  .toast-region { position: fixed; left: 50%; bottom: var(--space-6); transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column-reverse; gap: var(--space-3); width: min(460px, calc(100vw - var(--space-10))); pointer-events: none; }
+  .toast-region .toast { pointer-events: auto; opacity: 0; transform: translateY(var(--space-2)); transition: opacity var(--motion-duration-medium) var(--motion-ease-in-out), transform var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .toast-region .toast.is-in { opacity: 1; transform: translateY(0); }
+  .toast-region .toast.is-out { opacity: 0; transform: translateY(0); transition: opacity var(--motion-duration-short) var(--motion-ease-in-out); }
+
+  /* Support banner */
+  .banner { position: relative; background: var(--color-brand-400); color: var(--color-neutral-100); border-top: var(--border-width-pillar) solid var(--color-brand-alt-400); }
+  .banner-inner { max-width: 1300px; margin: 0 auto; padding: var(--space-5) var(--space-16) var(--space-6) var(--space-5); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2) var(--space-10); }
+  .banner h3 { grid-column: 1; font-family: var(--font-headline); font-weight: var(--font-weight-bold); font-size: var(--font-size-34); line-height: var(--line-height-headline); margin: 0; }
+  .banner h3 mark { background: none; color: var(--color-brand-alt-400); }
+  .banner .copy { grid-column: 2; grid-row: 1 / span 2; }
+  .banner p { font-family: var(--font-body); font-size: var(--font-size-17); line-height: var(--line-height-article); margin: 0 0 var(--space-4); }
+  .banner p strong { background: var(--color-brand-alt-400); color: var(--color-brand-400); padding: 0 var(--space-0); }
+  .banner .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .banner .close { position: absolute; top: var(--space-3); right: var(--space-3); color: var(--color-neutral-100); background: transparent; border-color: var(--color-neutral-100); }
+  .banner .close:hover { background: rgba(255, 255, 255, 0.1); }
+  .banner .cards { display: flex; gap: var(--space-1); font-size: var(--font-size-12); color: var(--color-brand-800); }
+  .frame { border: var(--border-width-rule) solid var(--color-border); }
+  .frame .fake-page { padding: var(--space-5); font-family: var(--font-body); color: var(--color-text-secondary); font-size: var(--font-size-15); }
+
+  .banner-live { position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; transform: translateY(100%); transition: transform var(--motion-duration-long) var(--motion-ease-in-out); }
+  .banner-live[hidden] { display: none; }
+  .banner-live.is-open { transform: translateY(0); }
+
+  @media (max-width: 739px) {
+    .banner-inner { grid-template-columns: 1fr; }
+    .banner .copy { grid-column: 1; grid-row: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .btn svg { transition: none; }
+    .btn:hover svg { transform: none; }
+    .toast-region .toast, .toast-region .toast.is-in { transform: none; }
+    .banner-live { transform: none; opacity: 0; transition: opacity var(--motion-duration-medium) var(--motion-ease-in-out); }
+    .banner-live.is-open { transform: none; opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<h2>Confirmation toasts (static)</h2>
+<div class="stack">
+  <div class="toast" role="status">
+    <svg class="icon" viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2m-1.773 12.147-2.27-2.17-.8.8 2.71 3.791h.452l7.456-7.716-.82-.8z"/></svg>
+    <div class="msg"><strong>Your preferences are saved</strong><span>We'll email you the Morning Briefing at 6am.</span></div>
+    <button class="dismiss" type="button" aria-label="Dismiss"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="m17.138 7.642-3.973 4.359 3.973 4.357-.782.78-4.35-3.981-4.362 3.967-.783-.782 3.988-4.341L6.86 7.658l.783-.78 4.363 3.966 4.35-3.982z"/></svg></button>
+  </div>
+  <div class="toast error" role="alert">
+    <svg class="icon" viewBox="-3 -3 30 30" aria-hidden="true"><path d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-10.704 1.818h1.386l.659-8.636-.91-.91h-.885l-.91.91zm2.068 3.637c0-.75-.614-1.364-1.364-1.364s-1.364.614-1.364 1.364.614 1.363 1.364 1.363 1.364-.613 1.364-1.363"/></svg>
+    <div class="msg"><strong>Your comment wasn't posted</strong><a href="#retry">Try again</a></div>
+    <button class="dismiss" type="button" aria-label="Dismiss"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="m17.138 7.642-3.973 4.359 3.973 4.357-.782.78-4.35-3.981-4.362 3.967-.783-.782 3.988-4.341L6.86 7.658l.783-.78 4.363 3.966 4.35-3.982z"/></svg></button>
+  </div>
+  <div class="toast info" role="status">
+    <svg class="icon" viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12 2C6.467 2 2 6.467 2 12s4.467 10 10 10 10-4.467 10-10S17.533 2 12 2m1.133 13.933v.49c-.11.088-.266.155-.422.244a13 13 0 0 1-.511.2 2.4 2.4 0 0 1-.533.133 4 4 0 0 1-.511.044c-.356 0-.578-.066-.712-.2a.58.58 0 0 1-.222-.444c0-.178.022-.356.045-.533.022-.178.066-.356.11-.578l.934-4.245-.867-.2v-.466c.134-.045.312-.111.556-.178.222-.067.467-.111.733-.156.267-.044.511-.088.756-.11.244-.023.467-.045.667-.045l.244.155-1.244 5.89zm.423-7.466c-.2.177-.49.266-.823.266q-.465 0-.8-.266a.88.88 0 0 1-.31-.69c0-.31.11-.555.31-.733q.3-.266.8-.266c.356 0 .623.089.823.266s.31.423.31.734c-.022.289-.11.51-.31.689"/></svg>
+    <div class="msg"><strong>Article saved for later</strong><a href="#saved">View saved articles</a></div>
+    <button class="dismiss" type="button" aria-label="Dismiss"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="m17.138 7.642-3.973 4.359 3.973 4.357-.782.78-4.35-3.981-4.362 3.967-.783-.782 3.988-4.341L6.86 7.658l.783-.78 4.363 3.966 4.35-3.982z"/></svg></button>
+  </div>
+</div>
+
+<h2>Live toasts (auto-dismiss after 5s)</h2>
+<div class="row">
+  <button class="btn" type="button" data-toast="success">Save preferences</button>
+  <button class="btn btn-secondary" type="button" data-toast="error">Post comment (fails)</button>
+  <button class="btn btn-tertiary" type="button" data-toast="info">Save for later</button>
+</div>
+
+<h2>Support banner (static)</h2>
+<div class="frame">
+  <div class="fake-page">The banner is fixed to the bottom of the viewport on the live page.</div>
+  <section class="banner" aria-labelledby="sb-title">
+    <div class="banner-inner">
+      <h3 id="sb-title">Support fearless, <mark>independent journalism</mark></h3>
+      <div class="copy">
+        <p>We're not owned by a billionaire or shareholders, so our reporting is free from commercial influence. <strong>Readers like you keep it open to everyone.</strong> Every contribution, however big or small, makes a difference.</p>
+        <div class="actions">
+          <a class="btn btn-rr" href="#support">Support us<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M22.8 14.6 15.2 7l-.7.7 5.5 6.6H6v1.5h14l-5.5 6.6.7.7 7.6-7.6v-.9Z"/></svg></a>
+          <button class="btn btn-on-brand-tertiary" type="button">Maybe later</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-icon btn-sm close" type="button" aria-label="Close"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12.015 14.042 20.707 22 22 20.709 14.06 12 22 3.291 20.707 2l-8.692 7.958L3.293 2.03 2 3.321 9.97 12 2 20.679l1.293 1.291z"/></svg></button>
+  </section>
+</div>
+
+<h2>Live support banner</h2>
+<div class="row">
+  <button class="btn btn-rr" type="button" id="show-banner">Show support banner</button>
+</div>
+
+<section class="banner banner-live" id="banner-live" aria-labelledby="sbl-title" hidden>
+  <div class="banner-inner">
+    <h3 id="sbl-title">Support fearless, <mark>independent journalism</mark></h3>
+    <div class="copy">
+      <p>We're not owned by a billionaire or shareholders, so our reporting is free from commercial influence. <strong>Readers like you keep it open to everyone.</strong></p>
+      <div class="actions">
+        <a class="btn btn-rr" href="#support" data-close>Support us<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M22.8 14.6 15.2 7l-.7.7 5.5 6.6H6v1.5h14l-5.5 6.6.7.7 7.6-7.6v-.9Z"/></svg></a>
+        <button class="btn btn-on-brand-tertiary" type="button" data-close>Maybe later</button>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-icon btn-sm close" type="button" aria-label="Close" data-close><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12.015 14.042 20.707 22 22 20.709 14.06 12 22 3.291 20.707 2l-8.692 7.958L3.293 2.03 2 3.321 9.97 12 2 20.679l1.293 1.291z"/></svg></button>
+</section>
+
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+<script>
+  const ICONS = {
+    success: 'M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2m-1.773 12.147-2.27-2.17-.8.8 2.71 3.791h.452l7.456-7.716-.82-.8z',
+    error: 'M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-10.704 1.818h1.386l.659-8.636-.91-.91h-.885l-.91.91zm2.068 3.637c0-.75-.614-1.364-1.364-1.364s-1.364.614-1.364 1.364.614 1.363 1.364 1.363 1.364-.613 1.364-1.363',
+    info: document.querySelector('.toast.info .icon path').getAttribute('d')
+  };
+  const TEXT = {
+    success: ['Your preferences are saved', 'We’ll email you the Morning Briefing at 6am.'],
+    error: ['Your comment wasn’t posted', 'Check your connection and try again.'],
+    info: ['Article saved for later', 'Find it in your account.']
+  };
+  const AUTO_MS = 5000, TOAST_OUT_MS = 260, BANNER_MS = 750;
+  const region = document.getElementById('toast-region');
+  const X = '<svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="m17.138 7.642-3.973 4.359 3.973 4.357-.782.78-4.35-3.981-4.362 3.967-.783-.782 3.988-4.341L6.86 7.658l.783-.78 4.363 3.966 4.35-3.982z"/></svg>';
+
+  function showToast(kind) {
+    const t = document.createElement('div');
+    t.className = 'toast ' + (kind === 'success' ? '' : kind);
+    t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    t.innerHTML = '<svg class="icon" viewBox="-3 -3 30 30" aria-hidden="true"><path d="' + ICONS[kind] + '"/></svg>' +
+      '<div class="msg"><strong>' + TEXT[kind][0] + '</strong><span>' + TEXT[kind][1] + '</span></div>' +
+      '<button class="dismiss" type="button" aria-label="Dismiss">' + X + '</button>';
+    region.appendChild(t);
+    void t.offsetWidth;
+    t.classList.add('is-in');
+    const timer = setTimeout(() => hideToast(t), AUTO_MS);
+    t.querySelector('.dismiss').addEventListener('click', () => { clearTimeout(timer); hideToast(t); });
+  }
+  function hideToast(t) {
+    if (t.classList.contains('is-out')) return;
+    t.classList.remove('is-in');
+    t.classList.add('is-out');
+    setTimeout(() => t.remove(), TOAST_OUT_MS); // always removed, even with no transitionend
+  }
+  document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => showToast(b.dataset.toast)));
+  document.querySelectorAll('.stack .dismiss').forEach(b => b.addEventListener('click', () => {
+    const t = b.closest('.toast');
+    t.style.transition = 'opacity var(--motion-duration-short) var(--motion-ease-in-out)';
+    t.style.opacity = '0';
+    setTimeout(() => { t.style.visibility = 'hidden'; }, TOAST_OUT_MS);
+  }));
+
+  const banner = document.getElementById('banner-live');
+  let bannerTimer = null;
+  document.getElementById('show-banner').addEventListener('click', () => {
+    clearTimeout(bannerTimer);
+    banner.hidden = false;
+    void banner.offsetWidth;
+    banner.classList.add('is-open');
+  });
+  banner.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-close]');
+    if (!c) return;
+    if (c.tagName === 'A') e.preventDefault();
+    banner.classList.remove('is-open');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => { if (!banner.classList.contains('is-open')) banner.hidden = true; }, BANNER_MS);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && banner.classList.contains('is-open')) banner.querySelector('.close').click();
+  });
+</script>
+</body>
+</html>

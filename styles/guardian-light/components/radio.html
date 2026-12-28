@@ -1,0 +1,118 @@
+<!doctype html>
+<!--
+component: radio
+purpose: Guardian Source Radio and RadioGroup with a pop-in dot, legend, supporting text, error state and horizontal orientation.
+variants: unselected, selected, supporting-text, group, group-error, horizontal, disabled
+notes: Faithful to Source radio/styles.js. 24px circle, 1px neutral-46 border (2px brand-500 on hover and when checked). The inner dot is an ::after in currentColor that goes from transform: scale(0) to scale(0.6) with the short transition (.2s cubic-bezier(.64,.57,.67,1.53), so it overshoots and settles) after an 80ms delay; box-shadow (focus halo) also transitions with short. Selected radios render the full dot on load. Reduced motion removes the transitions. Disabled styling is inferred.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); max-width: 920px; }
+
+  .fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .legend { padding: 0; font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .group-supporting { margin: var(--space-0) 0 0; font-size: var(--font-size-15); color: var(--color-text-supporting); }
+  .inline-msg { display: flex; align-items: flex-start; margin-top: var(--space-0); font-size: var(--font-size-15); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-error-400); }
+  .inline-msg svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; transform: translate(calc(var(--space-1) * -1), calc(var(--space-1) * -1)); margin-bottom: calc(var(--space-1) * -1); }
+
+  .stack { display: flex; flex-direction: column; }
+  .inline { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
+
+  /* Radio container: 10px top/bottom padding gives a 44px row */
+  .rd { position: relative; display: flex; align-items: flex-start; padding: calc((var(--size-input-medium) - var(--size-input-xsmall)) / 2) 0; cursor: pointer; }
+  .rd input {
+    flex: 0 0 auto; display: inline-block; position: relative; cursor: pointer;
+    width: var(--size-input-xsmall); height: var(--size-input-xsmall); margin: 0 var(--space-2) 0 0;
+    appearance: none; -webkit-appearance: none; background-color: transparent;
+    color: var(--color-neutral-46); border: 1px solid currentColor; border-radius: 50%;
+    transition: box-shadow var(--motion-duration-short) var(--motion-ease-short);
+    transition-delay: var(--motion-delay-tick-2);
+  }
+  .rd input::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; background: currentColor;
+    transform: scale(0); transform-origin: center;
+    transition: transform var(--motion-duration-short) var(--motion-ease-short);
+    transition-delay: var(--motion-delay-tick-2);
+  }
+  .rd input:checked { border: var(--border-width-input-state) solid var(--color-brand-500); color: var(--color-brand-500); }
+  .rd input:checked::after { transform: scale(0.6); }
+  .rd:hover input { border: var(--border-width-input-state) solid var(--color-brand-500); }
+  .rd input:focus { outline: 0; }
+  .rd input:focus-visible { box-shadow: var(--shadow-focus-halo); }
+
+  .rd label { cursor: pointer; }
+  .rd-label { width: 100%; margin-top: 1px; font-size: var(--font-size-17); line-height: var(--line-height-text); color: var(--color-text); }
+  .rd-supporting { font-size: var(--font-size-15); line-height: var(--line-height-text); color: var(--color-text-supporting); }
+
+  /* Group error: every radio gets a 2px error border */
+  .fieldset[aria-invalid="true"] input { border: var(--border-width-input-state) solid var(--color-error-400); }
+  .fieldset[aria-invalid="true"] input:not(:checked):hover, .fieldset[aria-invalid="true"] input:active { border: var(--border-width-input-state) solid var(--color-brand-500); }
+
+  /* Disabled (inferred) */
+  .rd.is-disabled, .rd.is-disabled label, .rd.is-disabled input { cursor: not-allowed; }
+  .rd.is-disabled input, .rd.is-disabled:hover input { border: 1px solid var(--color-neutral-73); background: var(--color-neutral-97); }
+  .rd.is-disabled .rd-label { color: var(--color-text-supporting); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rd input, .rd input::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Radio group</h2>
+<div class="cols">
+  <fieldset class="fieldset">
+    <legend class="legend">Delivery frequency</legend>
+    <p class="group-supporting">How often should we send your newsletter?</p>
+    <div class="stack">
+      <div class="rd"><input type="radio" name="freq" id="r1" value="daily" checked><label for="r1"><div class="rd-label">Daily</div></label></div>
+      <div class="rd"><input type="radio" name="freq" id="r2" value="weekly"><label for="r2"><div><div class="rd-label">Weekly</div><div class="rd-supporting">A Saturday round-up of the week's best journalism</div></div></label></div>
+      <div class="rd"><input type="radio" name="freq" id="r3" value="monthly"><label for="r3"><div class="rd-label">Monthly</div></label></div>
+      <div class="rd is-disabled"><input type="radio" name="freq" id="r4" value="hourly" disabled><label for="r4"><div class="rd-label">Breaking news alerts (app only)</div></label></div>
+    </div>
+  </fieldset>
+  <fieldset class="fieldset" aria-invalid="true" aria-describedby="amount-msg">
+    <legend class="legend">Support amount</legend>
+    <div class="inline-msg" id="amount-msg" role="alert"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-10.704 1.818h1.386l.659-8.636-.91-.91h-.885l-.91.91zm2.068 3.637c0-.75-.614-1.364-1.364-1.364s-1.364.614-1.364 1.364.614 1.363 1.364 1.363 1.364-.613 1.364-1.363"/></svg>Please choose an amount</div>
+    <div class="stack">
+      <div class="rd"><input type="radio" name="amount" id="a1" value="5"><label for="a1"><div class="rd-label">£5 per month</div></label></div>
+      <div class="rd"><input type="radio" name="amount" id="a2" value="10"><label for="a2"><div class="rd-label">£10 per month</div></label></div>
+      <div class="rd"><input type="radio" name="amount" id="a3" value="other"><label for="a3"><div class="rd-label">Other amount</div></label></div>
+    </div>
+  </fieldset>
+</div>
+
+<h2>Horizontal</h2>
+<fieldset class="fieldset">
+  <legend class="legend">Edition</legend>
+  <div class="inline">
+    <div class="rd"><input type="radio" name="ed" id="h1" checked><label for="h1"><div class="rd-label">UK</div></label></div>
+    <div class="rd"><input type="radio" name="ed" id="h2"><label for="h2"><div class="rd-label">US</div></label></div>
+    <div class="rd"><input type="radio" name="ed" id="h3"><label for="h3"><div class="rd-label">Australia</div></label></div>
+    <div class="rd"><input type="radio" name="ed" id="h4"><label for="h4"><div class="rd-label">Europe</div></label></div>
+    <div class="rd"><input type="radio" name="ed" id="h5"><label for="h5"><div class="rd-label">International</div></label></div>
+  </div>
+</fieldset>
+
+<script>
+  // Clear the group error once a choice is made.
+  document.querySelectorAll('.fieldset[aria-invalid="true"]').forEach((fs) => {
+    fs.addEventListener('change', () => {
+      fs.setAttribute('aria-invalid', 'false');
+      fs.removeAttribute('aria-describedby');
+      const msg = fs.querySelector('.inline-msg');
+      if (msg) msg.remove();
+    });
+  });
+</script>
+</body>
+</html>

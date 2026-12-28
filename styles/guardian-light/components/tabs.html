@@ -1,0 +1,201 @@
+<!doctype html>
+<!--
+component: tabs
+purpose: Guardian-style tabs for "Most viewed" / "Latest" lists and sport "Fixtures / Results / Tables" panels.
+variants: most-viewed, latest, sport-tabs, numbered-list, compact-table
+notes: Selected tab gets a 4px pillar top rule on white; unselected tabs sit on neutral-97 with neutral-38 text and a 1px top rule (tab change is instant). Panels fade in over medium (.3s ease-in-out) on switch (designed; not on load). Roving tabindex with Left/Right/Home/End and automatic activation. Outlined numbers in the most-viewed list use headline light 50px with a 1px text stroke (inferred from guardian.com). Reduced motion removes the fade.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabs</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  body > h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-9) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  body > h2:first-child { margin-top: 0; }
+  ol, ul { list-style: none; margin: 0; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+
+  .news { --pillar: var(--color-news-400); }
+  .opinion { --pillar: var(--color-opinion-400); }
+  .sport { --pillar: var(--color-sport-400); }
+  .culture { --pillar: var(--color-culture-400); }
+  .lifestyle { --pillar: var(--color-lifestyle-400); }
+
+  /* Tabs */
+  .tablist { display: flex; }
+  .tab { flex: 0 1 240px; display: block; margin: 0; padding: var(--space-2) var(--space-2) var(--space-3); text-align: left; font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); color: var(--color-neutral-38); background: var(--color-neutral-97); border: 0; border-left: var(--border-width-rule) solid var(--color-border); box-shadow: inset 0 var(--border-width-rule) 0 var(--color-border); border-radius: var(--radius-none); cursor: pointer; }
+  .tab:first-child { border-left: 0; }
+  .tab:hover { color: var(--color-text); }
+  .tab[aria-selected="true"] { color: var(--color-text); background: var(--color-neutral-100); box-shadow: inset 0 var(--border-width-pillar) 0 var(--pillar); }
+  .tab:focus-visible { outline-offset: -5px; }
+  .tabs.compact .tab { font-size: var(--font-size-17); flex-basis: 33.333%; }
+
+  .panel:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .panel.fade-in { animation: gu-fade var(--motion-duration-medium) var(--motion-ease-in-out); }
+  @keyframes gu-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Most viewed */
+  .mv-wrap { max-width: 940px; }
+  .mv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(5, auto); column-gap: var(--space-5); counter-reset: mv; }
+  .mv li { position: relative; display: grid; grid-template-columns: 72px 1fr; min-height: 88px; padding: var(--space-1) 0 var(--space-4); border-top: var(--border-width-rule) solid var(--color-border); counter-increment: mv; }
+  .mv li:nth-child(n + 6)::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--space-5) / -2 - 0.5px); width: var(--border-width-rule); background: var(--color-border); }
+  .mv li::after { content: counter(mv); grid-column: 1; grid-row: 1; font-family: var(--font-headline); font-size: var(--font-size-50); line-height: 1; font-weight: var(--font-weight-light); color: transparent; -webkit-text-stroke: 1px var(--color-text); }
+  .mv a { grid-column: 2; grid-row: 1; font-family: var(--font-headline); font-size: var(--font-size-17); line-height: var(--line-height-headline); font-weight: var(--font-weight-medium); }
+  .mv a:hover .hl { text-decoration: underline; text-decoration-thickness: 1px; }
+  .kicker { font-weight: var(--font-weight-bold); color: var(--pillar); }
+  .kicker::after { content: " / "; color: var(--pillar); }
+
+  .latest li { display: grid; grid-template-columns: 72px 1fr; padding: var(--space-2) 0 var(--space-3); border-top: var(--border-width-rule) solid var(--color-border); }
+  .latest time { font-family: var(--font-sans); font-size: var(--font-size-12); font-weight: var(--font-weight-bold); line-height: 1.6; color: var(--color-text-supporting); }
+  .latest a { font-family: var(--font-headline); font-size: var(--font-size-17); line-height: var(--line-height-headline); font-weight: var(--font-weight-medium); }
+  .latest a:hover .hl { text-decoration: underline; text-decoration-thickness: 1px; }
+  .latest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); }
+
+  /* Sport tabs */
+  .sport-box { max-width: 620px; }
+  .day { margin: 0; padding: var(--space-2) 0 var(--space-1); font-family: var(--font-headline); font-size: var(--font-size-17); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); border-top: var(--border-width-rule) solid var(--color-border); }
+  .comp { margin: 0; padding: var(--space-1) 0; font-family: var(--font-sans); font-size: var(--font-size-14); font-weight: var(--font-weight-bold); color: var(--color-sport-400); }
+  .fx { display: grid; grid-template-columns: 56px 1fr auto 1fr; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: var(--border-width-rule) solid var(--color-border); font-family: var(--font-sans); font-size: var(--font-size-15); }
+  .fx time, .fx .ft { font-size: var(--font-size-12); color: var(--color-text-supporting); }
+  .fx .home { text-align: right; }
+  .fx .score { min-width: 56px; text-align: center; font-size: var(--font-size-17); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+  .fx .vs { color: var(--color-text-supporting); font-weight: var(--font-weight-regular); font-size: var(--font-size-15); }
+  .crest { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; background: var(--c, var(--color-neutral-86)); }
+  .c1 { --c: var(--color-news-400); }
+  .c2 { --c: var(--color-lifestyle-300); }
+  .c3 { --c: var(--color-culture-400); }
+  .c4 { --c: var(--color-success-400); }
+  .c5 { --c: var(--color-sport-300); }
+  .c6 { --c: var(--color-brand-400); }
+  .home .crest { margin-left: var(--space-2); }
+  .away .crest { margin-right: var(--space-2); }
+
+  table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: var(--font-size-15); font-variant-numeric: tabular-nums; }
+  th { padding: var(--space-2) var(--space-1); font-size: var(--font-size-12); font-weight: var(--font-weight-bold); color: var(--color-neutral-38); text-align: right; border-bottom: var(--border-width-rule) solid var(--color-border); }
+  td { padding: var(--space-2) var(--space-1); text-align: right; border-bottom: var(--border-width-rule) solid var(--color-border); }
+  th:nth-child(-n + 2), td:nth-child(-n + 2) { text-align: left; }
+  td:first-child, th:first-child { width: 32px; color: var(--color-text-supporting); }
+  td:last-child { font-weight: var(--font-weight-bold); }
+  .more-link { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3); font-family: var(--font-sans); font-size: var(--font-size-15); font-weight: var(--font-weight-bold); color: var(--color-brand-400); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--color-border); }
+  .more-link:hover { text-decoration-color: currentColor; }
+  .more-link svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); fill: currentColor; transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  .more-link:hover svg { transform: translate(calc(var(--space-1) / 2), 0); }
+  .sprite { position: absolute; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel.fade-in { animation: none; }
+    .more-link svg { transition: none; }
+    .more-link:hover svg { transform: none; }
+  }
+</style>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 30 30"><path d="M22.8 14.6 15.2 7l-.7.7 5.5 6.6H6v1.5h14l-5.5 6.6.7.7 7.6-7.6v-.9Z"/></symbol>
+</svg>
+
+<h2>Most viewed / Latest (click or use arrow keys)</h2>
+<div class="tabs mv-wrap news">
+  <div class="tablist" role="tablist" aria-label="Most popular">
+    <button class="tab" role="tab" id="t-mv" aria-selected="true" aria-controls="p-mv" tabindex="0">Most viewed</button>
+    <button class="tab" role="tab" id="t-latest" aria-selected="false" aria-controls="p-latest" tabindex="-1">Latest</button>
+  </div>
+  <div class="panel" role="tabpanel" id="p-mv" aria-labelledby="t-mv" tabindex="0">
+    <ol class="mv">
+      <li class="news"><a href="#"><span class="kicker">Energy</span><span class="hl">Ministers agree to fast-track coastal wind farms after record demand</span></a></li>
+      <li class="sport"><a href="#"><span class="kicker">Football</span><span class="hl">Northbridge hold on to top spot after late scare at Harbour Park</span></a></li>
+      <li class="opinion"><a href="#"><span class="kicker">Opinion</span><span class="hl">Our towns don't need more car parks. They need reasons to stay</span></a></li>
+      <li class="culture"><a href="#"><span class="kicker">Film</span><span class="hl">The quiet winter epic that became the year's surprise hit</span></a></li>
+      <li class="news"><a href="#"><span class="kicker">Science</span><span class="hl">Deep-sea survey finds dozens of species never recorded before</span></a></li>
+      <li class="lifestyle"><a href="#"><span class="kicker">Food</span><span class="hl">Ten one-pot dinners for the coldest week of the year</span></a></li>
+      <li class="news"><a href="#"><span class="kicker">Storm Edith</span><span class="hl">Flood warnings issued across the north as rivers rise</span></a></li>
+      <li class="culture"><a href="#"><span class="kicker">Music</span><span class="hl">The best albums of 2026, ranked</span></a></li>
+      <li class="sport"><a href="#"><span class="kicker">Tennis</span><span class="hl">Teenage qualifier stuns top seed in three-hour epic</span></a></li>
+      <li class="news"><a href="#"><span class="kicker">Transport</span><span class="hl">Rail fares to be frozen for a second year, regulator confirms</span></a></li>
+    </ol>
+  </div>
+  <div class="panel" role="tabpanel" id="p-latest" aria-labelledby="t-latest" tabindex="0" hidden>
+    <ul class="latest">
+      <li class="news"><time>10.42</time><a href="#"><span class="kicker">Storm Edith</span><span class="hl">Two bridges closed as water levels pass record marks</span></a></li>
+      <li class="sport"><time>10.31</time><a href="#"><span class="kicker">Cricket</span><span class="hl">Spinners take control on a crumbling final-day pitch</span></a></li>
+      <li class="news"><time>10.18</time><a href="#"><span class="kicker">Business</span><span class="hl">High-street footfall rises for the first time in three years</span></a></li>
+      <li class="culture"><time>10.05</time><a href="#"><span class="kicker">Books</span><span class="hl">The debut novel everyone is passing around this winter</span></a></li>
+      <li class="opinion"><time>09.52</time><a href="#"><span class="kicker">Opinion</span><span class="hl">The four-day week works. Let's stop pretending it doesn't</span></a></li>
+      <li class="lifestyle"><time>09.40</time><a href="#"><span class="kicker">Travel</span><span class="hl">Ten quiet coastal towns to visit before spring</span></a></li>
+    </ul>
+  </div>
+</div>
+
+<h2>Sport tabs (Fixtures / Results / Tables)</h2>
+<div class="tabs compact sport-box sport">
+  <div class="tablist" role="tablist" aria-label="Football">
+    <button class="tab" role="tab" id="t-fx" aria-selected="true" aria-controls="p-fx" tabindex="0">Fixtures</button>
+    <button class="tab" role="tab" id="t-res" aria-selected="false" aria-controls="p-res" tabindex="-1">Results</button>
+    <button class="tab" role="tab" id="t-tab" aria-selected="false" aria-controls="p-tab" tabindex="-1">Tables</button>
+  </div>
+  <div class="panel" role="tabpanel" id="p-fx" aria-labelledby="t-fx" tabindex="0">
+    <h3 class="day">Tuesday 29 December 2026</h3>
+    <p class="comp">Premier Division</p>
+    <div class="fx"><time>15.00</time><span class="home">Northbridge United<span class="crest c1"></span></span><span class="score vs">v</span><span class="away"><span class="crest c5"></span>Harbour Athletic</span></div>
+    <div class="fx"><time>17.30</time><span class="home">Acme Rovers<span class="crest c3"></span></span><span class="score vs">v</span><span class="away"><span class="crest c4"></span>Kingsmead Town</span></div>
+    <div class="fx"><time>20.00</time><span class="home">Westcliff City<span class="crest c2"></span></span><span class="score vs">v</span><span class="away"><span class="crest c6"></span>Ashford Albion</span></div>
+  </div>
+  <div class="panel" role="tabpanel" id="p-res" aria-labelledby="t-res" tabindex="0" hidden>
+    <h3 class="day">Saturday 26 December 2026</h3>
+    <p class="comp">Premier Division</p>
+    <div class="fx"><span class="ft">FT</span><span class="home">Harbour Athletic<span class="crest c5"></span></span><span class="score">2 - 3</span><span class="away"><span class="crest c1"></span>Northbridge United</span></div>
+    <div class="fx"><span class="ft">FT</span><span class="home">Kingsmead Town<span class="crest c4"></span></span><span class="score">1 - 1</span><span class="away"><span class="crest c3"></span>Acme Rovers</span></div>
+    <div class="fx"><span class="ft">FT</span><span class="home">Ashford Albion<span class="crest c6"></span></span><span class="score">0 - 2</span><span class="away"><span class="crest c2"></span>Westcliff City</span></div>
+  </div>
+  <div class="panel" role="tabpanel" id="p-tab" aria-labelledby="t-tab" tabindex="0" hidden>
+    <table>
+      <thead><tr><th scope="col">Pos</th><th scope="col">Team</th><th scope="col">P</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><span class="crest c1"></span> Northbridge United</td><td>19</td><td>+24</td><td>45</td></tr>
+        <tr><td>2</td><td><span class="crest c2"></span> Westcliff City</td><td>19</td><td>+19</td><td>42</td></tr>
+        <tr><td>3</td><td><span class="crest c3"></span> Acme Rovers</td><td>19</td><td>+11</td><td>37</td></tr>
+        <tr><td>4</td><td><span class="crest c4"></span> Kingsmead Town</td><td>19</td><td>+8</td><td>34</td></tr>
+      </tbody>
+    </table>
+    <a class="more-link" href="#">View full table<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tabs').forEach((root) => {
+    const tabs = [...root.querySelectorAll('[role="tab"]')];
+    function select(tab, focus) {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (on) {
+          if (panel.hidden) {
+            panel.hidden = false;
+            panel.classList.remove('fade-in');
+            void panel.offsetWidth;
+            panel.classList.add('fade-in');
+          }
+        } else {
+          panel.hidden = true;
+        }
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        const map = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 };
+        if (e.key in map) { e.preventDefault(); select(tabs[map[e.key]], true); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

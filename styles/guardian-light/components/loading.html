@@ -1,0 +1,107 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Source spinner at every size and on navy, Guardian-style skeleton story cards and a "Loading comments" row.
+variants: spinner-20, spinner-26, spinner-30, spinner-60, on-brand, skeleton-card, skeleton-row, loading-comments
+notes: Spinner matches Source: viewBox 30, r 12.5, stroke-width 5, brand-800 track, brand-400 arc with dasharray 82; the group rotates over 2.5s linear and the dashoffset runs 164 -> 0 over 3.5s linear (CSS keyframes gu-rotate / gu-dash replace the SMIL). The 60px size and the on-navy colours (white arc, translucent track) are inferred. Skeleton cards (inferred, not in Source) use --color-skeleton blocks with square corners and pulse opacity 1 -> 0.5 -> 1 over 1.5s ease-in-out infinite. Reduced motion: skeletons are static; spinners slow to a plain rotation without the dash change.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+  .band { background: var(--color-brand-400); padding: var(--space-5); color: var(--color-neutral-100); }
+  .size-label { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-size: var(--font-size-12); color: var(--color-text-supporting); }
+  .band .size-label { color: var(--color-brand-800); }
+
+  /* Source Spinner */
+  .spinner { display: block; width: var(--size-icon-medium); height: var(--size-icon-medium); animation: gu-rotate var(--motion-duration-spinner-rotate) linear infinite; }
+  .spinner circle { fill: transparent; stroke-width: 5; }
+  .spinner .track { stroke: var(--color-brand-800); }
+  .spinner .arc { stroke: var(--color-brand-400); stroke-dasharray: 82; stroke-dashoffset: 82; animation: gu-dash var(--motion-duration-spinner-dash) linear infinite; }
+  .spinner.xsmall { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); }
+  .spinner.small { width: var(--size-icon-small); height: var(--size-icon-small); }
+  .spinner.large { width: calc(var(--size-icon-medium) * 2); height: calc(var(--size-icon-medium) * 2); }
+  .band .spinner .track { stroke: rgba(255, 255, 255, 0.3); }
+  .band .spinner .arc { stroke: var(--color-neutral-100); }
+  @keyframes gu-rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes gu-dash { from { stroke-dashoffset: 164; } to { stroke-dashoffset: 0; } }
+
+  /* Loading comments */
+  .loading-row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) 0; border-top: var(--border-width-rule) solid var(--color-border); border-bottom: var(--border-width-rule) solid var(--color-border); font-size: var(--font-size-15); color: var(--color-text-secondary); max-width: 620px; }
+  .band .loading-row { border-color: rgba(255, 255, 255, 0.3); color: var(--color-neutral-100); }
+
+  /* Skeleton cards */
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--border-width-rule) solid var(--color-border); padding-top: var(--space-1); }
+  .sk-card { padding: 0 var(--space-3) var(--space-3) var(--space-3); border-left: var(--border-width-rule) solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-2); }
+  .sk-card:first-child { padding-left: 0; border-left: 0; }
+  .sk { background: var(--color-skeleton); border-radius: var(--radius-none); animation: gu-pulse 1.5s var(--motion-ease-in-out) infinite; }
+  .sk-img { aspect-ratio: 5 / 3; }
+  .sk-kicker { height: var(--space-4); width: 35%; margin-top: var(--space-1); }
+  .sk-line { height: var(--space-5); }
+  .sk-line.w90 { width: 90%; }
+  .sk-line.w60 { width: 60%; }
+  .sk-meta { height: var(--space-3); width: 25%; margin-top: var(--space-2); }
+  .grid .sk-card:nth-child(2) .sk { animation-delay: 0.1s; }
+  .grid .sk-card:nth-child(3) .sk { animation-delay: 0.2s; }
+  .grid .sk-card:nth-child(4) .sk { animation-delay: 0.3s; }
+
+  .list { max-width: 620px; border-top: var(--border-width-rule) solid var(--color-border); }
+  .sk-row { display: flex; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: var(--border-width-rule) solid var(--color-border); }
+  .sk-num { flex: none; width: var(--space-10); height: var(--space-12); }
+  .sk-row .lines { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
+  .sk-thumb { flex: none; width: 120px; aspect-ratio: 5 / 3; }
+
+  @keyframes gu-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sk { animation: none; }
+    .spinner { animation-duration: calc(var(--motion-duration-spinner-rotate) * 2); }
+    .spinner .arc { animation: none; stroke-dashoffset: 123; }
+  }
+</style>
+</head>
+<body>
+<h2>Spinner sizes</h2>
+<div class="row" role="status" aria-label="Loading">
+  <div class="size-label"><svg class="spinner xsmall" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>20px</div>
+  <div class="size-label"><svg class="spinner small" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>26px</div>
+  <div class="size-label"><svg class="spinner" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>30px</div>
+  <div class="size-label"><svg class="spinner large" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>60px</div>
+</div>
+
+<h2>On brand (navy)</h2>
+<div class="band">
+  <div class="row">
+    <div class="size-label"><svg class="spinner xsmall" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>20px</div>
+    <div class="size-label"><svg class="spinner small" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>26px</div>
+    <div class="size-label"><svg class="spinner" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>30px</div>
+    <div class="size-label"><svg class="spinner large" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>60px</div>
+  </div>
+</div>
+
+<h2>Loading comments</h2>
+<div class="loading-row" role="status"><svg class="spinner xsmall" viewBox="0 0 30 30" aria-hidden="true"><circle class="track" cx="15" cy="15" r="12.5"/><circle class="arc" cx="15" cy="15" r="12.5"/></svg>Loading comments…</div>
+
+<h2>Skeleton cards</h2>
+<div class="grid" aria-busy="true" aria-label="Loading stories">
+  <div class="sk-card"><div class="sk sk-img"></div><div class="sk sk-kicker"></div><div class="sk sk-line"></div><div class="sk sk-line w90"></div><div class="sk sk-line w60"></div><div class="sk sk-meta"></div></div>
+  <div class="sk-card"><div class="sk sk-img"></div><div class="sk sk-kicker"></div><div class="sk sk-line"></div><div class="sk sk-line w60"></div><div class="sk sk-meta"></div></div>
+  <div class="sk-card"><div class="sk sk-img"></div><div class="sk sk-kicker"></div><div class="sk sk-line"></div><div class="sk sk-line w90"></div><div class="sk sk-line w60"></div><div class="sk sk-meta"></div></div>
+  <div class="sk-card"><div class="sk sk-img"></div><div class="sk sk-kicker"></div><div class="sk sk-line w90"></div><div class="sk sk-line w60"></div><div class="sk sk-meta"></div></div>
+</div>
+
+<h2>Skeleton list (most viewed)</h2>
+<div class="list" aria-busy="true" aria-label="Loading most viewed">
+  <div class="sk-row"><div class="sk sk-num"></div><div class="lines"><div class="sk sk-kicker"></div><div class="sk sk-line w90"></div><div class="sk sk-line w60"></div></div><div class="sk sk-thumb"></div></div>
+  <div class="sk-row"><div class="sk sk-num"></div><div class="lines"><div class="sk sk-kicker"></div><div class="sk sk-line"></div><div class="sk sk-line w60"></div></div><div class="sk sk-thumb"></div></div>
+  <div class="sk-row"><div class="sk sk-num"></div><div class="lines"><div class="sk sk-kicker"></div><div class="sk sk-line w90"></div></div><div class="sk sk-thumb"></div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<!--
+component: badge
+purpose: Pillar kickers, live markers, editorial and commercial labels, topic tags, comment counts and review star ratings.
+variants: kicker-news, kicker-opinion, kicker-sport, kicker-culture, kicker-lifestyle, live-kicker, live-block, on-brand-live, label-exclusive, label-analysis, label-explainer, label-sponsored, label-paid-content, tag, comment-count, star-rating
+notes: Kickers are headline bold in the pillar 400 colour, followed by the headline in --color-text. The live dot pulses opacity 1 -> 0 -> 1 over 1s ease-in-out infinite (inferred from guardian.com, not in Source). Labels, tag styling and the star-on-dark-disc rating are inferred house-idiom designs. Tags transition background with medium (.3s ease-in-out). Reduced motion: the live dot is static.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+  /* Kicker + headline */
+  .heds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hed { margin: 0; padding: var(--space-1) var(--space-3) var(--space-3); border-left: var(--border-width-rule) solid var(--color-border); border-top: var(--border-width-pillar) solid var(--pillar); font-family: var(--font-headline); font-weight: var(--font-weight-medium); font-size: var(--font-size-20); line-height: var(--line-height-headline); }
+  .hed:first-child { border-left: 0; }
+  .kicker { font-family: var(--font-headline); font-weight: var(--font-weight-bold); color: var(--pillar); }
+  .kicker::after { content: " /"; }
+  .kicker.no-slash::after { content: ""; }
+  .news { --pillar: var(--color-news-400); }
+  .opinion { --pillar: var(--color-opinion-400); }
+  .sport { --pillar: var(--color-sport-400); }
+  .culture { --pillar: var(--color-culture-400); }
+  .lifestyle { --pillar: var(--color-lifestyle-400); }
+  .hed.opinion { background: var(--color-opinion-800); }
+
+  /* Live */
+  .live { display: inline-flex; align-items: baseline; gap: var(--space-1); font-family: var(--font-headline); font-weight: var(--font-weight-bold); color: var(--color-news-400); }
+  .dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; background: currentColor; animation: gu-live 1s var(--motion-ease-in-out) infinite; }
+  .live-hed { margin: 0; max-width: 520px; font-family: var(--font-headline); font-weight: var(--font-weight-medium); font-size: var(--font-size-24); line-height: var(--line-height-headline); }
+  .live-block { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-0) var(--space-2); background: var(--color-news-400); color: var(--color-neutral-100); font-family: var(--font-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-12); line-height: var(--line-height-text); text-transform: uppercase; border-radius: var(--radius-none); }
+  .live-block .dot { width: var(--space-2); height: var(--space-2); }
+  .media { position: relative; width: 240px; aspect-ratio: 5 / 3; background: var(--color-neutral-20); }
+  .media .live-block { position: absolute; left: var(--space-2); bottom: var(--space-2); }
+  .media .dur { position: absolute; right: var(--space-2); bottom: var(--space-2); padding: var(--space-0) var(--space-2); background: var(--color-neutral-7); color: var(--color-neutral-100); font-size: var(--font-size-12); font-weight: var(--font-weight-bold); }
+  .band { background: var(--color-brand-400); padding: var(--space-3) var(--space-5); }
+  .band .live { color: var(--color-news-500); }
+  .band .live-hed { color: var(--color-neutral-100); font-size: var(--font-size-20); }
+
+  /* Labels */
+  .label { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-0) var(--space-2); border-radius: var(--radius-none); font-family: var(--font-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-12); line-height: var(--line-height-text); }
+  .label-exclusive { background: var(--color-news-400); color: var(--color-neutral-100); }
+  .label-analysis { color: var(--color-news-400); border: var(--border-width-rule) solid currentColor; }
+  .label-explainer { color: var(--color-sport-400); border: var(--border-width-rule) solid currentColor; }
+  .label-paid { background: var(--color-labs-400); color: var(--color-neutral-7); }
+  .label-sponsored { background: var(--color-neutral-93); color: var(--color-text-secondary); }
+  .labs-strip { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--color-labs-400); max-width: 620px; font-size: var(--font-size-12); color: var(--color-neutral-7); }
+  .labs-strip strong { font-family: var(--font-headline); font-size: var(--font-size-17); }
+  .labs-strip .about { margin-inline-start: auto; text-decoration: underline; color: inherit; }
+  .supported { font-size: var(--font-size-12); color: var(--color-text-supporting); display: inline-flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  .supported .logo { font-family: var(--font-headline); font-weight: var(--font-weight-bold); font-size: var(--font-size-17); color: var(--color-text); letter-spacing: 0.02em; }
+
+  /* Tags */
+  .tag { display: inline-flex; align-items: center; height: var(--size-cta-small); padding: 0 var(--space-4) var(--space-0); border: var(--border-width-rule) solid var(--color-neutral-86); border-radius: var(--radius-pill); font-family: var(--font-sans); font-size: var(--font-size-15); color: var(--color-text); text-decoration: none; background: var(--color-neutral-100); transition: background var(--motion-duration-medium) var(--motion-ease-in-out), border-color var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .tag:hover { background: var(--color-neutral-97); border-color: var(--color-neutral-73); }
+  .tag:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .tag.small { height: var(--size-cta-xsmall); padding: 0 var(--space-3) 1px; font-size: var(--font-size-14); }
+
+  /* Comment count + meta */
+  .meta { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-12); color: var(--color-text-supporting); }
+  .count { display: inline-flex; align-items: center; gap: var(--space-0); font-family: var(--font-sans); font-size: var(--font-size-12); font-weight: var(--font-weight-bold); color: var(--color-text-supporting); text-decoration: none; }
+  .count svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); fill: currentColor; }
+  .count:hover { color: var(--color-text); }
+  .count.big { font-size: var(--font-size-15); color: var(--color-text); }
+  .count.big svg { width: var(--size-icon-small); height: var(--size-icon-small); }
+  .meta .sep { width: var(--border-width-rule); height: var(--space-3); background: var(--color-border); }
+
+  /* Star rating */
+  .stars { display: inline-flex; gap: var(--space-0); }
+  .star { display: inline-flex; align-items: center; justify-content: center; width: var(--size-icon-small); height: var(--size-icon-small); border-radius: 50%; background: var(--color-neutral-7); }
+  .star svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); fill: var(--color-brand-alt-400); }
+  .star.off svg { fill: none; stroke: var(--color-brand-alt-400); stroke-width: 1.5; }
+  .stars.large .star { width: var(--size-icon-medium); height: var(--size-icon-medium); }
+  .stars.large .star svg { width: var(--size-icon-small); height: var(--size-icon-small); }
+  .stars.on-yellow { background: var(--color-brand-alt-400); padding: var(--space-1) var(--space-2); }
+  .stars.on-yellow .star { background: transparent; width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); }
+  .stars.on-yellow .star svg { fill: var(--color-neutral-7); }
+  .stars.on-yellow .star.off svg { fill: none; stroke: var(--color-neutral-7); }
+  .review { display: flex; flex-direction: column; gap: var(--space-2); max-width: 300px; }
+  .review .hed { border: 0; padding: 0; }
+  .review .img { position: relative; aspect-ratio: 5 / 3; background: var(--color-culture-500); }
+  .review .img .stars { position: absolute; left: 0; bottom: 0; }
+  .stars-row { align-items: flex-start; gap: var(--space-8); }
+  .col { display: flex; flex-direction: column; gap: var(--space-3); }
+
+  @keyframes gu-live { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; }
+    .tag { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Pillar kickers</h2>
+<div class="heds">
+  <p class="hed news"><span class="kicker">Housing</span> Rents rise at fastest rate in a decade as supply dries up</p>
+  <p class="hed opinion"><span class="kicker">Opinion</span> Our high streets don't need saving. They need reinventing</p>
+  <p class="hed sport"><span class="kicker">Premier League</span> Late winner sends leaders five points clear</p>
+  <p class="hed culture"><span class="kicker">Film review</span> A quiet, devastating study of grief by the sea</p>
+  <p class="hed lifestyle"><span class="kicker">Recipes</span> Ten winter soups for when the evenings draw in</p>
+</div>
+
+<h2>Live</h2>
+<div class="col">
+  <p class="live-hed"><span class="live"><span class="dot" aria-hidden="true"></span>Live</span> Budget 2026: chancellor sets out tax changes – latest updates</p>
+  <div class="row">
+    <div class="media" role="img" aria-label="Video still"><span class="live-block"><span class="dot" aria-hidden="true"></span>Live</span></div>
+    <div class="media" role="img" aria-label="Video still"><span class="dur">4:32</span></div>
+    <span class="live-block">Live</span>
+  </div>
+  <div class="band"><p class="live-hed"><span class="live"><span class="dot" aria-hidden="true"></span>Live</span> Election night as it happened</p></div>
+</div>
+
+<h2>Labels</h2>
+<div class="col">
+  <div class="row">
+    <span class="label label-exclusive">Exclusive</span>
+    <span class="label label-analysis">Analysis</span>
+    <span class="label label-explainer">Explainer</span>
+    <span class="label label-sponsored">Sponsored</span>
+    <span class="label label-paid">Paid content</span>
+  </div>
+  <div class="labs-strip"><strong>Acme Labs</strong><span>Paid content</span><a class="about" href="#about">About</a></div>
+  <div class="supported">Supported by<span class="logo">NORTHWIND FOUNDATION</span></div>
+</div>
+
+<h2>Tags</h2>
+<div class="row">
+  <a class="tag" href="#t">Climate crisis</a>
+  <a class="tag" href="#t">Renewable energy</a>
+  <a class="tag" href="#t">Europe</a>
+  <a class="tag" href="#t">Environment</a>
+  <a class="tag small" href="#t">Explore more</a>
+</div>
+
+<h2>Comment count &amp; meta</h2>
+<div class="row">
+  <span class="meta">2h ago<span class="sep"></span><a class="count" href="#comments"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M21 6.5 19.5 5h-15L3 6.5v9L4.475 17H7v5h.975L11 17h8.5l1.5-1.5z"/></svg>1,204</a></span>
+  <a class="count big" href="#comments"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M21 6.5 19.5 5h-15L3 6.5v9L4.475 17H7v5h.975L11 17h8.5l1.5-1.5z"/></svg>386 comments</a>
+</div>
+
+<h2>Star ratings</h2>
+<div class="row stars-row">
+  <div class="col">
+    <span class="stars" role="img" aria-label="4 out of 5 stars">
+      <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+      <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+      <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+      <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+      <span class="star off"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+    </span>
+    <span class="stars large" role="img" aria-label="2 out of 5 stars">
+      <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+      <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+      <span class="star off"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+      <span class="star off"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+      <span class="star off"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+    </span>
+  </div>
+  <div class="review culture">
+    <div class="img">
+      <span class="stars on-yellow" role="img" aria-label="5 out of 5 stars">
+        <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+        <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+        <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+        <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+        <span class="star"><svg viewBox="-3 -3 30 30"><path d="m19.151 21.336-2.418-7.386L23 9.348l-.312-.989h-7.75L12.547 1h-1.092L9.087 8.36H1.312L1 9.347l6.267 4.602-2.366 7.386.806.624L12 17.357l6.293 4.603z"/></svg></span>
+      </span>
+    </div>
+    <p class="hed"><span class="kicker">Album review</span> A thrilling return that rewrites the rulebook</p>
+  </div>
+</div>
+</body>
+</html>

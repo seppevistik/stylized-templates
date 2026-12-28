@@ -1,0 +1,112 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Guardian Source Checkbox with a self-drawing tick, supporting text, indeterminate and error states, and a CheckboxGroup with legend.
+variants: unchecked, checked, supporting-text, indeterminate, error, disabled, group, group-error
+notes: Faithful to Source checkbox/styles.js. 24px box, radius 4px, 1px neutral-46 border (2px brand-500 on hover and when checked). The tick is a 6x12 span rotated 45deg with two pseudo-element strokes: the short arm grows right:100% to 0 and the long arm grows top:100% to 0, each with transition: all .2s ease-in-out, delayed 50ms and 100ms; the box-shadow (focus halo) transitions with short (.2s cubic-bezier(.64,.57,.67,1.53)) after 80ms. Pre-checked boxes render the finished tick on load (transitions only run on change). Reduced motion removes the transitions. Disabled styling is inferred.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); max-width: 920px; }
+
+  /* Legend + InlineError (Source label / user-feedback) */
+  .fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
+  .legend { padding: 0; font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .optional { font-size: var(--font-size-15); font-weight: var(--font-weight-regular); font-style: italic; color: var(--color-text-supporting); }
+  .group-supporting { margin: var(--space-0) 0 0; font-size: var(--font-size-15); color: var(--color-text-supporting); }
+  .inline-msg { display: flex; align-items: flex-start; margin-top: var(--space-0); font-size: var(--font-size-15); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-error-400); }
+  .inline-msg svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; transform: translate(calc(var(--space-1) * -1), calc(var(--space-1) * -1)); margin-bottom: calc(var(--space-1) * -1); }
+
+  /* Checkbox container: 10px top/bottom padding gives a 44px row */
+  .cb { position: relative; display: flex; align-items: flex-start; padding: calc((var(--size-input-medium) - var(--size-input-xsmall)) / 2) 0; cursor: pointer; }
+  .cb input {
+    flex: 0 0 auto; display: inline-block; position: relative; cursor: pointer;
+    width: var(--size-input-xsmall); height: var(--size-input-xsmall); margin: 0 var(--space-2) 0 0;
+    appearance: none; -webkit-appearance: none;
+    color: var(--color-neutral-46); background: transparent;
+    border: 1px solid currentColor; border-radius: var(--radius-control);
+    transition: box-shadow var(--motion-duration-short) var(--motion-ease-short);
+    transition-delay: var(--motion-delay-tick-2);
+  }
+  .cb input:focus { outline: 0; }
+  .cb input:focus-visible { box-shadow: var(--shadow-focus-halo); }
+  .cb:hover input, .cb:active input { border: var(--border-width-input-state) solid var(--color-brand-500); }
+  .cb input:checked { border: var(--border-width-input-state) solid var(--color-brand-500); }
+
+  /* Indeterminate: a horizontal bar in neutral-46 (Source draws a textSans24 "-") */
+  .cb input:indeterminate::after { content: ''; position: absolute; top: 50%; left: 5px; right: 5px; height: var(--space-0); margin-top: -1px; background: var(--color-neutral-46); }
+
+  /* The tick: two strokes inside a 6x12 box rotated 45deg */
+  .tick { position: absolute; width: 6px; height: 12px; top: 15px; left: 9px; transform: rotate(45deg); pointer-events: none; }
+  .tick::before, .tick::after { content: ''; position: absolute; display: block; background-color: var(--color-brand-500); transition: all var(--motion-duration-short) var(--motion-ease-in-out); }
+  .tick::before { height: var(--space-0); bottom: 0; left: 0; right: 100%; transition-delay: var(--motion-delay-tick-1); }
+  .tick::after { width: var(--space-0); bottom: 0; right: 0; top: 100%; transition-delay: var(--motion-delay-tick-3); }
+  .cb input:checked ~ .tick::before { right: 0; }
+  .cb input:checked ~ .tick::after { top: 0; }
+
+  .cb label { cursor: pointer; }
+  .cb-label { width: 100%; margin-top: 1px; font-size: var(--font-size-17); line-height: var(--line-height-text); color: var(--color-text); }
+  .cb-supporting { font-size: var(--font-size-15); line-height: var(--line-height-text); color: var(--color-text-supporting); }
+
+  /* Error */
+  .cb.is-error input, .cb.is-error:hover input { border: var(--border-width-input-state) solid var(--color-error-400); }
+  .cb.is-error input:not(:checked):hover, .cb.is-error input:active { border: var(--border-width-input-state) solid var(--color-brand-500); }
+
+  /* Disabled (inferred) */
+  .cb.is-disabled, .cb.is-disabled label, .cb.is-disabled input { cursor: not-allowed; }
+  .cb.is-disabled input, .cb.is-disabled:hover input { border: 1px solid var(--color-neutral-73); background: var(--color-neutral-97); }
+  .cb.is-disabled .cb-label { color: var(--color-text-supporting); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cb input, .tick::before, .tick::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<h2>States</h2>
+<div class="cols">
+  <div>
+    <div class="cb"><input type="checkbox" id="c1"><span class="tick"></span><label for="c1"><div class="cb-label">Send me the morning briefing</div></label></div>
+    <div class="cb"><input type="checkbox" id="c2" checked><span class="tick"></span><label for="c2"><div class="cb-label">Remember me on this device</div></label></div>
+    <div class="cb"><input type="checkbox" id="c3" checked><span class="tick"></span><label for="c3"><div><div class="cb-label">Show comments under articles</div><div class="cb-supporting">You can still open comments from the article footer</div></div></label></div>
+  </div>
+  <div>
+    <div class="cb"><input type="checkbox" id="c4" data-indeterminate><span class="tick"></span><label for="c4"><div class="cb-label">All newsletters (some selected)</div></label></div>
+    <div class="cb is-error"><input type="checkbox" id="c5" aria-invalid="true"><span class="tick"></span><label for="c5"><div class="cb-label">I accept the terms and conditions</div></label></div>
+    <div class="cb is-disabled"><input type="checkbox" id="c6" disabled><span class="tick"></span><label for="c6"><div class="cb-label">Print edition delivery (not available)</div></label></div>
+  </div>
+</div>
+
+<h2>Checkbox group</h2>
+<div class="cols">
+  <fieldset class="fieldset">
+    <legend class="legend">Topics you follow</legend>
+    <p class="group-supporting">We'll highlight new stories in these sections</p>
+    <div class="cb"><input type="checkbox" id="g1" name="topics" checked><span class="tick"></span><label for="g1"><div class="cb-label">Politics</div></label></div>
+    <div class="cb"><input type="checkbox" id="g2" name="topics"><span class="tick"></span><label for="g2"><div class="cb-label">Environment</div></label></div>
+    <div class="cb"><input type="checkbox" id="g3" name="topics" checked><span class="tick"></span><label for="g3"><div class="cb-label">Football</div></label></div>
+    <div class="cb"><input type="checkbox" id="g4" name="topics"><span class="tick"></span><label for="g4"><div class="cb-label">Books</div></label></div>
+  </fieldset>
+  <fieldset class="fieldset" aria-describedby="consent-msg">
+    <legend class="legend">Marketing preferences <span class="optional">Optional</span></legend>
+    <div class="inline-msg" id="consent-msg" role="alert"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-10.704 1.818h1.386l.659-8.636-.91-.91h-.885l-.91.91zm2.068 3.637c0-.75-.614-1.364-1.364-1.364s-1.364.614-1.364 1.364.614 1.363 1.364 1.363 1.364-.613 1.364-1.363"/></svg>Please choose at least one option</div>
+    <div class="cb is-error"><input type="checkbox" id="e1" name="consent" aria-invalid="true"><span class="tick"></span><label for="e1"><div class="cb-label">Offers from the Daily Acme</div></label></div>
+    <div class="cb is-error"><input type="checkbox" id="e2" name="consent" aria-invalid="true"><span class="tick"></span><label for="e2"><div class="cb-label">Events and masterclasses</div></label></div>
+    <div class="cb is-error"><input type="checkbox" id="e3" name="consent" aria-invalid="true"><span class="tick"></span><label for="e3"><div><div class="cb-label">Partner offers</div><div class="cb-supporting">From carefully selected partners</div></div></label></div>
+  </fieldset>
+</div>
+
+<script>
+  document.querySelectorAll('[data-indeterminate]').forEach((el) => { el.indeterminate = true; });
+</script>
+</body>
+</html>

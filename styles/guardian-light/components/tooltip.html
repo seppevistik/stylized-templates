@@ -1,0 +1,184 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Dark square tooltip with a small arrow, plus a white info popover with headline title, Egyptian body and a subdued link.
+variants: top, bottom, left, right, on-icon, on-text, info-popover, static, live
+notes: Inferred (Source has no tooltip or popover): square corners per house style, neutral-7 bg with white sans 15. Tooltips appear on hover and focus, fading in and dropping 4px into place with the springy short transition (.2s cubic-bezier(.64,.57,.67,1.53)); Esc hides them. The popover opens on click with the same fade + 4px drop, exits with a 100ms fade, and closes on Esc, outside click or its close button. Reduced motion: opacity only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+    height: var(--size-cta-medium); min-height: var(--size-cta-medium); padding: 0 var(--space-5) var(--space-0);
+    font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold);
+    color: var(--color-neutral-100); background: var(--color-brand-400);
+    border: var(--border-width-rule) solid transparent; border-radius: var(--size-cta-medium); cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: all var(--motion-duration-medium) var(--motion-ease-in-out);
+  }
+  .btn svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; }
+  .btn:hover { background: var(--color-hover-primary); }
+  .btn:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .btn-secondary { color: var(--color-brand-400); background: var(--color-brand-800); }
+  .btn-secondary:hover { background: var(--color-hover-secondary); }
+  .btn-tertiary { color: var(--color-brand-400); background: transparent; border-color: var(--color-brand-400); }
+  .btn-tertiary:hover { background: var(--color-hover-tertiary); }
+  .btn-sm { height: var(--size-cta-small); min-height: var(--size-cta-small); padding: 0 var(--space-4) var(--space-0); font-size: var(--font-size-15); border-radius: var(--size-cta-small); }
+  .btn-icon { width: var(--size-cta-medium); padding: 0; }
+  .btn-icon.btn-sm { width: var(--size-cta-small); }
+  .btn-xs-icon { width: var(--size-cta-xsmall); height: var(--size-cta-xsmall); min-height: var(--size-cta-xsmall); padding: 0; border-radius: var(--radius-pill); color: var(--color-brand-400); background: transparent; }
+  .btn-xs-icon:hover { background: var(--color-hover-tertiary); }
+  .btn-xs-icon svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); }
+
+  /* Tooltip */
+  .tip-wrap { position: relative; display: inline-flex; }
+  .tip {
+    position: absolute; z-index: 20; left: 50%; bottom: calc(100% + var(--space-2));
+    width: max-content; max-width: 240px; padding: var(--space-2) var(--space-3);
+    background: var(--color-neutral-7); color: var(--color-neutral-100); border-radius: var(--radius-none);
+    font-family: var(--font-sans); font-size: var(--font-size-15); line-height: var(--line-height-text); font-weight: var(--font-weight-regular); text-align: left;
+    pointer-events: none; opacity: 0; transform: translate(-50%, calc(var(--space-1) * -1));
+    transition: opacity var(--motion-duration-short) var(--motion-ease-in-out), transform var(--motion-duration-short) var(--motion-ease-short);
+  }
+  .tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: calc(var(--space-1) * -1.5); border: calc(var(--space-1) * 1.5) solid transparent; border-top-color: var(--color-neutral-7); }
+  .tip-bottom .tip { bottom: auto; top: calc(100% + var(--space-2)); }
+  .tip-bottom .tip::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--color-neutral-7); }
+  .tip-left .tip, .tip-right .tip { bottom: auto; top: 50%; left: auto; right: calc(100% + var(--space-2)); transform: translate(0, calc(-50% - var(--space-1))); }
+  .tip-right .tip { right: auto; left: calc(100% + var(--space-2)); }
+  .tip-left .tip::after { left: 100%; top: 50%; margin: calc(var(--space-1) * -1.5) 0 0; border-top-color: transparent; border-left-color: var(--color-neutral-7); }
+  .tip-right .tip::after { left: auto; right: 100%; top: 50%; margin: calc(var(--space-1) * -1.5) 0 0; border-top-color: transparent; border-right-color: var(--color-neutral-7); }
+
+  .tip-wrap:hover .tip, .tip-wrap:focus-within .tip, .tip-wrap.is-static .tip { opacity: 1; transform: translate(-50%, 0); }
+  .tip-left:hover .tip, .tip-left:focus-within .tip, .tip-left.is-static .tip,
+  .tip-right:hover .tip, .tip-right:focus-within .tip, .tip-right.is-static .tip { transform: translate(0, -50%); }
+  .tip-wrap.is-dismissed .tip { opacity: 0; }
+
+  .static-grid { display: flex; justify-content: center; gap: calc(var(--space-24) * 2); align-items: center; padding: var(--space-14) var(--space-5); background: var(--color-neutral-97); }
+  .term { font-family: var(--font-body); font-size: var(--font-size-17); line-height: var(--line-height-article); text-decoration: underline dotted var(--color-neutral-46); text-underline-offset: 4px; cursor: help; }
+  .term:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .article-line { font-family: var(--font-body); font-size: var(--font-size-17); line-height: var(--line-height-article); max-width: 620px; margin: 0; }
+  .live-area { padding: var(--space-16) 0 var(--space-4); }
+
+  /* Info popover */
+  .pop-wrap { position: relative; display: inline-block; }
+  .popover {
+    position: absolute; z-index: 30; top: calc(100% + var(--space-2)); left: 0; width: 320px;
+    background: var(--color-neutral-100); border: var(--border-width-rule) solid var(--color-neutral-86); border-radius: var(--radius-none); box-shadow: var(--shadow-overlay);
+    padding: var(--space-3) var(--space-4) var(--space-4); border-top: var(--border-width-pillar) solid var(--color-brand-400);
+    opacity: 0; transform: translateY(calc(var(--space-1) * -1));
+    transition: opacity var(--motion-duration-short) var(--motion-ease-in-out), transform var(--motion-duration-short) var(--motion-ease-short);
+  }
+  .popover[hidden] { display: none; }
+  .popover.is-open { opacity: 1; transform: translateY(0); }
+  .popover.is-closing { opacity: 0; transform: translateY(0); transition: opacity calc(var(--motion-duration-short) / 2) var(--motion-ease-in-out); }
+  .popover.static { position: relative; top: auto; opacity: 1; transform: none; }
+  .popover h4 { font-family: var(--font-headline); font-weight: var(--font-weight-bold); font-size: var(--font-size-17); line-height: var(--line-height-headline); margin: 0 var(--space-8) var(--space-2) 0; }
+  .popover p { font-family: var(--font-body); font-size: var(--font-size-15); line-height: var(--line-height-text); color: var(--color-text-secondary); margin: 0 0 var(--space-3); }
+  .popover a { font-family: var(--font-sans); font-size: var(--font-size-15); font-weight: var(--font-weight-bold); color: var(--color-brand-400); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--color-border); transition: text-decoration-color var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .popover a:hover { text-decoration-color: currentColor; }
+  .popover a:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .popover .x { position: absolute; top: var(--space-2); right: var(--space-2); }
+  .spacer { height: var(--space-24); }
+  .meta { font-size: var(--font-size-15); color: var(--color-text-supporting); display: inline-flex; align-items: center; gap: var(--space-1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .tip, .tip-wrap:hover .tip, .tip-wrap:focus-within .tip, .tip-wrap.is-static .tip { transform: translate(-50%, 0); transition: opacity var(--motion-duration-short) var(--motion-ease-in-out); }
+    .tip-left .tip, .tip-right .tip, .tip-left:hover .tip, .tip-right:hover .tip, .tip-left:focus-within .tip, .tip-right:focus-within .tip, .tip-left.is-static .tip, .tip-right.is-static .tip { transform: translate(0, -50%); }
+    .popover, .popover.is-open, .popover.is-closing { transform: none; }
+  }
+</style>
+</head>
+<body>
+<h2>Tooltip placements (static)</h2>
+<div class="static-grid">
+  <span class="tip-wrap is-static"><button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Share" aria-describedby="t1"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M20 6a3 3 0 1 1-2.6 4.5l-5.6 3.2a3 3 0 0 1 0 2.6l5.6 3.2a3 3 0 1 1-.7 1.3l-5.6-3.2a3 3 0 1 1 0-4.2l5.6-3.2A3 3 0 0 1 20 6Z"/></svg></button><span class="tip" role="tooltip" id="t1">Share</span></span>
+  <span class="tip-wrap tip-bottom is-static"><button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Save for later" aria-describedby="t2"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M5 2h14l1 1v19l-8-5-8 5V3z"/></svg></button><span class="tip" role="tooltip" id="t2">Save for later</span></span>
+  <span class="tip-wrap tip-left is-static"><button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Comments" aria-describedby="t3"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M21 6.5 19.5 5h-15L3 6.5v9L4.475 17H7v5h.975L11 17h8.5l1.5-1.5z"/></svg></button><span class="tip" role="tooltip" id="t3">1,204 comments</span></span>
+  <span class="tip-wrap tip-right is-static"><button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Listen" aria-describedby="t4"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M3 9h4l6-5h1v16h-1l-6-5H3zm13.5-1.5a6 6 0 0 1 0 9l-1-1a4.6 4.6 0 0 0 0-7z"/></svg></button><span class="tip" role="tooltip" id="t4">Listen to this article</span></span>
+</div>
+
+<h2>Live tooltips (hover or focus; Esc hides)</h2>
+<div class="live-area">
+  <div class="row">
+    <span class="tip-wrap"><button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Share" aria-describedby="l1"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M20 6a3 3 0 1 1-2.6 4.5l-5.6 3.2a3 3 0 0 1 0 2.6l5.6 3.2a3 3 0 1 1-.7 1.3l-5.6-3.2a3 3 0 1 1 0-4.2l5.6-3.2A3 3 0 0 1 20 6Z"/></svg></button><span class="tip" role="tooltip" id="l1">Share this article</span></span>
+    <span class="tip-wrap"><button class="btn btn-tertiary btn-sm" type="button" aria-describedby="l2">Follow Ana Silva</button><span class="tip" role="tooltip" id="l2">Get an email when Ana publishes</span></span>
+    <p class="article-line">Turnout reached a record
+      <span class="tip-wrap"><span class="term" tabindex="0" aria-describedby="l3">68.4%</span><span class="tip" role="tooltip" id="l3">Electoral Commission figure, published 6am Friday</span></span>
+      in the borough.</p>
+  </div>
+</div>
+
+<h2>Info popover (static)</h2>
+<div class="popover static" role="dialog" aria-labelledby="ps-title">
+  <h4 id="ps-title">Why am I seeing this?</h4>
+  <p>This article is free to read. Some content is personalised based on articles you've read recently.</p>
+  <a href="#privacy">Manage privacy settings</a>
+  <button class="btn btn-xs-icon x" type="button" aria-label="Close"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="m17.138 7.642-3.973 4.359 3.973 4.357-.782.78-4.35-3.981-4.362 3.967-.783-.782 3.988-4.341L6.86 7.658l.783-.78 4.363 3.966 4.35-3.982z"/></svg></button>
+</div>
+
+<h2>Live popover (click)</h2>
+<div class="pop-wrap">
+  <span class="meta">Corrections policy
+    <button class="btn btn-xs-icon" type="button" aria-label="About corrections" aria-expanded="false" aria-controls="pop-live" id="pop-trigger"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12 2C6.467 2 2 6.467 2 12s4.467 10 10 10 10-4.467 10-10S17.533 2 12 2m1.133 13.933v.49c-.11.088-.266.155-.422.244a13 13 0 0 1-.511.2 2.4 2.4 0 0 1-.533.133 4 4 0 0 1-.511.044c-.356 0-.578-.066-.712-.2a.58.58 0 0 1-.222-.444c0-.178.022-.356.045-.533.022-.178.066-.356.11-.578l.934-4.245-.867-.2v-.466c.134-.045.312-.111.556-.178.222-.067.467-.111.733-.156.267-.044.511-.088.756-.11.244-.023.467-.045.667-.045l.244.155-1.244 5.89zm.423-7.466c-.2.177-.49.266-.823.266q-.465 0-.8-.266a.88.88 0 0 1-.31-.69c0-.31.11-.555.31-.733q.3-.266.8-.266c.356 0 .623.089.823.266s.31.423.31.734c-.022.289-.11.51-.31.689"/></svg></button>
+  </span>
+  <div class="popover" id="pop-live" role="dialog" aria-labelledby="pl-title" hidden>
+    <h4 id="pl-title">How we correct mistakes</h4>
+    <p>When we get something wrong we say so, as quickly as possible, in a footnote on the article and in our daily corrections column.</p>
+    <a href="#readers-editor">Contact the readers' editor</a>
+    <button class="btn btn-xs-icon x" type="button" aria-label="Close" data-close><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="m17.138 7.642-3.973 4.359 3.973 4.357-.782.78-4.35-3.981-4.362 3.967-.783-.782 3.988-4.341L6.86 7.658l.783-.78 4.363 3.966 4.35-3.982z"/></svg></button>
+  </div>
+</div>
+<div class="spacer" aria-hidden="true"></div>
+
+<script>
+  // Tooltips: CSS handles hover/focus; Esc dismisses until the pointer/focus leaves.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.tip-wrap:not(.is-static)').forEach(w => {
+      if (w.matches(':hover, :focus-within')) w.classList.add('is-dismissed');
+    });
+    if (!pop.hidden) closePop(true);
+  });
+  document.querySelectorAll('.tip-wrap').forEach(w => {
+    w.addEventListener('mouseleave', () => w.classList.remove('is-dismissed'));
+    w.addEventListener('focusout', () => w.classList.remove('is-dismissed'));
+  });
+
+  // Popover
+  const trigger = document.getElementById('pop-trigger');
+  const pop = document.getElementById('pop-live');
+  const EXIT_MS = 150; // 100ms fade + buffer
+  let closeTimer = null;
+  function openPop() {
+    clearTimeout(closeTimer);
+    pop.classList.remove('is-closing');
+    pop.hidden = false;
+    void pop.offsetWidth;
+    pop.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+  function closePop(refocus) {
+    if (pop.hidden) return;
+    pop.classList.remove('is-open');
+    pop.classList.add('is-closing');
+    trigger.setAttribute('aria-expanded', 'false');
+    closeTimer = setTimeout(() => { pop.hidden = true; pop.classList.remove('is-closing'); }, EXIT_MS);
+    if (refocus) trigger.focus();
+  }
+  trigger.addEventListener('click', (e) => { e.stopPropagation(); pop.classList.contains('is-open') ? closePop() : openPop(); });
+  pop.querySelector('[data-close]').addEventListener('click', () => closePop(true));
+  document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== trigger) closePop(); });
+</script>
+</body>
+</html>

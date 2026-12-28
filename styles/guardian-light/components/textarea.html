@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Guardian Source TextArea for comments and feedback, with supporting text, a live character count and error or success states.
+variants: default, optional, supporting-text, character-count, error, success, focus, small
+notes: Source TextArea has no transitions; padding 8px 8px 0, rows 3 by default, focus halo (3px focus-400) on focus. Error and success use a 2px error-400 / success-400 border plus an inline message above the field. The character count is inferred (Source has none): sans 15 supporting colour, turning error-400 when over the limit.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); max-width: 920px; }
+  .field { min-width: 0; }
+
+  .label { display: block; }
+  .label-text { font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .optional { font-size: var(--font-size-15); font-weight: var(--font-weight-regular); font-style: italic; color: var(--color-text-supporting); }
+  .supporting { margin: var(--space-0) 0 0; font-size: var(--font-size-15); line-height: var(--line-height-text); color: var(--color-text-supporting); }
+
+  .inline-msg { display: flex; align-items: flex-start; margin-top: var(--space-0); font-size: var(--font-size-15); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); }
+  .inline-msg svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; transform: translate(calc(var(--space-1) * -1), calc(var(--space-1) * -1)); margin-bottom: calc(var(--space-1) * -1); }
+  .inline-error { color: var(--color-error-400); }
+  .inline-success { color: var(--color-success-400); }
+
+  /* TextArea (Source text-area/styles.js) */
+  .textarea {
+    display: block; width: 100%; margin-top: var(--space-1); padding: var(--space-2) var(--space-2) 0 var(--space-2);
+    font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text);
+    color: var(--color-text); background-color: var(--color-neutral-100);
+    border: var(--border-width-input) solid var(--color-border-input); border-radius: var(--radius-control);
+    resize: vertical;
+  }
+  .label:has(.supporting) + .textarea:not(.is-error, .is-success) { margin-top: 6px; }
+  .textarea:focus, .textarea.is-focus { outline: 0; box-shadow: var(--shadow-focus-halo); }
+  .textarea.is-error { border: var(--border-width-input-state) solid var(--color-error-400); margin-top: 0; }
+  .textarea.is-success { border: var(--border-width-input-state) solid var(--color-success-400); color: var(--color-success-400); margin-top: 0; }
+  .textarea.sm { font-size: var(--font-size-14); }
+  .label.sm .label-text { font-size: var(--font-size-14); }
+
+  .count { margin-top: var(--space-1); font-size: var(--font-size-15); color: var(--color-text-supporting); text-align: right; }
+  .count.over { color: var(--color-error-400); font-weight: var(--font-weight-bold); }
+</style>
+</head>
+<body>
+<h2>Comment with character count</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="comment"><div class="label-text">Your comment</div><p class="supporting">Keep it civil. Comments are moderated under our community standards.</p></label>
+    <textarea class="textarea" id="comment" rows="5" maxlength="5000" aria-describedby="comment-count" data-limit="280">A thoughtful piece. The section on local council funding deserved more space, but the reporting from Leeds was excellent.</textarea>
+    <div class="count" id="comment-count" aria-live="polite"></div>
+  </div>
+  <div class="field">
+    <label class="label" for="tip"><div class="label-text">Story tip <span class="optional">Optional</span></div></label>
+    <textarea class="textarea is-focus" id="tip" rows="5" placeholder="Tell us what you know"></textarea>
+  </div>
+</div>
+
+<h2>Error and success</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label" for="letter"><div class="label-text">Letter to the editor</div>
+      <div class="inline-msg inline-error" id="letter-msg" role="alert"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-10.704 1.818h1.386l.659-8.636-.91-.91h-.885l-.91.91zm2.068 3.637c0-.75-.614-1.364-1.364-1.364s-1.364.614-1.364 1.364.614 1.363 1.364 1.363 1.364-.613 1.364-1.363"/></svg>Letters must be 300 words or fewer</div>
+    </label>
+    <textarea class="textarea is-error" id="letter" rows="3" aria-invalid="true" aria-describedby="letter-msg">I write in response to your editorial on rail fares, which in my view overlooked the effect on commuters in the north…</textarea>
+  </div>
+  <div class="field">
+    <label class="label" for="feedback"><div class="label-text">Feedback</div>
+      <div class="inline-msg inline-success" id="feedback-msg" role="alert"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2m-1.773 12.147-2.27-2.17-.8.8 2.71 3.791h.452l7.456-7.716-.82-.8z"/></svg>Thanks, your feedback has been sent</div>
+    </label>
+    <textarea class="textarea is-success" id="feedback" rows="3" aria-describedby="feedback-msg">The new crossword app is great.</textarea>
+  </div>
+</div>
+
+<h2>Small</h2>
+<div class="grid">
+  <div class="field">
+    <label class="label sm" for="note"><div class="label-text">Note to moderators</div></label>
+    <textarea class="textarea sm" id="note" rows="3"></textarea>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('textarea[data-limit]').forEach((ta) => {
+    const limit = Number(ta.dataset.limit);
+    const out = document.getElementById(ta.getAttribute('aria-describedby'));
+    const update = () => {
+      const left = limit - ta.value.length;
+      out.textContent = left >= 0 ? `${left} characters remaining` : `${-left} characters too many`;
+      out.classList.toggle('over', left < 0);
+    };
+    ta.addEventListener('input', update);
+    update();
+  });
+</script>
+</body>
+</html>

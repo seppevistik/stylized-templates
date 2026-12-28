@@ -1,0 +1,155 @@
+/* Mirror of tokens.json. The Guardian (Source design system), light only. */
+:root {
+  --color-brand-100: #001536;
+  --color-brand-300: #041f4a;
+  --color-brand-400: #052962;
+  --color-brand-500: #0077b6;
+  --color-brand-600: #506991;
+  --color-brand-800: #c1d8fc;
+  --color-brand-alt-200: #f3c100;
+  --color-brand-alt-300: #ffd900;
+  --color-brand-alt-400: #ffe500;
+  --color-neutral-0: #000000;
+  --color-neutral-7: #121212;
+  --color-neutral-10: #1a1a1a;
+  --color-neutral-20: #333333;
+  --color-neutral-38: #545454;
+  --color-neutral-46: #707070;
+  --color-neutral-60: #999999;
+  --color-neutral-73: #bababa;
+  --color-neutral-86: #dcdcdc;
+  --color-neutral-93: #ededed;
+  --color-neutral-97: #f6f6f6;
+  --color-neutral-100: #ffffff;
+  --color-news-200: #8b0000;
+  --color-news-300: #ab0613;
+  --color-news-400: #c70000;
+  --color-news-500: #ff5943;
+  --color-news-800: #fff4f2;
+  --color-opinion-300: #c74600;
+  --color-opinion-400: #c74600;
+  --color-opinion-500: #ff7f0f;
+  --color-opinion-800: #fef9f5;
+  --color-sport-300: #005689;
+  --color-sport-400: #0077b6;
+  --color-sport-500: #00b2ff;
+  --color-sport-800: #f1f8fc;
+  --color-culture-300: #6b5840;
+  --color-culture-400: #866d50;
+  --color-culture-500: #eacca0;
+  --color-culture-800: #fbf6ef;
+  --color-lifestyle-300: #7d0068;
+  --color-lifestyle-400: #bb3b80;
+  --color-lifestyle-500: #ffabdb;
+  --color-lifestyle-800: #fef1f8;
+  --color-labs-200: #0c7a73;
+  --color-labs-400: #69d1ca;
+  --color-special-report-200: #303538;
+  --color-special-report-800: #eff1f2;
+  --color-error-400: #c70000;
+  --color-error-950: #fff0f0;
+  --color-success-400: #22874d;
+  --color-success-950: #effbf4;
+  --color-focus-400: #0077b6;
+  --color-informative-950: #ebf8ff;
+  --color-text: #121212;
+  --color-text-secondary: #545454;
+  --color-text-supporting: #707070;
+  --color-border: #dcdcdc;
+  --color-border-input: #707070;
+  --color-skeleton: #ededed;
+  --color-backdrop: rgba(18, 18, 18, 0.7);
+  --color-hover-primary: #03183a;
+  --color-hover-secondary: #9ec1fa;
+  --color-hover-reader-revenue: #e6cf00;
+  --color-hover-tertiary: rgba(5, 41, 98, 0.1);
+  --color-hover-neutral: #454545;
+  --color-hover-on-brand: #e6e6e6;
+
+  --font-headline: "GH Guardian Headline", "Guardian Egyptian Web", Georgia, serif;
+  --font-body: GuardianTextEgyptian, "Guardian Text Egyptian Web", Georgia, serif;
+  --font-sans: GuardianTextSans, "Guardian Text Sans Web", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif;
+  --font-titlepiece: "GT Guardian Titlepiece", Georgia, serif;
+
+  --font-size-12: 12px;
+  --font-size-14: 14px;
+  --font-size-15: 15px;
+  --font-size-17: 17px;
+  --font-size-20: 20px;
+  --font-size-24: 24px;
+  --font-size-28: 28px;
+  --font-size-34: 34px;
+  --font-size-42: 42px;
+  --font-size-50: 50px;
+  --font-size-64: 64px;
+  --font-size-70: 70px;
+
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  --line-height-headline: 1.15;
+  --line-height-text: 1.3;
+  --line-height-article: 1.4;
+
+  --space-0: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-18: 72px;
+  --space-24: 96px;
+
+  --size-cta-medium: 44px;
+  --size-cta-small: 36px;
+  --size-cta-xsmall: 24px;
+  --size-input-medium: 44px;
+  --size-input-small: 36px;
+  --size-input-xsmall: 24px;
+  --size-icon-medium: 30px;
+  --size-icon-small: 26px;
+  --size-icon-xsmall: 20px;
+
+  --breakpoint-mobile: 320px;
+  --breakpoint-mobile-medium: 375px;
+  --breakpoint-mobile-landscape: 480px;
+  --breakpoint-phablet: 660px;
+  --breakpoint-tablet: 740px;
+  --breakpoint-desktop: 980px;
+  --breakpoint-left-col: 1140px;
+  --breakpoint-wide: 1300px;
+
+  --radius-none: 0px;
+  --radius-control: 4px;
+  --radius-pill: 9999px;
+
+  --border-width-rule: 1px;
+  --border-width-input: 1px;
+  --border-width-input-state: 2px;
+  --border-width-pillar: 4px;
+
+  --shadow-focus-halo: 0px 0px 0px 3px #0077b6;
+  --shadow-overlay: 0px 4px 16px 0px rgba(18, 18, 18, 0.2);
+
+  --motion-duration-short: 200ms;
+  --motion-duration-medium: 300ms;
+  --motion-duration-long: 650ms;
+  --motion-duration-spinner-rotate: 2500ms;
+  --motion-duration-spinner-dash: 3500ms;
+  --motion-duration-choice: 1000ms;
+  --motion-delay-tick-1: 50ms;
+  --motion-delay-tick-2: 80ms;
+  --motion-delay-tick-3: 100ms;
+  --motion-ease-short: cubic-bezier(0.64, 0.57, 0.67, 1.53);
+  --motion-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --motion-ease-linear: cubic-bezier(0, 0, 1, 1);
+}

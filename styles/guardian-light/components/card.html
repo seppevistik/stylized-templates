@@ -1,0 +1,238 @@
+<!doctype html>
+<!--
+component: card
+purpose: Front-page news cards with pillar kickers, 5:3 square-cornered images and hairline column rules, plus a front container row.
+variants: standard, no-image, opinion, live, special-report, video, container-row
+notes: Hover underlines the headline (1px) instantly, no image effect. The live dot pulses opacity 1 -> 0 -> 1 over 1s ease-in-out infinite (inferred from guardian.com, not in Source). The yellow play button arrow nudges 2px with the springy short transition (designed). Images are CSS placeholders tinted from the pillar 800/500 colours. Reduced motion stops the pulse and the nudge.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  body > h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-9) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  body > h2:first-child { margin-top: 0; }
+
+  /* Pillar themes: --pillar is the 400 kicker colour, tints feed the placeholder image */
+  .news      { --pillar: var(--color-news-400);      --tint-a: var(--color-news-800);      --tint-b: var(--color-news-500);      --ink: var(--color-news-300); }
+  .opinion   { --pillar: var(--color-opinion-400);   --tint-a: var(--color-opinion-800);   --tint-b: var(--color-opinion-500);   --ink: var(--color-opinion-300); }
+  .sport     { --pillar: var(--color-sport-400);     --tint-a: var(--color-sport-800);     --tint-b: var(--color-sport-500);     --ink: var(--color-sport-300); }
+  .culture   { --pillar: var(--color-culture-400);   --tint-a: var(--color-culture-800);   --tint-b: var(--color-culture-500);   --ink: var(--color-culture-300); }
+  .lifestyle { --pillar: var(--color-lifestyle-400); --tint-a: var(--color-lifestyle-800); --tint-b: var(--color-lifestyle-500); --ink: var(--color-lifestyle-300); }
+
+  /* Container row: left title column + cards separated by vertical rules */
+  .container { display: grid; grid-template-columns: 220px 1fr; border-top: var(--border-width-rule) solid var(--color-border); }
+  .container-title { margin: 0; padding: var(--space-1) var(--space-5) var(--space-6) 0; border-right: var(--border-width-rule) solid var(--color-border); font-family: var(--font-headline); font-size: var(--font-size-24); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); color: var(--pillar); }
+  .container-title small { display: block; margin-top: var(--space-2); font-family: var(--font-sans); font-size: var(--font-size-14); font-weight: var(--font-weight-regular); color: var(--color-text-supporting); }
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-5); padding: var(--space-0) 0 var(--space-6); }
+  .container .cards { padding-left: var(--space-5); }
+  .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards > * { position: relative; }
+  .cards > * + *::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--space-5) / -2 - 0.5px); width: var(--border-width-rule); background: var(--color-border); }
+  .stack { border-top: var(--border-width-rule) solid var(--color-border); }
+
+  /* Card */
+  .card { display: flex; flex-direction: column; min-height: 100%; color: var(--color-text); text-decoration: none; border-radius: var(--radius-none); }
+  .card:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .card-body { display: flex; flex-direction: column; flex: 1; padding: var(--space-1) 0 0; }
+  .media + .card-body { padding-top: var(--space-1); }
+  .card-headline { margin: 0 0 var(--space-3); font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-medium); }
+  .card-headline.lg { font-size: var(--font-size-24); }
+  .card-headline.sm { font-size: var(--font-size-17); }
+  .kicker { display: block; font-weight: var(--font-weight-bold); color: var(--pillar); }
+  .hl { text-decoration: none; }
+  .card:hover .hl, .card:focus-visible .hl { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .standfirst { margin: 0 0 var(--space-3); font-family: var(--font-body); font-size: var(--font-size-15); line-height: var(--line-height-text); color: var(--color-text-secondary); }
+  .meta { display: flex; align-items: center; gap: var(--space-3); margin-top: auto; padding-bottom: var(--space-1); font-family: var(--font-sans); font-size: var(--font-size-12); line-height: var(--line-height-text); color: var(--color-text-supporting); }
+  .meta span { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .meta .comments { margin-left: auto; }
+  .opinion-foot .meta .comments { margin-left: 0; }
+  .meta svg { width: 14px; height: 14px; fill: currentColor; }
+
+  /* Placeholder image (5:3, square corners) */
+  .media { position: relative; display: grid; place-items: center; aspect-ratio: 5 / 3; border-radius: var(--radius-none); background: linear-gradient(150deg, var(--tint-a, var(--color-neutral-93)) 0%, color-mix(in srgb, var(--tint-b, var(--color-neutral-86)) 45%, var(--tint-a, var(--color-neutral-93))) 100%); overflow: hidden; }
+  .media.neutral { background: var(--color-neutral-86); }
+  .media > svg { width: 44px; height: 44px; fill: var(--ink, var(--color-neutral-46)); opacity: 0.45; }
+
+  /* Opinion */
+  .card.opinion-card { background: var(--color-opinion-800); padding: 0 var(--space-2); }
+  .opinion-card .card-headline { font-weight: var(--font-weight-light); }
+  .quote { display: inline-block; width: 1.05em; height: 0.75em; margin-right: var(--space-1); fill: var(--color-opinion-400); vertical-align: baseline; }
+  .byline { display: block; font-weight: var(--font-weight-medium); font-style: italic; color: var(--color-opinion-400); }
+  .opinion-foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: auto; }
+  .cutout { flex: none; width: 96px; height: 96px; margin: 0 calc(var(--space-2) * -1) 0 var(--space-2); border-radius: 50%; overflow: hidden; background: var(--color-neutral-86); display: grid; place-items: end center; }
+  .cutout svg { width: 78%; height: 78%; fill: var(--color-neutral-60); }
+
+  /* Live */
+  .live-kicker { display: flex; align-items: baseline; gap: var(--space-1); color: var(--color-news-400); }
+  .live-dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--color-news-400); animation: gu-pulse 1s var(--motion-ease-in-out) infinite; }
+  @keyframes gu-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  .live-updates { list-style: none; margin: 0 0 var(--space-3); padding: 0; font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-text); }
+  .live-updates li { padding: var(--space-2) 0; border-top: var(--border-width-rule) solid var(--color-border); }
+  .live-updates time { display: block; font-size: var(--font-size-12); font-weight: var(--font-weight-bold); color: var(--color-news-400); }
+
+  /* Special report */
+  .card.special { background: var(--color-special-report-200); color: var(--color-neutral-100); padding: 0 var(--space-2); --pillar: var(--color-brand-alt-400); }
+  .special .card-body { padding-left: 0; }
+  .special .standfirst { color: var(--color-special-report-800); }
+  .special .meta { color: var(--color-neutral-73); }
+  .special .media { background: linear-gradient(150deg, var(--color-special-report-800), var(--color-neutral-60)); margin: 0 calc(var(--space-2) * -1); }
+
+  /* Video */
+  .play { position: absolute; left: var(--space-2); bottom: var(--space-2); display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-sans); font-size: var(--font-size-14); font-weight: var(--font-weight-bold); color: var(--color-neutral-100); }
+  .play-btn { display: grid; place-items: center; width: var(--size-cta-medium); height: var(--size-cta-medium); border-radius: 50%; background: var(--color-brand-alt-400); }
+  .play-btn svg { width: var(--size-icon-small); height: var(--size-icon-small); fill: var(--color-brand-400); transform: translate(0, 0); transition: transform var(--motion-duration-short) var(--motion-ease-short); }
+  .card:hover .play-btn svg { transform: translate(calc(var(--space-1) / 2), 0); }
+  .duration { padding: 0 var(--space-1); background: var(--color-backdrop); }
+  .media-kicker { display: flex; align-items: center; gap: var(--space-1); }
+  .media-kicker svg { width: 0.8em; height: 0.8em; fill: currentColor; }
+
+  .sprite { position: absolute; }
+  .variants { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-5); }
+  .variants > * { position: relative; padding: var(--space-2) 0 var(--space-6); }
+  .variants > :not(:nth-child(3n + 1))::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--space-5) / -2 - 0.5px); width: var(--border-width-rule); background: var(--color-border); }
+  .variants > :nth-child(n + 4)::after { content: ""; position: absolute; top: 0; left: calc(var(--space-5) / -2); right: calc(var(--space-5) / -2); height: var(--border-width-rule); background: var(--color-border); }
+  .variants > :nth-child(3n + 1)::after { left: 0; }
+  .variants > :nth-child(3n)::after { right: 0; }
+  .variant-label { margin: 0 0 var(--space-2); font-family: var(--font-sans); font-size: var(--font-size-12); font-weight: var(--font-weight-bold); color: var(--color-text-supporting); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot { animation: none; }
+    .play-btn svg { transition: none; }
+    .card:hover .play-btn svg { transform: none; }
+  }
+</style>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="i-img" viewBox="0 0 24 24"><path d="M3 5h18v14H3V5Zm1.5 1.5v9.2l4.2-4.2 3.3 3.3 2.5-2.5 5 5V6.5h-15ZM16 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm0 1.6a7.4 7.4 0 1 0 0 14.8 7.4 7.4 0 0 0 0-14.8Zm.8 2.9v4.2l3 3-1.1 1.1-3.5-3.5V7.5h1.6Z"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M3 4h18v12h-9l-5 4.5V16H3V4Z"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 70 50"><path d="M8 50 16 0h18L22 50H8Zm34 0 8-50h18L56 50H42Z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 40 40"><path d="M20 6a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15Zm-14 34c0-8.5 6.3-15 14-15s14 6.5 14 15H6Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 30 30"><path d="M10 7.5v15l12-7.5-12-7.5Z"/></symbol>
+</svg>
+
+<h2>Front container</h2>
+<section class="container news" aria-labelledby="c-headlines">
+  <h3 class="container-title" id="c-headlines">Headlines<small>Monday 28 December 2026</small></h3>
+  <div class="cards">
+    <a class="card news" href="#">
+      <div class="media"><svg><use href="#i-img"/></svg></div>
+      <div class="card-body">
+        <h4 class="card-headline lg"><span class="kicker">Energy</span><span class="hl">Ministers agree to fast-track coastal wind farms after record winter demand</span></h4>
+        <p class="standfirst">Plans would double offshore capacity within six years, with grid upgrades starting in spring.</p>
+        <div class="meta"><span><svg><use href="#i-clock"/></svg>2h ago</span><span class="comments"><svg><use href="#i-comment"/></svg>1,204</span></div>
+      </div>
+    </a>
+    <a class="card news" href="#">
+      <div class="media"><svg><use href="#i-img"/></svg></div>
+      <div class="card-body">
+        <h4 class="card-headline"><span class="kicker">Transport</span><span class="hl">Rail fares to be frozen for a second year, regulator confirms</span></h4>
+        <div class="meta"><span><svg><use href="#i-clock"/></svg>3h ago</span><span class="comments"><svg><use href="#i-comment"/></svg>386</span></div>
+      </div>
+    </a>
+    <a class="card sport" href="#">
+      <div class="media"><svg><use href="#i-img"/></svg></div>
+      <div class="card-body">
+        <h4 class="card-headline"><span class="kicker">Football</span><span class="hl">Northbridge hold on to top spot after late scare at Harbour Park</span></h4>
+        <div class="meta"><span><svg><use href="#i-clock"/></svg>4h ago</span><span class="comments"><svg><use href="#i-comment"/></svg>912</span></div>
+      </div>
+    </a>
+    <a class="card culture" href="#">
+      <div class="media"><svg><use href="#i-img"/></svg></div>
+      <div class="card-body">
+        <h4 class="card-headline"><span class="kicker">Film</span><span class="hl">The quiet winter epic that became the year's surprise hit</span></h4>
+        <div class="meta"><span><svg><use href="#i-clock"/></svg>6h ago</span></div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<h2>Card variants (hover a card to underline its headline)</h2>
+<div class="variants">
+  <div>
+    <p class="variant-label">Standard</p>
+    <a class="card lifestyle" href="#">
+      <div class="media"><svg><use href="#i-img"/></svg></div>
+      <div class="card-body">
+        <h4 class="card-headline"><span class="kicker">Food</span><span class="hl">Ten one-pot dinners for the coldest week of the year</span></h4>
+        <p class="standfirst">From smoky bean stew to a lemony chicken orzo, these need little more than a single pan.</p>
+        <div class="meta"><span><svg><use href="#i-clock"/></svg>2h ago</span><span class="comments"><svg><use href="#i-comment"/></svg>58</span></div>
+      </div>
+    </a>
+  </div>
+  <div>
+    <p class="variant-label">No image</p>
+    <a class="card news" href="#">
+      <div class="card-body">
+        <h4 class="card-headline"><span class="kicker">Science</span><span class="hl">Deep-sea survey finds dozens of species never recorded before</span></h4>
+        <p class="standfirst">Researchers spent eight weeks mapping a ridge 3,000 metres below the surface of the southern ocean.</p>
+        <div class="meta"><span><svg><use href="#i-clock"/></svg>5h ago</span><span class="comments"><svg><use href="#i-comment"/></svg>211</span></div>
+      </div>
+    </a>
+  </div>
+  <div>
+    <p class="variant-label">Opinion</p>
+    <a class="card opinion-card opinion" href="#">
+      <div class="card-body">
+        <h4 class="card-headline"><svg class="quote" aria-hidden="true"><use href="#i-quote"/></svg><span class="hl">Our towns don't need more car parks. They need reasons to stay</span><span class="byline">Priya Hollis</span></h4>
+        <div class="opinion-foot">
+          <div class="meta"><span class="comments"><svg><use href="#i-comment"/></svg>743</span></div>
+          <div class="cutout" aria-hidden="true"><svg><use href="#i-person"/></svg></div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div>
+    <p class="variant-label">Live</p>
+    <a class="card news" href="#">
+      <div class="media"><svg><use href="#i-img"/></svg></div>
+      <div class="card-body">
+        <h4 class="card-headline"><span class="kicker live-kicker"><span class="live-dot" aria-hidden="true"></span>Live</span><span class="hl">Storm Edith: flood warnings issued across the north as rivers rise</span></h4>
+        <ul class="live-updates">
+          <li><time>10m ago</time>Two bridges closed as water levels pass record marks</li>
+          <li><time>34m ago</time>Rail operators advise against all travel until noon</li>
+        </ul>
+        <div class="meta"><span><svg><use href="#i-clock"/></svg>Updated 10m ago</span></div>
+      </div>
+    </a>
+  </div>
+  <div>
+    <p class="variant-label">Special report</p>
+    <a class="card special" href="#">
+      <div class="media"><svg><use href="#i-img"/></svg></div>
+      <div class="card-body">
+        <h4 class="card-headline"><span class="kicker">The water files</span><span class="hl">Inside the hidden network that decides who gets clean water</span></h4>
+        <p class="standfirst">A year-long investigation into the contracts behind the nation's supply.</p>
+        <div class="meta"><span><svg><use href="#i-clock"/></svg>1d ago</span><span class="comments"><svg><use href="#i-comment"/></svg>2,318</span></div>
+      </div>
+    </a>
+  </div>
+  <div>
+    <p class="variant-label">Video</p>
+    <a class="card sport" href="#">
+      <div class="media">
+        <svg><use href="#i-img"/></svg>
+        <span class="play"><span class="play-btn"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="duration">3:42</span></span>
+      </div>
+      <div class="card-body">
+        <h4 class="card-headline"><span class="kicker media-kicker"><svg aria-hidden="true"><use href="#i-play"/></svg>Video</span><span class="hl">Watch: the 40-metre volley that won the cup final</span></h4>
+        <div class="meta"><span><svg><use href="#i-clock"/></svg>8h ago</span></div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<h2>Compact row (no images)</h2>
+<div class="cards three stack">
+  <a class="card news" href="#"><div class="card-body"><h4 class="card-headline sm"><span class="kicker">Politics</span><span class="hl">Council budgets face a £2bn gap, auditors warn</span></h4><div class="meta"><span><svg><use href="#i-clock"/></svg>1h ago</span></div></div></a>
+  <a class="card opinion" href="#"><div class="card-body"><h4 class="card-headline sm"><span class="kicker">Opinion</span><span class="hl">The four-day week works. Let's stop pretending it doesn't</span></h4><div class="meta"><span><svg><use href="#i-clock"/></svg>2h ago</span><span class="comments"><svg><use href="#i-comment"/></svg>1,032</span></div></div></a>
+  <a class="card culture" href="#"><div class="card-body"><h4 class="card-headline sm"><span class="kicker">Music</span><span class="hl">The best albums of 2026, ranked</span></h4><div class="meta"><span><svg><use href="#i-clock"/></svg>9h ago</span></div></div></a>
+</div>
+</body>
+</html>

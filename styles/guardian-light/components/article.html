@@ -1,0 +1,188 @@
+<!doctype html>
+<!--
+component: article
+purpose: Long-form article page with pillar kicker, serif headline, standfirst, byline with cutout, meta and share pills, captioned image, drop cap body, pull quote, blockquote and related stories.
+variants: news-article, opinion-article, drop-cap, body-link, subheading, pull-quote, blockquote, caption, share-buttons, related
+notes: Body links use the pillar 400 colour with a 2px --color-border underline that turns to currentColor on hover (instant). Share pills use the Source secondary button with its .3s ease-in-out hover. Related card headlines underline on hover (instant). Drop cap is a floated ::first-letter in the titlepiece stack sized to four body lines (inferred). The pull quote floats into the left column at >= 1140px. No other motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>article</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  body > h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-9) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  body > h2:first-child { margin-top: 0; }
+  a:focus-visible, button:focus-visible { outline: 5px solid var(--color-focus-400); outline-offset: 3px; }
+  .sprite { position: absolute; }
+
+  .news    { --pillar: var(--color-news-400); --tint-a: var(--color-news-800); --tint-b: var(--color-news-500); --ink: var(--color-news-300); }
+  .opinion { --pillar: var(--color-opinion-400); --tint-a: var(--color-opinion-800); --tint-b: var(--color-opinion-500); --ink: var(--color-opinion-300); }
+  .sport   { --pillar: var(--color-sport-400); --tint-a: var(--color-sport-800); --tint-b: var(--color-sport-500); --ink: var(--color-sport-300); }
+  .culture { --pillar: var(--color-culture-400); --tint-a: var(--color-culture-800); --tint-b: var(--color-culture-500); --ink: var(--color-culture-300); }
+
+  /* Article grid: 220px left column + 620px main column */
+  .article { display: grid; grid-template-columns: 220px minmax(0, 620px); column-gap: var(--space-5); grid-template-areas: "kicker headline" ". standfirst" "meta media" "meta body"; }
+  .a-kicker { grid-area: kicker; padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); font-family: var(--font-headline); font-size: var(--font-size-17); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); }
+  .a-kicker a { color: var(--pillar); text-decoration: none; }
+  .a-kicker a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .a-kicker span { display: block; font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .a-headline { grid-area: headline; margin: 0; padding: var(--space-1) 0 var(--space-6); font-family: var(--font-headline); font-size: var(--font-size-42); line-height: var(--line-height-headline); font-weight: var(--font-weight-medium); }
+  .a-standfirst { grid-area: standfirst; margin: 0 0 var(--space-4); font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-light); }
+  .a-standfirst a { color: var(--pillar); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--color-border); }
+  .a-standfirst a:hover { text-decoration-color: currentColor; }
+
+  .a-meta { grid-area: meta; align-self: start; padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  .byline { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); padding-bottom: var(--space-2); }
+  .byline a { display: block; font-family: var(--font-headline); font-size: var(--font-size-17); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); color: var(--pillar); text-decoration: none; }
+  .byline a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .byline .role { font-family: var(--font-headline); font-size: var(--font-size-17); line-height: var(--line-height-headline); color: var(--color-text-secondary); }
+  .cutout { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--color-neutral-86); display: grid; place-items: end center; }
+  .cutout svg { width: 78%; height: 78%; fill: var(--color-neutral-60); }
+  .dateline { margin: 0; padding: var(--space-2) 0; border-top: var(--border-width-rule) solid var(--color-border); font-size: var(--font-size-12); line-height: var(--line-height-text); color: var(--color-text-supporting); }
+  .a-meta > .dateline:first-child { border-top: 0; padding-top: var(--space-1); }
+  .share { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) 0; border-top: var(--border-width-rule) solid var(--color-border); }
+  .share .count { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-14); font-weight: var(--font-weight-bold); color: var(--color-text-secondary); text-decoration: none; }
+  .share .count svg { width: 16px; height: 16px; fill: currentColor; }
+
+  .btn-icon { display: inline-grid; place-items: center; width: var(--size-cta-small); height: var(--size-cta-small); padding: 0; border: 0; border-radius: var(--size-cta-small); background: var(--color-brand-800); color: var(--color-brand-400); cursor: pointer; transition: all var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .btn-icon:hover { background: var(--color-hover-secondary); }
+  .btn-icon svg { width: var(--size-icon-xsmall); height: var(--size-icon-xsmall); fill: currentColor; }
+
+  /* Media */
+  .a-media { grid-area: media; margin: 0 0 var(--space-4); }
+  .media { display: grid; place-items: center; aspect-ratio: 5 / 3; border-radius: var(--radius-none); background: linear-gradient(150deg, var(--tint-a, var(--color-neutral-93)), color-mix(in srgb, var(--tint-b, var(--color-neutral-86)) 45%, var(--tint-a, var(--color-neutral-93)))); }
+  .media.neutral { background: var(--color-neutral-86); }
+  .media > svg { width: 48px; height: 48px; fill: var(--ink, var(--color-neutral-46)); opacity: 0.45; }
+  figcaption { display: flex; gap: var(--space-1); padding-top: var(--space-2); font-family: var(--font-sans); font-size: var(--font-size-14); line-height: var(--line-height-text); color: var(--color-text-secondary); }
+  figcaption svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: var(--color-text-supporting); }
+  figcaption small { font-size: inherit; color: var(--color-text-supporting); }
+
+  /* Body copy */
+  .a-body { grid-area: body; font-family: var(--font-body); font-size: var(--font-size-17); line-height: var(--line-height-article); }
+  .a-body > p { margin: 0 0 var(--space-4); }
+  .a-body > p.lead::first-letter { float: left; margin: 0.06em var(--space-1) 0 0; font-family: var(--font-titlepiece); font-size: calc(var(--font-size-17) * var(--line-height-article) * 4.6); line-height: 0.78; font-weight: var(--font-weight-bold); color: var(--pillar); }
+  .a-body a { color: var(--pillar); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--color-border); }
+  .a-body a:hover { text-decoration-color: currentColor; }
+  .a-body h2 { margin: var(--space-6) 0 var(--space-2); font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); }
+
+  .pullquote { margin: var(--space-1) 0 var(--space-4); padding: var(--space-2) var(--space-3) var(--space-4) 0; border-top: var(--border-width-rule) solid var(--color-border); font-family: var(--font-headline); font-size: var(--font-size-24); line-height: var(--line-height-headline); font-weight: var(--font-weight-light); }
+  .pullquote p { margin: 0 0 var(--space-3); }
+  .pullquote .q { display: inline-block; width: 1.1em; height: 0.78em; margin-right: var(--space-1); fill: var(--pillar); }
+  .pullquote cite { display: block; font-family: var(--font-sans); font-size: var(--font-size-15); font-style: normal; color: var(--color-text-secondary); }
+  @media (min-width: 1140px) {
+    .pullquote { float: left; clear: left; width: 220px; margin-left: calc(-220px - var(--space-5)); margin-right: var(--space-5); }
+  }
+  blockquote { margin: 0 0 var(--space-4); padding: 0; color: var(--color-text-secondary); }
+  blockquote p { margin: 0; }
+  blockquote .q { display: inline-block; width: 1.05em; height: 0.72em; margin-right: var(--space-1); fill: var(--color-neutral-60); }
+
+  /* Related */
+  .related { clear: both; margin-top: var(--space-8); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); font-family: var(--font-sans); }
+  .related h3 { margin: 0 0 var(--space-3); font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); }
+  .related ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+  .related li { position: relative; }
+  .related li + li::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--space-5) / -2 - 0.5px); width: var(--border-width-rule); background: var(--color-border); }
+  .related a { display: block; color: var(--color-text); text-decoration: none; }
+  .related .media > svg { width: 28px; height: 28px; }
+  .related h4 { margin: var(--space-1) 0 var(--space-2); font-family: var(--font-headline); font-size: var(--font-size-15); line-height: var(--line-height-headline); font-weight: var(--font-weight-medium); }
+  .related h4 b { display: block; color: var(--pillar); }
+  .related a:hover .hl { text-decoration: underline; text-decoration-thickness: 1px; }
+  .related time { font-size: var(--font-size-12); color: var(--color-text-supporting); }
+
+  /* Opinion header */
+  .opinion-wrap { background: var(--color-opinion-800); padding: var(--space-3) var(--space-5) var(--space-6); }
+  .opinion-wrap .article { grid-template-areas: "kicker headline" ". byline" ". standfirst" "meta body"; }
+  .opinion-wrap .a-headline { padding-bottom: var(--space-1); font-weight: var(--font-weight-light); }
+  .op-byline { grid-area: byline; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-4); border-bottom: var(--border-width-rule) solid var(--color-border); margin-bottom: var(--space-3); }
+  .op-byline a { font-family: var(--font-headline); font-size: var(--font-size-42); line-height: var(--line-height-headline); font-weight: var(--font-weight-light); font-style: italic; color: var(--color-opinion-400); text-decoration: none; }
+  .op-byline a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .op-byline .cutout { width: 132px; height: 132px; margin-bottom: calc(var(--space-4) * -1); border-radius: 0; background: transparent; }
+  .op-byline .cutout svg { width: 100%; height: 100%; fill: var(--color-neutral-73); }
+</style>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="i-img" viewBox="0 0 24 24"><path d="M3 5h18v14H3V5Zm1.5 1.5v9.2l4.2-4.2 3.3 3.3 2.5-2.5 5 5V6.5h-15ZM16 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 40 40"><path d="M20 6a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15Zm-14 34c0-8.5 6.3-15 14-15s14 6.5 14 15H6Z"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 70 50"><path d="M8 50 16 0h18L22 50H8Zm34 0 8-50h18L56 50H42Z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M8.5 4h7l1.5 2.5H21V19H3V6.5h4L8.5 4ZM12 8.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 1.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 30 30"><path d="M20 6a3 3 0 1 1-2.6 4.5l-5.6 3.2a3 3 0 0 1 0 2.6l5.6 3.2a3 3 0 1 1-.7 1.3l-5.6-3.2a3 3 0 1 1 0-4.2l5.6-3.2A3 3 0 0 1 20 6Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 30 30"><path d="M5 8h20v14H5V8Zm1.6 1.5 8.4 6.6 8.4-6.6H6.6Zm-.1 1.7v9.3h17v-9.3L15 18l-8.5-6.8Z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 30 30"><path d="M13.6 17.8 12.2 16.4l5.6-5.6 1.4 1.4-5.6 5.6ZM10.4 22a3.4 3.4 0 0 1-2.4-5.8l3-3 1.4 1.4-3 3a1.4 1.4 0 0 0 2 2l3-3 1.4 1.4-3 3a3.4 3.4 0 0 1-2.4 1Zm9.2-5.6-1.4-1.4 3-3a1.4 1.4 0 0 0-2-2l-3 3-1.4-1.4 3-3a3.4 3.4 0 0 1 4.8 4.8l-3 3Z"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M3 4h18v12h-9l-5 4.5V16H3V4Z"/></symbol>
+</svg>
+
+<h2>News article</h2>
+<article class="article news">
+  <div class="a-kicker"><a href="#">Science</a><span>Ocean research</span></div>
+  <h1 class="a-headline">Deep-sea survey finds dozens of species never recorded before</h1>
+  <p class="a-standfirst">Researchers spent eight weeks mapping a volcanic ridge 3,000 metres below the southern ocean, and say the findings <a href="#">strengthen the case for protection</a></p>
+
+  <aside class="a-meta" aria-label="Article information">
+    <div class="byline">
+      <div><a href="#">Alex Mercer</a><span class="role">Science correspondent</span></div>
+      <div class="cutout" aria-hidden="true"><svg><use href="#i-person"/></svg></div>
+    </div>
+    <p class="dateline">Mon 28 Dec 2026 07.00 GMT<br>Last modified on Mon 28 Dec 2026 09.14 GMT</p>
+    <div class="share">
+      <button class="btn-icon" type="button" aria-label="Share"><svg aria-hidden="true"><use href="#i-share"/></svg></button>
+      <button class="btn-icon" type="button" aria-label="Share via email"><svg aria-hidden="true"><use href="#i-mail"/></svg></button>
+      <button class="btn-icon" type="button" aria-label="Copy link"><svg aria-hidden="true"><use href="#i-link"/></svg></button>
+      <a class="count" href="#comments"><svg aria-hidden="true"><use href="#i-comment"/></svg>482</a>
+    </div>
+  </aside>
+
+  <figure class="a-media">
+    <div class="media" role="img" aria-label="Placeholder image: a research vessel at dawn"><svg aria-hidden="true"><use href="#i-img"/></svg></div>
+    <figcaption><svg aria-hidden="true"><use href="#i-camera"/></svg><span>The research vessel returns to port after eight weeks at sea. <small>Photograph: Jane Holloway/Acme Agency</small></span></figcaption>
+  </figure>
+
+  <div class="a-body">
+    <p class="lead">Scientists surveying a remote volcanic ridge in the southern ocean have recorded dozens of species that have never been documented, including a translucent sea cucumber and a sponge that appears to grow on cooling lava. The team, working from a research vessel for eight weeks, used remotely operated cameras to map more than 400 square kilometres of seabed.</p>
+    <p>"Almost every dive brought something we couldn't name," said the expedition's chief scientist. The results, which are still being verified, will be published next year and shared with the <a href="#">international seabed authority</a> ahead of talks on deep-sea mining.</p>
+    <aside class="pullquote">
+      <p><svg class="q" aria-hidden="true"><use href="#i-quote"/></svg>Almost every dive brought something we couldn't name</p>
+      <cite>Expedition chief scientist</cite>
+    </aside>
+    <p>The ridge lies outside any national jurisdiction. Conservation groups have argued for years that such areas need stronger protection before commercial extraction begins, while industry bodies say better mapping will allow mining to avoid the most sensitive habitats.</p>
+    <h2>A fragile ecosystem</h2>
+    <p>Many of the animals recorded live around hydrothermal vents, where mineral-rich water emerges at temperatures of more than 300C. These communities can take decades to recover from disturbance, according to earlier studies.</p>
+    <blockquote><p><svg class="q" aria-hidden="true"><use href="#i-quote"/></svg>We are finding life in places we assumed were empty. That should make all of us more careful about what we disturb.</p></blockquote>
+    <p>The expedition was funded by a consortium of universities and charitable foundations. Its full image archive will be made public, and the team plans a second survey in 2028.</p>
+
+    <section class="related" aria-labelledby="rel">
+      <h3 id="rel">Related stories</h3>
+      <ul>
+        <li class="news"><a href="#"><div class="media"><svg aria-hidden="true"><use href="#i-img"/></svg></div><h4><b>Oceans</b><span class="hl">Seabed mining talks stall for a third year</span></h4><time>4 Dec 2026</time></a></li>
+        <li class="sport"><a href="#"><div class="media"><svg aria-hidden="true"><use href="#i-img"/></svg></div><h4><b>Sailing</b><span class="hl">Round-the-world crews to log ocean data on every leg</span></h4><time>21 Nov 2026</time></a></li>
+        <li class="culture"><a href="#"><div class="media"><svg aria-hidden="true"><use href="#i-img"/></svg></div><h4><b>Television</b><span class="hl">The nature series that took five years to film</span></h4><time>2 Nov 2026</time></a></li>
+      </ul>
+    </section>
+  </div>
+</article>
+
+<h2>Opinion article header</h2>
+<div class="opinion-wrap">
+  <article class="article opinion">
+    <div class="a-kicker"><a href="#">Opinion</a><span>Cities</span></div>
+    <h1 class="a-headline">Our towns don't need more car parks. They need reasons to stay</h1>
+    <div class="op-byline">
+      <a href="#">Priya Hollis</a>
+      <div class="cutout" aria-hidden="true"><svg><use href="#i-person"/></svg></div>
+    </div>
+    <p class="a-standfirst">High streets thrive when people linger. That means benches, trees and libraries, not another multistorey</p>
+    <aside class="a-meta" aria-label="Opinion article information">
+      <p class="dateline">Sun 27 Dec 2026 18.00 GMT</p>
+    </aside>
+    <div class="a-body">
+      <p class="lead">Walk through almost any market town on a weekday afternoon and you will see the same thing: plenty of parking, and nobody staying. We have spent decades designing places to be driven to and left quickly, then wondered why the shops close.</p>
+      <p>There is a better model, and it is not new. Towns that have <a href="#">invested in public space</a> report higher footfall, longer visits and more local spending.</p>
+    </div>
+  </article>
+</div>
+</body>
+</html>

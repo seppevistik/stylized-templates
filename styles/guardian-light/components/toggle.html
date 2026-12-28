@@ -1,0 +1,182 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: Settings toggle switches (house idiom) and Guardian Source ChoiceCards with the label-fade and tick-flash selection animation.
+variants: toggle-off, toggle-on, toggle-disabled, settings-row, choice-card, choice-card-selected, choice-card-multi, choice-card-error
+notes: Toggle switch is inferred (it lives in Guardian DCR, not Source): 44x24 pill, neutral-46 off and success-400 on with a white tick, 20px white knob that slides 20px with the springy short transition (.2s cubic-bezier(.64,.57,.67,1.53)); the track colour fades with medium (.3s ease-in-out). ChoiceCards follow Source choice-card/styles.js: 44px min height, inset 1px neutral-46 ring, 2px brand-500 ring plus #e3f6ff fill (no token) and brand-400 text when selected. After a user change, labelFadeOutIn and tickFadeInOut run over 1s, so the label hides while a self-drawing tick (strokes delayed 50ms and 100ms) flashes, then the label returns. Pre-selected cards render static. Reduced motion removes transitions and keyframes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-17); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased; }
+  h2 { font-family: var(--font-headline); font-size: var(--font-size-20); line-height: var(--line-height-headline); font-weight: var(--font-weight-bold); margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-1); border-top: var(--border-width-rule) solid var(--color-border); }
+  h2:first-child { margin-top: 0; }
+  .wrap { max-width: 620px; }
+
+  /* Settings rows */
+  .settings { margin: 0; padding: 0; list-style: none; border-bottom: var(--border-width-rule) solid var(--color-border); }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); padding: var(--space-3) 0; border-top: var(--border-width-rule) solid var(--color-border); }
+  .setting-title { font-size: var(--font-size-17); color: var(--color-text); }
+  .setting-desc { margin: var(--space-0) 0 0; font-size: var(--font-size-15); color: var(--color-text-supporting); }
+  .setting.is-disabled .setting-title { color: var(--color-text-supporting); }
+
+  /* Toggle switch */
+  .switch {
+    flex: none; position: relative; width: var(--size-input-medium); height: var(--size-input-xsmall); padding: 0; margin: 0;
+    border: 0; border-radius: var(--radius-pill); background-color: var(--color-neutral-46); cursor: pointer;
+    transition: background-color var(--motion-duration-medium) var(--motion-ease-in-out);
+  }
+  .switch .knob {
+    position: absolute; top: var(--space-0); left: var(--space-0); width: var(--size-icon-xsmall); height: var(--size-icon-xsmall);
+    border-radius: 50%; background: var(--color-neutral-100);
+    transform: translateX(0);
+    transition: transform var(--motion-duration-short) var(--motion-ease-short);
+  }
+  .switch svg { position: absolute; top: 50%; left: 5px; width: 14px; height: 14px; margin-top: -7px; fill: var(--color-neutral-100); opacity: 0; transition: opacity var(--motion-duration-medium) var(--motion-ease-in-out); }
+  .switch[aria-checked="true"] { background-color: var(--color-success-400); }
+  .switch[aria-checked="true"] .knob { transform: translateX(var(--space-5)); }
+  .switch[aria-checked="true"] svg { opacity: 1; }
+  .switch:focus { outline: 0; }
+  .switch:focus-visible { box-shadow: var(--shadow-focus-halo); }
+  .switch:disabled { cursor: not-allowed; background-color: var(--color-neutral-86); }
+  .switch:disabled[aria-checked="true"] { background-color: var(--color-neutral-73); }
+
+  /* ChoiceCardGroup (Source choice-card/styles.js) */
+  .fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .legend { padding: 0; font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-text); }
+  .group-supporting { margin: var(--space-0) 0 0; font-size: var(--font-size-15); color: var(--color-text-supporting); }
+  .inline-msg { display: flex; align-items: flex-start; margin-top: var(--space-0); font-size: var(--font-size-15); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); color: var(--color-error-400); }
+  .inline-msg svg { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); fill: currentColor; transform: translate(calc(var(--space-1) * -1), calc(var(--space-1) * -1)); margin-bottom: calc(var(--space-1) * -1); }
+  .cards { width: 100%; margin-top: var(--space-2); }
+  @media (min-width: 480px) { .cards { display: flex; justify-content: flex-start; } }
+
+  .cc-input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .cc {
+    flex: 1; display: flex; justify-content: center; position: relative; min-height: var(--size-input-medium);
+    margin: 0 0 var(--space-2) 0; border-radius: var(--radius-control); cursor: pointer;
+    box-shadow: inset 0 0 0 1px var(--color-neutral-46); background-color: transparent; color: var(--color-neutral-46);
+  }
+  @media (min-width: 480px) { .cc { margin: 0 var(--space-2) 0 0; } .cc:last-child { margin: 0; } }
+  .cc:hover { box-shadow: inset 0 0 0 2px var(--color-brand-500); color: var(--color-brand-500); }
+  .cc-content { flex: 0 1 auto; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: var(--space-2) var(--space-6); }
+  .cc-content > * { font-size: var(--font-size-17); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); text-align: center; }
+  .cc-content svg { width: var(--size-icon-medium); max-height: var(--size-icon-medium); fill: currentColor; margin-bottom: calc(var(--space-1) * -1); }
+
+  /* The tick (last child of the card): same two-stroke build as Checkbox */
+  .cc-tick { position: absolute; top: 50%; left: 50%; width: 7px; height: 20px; transform: rotate(45deg) translateX(-100%) translateY(-35%); opacity: 0; }
+  .cc-tick::before, .cc-tick::after { content: ''; position: absolute; display: block; background-color: var(--color-brand-500); transition: all var(--motion-duration-short) var(--motion-ease-in-out); }
+  .cc-tick::before { height: var(--space-0); bottom: 0; left: 0; right: 100%; transition-delay: var(--motion-delay-tick-1); }
+  .cc-tick::after { width: var(--space-0); bottom: 0; right: 0; top: 100%; transition-delay: var(--motion-delay-tick-3); }
+
+  .cc-input:focus-visible + .cc { outline: 3px solid var(--color-focus-400); }
+  .cc-input:checked + .cc { box-shadow: inset 0 0 0 2px var(--color-brand-500); background-color: #e3f6ff; }
+  .cc-input:checked + .cc > * { color: var(--color-brand-400); }
+  .cc-input:checked + .cc > .cc-tick::before { right: 0; }
+  .cc-input:checked + .cc > .cc-tick::after { top: 0; }
+
+  @keyframes labelFadeOutIn { 0% { opacity: 1; } 1%, 80% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes tickFadeInOut { 0% { opacity: 0; } 10%, 40% { opacity: 1; } 70% { opacity: 0; } }
+  .cc-input.user-changed:checked + .cc > * { animation-duration: var(--motion-duration-choice); animation-name: labelFadeOutIn; }
+  .cc-input.user-changed:checked + .cc > .cc-tick { animation-name: tickFadeInOut; }
+
+  .cc.is-error { box-shadow: inset 0 0 0 2px var(--color-error-400); }
+  .cc.is-error > * { color: var(--color-error-400); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch, .switch .knob, .switch svg, .cc-tick::before, .cc-tick::after { transition: none; }
+    .cc-input.user-changed:checked + .cc > * { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h2>Email newsletters</h2>
+<ul class="settings">
+  <li class="setting">
+    <div><div class="setting-title" id="t1">First Edition</div><p class="setting-desc">Archie Bland and Nimo Omer take you through the top stories every weekday</p></div>
+    <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="t1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 17.4 3.6 11.8l1.6-1.6 4 4 9.6-9.6 1.6 1.6z"/></svg><span class="knob"></span></button>
+  </li>
+  <li class="setting">
+    <div><div class="setting-title" id="t2">The Long Read</div><p class="setting-desc">Lose yourself in a great story, every Saturday</p></div>
+    <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="t2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 17.4 3.6 11.8l1.6-1.6 4 4 9.6-9.6 1.6 1.6z"/></svg><span class="knob"></span></button>
+  </li>
+  <li class="setting">
+    <div><div class="setting-title" id="t3">Football Daily</div><p class="setting-desc">Kick off your evenings with our football roundup</p></div>
+    <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="t3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 17.4 3.6 11.8l1.6-1.6 4 4 9.6-9.6 1.6 1.6z"/></svg><span class="knob"></span></button>
+  </li>
+  <li class="setting is-disabled">
+    <div><div class="setting-title" id="t4">Saturday print edition</div><p class="setting-desc">Available to print subscribers only</p></div>
+    <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="t4" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 17.4 3.6 11.8l1.6-1.6 4 4 9.6-9.6 1.6 1.6z"/></svg><span class="knob"></span></button>
+  </li>
+</ul>
+
+<h2>Choice cards</h2>
+<fieldset class="fieldset">
+  <legend class="legend">Support frequency</legend>
+  <div class="cards">
+    <input class="cc-input" type="radio" name="freq" id="f1" value="single"><label class="cc" for="f1"><div class="cc-content"><div>Single</div></div><span class="cc-tick"></span></label>
+    <input class="cc-input" type="radio" name="freq" id="f2" value="monthly" checked><label class="cc" for="f2"><div class="cc-content"><div>Monthly</div></div><span class="cc-tick"></span></label>
+    <input class="cc-input" type="radio" name="freq" id="f3" value="annual"><label class="cc" for="f3"><div class="cc-content"><div>Annual</div></div><span class="cc-tick"></span></label>
+  </div>
+</fieldset>
+
+<fieldset class="fieldset" style="margin-top: var(--space-6)">
+  <legend class="legend">Amount</legend>
+  <p class="group-supporting">Click a card to see the tick flash</p>
+  <div class="cards">
+    <input class="cc-input" type="radio" name="amt" id="m1" value="4"><label class="cc" for="m1"><div class="cc-content"><div>£4</div></div><span class="cc-tick"></span></label>
+    <input class="cc-input" type="radio" name="amt" id="m2" value="10"><label class="cc" for="m2"><div class="cc-content"><div>£10</div></div><span class="cc-tick"></span></label>
+    <input class="cc-input" type="radio" name="amt" id="m3" value="15"><label class="cc" for="m3"><div class="cc-content"><div>£15</div></div><span class="cc-tick"></span></label>
+    <input class="cc-input" type="radio" name="amt" id="m4" value="other"><label class="cc" for="m4"><div class="cc-content"><div>Other</div></div><span class="cc-tick"></span></label>
+  </div>
+</fieldset>
+
+<fieldset class="fieldset" style="margin-top: var(--space-6)">
+  <legend class="legend">Sections on your front (multi-select)</legend>
+  <div class="cards">
+    <input class="cc-input" type="checkbox" name="sec" id="s1" checked><label class="cc" for="s1"><div class="cc-content"><div>News</div></div><span class="cc-tick"></span></label>
+    <input class="cc-input" type="checkbox" name="sec" id="s2"><label class="cc" for="s2"><div class="cc-content"><div>Opinion</div></div><span class="cc-tick"></span></label>
+    <input class="cc-input" type="checkbox" name="sec" id="s3" checked><label class="cc" for="s3"><div class="cc-content"><div>Sport</div></div><span class="cc-tick"></span></label>
+  </div>
+</fieldset>
+
+<fieldset class="fieldset" style="margin-top: var(--space-6)" aria-describedby="pay-msg">
+  <legend class="legend">Payment method</legend>
+  <div class="inline-msg" id="pay-msg" role="alert"><svg viewBox="-3 -3 30 30" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-10.704 1.818h1.386l.659-8.636-.91-.91h-.885l-.91.91zm2.068 3.637c0-.75-.614-1.364-1.364-1.364s-1.364.614-1.364 1.364.614 1.363 1.364 1.363 1.364-.613 1.364-1.363"/></svg>Please select a payment method</div>
+  <div class="cards">
+    <input class="cc-input" type="radio" name="pay" id="p1" aria-invalid="true"><label class="cc is-error" for="p1"><div class="cc-content"><div>Card</div></div><span class="cc-tick"></span></label>
+    <input class="cc-input" type="radio" name="pay" id="p2" aria-invalid="true"><label class="cc is-error" for="p2"><div class="cc-content"><div>PayPal</div></div><span class="cc-tick"></span></label>
+    <input class="cc-input" type="radio" name="pay" id="p3" aria-invalid="true"><label class="cc is-error" for="p3"><div class="cc-content"><div>Direct debit</div></div><span class="cc-tick"></span></label>
+  </div>
+</fieldset>
+</div>
+
+<script>
+  document.querySelectorAll('.switch').forEach((sw) => {
+    sw.addEventListener('click', () => {
+      sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
+    });
+  });
+  // Source only plays the tick animation after the user changes the selection.
+  document.querySelectorAll('.cc-input').forEach((input) => {
+    input.addEventListener('change', () => {
+      document.querySelectorAll(`.cc-input[name="${input.name}"]`).forEach((el) => el.classList.add('user-changed'));
+    });
+  });
+  // Selecting a payment method clears the group error.
+  document.querySelectorAll('input[name="pay"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      document.querySelectorAll('label[for^="p"].is-error').forEach((l) => l.classList.remove('is-error'));
+      document.querySelectorAll('input[name="pay"]').forEach((i) => i.removeAttribute('aria-invalid'));
+      const msg = document.getElementById('pay-msg');
+      if (msg) { msg.closest('fieldset').removeAttribute('aria-describedby'); msg.remove(); }
+    });
+  });
+</script>
+</body>
+</html>
