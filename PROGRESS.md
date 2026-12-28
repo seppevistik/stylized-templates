@@ -18,8 +18,8 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
 | 7. Static file server | done (4/4 tests pass, 45 total; CLI smoke test OK on 8021) |
 | 8. Screenshot script | done (manual check OK; 45 tests pass without Playwright) |
 | 9. Gallery | done (browser check OK, 0 page errors) |
-| 10. Agent guide, README, `/add-style` skill | **NEXT** |
-| 11. CI workflow | todo |
+| 10. Agent guide, README, `/add-style` skill | done (docs checked against package.json + BODY_HEADINGS) |
+| 11. CI workflow | **NEXT** |
 | 12. Publish to GitHub | todo |
 
 ## Verification log
