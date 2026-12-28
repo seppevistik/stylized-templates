@@ -1,0 +1,160 @@
+<!doctype html>
+<!--
+component: progress
+purpose: Primer ProgressBar: single and multi-segment bars, three heights, inline use, and an animated loading shimmer.
+variants: default (8px), small (5px), large (10px), inline, multi-segment (language bar with legend), animated, interactive (+10%)
+notes: Track --color-neutral-muted, radius --radius-sm, overflow hidden, 2px gap between segments. Fill width changes transition over --motion-duration-short --motion-ease-in-out. Animated item (prefers-reduced-motion: no-preference only): its own background is unset and a ::before at left -200%, width 300%, background --progress-bg, mask linear-gradient(75deg, #000 30%, rgb(0 0 0 / 0.65) 80%) with mask-size calc(200% / 3) 100% runs shimmer translateX(0) to translateX(calc(200% / 3)), 1s infinite.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .stack { display: grid; gap: var(--space-3); max-width: 560px; }
+  .muted { color: var(--color-fg-muted); }
+  .small { font-size: var(--font-size-xs); }
+
+  /* Buttons (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+    height: var(--control-sm); padding: 0 var(--space-2);
+    font: inherit; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap;
+    color: var(--color-control-fg); background: var(--color-control-bg);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-button); cursor: pointer; user-select: none;
+    transition-property: color, fill, background-color, border-color;
+    transition-duration: var(--motion-duration-control);
+    transition-timing-function: var(--motion-ease-control);
+  }
+  .btn:hover { background: var(--color-control-bg-hover); }
+  .btn:active { background: var(--color-control-bg-active); transition: none; }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+  /* ProgressBar */
+  .ProgressBar {
+    display: flex; gap: var(--space-0-5); height: 8px; overflow: hidden;
+    background-color: var(--color-neutral-muted); border-radius: var(--radius-sm);
+    outline: 1px solid transparent; outline-offset: -1px; /* transparent like Primer; becomes visible in forced-colors mode */
+  }
+  .ProgressBar.is-small { height: 5px; }
+  .ProgressBar.is-large { height: 10px; }
+  .ProgressBar.is-inline { display: inline-flex; width: 160px; vertical-align: middle; }
+  .ProgressBar-item {
+    --progress-bg: var(--color-success-emphasis);
+    width: var(--progress-width); background-color: var(--progress-bg);
+    transition: width var(--motion-duration-short) var(--motion-ease-in-out);
+  }
+  .is-accent { --progress-bg: var(--color-accent-emphasis); }
+  .is-done { --progress-bg: var(--color-done-emphasis); }
+  .is-danger { --progress-bg: var(--color-danger-emphasis); }
+  .is-attention { --progress-bg: var(--color-attention-emphasis); }
+  .is-neutral { --progress-bg: var(--color-neutral-emphasis); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ProgressBar-item[data-animated="true"] { position: relative; overflow: hidden; background: unset; }
+    .ProgressBar-item[data-animated="true"]::before {
+      content: ''; position: absolute; top: 0; bottom: 0; left: -200%; width: 300%;
+      background-color: var(--progress-bg);
+      -webkit-mask-image: linear-gradient(75deg, #000 30%, rgb(0 0 0 / 0.65) 80%);
+      mask-image: linear-gradient(75deg, #000 30%, rgb(0 0 0 / 0.65) 80%);
+      -webkit-mask-size: calc(200% / 3) 100%;
+      mask-size: calc(200% / 3) 100%;
+      animation-name: shimmer; animation-duration: 1s; animation-iteration-count: infinite;
+    }
+  }
+  @keyframes shimmer { from { transform: translateX(0); } to { transform: translateX(calc(200% / 3)); } }
+
+  .label-row { display: flex; justify-content: space-between; margin-bottom: var(--space-1); }
+  .label-row strong { font-weight: var(--font-weight-semibold); }
+  .legend { --progress-bg: var(--color-success-emphasis); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--font-size-xs); }
+  .legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .legend .dot { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--progress-bg); }
+  .legend .name { font-weight: var(--font-weight-semibold); color: var(--color-fg); }
+  .Box { border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); max-width: 560px; }
+  .Box h3 { margin: 0 0 var(--space-3); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
+</style>
+</head>
+<body>
+<h2>Sizes (small 5px, default 8px, large 10px)</h2>
+<div class="stack">
+  <div class="ProgressBar is-small" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" aria-label="Small"><span class="ProgressBar-item" style="--progress-width:30%"></span></div>
+  <div class="ProgressBar" role="progressbar" aria-valuenow="55" aria-valuemin="0" aria-valuemax="100" aria-label="Default"><span class="ProgressBar-item" style="--progress-width:55%"></span></div>
+  <div class="ProgressBar is-large" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Large"><span class="ProgressBar-item is-accent" style="--progress-width:80%"></span></div>
+</div>
+
+<h2>Inline</h2>
+<div class="row">
+  <span class="ProgressBar is-inline" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" aria-label="Tasks"><span class="ProgressBar-item" style="--progress-width:60%"></span></span>
+  <span class="muted">3 of 5 tasks</span>
+</div>
+
+<h2>Multi-segment (repository languages)</h2>
+<div class="Box">
+  <h3>Languages</h3>
+  <div class="ProgressBar" aria-label="Languages">
+    <span class="ProgressBar-item is-accent" style="--progress-width:52.4%"></span>
+    <span class="ProgressBar-item" style="--progress-width:21.1%"></span>
+    <span class="ProgressBar-item is-done" style="--progress-width:14.6%"></span>
+    <span class="ProgressBar-item is-attention" style="--progress-width:8.2%"></span>
+    <span class="ProgressBar-item is-danger" style="--progress-width:3.7%"></span>
+  </div>
+  <ul class="legend">
+    <li class="is-accent"><span class="dot"></span><span class="name">TypeScript</span><span class="muted">52.4%</span></li>
+    <li><span class="dot"></span><span class="name">Go</span><span class="muted">21.1%</span></li>
+    <li class="is-done"><span class="dot"></span><span class="name">CSS</span><span class="muted">14.6%</span></li>
+    <li class="is-attention"><span class="dot"></span><span class="name">JavaScript</span><span class="muted">8.2%</span></li>
+    <li class="is-danger"><span class="dot"></span><span class="name">Ruby</span><span class="muted">3.7%</span></li>
+  </ul>
+</div>
+
+<h2>Status segments (milestone)</h2>
+<div class="stack">
+  <div>
+    <div class="label-row"><strong>v2.4.0 milestone</strong><span class="muted small">68% complete</span></div>
+    <div class="ProgressBar is-large" aria-label="Milestone">
+      <span class="ProgressBar-item is-done" style="--progress-width:48%"></span>
+      <span class="ProgressBar-item" style="--progress-width:20%"></span>
+      <span class="ProgressBar-item is-attention" style="--progress-width:12%"></span>
+      <span class="ProgressBar-item is-danger" style="--progress-width:6%"></span>
+    </div>
+    <ul class="legend">
+      <li class="is-done"><span class="dot"></span><span class="name">Merged</span><span class="muted">24</span></li>
+      <li><span class="dot"></span><span class="name">Open</span><span class="muted">10</span></li>
+      <li class="is-attention"><span class="dot"></span><span class="name">In review</span><span class="muted">6</span></li>
+      <li class="is-danger"><span class="dot"></span><span class="name">Blocked</span><span class="muted">3</span></li>
+    </ul>
+  </div>
+</div>
+
+<h2>Animated (loading) and interactive</h2>
+<div class="stack">
+  <div>
+    <div class="label-row"><strong>Uploading release assets…</strong><span class="muted small">45%</span></div>
+    <div class="ProgressBar" role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100" aria-label="Uploading"><span class="ProgressBar-item is-accent" data-animated="true" style="--progress-width:45%"></span></div>
+  </div>
+  <div>
+    <div class="label-row"><strong>Setting up your codespace</strong><span class="muted small" id="pct">30%</span></div>
+    <div class="ProgressBar is-large" id="live" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" aria-label="Setup"><span class="ProgressBar-item" data-animated="true" style="--progress-width:30%"></span></div>
+    <div class="row" style="margin-top: var(--space-2)">
+      <button class="btn" type="button" id="inc">+10%</button>
+      <button class="btn" type="button" id="reset">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const bar = document.getElementById('live'), item = bar.firstElementChild, pct = document.getElementById('pct');
+  let value = 30;
+  const set = (v) => { value = Math.max(0, Math.min(100, v)); item.style.setProperty('--progress-width', value + '%'); bar.setAttribute('aria-valuenow', value); pct.textContent = value + '%'; };
+  document.getElementById('inc').addEventListener('click', () => set(value + 10));
+  document.getElementById('reset').addEventListener('click', () => set(30));
+</script>
+</body>
+</html>

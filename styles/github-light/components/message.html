@@ -1,0 +1,224 @@
+<!doctype html>
+<!--
+component: message
+purpose: Issue timeline with comment cards (header, markdown body, reactions), the viewer's own highlighted comment, and event rows on a vertical timeline with badges.
+variants: timeline-comment, own-comment, comment-caret, markdown-body, task-list, reactions, event-label, event-assigned, event-reference, event-commit, event-closed
+notes: Reaction pills and icon buttons transition color/background-color/border-color 80ms ease-control with instant :active; clicking a reaction toggles its selected (accent-muted + accent border) state and count. Timeline line is 2px border-muted; event badges are 32px circles on control-bg-hover with a 2px canvas ring (closed badge uses done-emphasis). No entrance motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>message</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-of-type { margin-top: 0; }
+  a { color: var(--color-fg-accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+  svg.octicon { width: 16px; height: 16px; fill: currentColor; flex: none; }
+  .mono { font-family: var(--font-mono); font-size: var(--font-size-xs); }
+
+  .avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); text-transform: uppercase; color: var(--color-fg-accent); background: var(--color-accent-muted); box-shadow: 0 0 0 1px var(--color-border-translucent); }
+  .avatar.sm { width: 20px; height: 20px; font-size: 9px; }
+  .avatar.green { color: var(--color-fg-success); background: var(--color-success-muted); }
+  .avatar.purple { color: var(--color-fg-done); background: var(--color-done-muted); }
+  .label { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 18px; color: var(--color-fg-muted); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-full); white-space: nowrap; }
+  .accent-label { color: var(--color-fg-accent); border-color: var(--color-accent-border); }
+  .issue-label { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 18px; color: var(--color-fg-on-emphasis); background: var(--label-bg); border: var(--border-thin) solid var(--color-border-translucent); border-radius: var(--radius-full); vertical-align: middle; }
+  .state { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-md); padding: 0 var(--space-3); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-fg-on-emphasis); background: var(--color-success-emphasis); border-radius: var(--radius-full); }
+  .state svg { width: 16px; height: 16px; fill: currentColor; }
+
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--control-sm); height: var(--control-sm); padding: 0; color: var(--color-fg-muted); background: transparent; border: var(--border-thin) solid transparent; border-radius: var(--radius-md); cursor: pointer; transition-property: color, background-color, border-color; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control); }
+  .icon-btn:hover { color: var(--color-fg); background: var(--color-control-transparent-hover); }
+  .icon-btn:active { background: var(--color-control-transparent-active); transition: none; }
+  .icon-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+  /* Issue header */
+  .issue-head { max-width: 920px; padding-bottom: var(--space-4); margin-bottom: var(--space-6); border-bottom: var(--border-thin) solid var(--color-border-muted); }
+  .issue-head h1 { margin: 0 0 var(--space-2); font-size: var(--font-size-xl); font-weight: var(--font-weight-normal); line-height: var(--line-height-normal); }
+  .issue-head h1 span { color: var(--color-fg-muted); font-weight: var(--font-weight-normal); }
+  .issue-head .meta { display: flex; align-items: center; gap: var(--space-2); color: var(--color-fg-muted); }
+  .issue-head .meta strong { color: var(--color-fg); font-weight: var(--font-weight-semibold); }
+
+  /* Timeline */
+  .timeline { position: relative; max-width: 920px; padding-left: 56px; }
+  .timeline::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(56px + 16px - 1px); width: 2px; background: var(--color-border-muted); }
+
+  .comment { position: relative; margin-bottom: var(--space-4); }
+  .comment > .avatar { position: absolute; left: -56px; top: 0; }
+  .comment-box { position: relative; background: var(--color-canvas); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); }
+  /* caret pointing at the avatar */
+  .comment-box::before, .comment-box::after { content: ''; position: absolute; top: 11px; right: 100%; width: 0; height: 0; border: 8px solid transparent; border-right-color: var(--color-border); }
+  .comment-box::after { margin-right: -1px; border-width: 7px; top: 12px; border-right-color: var(--color-canvas-subtle); }
+  .comment-header { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); color: var(--color-fg-muted); background: var(--color-canvas-subtle); border-bottom: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  .comment-header .who { flex: 1; min-width: 0; }
+  .comment-header .author { font-weight: var(--font-weight-semibold); color: var(--color-fg); }
+  .comment-header a.time { color: var(--color-fg-muted); }
+  .comment-header a.time:hover { color: var(--color-fg-accent); }
+  .comment.own .comment-box { border-color: var(--color-accent-border); }
+  .comment.own .comment-header { background: var(--color-accent-muted); border-bottom-color: var(--color-accent-border); }
+  .comment.own .comment-box::before { border-right-color: var(--color-accent-border); }
+  .comment.own .comment-box::after { border-right-color: var(--color-accent-muted); }
+
+  .markdown { padding: var(--space-4); font-size: var(--font-size-md); line-height: var(--line-height-normal); }
+  .markdown > :first-child { margin-top: 0; }
+  .markdown > :last-child { margin-bottom: 0; }
+  .markdown p, .markdown ul, .markdown pre { margin: 0 0 var(--space-4); }
+  .markdown code { font-family: var(--font-mono); font-size: 85%; padding: 0.2em 0.4em; background: var(--color-neutral-muted); border-radius: var(--radius-md); }
+  .markdown pre { padding: var(--space-4); overflow: auto; font-family: var(--font-mono); font-size: var(--font-size-code); line-height: var(--line-height-normal); background: var(--color-canvas-subtle); border-radius: var(--radius-md); }
+  .markdown pre code { padding: 0; font-size: 100%; background: transparent; }
+  .tok-k { color: var(--color-fg-danger); } .tok-s { color: var(--color-fg-accent); } .tok-c { color: var(--color-fg-muted); } .tok-f { color: var(--color-fg-done); }
+  .tasks { padding: 0; list-style: none; }
+  .tasks li { display: flex; align-items: center; gap: var(--space-2); }
+  .tasks li + li { margin-top: var(--space-1); }
+  .cb { appearance: none; display: inline-grid; place-content: center; flex: none; width: 16px; height: 16px; margin: 0; background: var(--color-canvas); border: var(--border-thin) solid var(--color-border-emphasis); border-radius: var(--radius-sm); }
+  .cb:checked { background: var(--color-accent-emphasis); border-color: var(--color-accent-emphasis); }
+  .cb:checked::before { content: ''; width: 12px; height: 12px; background: var(--color-fg-on-emphasis); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .cb:disabled { opacity: 1; }
+  .tasks .done-text { color: var(--color-fg-muted); }
+
+  .reactions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: 0 var(--space-4) var(--space-4); }
+  .reaction { display: inline-flex; align-items: center; gap: var(--space-1); height: 26px; padding: 0 var(--space-2); font: inherit; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 1; color: var(--color-fg-muted); background: transparent; border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-full); cursor: pointer; transition-property: color, background-color, border-color; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control); }
+  .reaction .emoji { font-size: var(--font-size-sm); }
+  .reaction:hover { background: var(--color-control-transparent-hover); }
+  .reaction:active { background: var(--color-control-transparent-active); transition: none; }
+  .reaction:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .reaction[aria-pressed="true"] { color: var(--color-fg-accent); background: var(--color-accent-muted); border-color: var(--color-accent-emphasis); }
+  .add-reaction { width: 26px; height: 26px; border-color: var(--color-border); border-radius: var(--radius-full); }
+
+  /* Events */
+  .event { position: relative; display: flex; align-items: center; gap: var(--space-2); margin-left: var(--space-4); padding: var(--space-4) 0; color: var(--color-fg-muted); }
+  .event .badge { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; margin-left: -16px; margin-right: var(--space-1); color: var(--color-fg-muted); background: var(--color-control-bg-hover); border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--color-canvas); }
+  .event .badge.closed { color: var(--color-fg-on-emphasis); background: var(--color-done-emphasis); }
+  .event .badge.small { width: 16px; height: 16px; margin-left: -8px; margin-right: var(--space-3); background: var(--color-canvas); box-shadow: none; }
+  .event .body { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+  .event .actor { font-weight: var(--font-weight-semibold); color: var(--color-fg); }
+  .event a.time { color: var(--color-fg-muted); }
+  .event a.time:hover { color: var(--color-fg-accent); }
+  .event.commit { padding: 0 0 var(--space-2); }
+  .event.commit .msg { color: var(--color-fg); }
+  .event.commit .msg:hover { color: var(--color-fg-accent); }
+  .event.commit .sha { color: var(--color-fg-muted); }
+  .event.compact { padding-bottom: var(--space-1); }
+  .ref { display: block; margin-top: var(--space-1); width: 100%; }
+  .ref a { color: var(--color-fg); font-weight: var(--font-weight-semibold); }
+  .ref a:hover { color: var(--color-fg-accent); }
+  .ref span { color: var(--color-fg-muted); font-weight: var(--font-weight-normal); }
+  .timeline-end { position: relative; z-index: 1; height: 0; margin: var(--space-4) 0 0 -56px; border-top: var(--border-thin) solid var(--color-border); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-issue" viewBox="0 0 16 16"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/></symbol>
+  <symbol id="i-issue-closed" viewBox="0 0 16 16"><path d="M11.28 6.78a.75.75 0 0 0-1.06-1.06L7.25 8.69 5.78 7.22a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l3.5-3.5Z"/><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0Zm-1.5 0a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0Z"/></symbol>
+  <symbol id="i-kebab" viewBox="0 0 16 16"><path d="M8 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM1.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm13 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></symbol>
+  <symbol id="i-smiley" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm3.82 1.636a.75.75 0 0 1 1.038.175l.007.009c.103.118.22.222.35.31.264.178.683.37 1.285.37.602 0 1.02-.192 1.285-.371.13-.088.247-.192.35-.31l.007-.008a.75.75 0 0 1 1.222.87l-.022-.015c.02.013.021.015.021.015v.001l-.001.002-.002.003-.005.007-.014.019a2.066 2.066 0 0 1-.184.213c-.16.166-.338.316-.53.445-.63.418-1.37.638-2.127.629-.946 0-1.652-.308-2.126-.63a3.331 3.331 0 0 1-.715-.657l-.014-.02-.005-.006-.002-.003v-.002h-.001l.613-.432-.614.43a.75.75 0 0 1 .183-1.044ZM12 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM5 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5.25 2.25.592.416a97.71 97.71 0 0 0-.592-.416Z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 16 16"><path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 16 16"><path d="M10.561 8.073a6.005 6.005 0 0 1 3.432 5.142.75.75 0 1 1-1.498.07 4.5 4.5 0 0 0-8.99 0 .75.75 0 0 1-1.498-.07 6.004 6.004 0 0 1 3.431-5.142 3.999 3.999 0 1 1 5.123 0ZM10.5 5a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"/></symbol>
+  <symbol id="i-xref" viewBox="0 0 16 16"><path d="M2.75 3.5c-.138 0-.25.112-.25.25v5.5c0 .138.112.25.25.25h1.5a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h3.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 11.25 11H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 12.543V11h-.25A1.75 1.75 0 0 1 1 9.25v-5.5C1 2.784 1.784 2 2.75 2h5.5a.75.75 0 0 1 0 1.5ZM15 1.75v3.5a.75.75 0 0 1-1.5 0V3.56l-3.22 3.22a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L12.44 2.5h-1.69a.75.75 0 0 1 0-1.5h3.5a.75.75 0 0 1 .75.75Z"/></symbol>
+  <symbol id="i-commit" viewBox="0 0 16 16"><path d="M11.93 8.5a4.002 4.002 0 0 1-7.86 0H.75a.75.75 0 0 1 0-1.5h3.32a4.002 4.002 0 0 1 7.86 0h3.32a.75.75 0 0 1 0 1.5Zm-1.43-.75a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 16 16"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"/></symbol>
+</svg>
+
+<h2>Issue timeline</h2>
+<div class="issue-head">
+  <h1>Remote cache misses on Windows runners <span>#128</span></h1>
+  <div class="meta"><span class="state"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-issue"/></svg>Open</span><span><strong>octo-dev</strong> opened this issue 2 days ago · 3 comments</span></div>
+</div>
+
+<div class="timeline">
+  <div class="comment">
+    <span class="avatar green" aria-hidden="true">od</span>
+    <div class="comment-box">
+      <div class="comment-header">
+        <span class="who"><a class="author" href="#">octo-dev</a> commented <a class="time" href="#">2 days ago</a></span>
+        <span class="label">Author</span>
+        <button class="icon-btn" type="button" aria-label="Comment actions"><svg class="octicon"><use href="#i-kebab"/></svg></button>
+      </div>
+      <div class="markdown">
+        <p>On Windows runners every task reports a cache miss, even when inputs are identical. Hashes differ because paths are normalised with <code>\</code> instead of <code>/</code>.</p>
+<pre><code><span class="tok-c"># rocket.config.ts</span>
+<span class="tok-k">export default</span> <span class="tok-f">defineConfig</span>({
+  cache: { remote: <span class="tok-s">"https://cache.acme.dev"</span> },
+});</code></pre>
+        <ul class="tasks">
+          <li><input class="cb" type="checkbox" checked disabled aria-label="Done"><span class="done-text">Reproduce on <code>windows-latest</code></span></li>
+          <li><input class="cb" type="checkbox" checked disabled aria-label="Done"><span class="done-text">Add a failing test for path hashing</span></li>
+          <li><input class="cb" type="checkbox" disabled aria-label="Not done"><span>Normalise separators before hashing</span></li>
+        </ul>
+      </div>
+      <div class="reactions">
+        <button class="reaction" type="button" aria-pressed="true"><span class="emoji">👍</span><span class="n">6</span></button>
+        <button class="reaction" type="button" aria-pressed="false"><span class="emoji">👀</span><span class="n">2</span></button>
+        <button class="reaction" type="button" aria-pressed="false"><span class="emoji">🚀</span><span class="n">1</span></button>
+        <button class="icon-btn add-reaction" type="button" aria-label="Add reaction"><svg class="octicon"><use href="#i-smiley"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="event">
+    <span class="badge"><svg class="octicon"><use href="#i-tag"/></svg></span>
+    <span class="body"><span class="avatar sm green" aria-hidden="true">od</span><a class="actor" href="#">octo-dev</a> added the <span class="issue-label" style="--label-bg:#d73a4a">bug</span> label <a class="time" href="#">2 days ago</a></span>
+  </div>
+  <div class="event">
+    <span class="badge"><svg class="octicon"><use href="#i-person"/></svg></span>
+    <span class="body"><span class="avatar sm" aria-hidden="true">m</span><a class="actor" href="#">mona</a> self-assigned this <a class="time" href="#">yesterday</a></span>
+  </div>
+  <div class="event">
+    <span class="badge"><svg class="octicon"><use href="#i-xref"/></svg></span>
+    <span class="body"><span class="avatar sm purple" aria-hidden="true">h</span><a class="actor" href="#">hubot</a> mentioned this issue <a class="time" href="#">yesterday</a>
+      <span class="ref"><svg class="octicon" style="color:var(--color-fg-success);vertical-align:text-bottom"><use href="#i-pr"/></svg> <a href="#">Normalise path separators before hashing <span>#42</span></a></span>
+    </span>
+  </div>
+
+  <div class="comment own">
+    <span class="avatar" aria-hidden="true">mo</span>
+    <div class="comment-box">
+      <div class="comment-header">
+        <span class="who"><a class="author" href="#">mona</a> commented <a class="time" href="#">yesterday</a></span>
+        <span class="label accent-label">Member</span>
+        <span class="label">Owner</span>
+        <button class="icon-btn" type="button" aria-label="Comment actions"><svg class="octicon"><use href="#i-kebab"/></svg></button>
+      </div>
+      <div class="markdown">
+        <p>Confirmed. I’ll switch the hasher to <code>path.posix</code> and add a regression test. Fix incoming in #42.</p>
+      </div>
+      <div class="reactions">
+        <button class="reaction" type="button" aria-pressed="false"><span class="emoji">🎉</span><span class="n">3</span></button>
+        <button class="icon-btn add-reaction" type="button" aria-label="Add reaction"><svg class="octicon"><use href="#i-smiley"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="event compact">
+    <span class="badge"><svg class="octicon"><use href="#i-commit"/></svg></span>
+    <span class="body"><span class="avatar sm" aria-hidden="true">m</span><a class="actor" href="#">mona</a> added a commit that referenced this issue <a class="time" href="#">5 hours ago</a></span>
+  </div>
+  <div class="event commit">
+    <span class="badge small"><svg class="octicon"><use href="#i-commit"/></svg></span>
+    <span class="body"><span class="avatar sm" aria-hidden="true">m</span><a class="msg" href="#">Normalise path separators before hashing (#128)</a></span>
+    <a class="mono sha" href="#">a41c9e0</a>
+  </div>
+  <div class="event">
+    <span class="badge closed"><svg class="octicon"><use href="#i-issue-closed"/></svg></span>
+    <span class="body"><span class="avatar sm" aria-hidden="true">m</span><a class="actor" href="#">mona</a> closed this as completed in <a href="#">#42</a> <a class="time" href="#">2 hours ago</a></span>
+  </div>
+  <div class="timeline-end" aria-hidden="true"></div>
+</div>
+
+<script>
+  document.querySelectorAll('.reaction').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      const n = btn.querySelector('.n');
+      btn.setAttribute('aria-pressed', String(on));
+      n.textContent = Number(n.textContent) + (on ? 1 : -1);
+    });
+  });
+</script>
+</body>
+</html>

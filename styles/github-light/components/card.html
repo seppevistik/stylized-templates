@@ -1,0 +1,216 @@
+<!doctype html>
+<!--
+component: card
+purpose: Primer Box containers (header + divided rows), repository cards, stat cards and a Blankslate empty state.
+variants: box-with-rows, repository-card, stat-card, blankslate
+notes: Box rows get a canvas-subtle hover via background-color 80ms ease-control; no lifts, no shadows beyond none. Buttons use the color-only 80ms control transition with instant :active.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-of-type { margin-top: 0; }
+  a { color: var(--color-fg-accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+  svg.octicon { width: 16px; height: 16px; fill: currentColor; flex: none; vertical-align: text-bottom; }
+  .muted { color: var(--color-fg-muted); }
+  .mono { font-family: var(--font-mono); font-size: var(--font-size-xs); }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: var(--control-md); padding: 0 var(--space-3);
+    font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap;
+    color: var(--color-control-fg); background: var(--color-control-bg);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-button); cursor: pointer; text-decoration: none; user-select: none;
+    transition-property: color, fill, background-color, border-color;
+    transition-duration: var(--motion-duration-control);
+    transition-timing-function: var(--motion-ease-control);
+  }
+  .btn svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  .btn .octicon-muted { color: var(--color-fg-muted); }
+  .btn:hover { background: var(--color-control-bg-hover); text-decoration: none; }
+  .btn:active { background: var(--color-control-bg-active); transition: none; }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .btn-primary { color: var(--color-fg-on-emphasis); background: var(--color-primary); border-color: var(--color-border-translucent); box-shadow: var(--shadow-resting-xs); }
+  .btn-primary:hover { background: var(--color-primary-hover); }
+  .btn-primary:active { background: var(--color-primary-active); }
+  .btn-invisible { color: var(--color-fg-accent); background: transparent; border-color: transparent; box-shadow: none; }
+  .btn-invisible:hover { background: var(--color-control-transparent-hover); }
+  .btn-invisible:active { background: var(--color-control-transparent-active); }
+  .btn-invisible.neutral { color: var(--color-fg-muted); }
+  .btn-sm { height: var(--control-sm); padding: 0 var(--space-2); font-size: var(--font-size-xs); gap: var(--space-1); }
+  .btn-icon { width: var(--control-md); padding: 0; }
+  .btn-icon.btn-sm { width: var(--control-sm); }
+  .counter { display: inline-block; min-width: 20px; padding: 0 6px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 18px; text-align: center; border-radius: var(--radius-full); background: var(--color-neutral-muted); color: var(--color-fg); }
+
+  .label { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 18px; color: var(--color-fg-muted); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-full); white-space: nowrap; }
+
+  /* Box */
+  .box { background: var(--color-canvas); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); max-width: 720px; }
+  .box-header { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4); background: var(--color-canvas-subtle); border-bottom: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  .box-title { flex: 1; margin: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+  .box-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-top: var(--border-thin) solid var(--color-border); transition: background-color var(--motion-duration-control) var(--motion-ease-control); }
+  .box-header + .box-row { border-top: 0; }
+  .box-row:last-child { border-radius: 0 0 var(--radius-md) var(--radius-md); }
+  .box-row:hover { background: var(--color-canvas-subtle); }
+  .box-row .icon { color: var(--color-fg-muted); display: flex; }
+  .box-row .main { flex: 1; min-width: 0; }
+  .box-row .name { font-weight: var(--font-weight-semibold); color: var(--color-fg); }
+  .box-row .meta { font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+
+  /* Repository card */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); max-width: 960px; }
+  .repo-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--color-canvas); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); }
+  .repo-card .title { display: flex; align-items: center; gap: var(--space-2); }
+  .repo-card .title svg { color: var(--color-fg-muted); }
+  .repo-card .title a { flex: 1; min-width: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .repo-card .desc { flex: 1; margin: 0; font-size: var(--font-size-xs); line-height: var(--line-height-relaxed); color: var(--color-fg-muted); }
+  .repo-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+  .repo-meta > span, .repo-meta > a { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .repo-meta a { color: var(--color-fg-muted); }
+  .repo-meta a:hover { color: var(--color-fg-accent); text-decoration: none; }
+  .lang-dot { width: 12px; height: 12px; border-radius: var(--radius-full); border: var(--border-thin) solid var(--color-border-translucent); }
+
+  /* Stat card */
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-4); max-width: 960px; }
+  .stat { padding: var(--space-4); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); }
+  .stat .stat-label { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+  .stat .stat-value { margin-top: var(--space-1); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); font-variant-numeric: tabular-nums; }
+  .stat .stat-delta { margin-top: var(--space-1); font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+  .stat .up { color: var(--color-fg-success); font-weight: var(--font-weight-medium); }
+  .stat .down { color: var(--color-fg-danger); font-weight: var(--font-weight-medium); }
+
+  /* Blankslate */
+  .blankslate { max-width: 720px; padding: var(--space-8) var(--space-6); text-align: center; border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); }
+  .blankslate .bs-icon { width: 24px; height: 24px; fill: currentColor; color: var(--color-fg-muted); margin-bottom: var(--space-2); }
+  .blankslate h3 { margin: 0 0 var(--space-1); font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); line-height: var(--line-height-relaxed); }
+  .blankslate p { margin: 0 auto; max-width: 480px; color: var(--color-fg-muted); }
+  .blankslate .actions { margin-top: var(--space-4); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-repo" viewBox="0 0 16 16"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 16 16"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 16 16"><path d="M10.5 0a5.499 5.499 0 1 1-1.288 10.848l-.932.932a.749.749 0 0 1-.53.22H7v.75a.749.749 0 0 1-.22.53l-.5.5a.749.749 0 0 1-.53.22H5v.75a.749.749 0 0 1-.22.53l-.5.5a.749.749 0 0 1-.53.22h-2A1.75 1.75 0 0 1 0 14.25v-2c0-.199.079-.389.22-.53l4.932-4.932A5.5 5.5 0 0 1 10.5 0Zm-4 5.5c-.001.431.069.86.205 1.269a.75.75 0 0 1-.181.768L1.5 12.56v1.69c0 .138.112.25.25.25h1.69l.06-.06v-1.19a.75.75 0 0 1 .75-.75h1.19l.06-.06v-1.19a.75.75 0 0 1 .75-.75h1.19l1.023-1.025a.75.75 0 0 1 .768-.18A4 4 0 1 0 6.5 5.5ZM11 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></symbol>
+  <symbol id="i-kebab" viewBox="0 0 16 16"><path d="M8 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM1.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm13 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></symbol>
+  <symbol id="i-issue" viewBox="0 0 16 16"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 16 16"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"/></symbol>
+  <symbol id="i-commit" viewBox="0 0 16 16"><path d="M11.93 8.5a4.002 4.002 0 0 1-7.86 0H.75a.75.75 0 0 1 0-1.5h3.32a4.002 4.002 0 0 1 7.86 0h3.32a.75.75 0 0 1 0 1.5Zm-1.43-.75a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559V5.442a.25.25 0 0 1 .379-.215Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"/></symbol>
+</svg>
+
+<h2>Box with header and rows</h2>
+<section class="box" aria-labelledby="deploy-keys">
+  <div class="box-header">
+    <h3 class="box-title" id="deploy-keys">Deploy keys</h3>
+    <button class="btn btn-sm" type="button">Add deploy key</button>
+  </div>
+  <div class="box-row">
+    <span class="icon"><svg class="octicon"><use href="#i-key"/></svg></span>
+    <div class="main">
+      <div class="name">ci-runner-production</div>
+      <div class="meta"><span class="mono">SHA256:q7Lw…f3Ka</span> · Added on Nov 12, 2026 by <a href="#">mona</a></div>
+    </div>
+    <span class="label">Read/write</span>
+    <button class="btn btn-sm" type="button">Delete</button>
+  </div>
+  <div class="box-row">
+    <span class="icon"><svg class="octicon"><use href="#i-key"/></svg></span>
+    <div class="main">
+      <div class="name">staging-deployer</div>
+      <div class="meta"><span class="mono">SHA256:Z0nV…9pQe</span> · Last used within the last week</div>
+    </div>
+    <span class="label">Read-only</span>
+    <button class="btn btn-sm" type="button">Delete</button>
+  </div>
+  <div class="box-row">
+    <span class="icon"><svg class="octicon"><use href="#i-key"/></svg></span>
+    <div class="main">
+      <div class="name">docs-builder</div>
+      <div class="meta"><span class="mono">SHA256:Hd2k…mR71</span> · Never used</div>
+    </div>
+    <span class="label">Read-only</span>
+    <button class="btn btn-sm" type="button">Delete</button>
+  </div>
+</section>
+
+<h2>Repository cards</h2>
+<div class="grid">
+  <article class="repo-card">
+    <div class="title"><svg class="octicon"><use href="#i-repo"/></svg><a href="#">rocket-engine</a><span class="label">Public</span></div>
+    <p class="desc">Fast, typed build orchestration for monorepos. Incremental caching, remote execution and a tiny config file.</p>
+    <div class="repo-meta">
+      <span><span class="lang-dot" style="background:#3178c6"></span>TypeScript</span>
+      <a href="#"><svg class="octicon"><use href="#i-star"/></svg>1,284</a>
+      <a href="#"><svg class="octicon"><use href="#i-fork"/></svg>96</a>
+      <span>Updated 3 hours ago</span>
+    </div>
+  </article>
+  <article class="repo-card">
+    <div class="title"><svg class="octicon"><use href="#i-repo"/></svg><a href="#">launch-pad</a><span class="label">Private</span></div>
+    <p class="desc">Internal deployment dashboard and release checklists.</p>
+    <div class="repo-meta">
+      <span><span class="lang-dot" style="background:#dea584"></span>Rust</span>
+      <a href="#"><svg class="octicon"><use href="#i-star"/></svg>42</a>
+      <span>Updated on Dec 2</span>
+    </div>
+  </article>
+  <article class="repo-card">
+    <div class="title"><svg class="octicon"><use href="#i-repo"/></svg><a href="#">orbit-cli</a><span class="label">Public archive</span></div>
+    <p class="desc">Command-line client for the orbit telemetry API.</p>
+    <div class="repo-meta">
+      <span><span class="lang-dot" style="background:#00add8"></span>Go</span>
+      <a href="#"><svg class="octicon"><use href="#i-star"/></svg>318</a>
+      <a href="#"><svg class="octicon"><use href="#i-fork"/></svg>27</a>
+      <span>Updated on Aug 19</span>
+    </div>
+  </article>
+</div>
+
+<h2>Stat cards</h2>
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label"><svg class="octicon"><use href="#i-issue"/></svg>Open issues</div>
+    <div class="stat-value">24</div>
+    <div class="stat-delta"><span class="down">+6</span> this week</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label"><svg class="octicon"><use href="#i-pr"/></svg>Merged pull requests</div>
+    <div class="stat-value">138</div>
+    <div class="stat-delta"><span class="up">+12%</span> vs last month</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label"><svg class="octicon"><use href="#i-commit"/></svg>Commits</div>
+    <div class="stat-value">1,204</div>
+    <div class="stat-delta">by 18 contributors</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label"><svg class="octicon"><use href="#i-play"/></svg>Workflow success</div>
+    <div class="stat-value">97.4%</div>
+    <div class="stat-delta"><span class="up">+0.8%</span> last 30 days</div>
+  </div>
+</div>
+
+<h2>Blankslate (empty state)</h2>
+<div class="blankslate">
+  <svg class="bs-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-issue"/></svg>
+  <h3>Welcome to issues!</h3>
+  <p>Issues are used to track todos, bugs, feature requests, and more. As issues are created, they’ll appear here in a searchable and filterable list.</p>
+  <div class="actions">
+    <button class="btn btn-primary" type="button">New issue</button>
+    <a href="#">Learn more about issues</a>
+  </div>
+</div>
+</body>
+</html>

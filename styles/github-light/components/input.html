@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+component: input
+purpose: Primer TextInput and FormControl with label, caption, leading/trailing visuals and validation.
+variants: default, leading-icon, trailing-kbd, small, medium, large, focused, error, success, disabled, readonly, block
+notes: Border-color transitions 80ms --motion-ease-control. Focus sets border --color-focus plus a 2px outline at offset -2px. Inset shadow at rest. No transforms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); }
+
+  /* TextInput wrapper: carries border, shadow and focus ring so leading/trailing visuals sit inside. */
+  .text-input {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    width: 280px; height: var(--control-md); padding: 0 var(--space-3);
+    font-size: var(--font-size-sm); line-height: 20px; color: var(--color-fg);
+    background: var(--color-canvas);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-inset); cursor: text;
+    transition: border-color var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .text-input input {
+    flex: 1; min-width: 0; height: 100%; padding: 0; margin: 0;
+    font: inherit; color: inherit; background: transparent; border: 0; outline: none;
+  }
+  .text-input input::placeholder { color: var(--color-fg-muted); opacity: 1; }
+  .text-input svg { flex: none; width: 16px; height: 16px; fill: currentColor; color: var(--color-fg-muted); }
+  .text-input:focus-within, .text-input.is-focused { border-color: var(--color-focus); outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+  .text-input-sm { height: var(--control-sm); padding: 0 var(--space-2); font-size: var(--font-size-xs); }
+  .text-input-lg { height: var(--control-lg); padding: 0 var(--space-3); font-size: var(--font-size-md); }
+  .text-input.block { display: flex; width: 100%; }
+
+  .kbd {
+    display: inline-block; padding: 0 var(--space-1-5); min-width: 20px; text-align: center;
+    font-family: var(--font-mono); font-size: var(--font-size-xs); line-height: 18px; color: var(--color-fg-muted);
+    background: var(--color-canvas-subtle); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: inset 0 -1px 0 var(--color-border-muted);
+  }
+
+  /* Validation */
+  .text-input.is-error { border-color: var(--color-danger-emphasis); }
+  .text-input.is-error:focus-within { border-color: var(--color-danger-emphasis); outline-color: var(--color-danger-emphasis); }
+  .text-input.is-success { border-color: var(--color-success-emphasis); }
+  .text-input.is-success:focus-within { border-color: var(--color-success-emphasis); outline-color: var(--color-success-emphasis); }
+
+  /* Disabled / readonly */
+  .text-input.is-disabled { cursor: not-allowed; color: var(--color-fg-muted); background: var(--color-control-bg-hover); border-color: var(--color-border); box-shadow: none; }
+  .text-input.is-disabled input { cursor: not-allowed; }
+  .text-input.is-readonly { background: var(--color-canvas-subtle); }
+
+  /* FormControl */
+  .form-control { display: flex; flex-direction: column; gap: var(--space-1); width: 320px; }
+  .form-control .text-input { width: 100%; }
+  .form-label { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); line-height: 20px; color: var(--color-fg); }
+  .form-label .required { color: var(--color-fg-danger); margin-left: var(--space-0-5); }
+  .form-caption { margin: 0; font-size: var(--font-size-xs); line-height: var(--line-height-tight); color: var(--color-fg-muted); }
+  .validation { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }
+  .validation svg { flex: none; width: 12px; height: 12px; fill: currentColor; }
+  .validation.error { color: var(--color-fg-danger); }
+  .validation.success { color: var(--color-fg-success); }
+  .is-disabled-label { color: var(--color-fg-muted); }
+</style>
+</head>
+<body>
+<h2>Default, leading icon, trailing hint</h2>
+<div class="row">
+  <label class="text-input"><input type="text" placeholder="Find a repository…" aria-label="Find a repository"></label>
+  <label class="text-input"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg><input type="search" placeholder="Search or jump to…" aria-label="Search"><kbd class="kbd">/</kbd></label>
+  <label class="text-input is-focused"><input type="text" value="octo-repo" aria-label="Focused example"></label>
+</div>
+
+<h2>Sizes</h2>
+<div class="row" style="align-items:center">
+  <label class="text-input text-input-sm"><input type="text" placeholder="Small (28px)" aria-label="Small"></label>
+  <label class="text-input"><input type="text" placeholder="Medium (32px)" aria-label="Medium"></label>
+  <label class="text-input text-input-lg"><input type="text" placeholder="Large (40px)" aria-label="Large"></label>
+</div>
+
+<h2>Form control</h2>
+<div class="row">
+  <div class="form-control">
+    <label class="form-label" for="repo-name">Repository name<span class="required" aria-hidden="true">*</span></label>
+    <span class="text-input"><input id="repo-name" type="text" value="hello-world" aria-describedby="repo-cap"></span>
+    <p class="form-caption" id="repo-cap">Great repository names are short and memorable.</p>
+  </div>
+  <div class="form-control">
+    <label class="form-label" for="owner">Owner</label>
+    <span class="text-input is-error"><input id="owner" type="text" value="octocat!" aria-invalid="true" aria-describedby="owner-err"></span>
+    <span class="validation error" id="owner-err"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.855.708c.5-.896 1.79-.896 2.29 0l4.675 8.351a1.312 1.312 0 0 1-1.146 1.954H1.33A1.313 1.313 0 0 1 .183 9.058ZM7 7V3H5v4Zm-1 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>Owner may only contain letters, numbers and hyphens</span>
+  </div>
+  <div class="form-control">
+    <label class="form-label" for="handle">Username</label>
+    <span class="text-input is-success"><input id="handle" type="text" value="monalisa" aria-describedby="handle-ok"></span>
+    <span class="validation success" id="handle-ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0a6 6 0 1 1 0 12A6 6 0 0 1 6 0Zm-.705 8.737L9.63 4.403 8.392 3.166 5.295 6.263l-1.7-1.702L2.356 5.8l2.938 2.938Z"/></svg>monalisa is available.</span>
+  </div>
+</div>
+
+<h2>Disabled and readonly</h2>
+<div class="row">
+  <div class="form-control">
+    <label class="form-label is-disabled-label" for="dis">Default branch</label>
+    <span class="text-input is-disabled"><input id="dis" type="text" value="main" disabled></span>
+    <p class="form-caption">Change the default branch in repository settings.</p>
+  </div>
+  <div class="form-control">
+    <label class="form-label" for="ro">Clone URL</label>
+    <span class="text-input is-readonly"><input id="ro" type="text" value="https://code.example.com/acme/rocket-engine.git" readonly style="font-family:var(--font-mono);font-size:var(--font-size-xs)"></span>
+    <p class="form-caption">Read-only. Select to copy.</p>
+  </div>
+</div>
+</body>
+</html>

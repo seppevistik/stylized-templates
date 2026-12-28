@@ -1,0 +1,164 @@
+<!doctype html>
+<!--
+component: footer
+purpose: Site footers: the compact product footer (logo mark, copyright, inline legal links) and a multi-column marketing footer with a bottom bar and social icon buttons.
+variants: compact, marketing-columns, bottom-bar, social-icon-buttons
+notes: Links are fg-muted and switch to fg-accent with underline on hover, with no color transition (Primer link rule). Icon buttons transition color/background-color 80ms ease-control, instant :active. The logo is a neutral geometric mark, not a brand logo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>footer</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-8) 0 var(--space-2); }
+  h2:first-of-type { margin-top: 0; }
+  a { color: var(--color-fg-accent); text-decoration: none; }
+  a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+  svg.octicon { width: 16px; height: 16px; fill: currentColor; flex: none; }
+  .frame { max-width: 1280px; border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+  .frame .content { height: 64px; }
+
+  .mark { display: inline-flex; color: var(--color-fg-muted); }
+  .mark svg { width: 24px; height: 24px; }
+  .mark:hover { color: var(--color-fg); }
+  .mark.lg svg { width: 32px; height: 32px; }
+  .mark.lg { color: var(--color-fg); }
+
+  .link-muted { color: var(--color-fg-muted); }
+  .link-muted:hover { color: var(--color-fg-accent); text-decoration: underline; }
+
+  /* Compact footer */
+  .footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); padding: var(--space-10) var(--space-4); border-top: var(--border-thin) solid var(--color-border); font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+  .footer .brand { display: flex; align-items: center; gap: var(--space-2); }
+  .footer ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .footer.centered { justify-content: center; }
+
+  /* Marketing footer */
+  .mk-footer { border-top: var(--border-thin) solid var(--color-border); }
+  .mk-top { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: var(--space-8); padding: var(--space-12) var(--space-10); }
+  .mk-brand p { margin: var(--space-4) 0 var(--space-3); max-width: 280px; color: var(--color-fg-muted); }
+  .mk-col h3 { margin: 0 0 var(--space-4); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-fg); }
+  .mk-col ul { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .mk-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); padding: var(--space-4) var(--space-10); background: var(--color-canvas-subtle); border-top: var(--border-thin) solid var(--color-border); font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+  .mk-bottom ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; flex: 1; }
+  .social { display: flex; gap: var(--space-1); }
+  .social .btn { margin-left: var(--space-2); }
+  .frame .mk-footer { border-top: 0; }
+
+  .btn { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-md); padding: 0 var(--space-3); font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; color: var(--color-control-fg); background: var(--color-control-bg); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-button); cursor: pointer; transition-property: color, fill, background-color, border-color; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control); }
+  .btn:hover { background: var(--color-control-bg-hover); }
+  .btn:active { background: var(--color-control-bg-active); transition: none; }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .btn svg { width: 16px; height: 16px; fill: currentColor; color: var(--color-fg-muted); }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--control-md); height: var(--control-md); padding: 0; color: var(--color-fg-muted); background: transparent; border: var(--border-thin) solid transparent; border-radius: var(--radius-md); cursor: pointer; transition-property: color, background-color, border-color; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control); }
+  .icon-btn:hover { color: var(--color-fg); background: var(--color-control-transparent-hover); }
+  .icon-btn:active { background: var(--color-control-transparent-active); transition: none; }
+  .icon-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M16 0a16 16 0 1 1 0 32A16 16 0 0 1 16 0Zm0 7-8 4.5v9L16 25l8-4.5v-9Zm0 5 4 2.25v4.5L16 21l-4-2.25v-4.5Z"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 16 16"><path d="M2.002 2.725a.75.75 0 0 1 .797-.699C8.79 2.42 13.58 7.21 13.974 13.201a.75.75 0 0 1-1.497.098 10.502 10.502 0 0 0-9.776-9.776.747.747 0 0 1-.7-.798ZM2.84 7.05h-.002a7.002 7.002 0 0 1 6.113 6.111.75.75 0 0 1-1.49.178 5.503 5.503 0 0 0-4.8-4.8.75.75 0 0 1 .179-1.489ZM2 13a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 16 16"><path d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2ZM1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809v6.442Zm13-8.181v-.32a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 16 16"><path d="M16 3.75v8.5a.75.75 0 0 1-1.136.643L11 10.575v.675A1.75 1.75 0 0 1 9.25 13h-7.5A1.75 1.75 0 0 1 0 11.25v-6.5C0 3.784.784 3 1.75 3h7.5c.966 0 1.75.784 1.75 1.75v.675l3.864-2.318A.75.75 0 0 1 16 3.75Zm-6.5 1a.25.25 0 0 0-.25-.25h-7.5a.25.25 0 0 0-.25.25v6.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-6.5ZM11 8.825l3.5 2.1v-5.85l-3.5 2.1Z"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 16 16"><path d="M1.75 1h8.5c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 10.25 10H7.061l-2.574 2.573A1.458 1.458 0 0 1 2 11.543V10h-.25A1.75 1.75 0 0 1 0 8.25v-5.5C0 1.784.784 1 1.75 1ZM1.5 2.75v5.5c0 .138.112.25.25.25h1a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h3.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25h-8.5a.25.25 0 0 0-.25.25Zm13 2a.25.25 0 0 0-.25-.25h-.5a.75.75 0 0 1 0-1.5h.5c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 14.25 12H14v1.543a1.458 1.458 0 0 1-2.487 1.03L9.22 12.28a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l2.22 2.22v-2.19a.75.75 0 0 1 .75-.75h1a.25.25 0 0 0 .25-.25Z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM5.78 8.75a9.64 9.64 0 0 0 1.363 4.177c.255.426.542.832.857 1.215.245-.296.551-.705.857-1.215A9.64 9.64 0 0 0 10.22 8.75Zm4.44-1.5a9.64 9.64 0 0 0-1.363-4.177c-.307-.51-.612-.919-.857-1.215a9.927 9.927 0 0 0-.857 1.215A9.64 9.64 0 0 0 5.78 7.25Zm-5.944 1.5H1.543a6.507 6.507 0 0 0 4.666 5.5c-.123-.181-.24-.365-.352-.552-.715-1.192-1.437-2.874-1.581-4.948Zm-2.733-1.5h2.733c.144-2.074.866-3.756 1.58-4.948.12-.197.237-.381.353-.552a6.507 6.507 0 0 0-4.666 5.5Zm10.181 1.5c-.144 2.074-.866 3.756-1.58 4.948-.12.197-.237.381-.353.552a6.507 6.507 0 0 0 4.666-5.5Zm2.733-1.5a6.507 6.507 0 0 0-4.666-5.5c.123.181.24.365.353.552.714 1.192 1.436 2.874 1.58 4.948Z"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 16 16"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"/></symbol>
+</svg>
+
+<h2>Compact product footer</h2>
+<div class="frame">
+  <div class="content" aria-hidden="true"></div>
+  <footer class="footer">
+    <div class="brand">
+      <a class="mark" href="#" aria-label="Homepage"><svg aria-hidden="true"><use href="#i-logo"/></svg></a>
+      <span>© 2026 Acme, Inc.</span>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a class="link-muted" href="#">Terms</a></li>
+        <li><a class="link-muted" href="#">Privacy</a></li>
+        <li><a class="link-muted" href="#">Security</a></li>
+        <li><a class="link-muted" href="#">Status</a></li>
+        <li><a class="link-muted" href="#">Docs</a></li>
+        <li><a class="link-muted" href="#">Contact</a></li>
+        <li><a class="link-muted" href="#">Manage cookies</a></li>
+        <li><a class="link-muted" href="#">Do not share my personal information</a></li>
+      </ul>
+    </nav>
+  </footer>
+</div>
+
+<h2>Marketing footer (multi-column)</h2>
+<div class="frame">
+  <footer class="mk-footer">
+    <div class="mk-top">
+      <div class="mk-brand">
+        <a class="mark lg" href="#" aria-label="Homepage"><svg aria-hidden="true"><use href="#i-logo"/></svg></a>
+        <p>Subscribe to our developer newsletter for release notes, tips and community highlights.</p>
+        <button class="btn" type="button"><svg aria-hidden="true"><use href="#i-mail"/></svg>Subscribe</button>
+      </div>
+      <nav class="mk-col" aria-labelledby="f-product">
+        <h3 id="f-product">Product</h3>
+        <ul>
+          <li><a class="link-muted" href="#">Features</a></li>
+          <li><a class="link-muted" href="#">Remote cache</a></li>
+          <li><a class="link-muted" href="#">Security</a></li>
+          <li><a class="link-muted" href="#">Pricing</a></li>
+          <li><a class="link-muted" href="#">Roadmap</a></li>
+        </ul>
+      </nav>
+      <nav class="mk-col" aria-labelledby="f-platform">
+        <h3 id="f-platform">Platform</h3>
+        <ul>
+          <li><a class="link-muted" href="#">Developer API</a></li>
+          <li><a class="link-muted" href="#">Partners</a></li>
+          <li><a class="link-muted" href="#">CLI</a></li>
+          <li><a class="link-muted" href="#">Desktop</a></li>
+        </ul>
+      </nav>
+      <nav class="mk-col" aria-labelledby="f-support">
+        <h3 id="f-support">Support</h3>
+        <ul>
+          <li><a class="link-muted" href="#">Docs</a></li>
+          <li><a class="link-muted" href="#">Community forum</a></li>
+          <li><a class="link-muted" href="#">Professional services</a></li>
+          <li><a class="link-muted" href="#">Status</a></li>
+          <li><a class="link-muted" href="#">Contact</a></li>
+        </ul>
+      </nav>
+      <nav class="mk-col" aria-labelledby="f-company">
+        <h3 id="f-company">Company</h3>
+        <ul>
+          <li><a class="link-muted" href="#">About</a></li>
+          <li><a class="link-muted" href="#">Blog</a></li>
+          <li><a class="link-muted" href="#">Careers</a></li>
+          <li><a class="link-muted" href="#">Press</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="mk-bottom">
+      <span>© 2026 Acme, Inc.</span>
+      <ul>
+        <li><a class="link-muted" href="#">Terms</a></li>
+        <li><a class="link-muted" href="#">Privacy</a></li>
+        <li><a class="link-muted" href="#">Sitemap</a></li>
+        <li><a class="link-muted" href="#">Manage cookies</a></li>
+      </ul>
+      <div class="social">
+        <button class="icon-btn" type="button" aria-label="RSS feed"><svg class="octicon"><use href="#i-rss"/></svg></button>
+        <button class="icon-btn" type="button" aria-label="Newsletter"><svg class="octicon"><use href="#i-mail"/></svg></button>
+        <button class="icon-btn" type="button" aria-label="Videos"><svg class="octicon"><use href="#i-video"/></svg></button>
+        <button class="icon-btn" type="button" aria-label="Community"><svg class="octicon"><use href="#i-comment"/></svg></button>
+        <button class="btn" type="button"><svg aria-hidden="true"><use href="#i-globe"/></svg>English<svg aria-hidden="true"><use href="#i-caret"/></svg></button>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

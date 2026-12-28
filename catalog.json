@@ -1,6 +1,416 @@
 {
-  "generated": "2026-12-28T13:23:49.083Z",
+  "generated": "2026-12-28T13:53:22.255Z",
   "styles": [
+    {
+      "slug": "github-light",
+      "name": "GitHub Light",
+      "description": "Dense, utilitarian developer-tool UI in GitHub's Primer light theme, with white canvas, hairline gray borders, 6px corners, green primary actions, blue links, and crisp 80ms state transitions.",
+      "tags": [
+        "light",
+        "dev-tools",
+        "developer",
+        "dense",
+        "utilitarian",
+        "primer"
+      ],
+      "mood": [
+        "functional",
+        "trustworthy",
+        "technical",
+        "neutral"
+      ],
+      "use_cases": [
+        "developer tool",
+        "code hosting",
+        "issue tracker",
+        "admin dashboard",
+        "documentation",
+        "settings pages"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "system-ui",
+        "Mona Sans",
+        "ui-monospace"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://primer.style (Primer design system: primer/primitives tokens and primer/react component CSS). Visual style only, no logos or brand marks.",
+        "captured": "2026-12-28"
+      },
+      "paths": {
+        "style": "styles/github-light/STYLE.md",
+        "tokens": "styles/github-light/tokens.json",
+        "tokens_css": "styles/github-light/tokens.css",
+        "preview": "styles/github-light/preview.png"
+      },
+      "components": [
+        {
+          "name": "avatar",
+          "purpose": "User (circle) and organization (rounded square) avatars, size scale, AvatarStack with overflow, presence dot and avatar + name rows.",
+          "variants": [
+            "user",
+            "org",
+            "sizes-16-20-24-32-40-48-64-96",
+            "avatar-stack",
+            "avatar-stack-overflow",
+            "presence",
+            "user-row"
+          ],
+          "path": "styles/github-light/components/avatar.html"
+        },
+        {
+          "name": "badge",
+          "purpose": "Primer Labels, Counters, StateLabels (Open, Closed, Merged, Draft), topic tags and custom-colored issue labels.",
+          "variants": [
+            "label-default",
+            "label-primary",
+            "label-secondary",
+            "label-accent",
+            "label-success",
+            "label-attention",
+            "label-danger",
+            "label-done",
+            "label-small",
+            "label-large",
+            "counter",
+            "counter-primary",
+            "state-open",
+            "state-closed-issue",
+            "state-closed-pr",
+            "state-merged",
+            "state-draft",
+            "state-small",
+            "topic-tag",
+            "issue-label"
+          ],
+          "path": "styles/github-light/components/badge.html"
+        },
+        {
+          "name": "button",
+          "purpose": "Primer buttons for primary, secondary, destructive and low-emphasis actions.",
+          "variants": [
+            "primary",
+            "default",
+            "danger",
+            "invisible",
+            "outline",
+            "small",
+            "medium",
+            "large",
+            "icon-only",
+            "with-counter",
+            "loading",
+            "disabled"
+          ],
+          "path": "styles/github-light/components/button.html"
+        },
+        {
+          "name": "card",
+          "purpose": "Primer Box containers (header + divided rows), repository cards, stat cards and a Blankslate empty state.",
+          "variants": [
+            "box-with-rows",
+            "repository-card",
+            "stat-card",
+            "blankslate"
+          ],
+          "path": "styles/github-light/components/card.html"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Primer Checkbox with animated clip-path checkmark, indeterminate dash, labels, captions and a fieldset group.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "indeterminate",
+            "disabled",
+            "disabled-checked",
+            "with-label",
+            "with-caption",
+            "group"
+          ],
+          "path": "styles/github-light/components/checkbox.html"
+        },
+        {
+          "name": "composer",
+          "purpose": "GitHub comment box with Write/Preview tabs, markdown toolbar, file-drop hint and submit actions.",
+          "variants": [
+            "write",
+            "preview",
+            "empty",
+            "filled",
+            "toolbar",
+            "close-with-comment"
+          ],
+          "path": "styles/github-light/components/composer.html"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Primer ActionMenu: a caret button that opens an overlay ActionList with icons, shortcuts, descriptions, groups, single-select, danger and disabled items.",
+          "variants": [
+            "static open menu",
+            "single-select (check)",
+            "with leading icons",
+            "trailing shortcuts",
+            "inline and block descriptions",
+            "group headers",
+            "dividers",
+            "danger item",
+            "disabled item"
+          ],
+          "path": "styles/github-light/components/dropdown.html"
+        },
+        {
+          "name": "flash",
+          "purpose": "Primer Flash alerts and Banner messages for info, success, warning and danger feedback.",
+          "variants": [
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "with-action",
+            "dismissible",
+            "full (page-top)",
+            "banner with title",
+            "description and actions"
+          ],
+          "path": "styles/github-light/components/flash.html"
+        },
+        {
+          "name": "footer",
+          "purpose": "Site footers: the compact product footer (logo mark, copyright, inline legal links) and a multi-column marketing footer with a bottom bar and social icon buttons.",
+          "variants": [
+            "compact",
+            "marketing-columns",
+            "bottom-bar",
+            "social-icon-buttons"
+          ],
+          "path": "styles/github-light/components/footer.html"
+        },
+        {
+          "name": "hero",
+          "purpose": "Repository page header (owner avatar, title, visibility label, Watch/Fork/Star split buttons, description, topics, stats) and a marketing display hero with email sign-up.",
+          "variants": [
+            "repo-header",
+            "repo-about",
+            "marketing-hero",
+            "signup-form"
+          ],
+          "path": "styles/github-light/components/hero.html"
+        },
+        {
+          "name": "input",
+          "purpose": "Primer TextInput and FormControl with label, caption, leading/trailing visuals and validation.",
+          "variants": [
+            "default",
+            "leading-icon",
+            "trailing-kbd",
+            "small",
+            "medium",
+            "large",
+            "focused",
+            "error",
+            "success",
+            "disabled",
+            "readonly",
+            "block"
+          ],
+          "path": "styles/github-light/components/input.html"
+        },
+        {
+          "name": "loading",
+          "purpose": "Primer Spinner sizes and Skeleton placeholders (text, avatar, box) with shimmer, plus composed loading states.",
+          "variants": [
+            "spinner-16",
+            "spinner-32",
+            "spinner-64",
+            "skeleton-text",
+            "skeleton-avatar",
+            "skeleton-box",
+            "repo-list-placeholder",
+            "loading-page"
+          ],
+          "path": "styles/github-light/components/loading.html"
+        },
+        {
+          "name": "message",
+          "purpose": "Issue timeline with comment cards (header, markdown body, reactions), the viewer's own highlighted comment, and event rows on a vertical timeline with badges.",
+          "variants": [
+            "timeline-comment",
+            "own-comment",
+            "comment-caret",
+            "markdown-body",
+            "task-list",
+            "reactions",
+            "event-label",
+            "event-assigned",
+            "event-reference",
+            "event-commit",
+            "event-closed"
+          ],
+          "path": "styles/github-light/components/message.html"
+        },
+        {
+          "name": "modal",
+          "purpose": "Primer Dialog with header, body and right-aligned footer actions, plus a danger confirmation and a right side sheet.",
+          "variants": [
+            "dialog-medium (480)",
+            "dialog-large (640)",
+            "danger-confirm (320)",
+            "side-sheet",
+            "static inline preview"
+          ],
+          "path": "styles/github-light/components/modal.html"
+        },
+        {
+          "name": "nav",
+          "purpose": "Global app header (menu, logo mark, breadcrumb context, search, icon actions, avatar) with a repository UnderlineNav below it.",
+          "variants": [
+            "desktop-header",
+            "underline-nav",
+            "mobile-375"
+          ],
+          "path": "styles/github-light/components/nav.html"
+        },
+        {
+          "name": "progress",
+          "purpose": "Primer ProgressBar: single and multi-segment bars, three heights, inline use, and an animated loading shimmer.",
+          "variants": [
+            "default (8px)",
+            "small (5px)",
+            "large (10px)",
+            "inline",
+            "multi-segment (language bar with legend)",
+            "animated",
+            "interactive (+10%)"
+          ],
+          "path": "styles/github-light/components/progress.html"
+        },
+        {
+          "name": "radio",
+          "purpose": "Primer Radio with thick-ring checked state, radio groups with captions, and selectable radio cards.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "disabled",
+            "disabled-checked",
+            "group",
+            "with-caption",
+            "radio-card"
+          ],
+          "path": "styles/github-light/components/radio.html"
+        },
+        {
+          "name": "select",
+          "purpose": "Primer native Select with chevron indicator, plus a branch-picker button-select.",
+          "variants": [
+            "default",
+            "small",
+            "medium",
+            "large",
+            "focused",
+            "error",
+            "disabled",
+            "block",
+            "branch-picker"
+          ],
+          "path": "styles/github-light/components/select.html"
+        },
+        {
+          "name": "sidebar",
+          "purpose": "Settings-style Primer NavList (256px) with group headings, leading icons, trailing counters, selected accent line and expandable sub-groups, beside a main column.",
+          "variants": [
+            "navlist",
+            "group-heading",
+            "item-with-counter",
+            "selected-item",
+            "expandable-group",
+            "sub-item"
+          ],
+          "path": "styles/github-light/components/sidebar.html"
+        },
+        {
+          "name": "table",
+          "purpose": "Repository file browser Box (latest-commit header + file rows) and a Primer DataTable with sortable headers, row selection, status labels and pagination.",
+          "variants": [
+            "file-browser",
+            "data-table",
+            "sortable-header",
+            "row-selection",
+            "pagination"
+          ],
+          "path": "styles/github-light/components/table.html"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Tab patterns from Primer: UnderlineNav with counters and an overflow menu, boxed tabnav, segmented SubNav links, and vertical tabs, all wired as ARIA tablists.",
+          "variants": [
+            "underline-nav",
+            "underline-overflow-more",
+            "tabnav-box",
+            "subnav-segmented",
+            "vertical"
+          ],
+          "path": "styles/github-light/components/tabs.html"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Primer Textarea inside a FormControl with label, caption, character counter and validation.",
+          "variants": [
+            "default",
+            "with-counter",
+            "focused",
+            "error",
+            "disabled",
+            "readonly"
+          ],
+          "path": "styles/github-light/components/textarea.html"
+        },
+        {
+          "name": "toast",
+          "purpose": "Primer Toast notifications with a colored icon column, message and dismiss button, shown in a fixed bottom-left region.",
+          "variants": [
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "loading"
+          ],
+          "path": "styles/github-light/components/toast.html"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Primer ToggleSwitch (on/off with status text) and SegmentedControl.",
+          "variants": [
+            "off",
+            "on",
+            "small",
+            "medium",
+            "disabled",
+            "disabled-on",
+            "loading",
+            "segmented-control",
+            "segmented-icons",
+            "segmented-small"
+          ],
+          "path": "styles/github-light/components/toggle.html"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Primer TooltipV2 dark label and description tooltips on N, S, E and W of an anchor.",
+          "variants": [
+            "north",
+            "south",
+            "east",
+            "west",
+            "label",
+            "description (multiline)",
+            "live hover/focus"
+          ],
+          "path": "styles/github-light/components/tooltip.html"
+        }
+      ]
+    },
     {
       "slug": "grok-dark",
       "name": "Grok Dark",

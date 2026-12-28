@@ -1,0 +1,141 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Primer Spinner sizes and Skeleton placeholders (text, avatar, box) with shimmer, plus composed loading states.
+variants: spinner-16, spinner-32, spinner-64, skeleton-text, skeleton-avatar, skeleton-box, repo-list-placeholder, loading-page
+notes: Spinner rotates with rotate-keyframes 1000ms linear infinite, always on (also with reduced motion). Skeletons use --color-skeleton; under prefers-reduced-motion: no-preference a ::before layer (left -200%, width 300%, mask linear-gradient(75deg, #000 30%, rgb(0 0 0 / 0.65) 80%)) runs shimmer translateX(0) to translateX(calc(200% / 3)) over 1000ms infinite with default easing.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+  .caption { font-size: var(--font-size-xs); color: var(--color-fg-muted); margin-top: var(--space-2); }
+
+  /* Spinner (Primer): 16x16 viewBox, faint track + quarter arc, non-scaling 2px stroke. */
+  .Spinner { display: block; flex: none; color: var(--color-fg-muted); animation: rotate-keyframes var(--motion-duration-loop) linear infinite; transform-origin: center; }
+  .Spinner.is-accent { color: var(--color-fg-accent); }
+  @keyframes rotate-keyframes { 100% { transform: rotate(360deg); } }
+
+  /* Skeleton base */
+  .Skeleton { position: relative; display: block; overflow: hidden; background-color: var(--color-skeleton); border-radius: var(--radius-sm); }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Primer stacks the layer on the same --color-skeleton, which leaves a ~2% luminance band that is
+       practically invisible. Here the base goes transparent and the moving layer carries a slightly
+       stronger neutral, so its light end equals the resting skeleton tone and the band reads clearly. */
+    .Skeleton { background-color: transparent; }
+    .Skeleton::before {
+      content: ''; position: absolute; inset: 0 auto 0 -200%; width: 300%;
+      background-color: var(--color-control-transparent-hover);
+      -webkit-mask-image: linear-gradient(75deg, #000 30%, rgb(0 0 0 / 0.65) 80%);
+      mask-image: linear-gradient(75deg, #000 30%, rgb(0 0 0 / 0.65) 80%);
+      -webkit-mask-size: calc(200% / 3) 100%;
+      mask-size: calc(200% / 3) 100%;
+      animation: shimmer 1000ms infinite;
+    }
+  }
+  @keyframes shimmer { from { transform: translateX(0); } to { transform: translateX(calc(200% / 3)); } }
+
+  .SkeletonText { height: var(--font-size-sm); margin: calc((var(--font-size-sm) * 1.5 - var(--font-size-sm)) / 2) 0; }
+  .SkeletonText.is-title { height: var(--font-size-lg); }
+  .SkeletonText.is-small { height: var(--font-size-xs); }
+  .SkeletonText-lines .SkeletonText:last-child { width: 60%; }
+  .SkeletonAvatar { border-radius: var(--radius-full); flex: none; }
+  .SkeletonAvatar.is-org { border-radius: var(--radius-md); }
+  .SkeletonBox { border-radius: var(--radius-md); }
+
+  /* Box (from card) */
+  .Box { border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-canvas); overflow: hidden; }
+  .Box-header { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); background: var(--color-canvas-subtle); border-bottom: var(--border-thin) solid var(--color-border); }
+  .Box-row { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); border-top: var(--border-thin) solid var(--color-border); }
+  .Box-row:first-of-type { border-top: 0; }
+  .grow { flex: 1; min-width: 0; }
+  .Loading-page { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); padding: var(--space-16) var(--space-4); color: var(--color-fg-muted); }
+</style>
+</head>
+<body>
+<h2>Spinner (16 / 32 / 64)</h2>
+<div class="row">
+  <svg class="Spinner" width="16" height="16" viewBox="0 0 16 16" fill="none" role="img" aria-label="Loading"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="Spinner" width="32" height="32" viewBox="0 0 16 16" fill="none" role="img" aria-label="Loading"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="Spinner" width="64" height="64" viewBox="0 0 16 16" fill="none" role="img" aria-label="Loading"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="Spinner is-accent" width="32" height="32" viewBox="0 0 16 16" fill="none" role="img" aria-label="Loading"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+</div>
+
+<h2>Skeleton primitives</h2>
+<div class="cols">
+  <div>
+    <div class="SkeletonText-lines" aria-hidden="true">
+      <span class="Skeleton SkeletonText"></span>
+      <span class="Skeleton SkeletonText"></span>
+      <span class="Skeleton SkeletonText"></span>
+    </div>
+    <div class="caption">SkeletonText, 3 lines (last 60%)</div>
+  </div>
+  <div>
+    <div class="row" style="gap: var(--space-3)" aria-hidden="true">
+      <span class="Skeleton SkeletonAvatar" style="width:32px;height:32px"></span>
+      <span class="Skeleton SkeletonAvatar" style="width:40px;height:40px"></span>
+      <span class="Skeleton SkeletonAvatar is-org" style="width:40px;height:40px"></span>
+    </div>
+    <div class="caption">SkeletonAvatar 32 / 40, org (square)</div>
+  </div>
+  <div>
+    <span class="Skeleton SkeletonBox" style="height:72px" aria-hidden="true"></span>
+    <div class="caption">SkeletonBox (card placeholder)</div>
+  </div>
+</div>
+
+<h2>Repository list (loading)</h2>
+<div class="Box" aria-busy="true" aria-label="Loading repositories">
+  <div class="Box-header">
+    <span class="Skeleton SkeletonText" style="width:160px"></span>
+    <span class="grow"></span>
+    <span class="Skeleton SkeletonBox" style="width:96px;height:32px"></span>
+  </div>
+  <div class="Box-row">
+    <span class="Skeleton SkeletonAvatar" style="width:32px;height:32px"></span>
+    <div class="grow SkeletonText-lines">
+      <span class="Skeleton SkeletonText is-title" style="width:30%"></span>
+      <span class="Skeleton SkeletonText"></span>
+      <span class="Skeleton SkeletonText is-small"></span>
+    </div>
+    <span class="Skeleton SkeletonBox" style="width:72px;height:28px"></span>
+  </div>
+  <div class="Box-row">
+    <span class="Skeleton SkeletonAvatar" style="width:32px;height:32px"></span>
+    <div class="grow SkeletonText-lines">
+      <span class="Skeleton SkeletonText is-title" style="width:22%"></span>
+      <span class="Skeleton SkeletonText"></span>
+      <span class="Skeleton SkeletonText is-small"></span>
+    </div>
+    <span class="Skeleton SkeletonBox" style="width:72px;height:28px"></span>
+  </div>
+  <div class="Box-row">
+    <span class="Skeleton SkeletonAvatar" style="width:32px;height:32px"></span>
+    <div class="grow SkeletonText-lines">
+      <span class="Skeleton SkeletonText is-title" style="width:36%"></span>
+      <span class="Skeleton SkeletonText"></span>
+      <span class="Skeleton SkeletonText is-small"></span>
+    </div>
+    <span class="Skeleton SkeletonBox" style="width:72px;height:28px"></span>
+  </div>
+</div>
+
+<h2>Loading page</h2>
+<div class="Box">
+  <div class="Loading-page" role="status">
+    <svg class="Spinner" width="32" height="32" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+    <span>Loading…</span>
+  </div>
+</div>
+</body>
+</html>

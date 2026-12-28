@@ -1,0 +1,206 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Primer Dialog with header, body and right-aligned footer actions, plus a danger confirmation and a right side sheet.
+variants: dialog-medium (480), dialog-large (640), danger-confirm (320), side-sheet, static inline preview
+notes: Opens with <dialog>.showModal(). Backdrop fades in (dialog-backdrop-appear 200ms --motion-ease-overlay). Dialog plays Overlay--motion-scaleFade (opacity 0 + scale(0.5) to 1) over 200ms --motion-ease-overlay with a 1ms delay, fill-mode backwards. Side sheet slides in from translateX(100%) over --motion-duration-sheet. All gated by prefers-reduced-motion: no-preference. No exit animation; closes on Esc, backdrop click, Cancel and the close button.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0 0 var(--space-2); }
+  p:last-child { margin-bottom: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
+  code { font-family: var(--font-mono); font-size: 85%; padding: 0.2em 0.4em; background: var(--color-neutral-muted); border-radius: var(--radius-md); }
+
+  /* Buttons (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: var(--control-md); padding: 0 var(--space-3);
+    font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap;
+    color: var(--color-control-fg); background: var(--color-control-bg);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-button); cursor: pointer; text-decoration: none; user-select: none;
+    transition-property: color, fill, background-color, border-color;
+    transition-duration: var(--motion-duration-control);
+    transition-timing-function: var(--motion-ease-control);
+  }
+  .btn svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  .btn:hover { background: var(--color-control-bg-hover); }
+  .btn:active { background: var(--color-control-bg-active); transition: none; }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .btn-primary { color: var(--color-fg-on-emphasis); background: var(--color-primary); border-color: var(--color-border-translucent); box-shadow: var(--shadow-resting-xs); }
+  .btn-primary:hover { background: var(--color-primary-hover); }
+  .btn-primary:active { background: var(--color-primary-active); }
+  .btn-primary:focus-visible { box-shadow: inset 0 0 0 3px var(--color-fg-on-emphasis); }
+  .btn-danger { color: var(--color-fg-danger); }
+  .btn-danger:hover { color: var(--color-fg-on-emphasis); background: var(--color-danger-emphasis); border-color: var(--color-border-translucent); }
+  .btn-danger:active { color: var(--color-fg-on-emphasis); background: var(--color-danger-hover); border-color: var(--color-border-translucent); }
+  .btn-invisible { color: var(--color-fg-muted); background: transparent; border-color: transparent; box-shadow: none; }
+  .btn-invisible:hover { background: var(--color-control-transparent-hover); }
+  .btn-invisible:active { background: var(--color-control-transparent-active); }
+  .btn-icon { width: var(--control-md); padding: 0; }
+
+  /* Input (for the side-sheet form) */
+  .field { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
+  .field label { font-weight: var(--font-weight-semibold); }
+  .field .hint { font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+  .input { height: var(--control-md); padding: 0 var(--space-3); font: inherit; color: var(--color-fg); background: var(--color-canvas); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-inset); transition: border-color var(--motion-duration-control) var(--motion-ease-control); }
+  .input:focus-visible { border-color: var(--color-focus); outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+  /* Static framed demo: the backdrop color behind an inline dialog. */
+  .stage { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--space-8); padding: var(--space-10) var(--space-6); background: var(--color-backdrop); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+  .stage > .Dialog { margin: 0; }
+
+  /* Dialog */
+  .Dialog {
+    display: flex; flex-direction: column; width: 480px; max-width: calc(100vw - 2 * var(--space-4)); max-height: calc(100vh - 2 * var(--space-4));
+    padding: 0; margin: auto; color: var(--color-fg); background: var(--color-overlay);
+    border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-floating-lg); overflow: hidden;
+  }
+  .Dialog.is-large { width: 640px; }
+  .Dialog.is-small { width: 320px; }
+  dialog.Dialog:not([open]) { display: none; }
+  dialog.Dialog::backdrop { background: var(--color-backdrop); }
+  .Dialog-header { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2); box-shadow: 0 1px 0 var(--color-border); z-index: 1; }
+  .Dialog-titles { flex: 1; min-width: 0; padding: var(--space-1-5) var(--space-2); }
+  .Dialog-title { margin: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); line-height: var(--line-height-normal); }
+  .Dialog-subtitle { margin: var(--space-1) 0 0; font-size: var(--font-size-xs); color: var(--color-fg-muted); line-height: var(--line-height-relaxed); }
+  .Dialog-body { flex: 1 1 auto; padding: var(--space-4); overflow: auto; }
+  .Dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); padding: var(--space-4); box-shadow: 0 -1px 0 var(--color-border); z-index: 1; }
+
+  /* Side sheet */
+  .Dialog.is-sheet { width: 400px; height: 100vh; max-height: 100vh; margin: 0 0 0 auto; border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+
+  .list { margin: 0; padding-left: var(--space-5); }
+  .muted { color: var(--color-fg-muted); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.Dialog[open]::backdrop { animation: dialog-backdrop-appear var(--motion-duration-short) var(--motion-ease-overlay); }
+    dialog.Dialog[open] { animation: Overlay--motion-scaleFade var(--motion-duration-short) var(--motion-ease-overlay) 1ms 1 normal backwards; }
+    dialog.Dialog.is-sheet[open] { animation: Overlay--motion-slideInLeft var(--motion-duration-sheet) var(--motion-ease-overlay) 1ms 1 normal backwards; }
+  }
+  @keyframes dialog-backdrop-appear { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes Overlay--motion-scaleFade { 0% { opacity: 0; transform: scale(0.5); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes Overlay--motion-slideInLeft { from { transform: translateX(100%); } to { transform: translateX(0); } }
+</style>
+</head>
+<body>
+<h2>Dialog (static preview on backdrop)</h2>
+<div class="stage">
+  <div class="Dialog" role="dialog" aria-labelledby="s-title" aria-describedby="s-sub">
+    <div class="Dialog-header">
+      <div class="Dialog-titles">
+        <h1 class="Dialog-title" id="s-title">Rename branch</h1>
+        <p class="Dialog-subtitle" id="s-sub">Pull requests targeting this branch will be retargeted.</p>
+      </div>
+      <button class="btn btn-invisible btn-icon" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+    </div>
+    <div class="Dialog-body">
+      <div class="field" style="margin-bottom:0">
+        <label for="s-name">New branch name</label>
+        <input class="input" id="s-name" value="feature/dialog-motion">
+        <span class="hint">Your members will be notified that <code>main</code> was renamed.</span>
+      </div>
+    </div>
+    <div class="Dialog-footer">
+      <button class="btn" type="button">Cancel</button>
+      <button class="btn btn-primary" type="button">Rename branch</button>
+    </div>
+  </div>
+
+  <div class="Dialog is-small" role="alertdialog" aria-labelledby="s2-title">
+    <div class="Dialog-header">
+      <div class="Dialog-titles"><h1 class="Dialog-title" id="s2-title">Delete label?</h1></div>
+      <button class="btn btn-invisible btn-icon" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+    </div>
+    <div class="Dialog-body">This will remove the label from 12 issues. This can’t be undone.</div>
+    <div class="Dialog-footer">
+      <button class="btn" type="button">Cancel</button>
+      <button class="btn btn-danger" type="button">Delete</button>
+    </div>
+  </div>
+</div>
+
+<h2>Live dialogs</h2>
+<div class="row">
+  <button class="btn" type="button" data-open="dlg-large">Open dialog</button>
+  <button class="btn btn-danger" type="button" data-open="dlg-danger">Open danger confirm</button>
+  <button class="btn" type="button" data-open="dlg-sheet">Open side sheet</button>
+</div>
+
+<dialog class="Dialog is-large" id="dlg-large" aria-labelledby="l-title">
+  <div class="Dialog-header">
+    <div class="Dialog-titles">
+      <h1 class="Dialog-title" id="l-title">Add a deploy key</h1>
+      <p class="Dialog-subtitle">Deploy keys grant read access to a single repository.</p>
+    </div>
+    <button class="btn btn-invisible btn-icon" type="button" aria-label="Close" data-close><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="Dialog-body">
+    <div class="field"><label for="k-title">Title</label><input class="input" id="k-title" placeholder="Production server"></div>
+    <p class="muted">Paste a public key beginning with <code>ssh-ed25519</code>. Keys with write access can push to every branch.</p>
+  </div>
+  <div class="Dialog-footer">
+    <button class="btn" type="button" data-close>Cancel</button>
+    <button class="btn btn-primary" type="button" data-close>Add key</button>
+  </div>
+</dialog>
+
+<dialog class="Dialog is-small" id="dlg-danger" role="alertdialog" aria-labelledby="d-title">
+  <div class="Dialog-header">
+    <div class="Dialog-titles"><h1 class="Dialog-title" id="d-title">Delete this repository?</h1></div>
+    <button class="btn btn-invisible btn-icon" type="button" aria-label="Close" data-close><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="Dialog-body">This permanently deletes <strong>octo-org/hello-world</strong>, its wiki, issues and comments.</div>
+  <div class="Dialog-footer">
+    <button class="btn" type="button" data-close autofocus>Cancel</button>
+    <button class="btn btn-danger" type="button" data-close>Delete</button>
+  </div>
+</dialog>
+
+<dialog class="Dialog is-sheet" id="dlg-sheet" aria-labelledby="sh-title">
+  <div class="Dialog-header">
+    <div class="Dialog-titles">
+      <h1 class="Dialog-title" id="sh-title">Filter issues</h1>
+      <p class="Dialog-subtitle">Narrow the list by author, label and state.</p>
+    </div>
+    <button class="btn btn-invisible btn-icon" type="button" aria-label="Close" data-close><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="Dialog-body">
+    <div class="field"><label for="f-author">Author</label><input class="input" id="f-author" placeholder="monalisa"></div>
+    <div class="field"><label for="f-label">Label</label><input class="input" id="f-label" placeholder="bug"><span class="hint">Separate multiple labels with commas.</span></div>
+  </div>
+  <div class="Dialog-footer">
+    <button class="btn" type="button" data-close>Cancel</button>
+    <button class="btn btn-primary" type="button" data-close>Apply filters</button>
+  </div>
+</dialog>
+
+<script>
+  // showModal() gives focus trapping and Esc-to-close for free. No exit animation, matching Primer.
+  document.querySelectorAll('[data-open]').forEach((btn) => {
+    btn.addEventListener('click', () => document.getElementById(btn.dataset.open).showModal());
+  });
+  document.querySelectorAll('dialog.Dialog').forEach((dlg) => {
+    dlg.addEventListener('click', (e) => {
+      if (e.target.closest('[data-close]')) { dlg.close(); return; }
+      // Clicks on the ::backdrop target the <dialog> itself, outside its box.
+      if (e.target === dlg) {
+        const r = dlg.getBoundingClientRect();
+        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        if (!inside) dlg.close();
+      }
+    });
+  });
+</script>
+</body>
+</html>

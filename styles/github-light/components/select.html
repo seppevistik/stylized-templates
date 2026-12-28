@@ -1,0 +1,149 @@
+<!doctype html>
+<!--
+component: select
+purpose: Primer native Select with chevron indicator, plus a branch-picker button-select.
+variants: default, small, medium, large, focused, error, disabled, block, branch-picker
+notes: Native select with appearance none and an absolutely positioned 16px chevron-down. Border-color transitions 80ms --motion-ease-control; focus adds a 2px --color-focus outline at offset -2px. Branch picker is a default button (color-only 80ms transitions, instant :active).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .row.top { align-items: flex-start; }
+
+  .select-wrap { position: relative; display: inline-flex; width: 220px; }
+  .select-wrap.block { display: flex; width: 100%; }
+  .select {
+    width: 100%; height: var(--control-md); margin: 0;
+    padding: 0 calc(var(--space-3) + 16px + var(--space-1)) 0 var(--space-3);
+    font: inherit; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-fg);
+    background: var(--color-canvas);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-inset); cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+    transition: border-color var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .select-wrap .chevron {
+    position: absolute; top: 50%; right: var(--space-2); width: 16px; height: 16px; margin-top: -8px;
+    fill: currentColor; color: var(--color-fg-muted); pointer-events: none;
+  }
+  .select:focus-visible, .select.is-focused { border-color: var(--color-focus); outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .select-sm { height: var(--control-sm); font-size: var(--font-size-xs); padding-left: var(--space-2); }
+  .select-lg { height: var(--control-lg); font-size: var(--font-size-md); }
+  .select.is-error { border-color: var(--color-danger-emphasis); }
+  .select.is-error:focus-visible { outline-color: var(--color-danger-emphasis); }
+  .select:disabled { cursor: not-allowed; color: var(--color-fg-muted); background: var(--color-control-bg-hover); border-color: var(--color-border); box-shadow: none; opacity: 1; }
+
+  .form-control { display: flex; flex-direction: column; gap: var(--space-1); width: 280px; }
+  .form-label { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); line-height: 20px; }
+  .form-caption { margin: 0; font-size: var(--font-size-xs); line-height: var(--line-height-tight); color: var(--color-fg-muted); }
+  .validation { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); color: var(--color-fg-danger); }
+  .validation svg { flex: none; width: 12px; height: 12px; fill: currentColor; }
+
+  /* Default button (from button.html) used as a button-select */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: var(--control-md); padding: 0 var(--space-3);
+    font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap;
+    color: var(--color-control-fg); background: var(--color-control-bg);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-button); cursor: pointer; user-select: none;
+    transition-property: color, fill, background-color, border-color;
+    transition-duration: var(--motion-duration-control);
+    transition-timing-function: var(--motion-ease-control);
+  }
+  .btn svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  .btn .octicon-muted { color: var(--color-fg-muted); }
+  .btn:hover { background: var(--color-control-bg-hover); }
+  .btn:active { background: var(--color-control-bg-active); transition: none; }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .btn-sm { height: var(--control-sm); padding: 0 var(--space-2); font-size: var(--font-size-xs); gap: var(--space-1); }
+  .btn:disabled { cursor: not-allowed; color: var(--color-fg-muted); background: var(--color-control-bg-hover); box-shadow: none; opacity: 0.7; }
+
+  .branch-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); font-size: var(--font-size-code); font-weight: var(--font-weight-semibold); }
+  .btn-sm .branch-name { font-size: var(--font-size-xs); }
+  .muted-label { color: var(--color-fg-muted); font-weight: var(--font-weight-normal); }
+</style>
+</head>
+<body>
+<h2>Sizes</h2>
+<div class="row">
+  <span class="select-wrap">
+    <select class="select select-sm" aria-label="Small select"><option>Small (28px)</option><option>Option two</option></select>
+    <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"/></svg>
+  </span>
+  <span class="select-wrap">
+    <select class="select" aria-label="Medium select"><option>Medium (32px)</option><option>Option two</option></select>
+    <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"/></svg>
+  </span>
+  <span class="select-wrap">
+    <select class="select select-lg" aria-label="Large select"><option>Large (40px)</option><option>Option two</option></select>
+    <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"/></svg>
+  </span>
+  <span class="select-wrap">
+    <select class="select is-focused" aria-label="Focused select"><option>Focused</option></select>
+    <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"/></svg>
+  </span>
+</div>
+
+<h2>Form control, error, disabled</h2>
+<div class="row top">
+  <div class="form-control">
+    <label class="form-label" for="vis">Visibility</label>
+    <span class="select-wrap block">
+      <select class="select" id="vis" aria-describedby="vis-cap"><option>Public</option><option>Internal</option><option>Private</option></select>
+      <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"/></svg>
+    </span>
+    <p class="form-caption" id="vis-cap">Anyone on the internet can see this repository.</p>
+  </div>
+  <div class="form-control">
+    <label class="form-label" for="lic">License</label>
+    <span class="select-wrap block">
+      <select class="select is-error" id="lic" aria-invalid="true" aria-describedby="lic-err"><option value="">Choose a license</option><option>MIT License</option><option>Apache License 2.0</option></select>
+      <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"/></svg>
+    </span>
+    <span class="validation" id="lic-err"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.855.708c.5-.896 1.79-.896 2.29 0l4.675 8.351a1.312 1.312 0 0 1-1.146 1.954H1.33A1.313 1.313 0 0 1 .183 9.058ZM7 7V3H5v4Zm-1 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>Select a license to continue</span>
+  </div>
+  <div class="form-control">
+    <label class="form-label" for="reg" style="color:var(--color-fg-muted)">Region</label>
+    <span class="select-wrap block">
+      <select class="select" id="reg" disabled><option>US East</option></select>
+      <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"/></svg>
+    </span>
+    <p class="form-caption">Managed by your enterprise.</p>
+  </div>
+</div>
+
+<h2>Branch picker (button-select)</h2>
+<div class="row">
+  <button class="btn" type="button" aria-haspopup="true" aria-label="Switch branches or tags, current branch main">
+    <svg class="octicon-muted" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></svg>
+    <span class="branch-name">main</span>
+    <svg class="octicon-muted" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"/></svg>
+  </button>
+  <button class="btn" type="button" aria-haspopup="true" aria-label="Base branch">
+    <span class="muted-label">base:</span>
+    <span class="branch-name">release/v2.4</span>
+    <svg class="octicon-muted" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"/></svg>
+  </button>
+  <button class="btn btn-sm" type="button" aria-haspopup="true" aria-label="Compare branch">
+    <svg class="octicon-muted" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></svg>
+    <span class="branch-name">feature/very-long-branch-name-that-truncates</span>
+    <svg class="octicon-muted" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"/></svg>
+  </button>
+  <button class="btn" type="button" disabled>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></svg>
+    <span class="branch-name">gh-pages</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"/></svg>
+  </button>
+</div>
+</body>
+</html>

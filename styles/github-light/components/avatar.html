@@ -1,0 +1,160 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: User (circle) and organization (rounded square) avatars, size scale, AvatarStack with overflow, presence dot and avatar + name rows.
+variants: user, org, sizes-16-20-24-32-40-48-64-96, avatar-stack, avatar-stack-overflow, presence, user-row
+notes: Avatars have a 1px border-translucent ring (box-shadow). Placeholders are initials on semantic muted fills (no images, no gradients). AvatarStack avatars overlap with a 1px canvas ring and spread on hover/focus-within via margin 200ms ease-in-out; reduced motion removes the transition. No scale or lift.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-of-type { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+  .size-col { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+  a { color: var(--color-fg-accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .avatar {
+    --size: 32px;
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: var(--size); height: var(--size);
+    font-size: calc(var(--size) * 0.36); font-weight: var(--font-weight-semibold); line-height: 1; letter-spacing: 0; text-transform: uppercase; user-select: none;
+    color: var(--color-fg-accent); background: var(--color-accent-muted);
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 0 1px var(--color-border-translucent);
+  }
+  a.avatar:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  a.avatar:hover { text-decoration: none; }
+  .avatar.org { border-radius: var(--radius-md); }
+  .avatar.s16 { --size: 16px; font-size: 8px; } .avatar.s20 { --size: 20px; font-size: 9px; }
+  .avatar.s24 { --size: 24px; font-size: 10px; } .avatar.s32 { --size: 32px; }
+  .avatar.s40 { --size: 40px; } .avatar.s48 { --size: 48px; } .avatar.s64 { --size: 64px; } .avatar.s96 { --size: 96px; }
+  .avatar.s16.org, .avatar.s20.org, .avatar.s24.org { border-radius: var(--radius-sm); }
+  .c-green  { color: var(--color-fg-success);   background: var(--color-success-muted); }
+  .c-purple { color: var(--color-fg-done);      background: var(--color-done-muted); }
+  .c-yellow { color: var(--color-fg-attention); background: var(--color-attention-muted); }
+  .c-red    { color: var(--color-fg-danger);    background: var(--color-danger-muted); }
+  .c-gray   { color: var(--color-fg-muted);     background: var(--color-control-bg-active); }
+  .c-ink    { color: var(--color-fg-on-emphasis); background: var(--color-neutral-emphasis); }
+  .e-blue   { color: var(--color-fg-on-emphasis); background: var(--color-accent-emphasis); }
+  .e-green  { color: var(--color-fg-on-emphasis); background: var(--color-success-emphasis); }
+  .e-purple { color: var(--color-fg-on-emphasis); background: var(--color-done-emphasis); }
+  .e-yellow { color: var(--color-fg-on-emphasis); background: var(--color-attention-emphasis); }
+  .e-red    { color: var(--color-fg-on-emphasis); background: var(--color-danger-emphasis); }
+
+  /* AvatarStack */
+  .stack { display: inline-flex; align-items: center; }
+  .stack .avatar { box-shadow: 0 0 0 1px var(--color-canvas); transition: margin var(--motion-duration-short) var(--motion-ease-in-out); }
+  .stack .avatar + .avatar { margin-left: -11px; }
+  .stack.s32 .avatar + .avatar { margin-left: -14px; }
+  .stack:hover .avatar + .avatar, .stack:focus-within .avatar + .avatar { margin-left: var(--space-1); }
+  .stack .more { color: var(--color-fg-muted); background: var(--color-control-bg-hover); font-size: 10px; letter-spacing: 0; }
+  .stack.s32 .more { font-size: var(--font-size-xs); }
+  .stack-demo { display: flex; align-items: center; gap: var(--space-2); }
+  .stack-demo .muted { color: var(--color-fg-muted); font-size: var(--font-size-xs); }
+  @media (prefers-reduced-motion: reduce) { .stack .avatar { transition: none; } }
+
+  /* Presence */
+  .presence { position: relative; display: inline-flex; }
+  .presence .dot { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--color-success-emphasis); box-shadow: 0 0 0 2px var(--color-canvas); }
+  .presence .dot.busy { background: var(--color-attention-emphasis); }
+  .presence .dot.away { background: var(--color-canvas); box-shadow: inset 0 0 0 2px var(--color-border-emphasis), 0 0 0 2px var(--color-canvas); }
+  .presence.lg .dot { width: 16px; height: 16px; right: 2px; bottom: 2px; }
+  .presence .status { position: absolute; right: -4px; bottom: -4px; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; font-size: 12px; background: var(--color-canvas); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-full); }
+
+  /* User rows */
+  .users { max-width: 480px; border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); }
+  .user { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: var(--border-thin) solid var(--color-border); }
+  .user:first-child { border-top: 0; }
+  .user .who { flex: 1; min-width: 0; line-height: var(--line-height-tight); }
+  .user .name { font-weight: var(--font-weight-semibold); color: var(--color-fg); }
+  .user .handle { margin-left: var(--space-1); color: var(--color-fg-muted); }
+  .user .bio { margin-top: var(--space-1); font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+  .label { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 18px; color: var(--color-fg); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-full); }
+  .inline-author { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .inline-author .name { font-weight: var(--font-weight-semibold); color: var(--color-fg); }
+</style>
+</head>
+<body>
+<h2>User avatars (circle)</h2>
+<div class="row">
+  <div class="size-col"><span class="avatar s16" aria-label="mona">m</span>16</div>
+  <div class="size-col"><span class="avatar s20" aria-label="mona">m</span>20</div>
+  <div class="size-col"><span class="avatar s24" aria-label="mona">mo</span>24</div>
+  <div class="size-col"><span class="avatar s32" aria-label="mona">mo</span>32</div>
+  <div class="size-col"><span class="avatar s40 c-green" aria-label="octo-dev">od</span>40</div>
+  <div class="size-col"><span class="avatar s48 c-purple" aria-label="hubot">hb</span>48</div>
+  <div class="size-col"><span class="avatar s64 c-yellow" aria-label="lin-q">lq</span>64</div>
+  <div class="size-col"><span class="avatar s96 c-red" aria-label="sam-ray">sr</span>96</div>
+</div>
+
+<h2>Organization avatars (rounded square)</h2>
+<div class="row">
+  <div class="size-col"><span class="avatar org s16 c-ink" aria-label="acme">a</span>16</div>
+  <div class="size-col"><span class="avatar org s20 c-ink" aria-label="acme">a</span>20</div>
+  <div class="size-col"><span class="avatar org s24 c-ink" aria-label="acme">ac</span>24</div>
+  <div class="size-col"><span class="avatar org s32 c-ink" aria-label="acme">ac</span>32</div>
+  <div class="size-col"><span class="avatar org s40 c-gray" aria-label="orbit-labs">ol</span>40</div>
+  <div class="size-col"><span class="avatar org s48 c-green" aria-label="launch-co">lc</span>48</div>
+  <div class="size-col"><span class="avatar org s64" aria-label="nebula">nb</span>64</div>
+  <div class="size-col"><span class="avatar org s96 c-ink" aria-label="acme">ac</span>96</div>
+</div>
+
+<h2>AvatarStack (hover to spread)</h2>
+<div class="row" style="align-items:center;gap:var(--space-8)">
+  <div class="stack-demo">
+    <span class="stack" tabindex="0" aria-label="Assignees: mona, octo-dev, hubot">
+      <span class="avatar s20 e-blue">m</span><span class="avatar s20 e-green">o</span><span class="avatar s20 e-purple">h</span>
+    </span>
+    <span class="muted">3 assignees</span>
+  </div>
+  <div class="stack-demo">
+    <span class="stack" tabindex="0" aria-label="Contributors: 7 people">
+      <span class="avatar s20 e-blue">m</span><span class="avatar s20 e-green">o</span><span class="avatar s20 e-purple">h</span><span class="avatar s20 e-yellow">l</span><span class="avatar s20 more">+3</span>
+    </span>
+    <span class="muted">7 contributors</span>
+  </div>
+  <div class="stack-demo">
+    <span class="stack s32" tabindex="0" aria-label="Reviewers: 8 people">
+      <span class="avatar s32 e-blue">mo</span><span class="avatar s32 e-green">od</span><span class="avatar s32 e-purple">hb</span><span class="avatar s32 e-red">sr</span><span class="avatar s32 more">+4</span>
+    </span>
+  </div>
+</div>
+
+<h2>Presence and status</h2>
+<div class="row" style="align-items:center;gap:var(--space-6)">
+  <span class="presence"><span class="avatar s40">mo</span><span class="dot" aria-label="Online"></span></span>
+  <span class="presence"><span class="avatar s40 c-green">od</span><span class="dot busy" aria-label="Busy"></span></span>
+  <span class="presence"><span class="avatar s40 c-purple">hb</span><span class="dot away" aria-label="Away"></span></span>
+  <span class="presence lg"><span class="avatar s64 c-yellow">lq</span><span class="dot" aria-label="Online"></span></span>
+  <span class="presence"><span class="avatar s64">mo</span><span class="status" aria-label="Status: shipping">🚀</span></span>
+</div>
+
+<h2>Avatar with name and handle</h2>
+<div class="users">
+  <div class="user">
+    <a class="avatar s32" href="#" aria-label="mona">mo</a>
+    <div class="who"><a class="name" href="#">Mona Lisa</a><span class="handle">mona</span><div class="bio">Maintainer · Build infrastructure</div></div>
+    <span class="label">Owner</span>
+  </div>
+  <div class="user">
+    <a class="avatar s32 c-green" href="#" aria-label="octo-dev">od</a>
+    <div class="who"><a class="name" href="#">Octo Dev</a><span class="handle">octo-dev</span><div class="bio">Remote execution, caching</div></div>
+    <span class="label">Member</span>
+  </div>
+  <div class="user">
+    <a class="avatar s32 c-purple" href="#" aria-label="hubot">hb</a>
+    <div class="who"><a class="name" href="#">Hubot</a><span class="handle">hubot</span><div class="bio">Release automation</div></div>
+    <span class="label">Bot</span>
+  </div>
+</div>
+<p style="margin-top:var(--space-3)"><span class="inline-author"><span class="avatar s20">m</span><a class="name" href="#">mona</a></span> <span style="color:var(--color-fg-muted)">opened this issue 2 days ago</span></p>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Primer Textarea inside a FormControl with label, caption, character counter and validation.
+variants: default, with-counter, focused, error, disabled, readonly
+notes: Vertical resize only, min-height 100px. Border-color transitions 80ms --motion-ease-control; focus adds border --color-focus and a 2px outline at offset -2px. Counter turns red past the limit.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); }
+
+  .textarea {
+    display: block; width: 100%; min-height: 100px; padding: var(--space-2) var(--space-3); margin: 0;
+    font: inherit; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-fg);
+    background: var(--color-canvas);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-inset); resize: vertical;
+    transition: border-color var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .textarea::placeholder { color: var(--color-fg-muted); opacity: 1; }
+  .textarea:focus, .textarea.is-focused { border-color: var(--color-focus); outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .textarea.is-error { border-color: var(--color-danger-emphasis); }
+  .textarea.is-error:focus { outline-color: var(--color-danger-emphasis); }
+  .textarea:disabled { cursor: not-allowed; color: var(--color-fg-muted); background: var(--color-control-bg-hover); border-color: var(--color-border); box-shadow: none; resize: none; }
+  .textarea[readonly] { background: var(--color-canvas-subtle); }
+
+  .form-control { display: flex; flex-direction: column; gap: var(--space-1); width: 360px; }
+  .form-label { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); line-height: 20px; }
+  .form-label.muted { color: var(--color-fg-muted); }
+  .form-caption { margin: 0; font-size: var(--font-size-xs); line-height: var(--line-height-tight); color: var(--color-fg-muted); }
+  .meta { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }
+  .counter-text { flex: none; font-size: var(--font-size-xs); line-height: var(--line-height-tight); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .counter-text.over { color: var(--color-fg-danger); font-weight: var(--font-weight-semibold); }
+  .validation { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); color: var(--color-fg-danger); }
+  .validation svg { flex: none; width: 12px; height: 12px; fill: currentColor; }
+</style>
+</head>
+<body>
+<h2>Default and with counter</h2>
+<div class="row">
+  <div class="form-control">
+    <label class="form-label" for="desc">Description</label>
+    <textarea class="textarea" id="desc" placeholder="Short description of this repository" aria-describedby="desc-cap"></textarea>
+    <p class="form-caption" id="desc-cap">Shown on your repository page and in search results.</p>
+  </div>
+  <div class="form-control">
+    <label class="form-label" for="bio">Bio</label>
+    <textarea class="textarea" id="bio" maxlength="200" aria-describedby="bio-count">Building developer tools. Open source maintainer and occasional conference speaker.</textarea>
+    <div class="meta">
+      <p class="form-caption">You can @mention other users and organizations.</p>
+      <span class="counter-text" id="bio-count" data-limit="160" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<h2>Focused and error</h2>
+<div class="row">
+  <div class="form-control">
+    <label class="form-label" for="notes">Release notes</label>
+    <textarea class="textarea is-focused" id="notes">## What's changed
+- Faster checkout</textarea>
+  </div>
+  <div class="form-control">
+    <label class="form-label" for="reason">Reason for reporting</label>
+    <textarea class="textarea is-error" id="reason" aria-invalid="true" aria-describedby="reason-err"></textarea>
+    <span class="validation" id="reason-err"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.855.708c.5-.896 1.79-.896 2.29 0l4.675 8.351a1.312 1.312 0 0 1-1.146 1.954H1.33A1.313 1.313 0 0 1 .183 9.058ZM7 7V3H5v4Zm-1 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>Please describe the problem</span>
+  </div>
+</div>
+
+<h2>Disabled and readonly</h2>
+<div class="row">
+  <div class="form-control">
+    <label class="form-label muted" for="dis">Archived note</label>
+    <textarea class="textarea" id="dis" disabled>This repository has been archived and is read-only.</textarea>
+  </div>
+  <div class="form-control">
+    <label class="form-label" for="ro">Generated summary</label>
+    <textarea class="textarea" id="ro" readonly>3 commits, 2 contributors, 14 files changed.</textarea>
+  </div>
+</div>
+
+<script>
+  // Live character counter for textareas with a data-limit counter.
+  document.querySelectorAll('.counter-text[data-limit]').forEach((counter) => {
+    const ta = document.querySelector(`[aria-describedby~="${counter.id}"]`);
+    const limit = Number(counter.dataset.limit);
+    const update = () => {
+      const left = limit - ta.value.length;
+      counter.textContent = left >= 0 ? `${left} remaining` : `${-left} over limit`;
+      counter.classList.toggle('over', left < 0);
+      ta.classList.toggle('is-error', left < 0);
+    };
+    ta.addEventListener('input', update);
+    update();
+  });
+</script>
+</body>
+</html>

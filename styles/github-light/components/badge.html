@@ -1,0 +1,163 @@
+<!doctype html>
+<!--
+component: badge
+purpose: Primer Labels, Counters, StateLabels (Open, Closed, Merged, Draft), topic tags and custom-colored issue labels.
+variants: label-default, label-primary, label-secondary, label-accent, label-success, label-attention, label-danger, label-done, label-small, label-large, counter, counter-primary, state-open, state-closed-issue, state-closed-pr, state-merged, state-draft, state-small, topic-tag, issue-label
+notes: Labels, counters and state badges are static (no motion). Topic tags are links whose background and color change over 80ms ease-control on hover (accent-muted to accent-emphasis with white text); :active is instant. Issue-label colors are demo data (user-chosen label colors) with text picked for contrast.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-of-type { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .row + .row { margin-top: var(--space-2); }
+  .inline-demo { display: inline-flex; align-items: center; gap: var(--space-2); }
+  svg.octicon { width: 16px; height: 16px; fill: currentColor; flex: none; }
+
+  /* Label */
+  .label { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 18px; white-space: nowrap; color: var(--color-fg); background: transparent; border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-full); }
+  .label-lg { height: 24px; padding: 0 10px; line-height: 22px; }
+  .label-primary { border-color: var(--color-border-emphasis); }
+  .label-secondary { color: var(--color-fg-muted); border-color: var(--color-border-muted); }
+  .label-accent { color: var(--color-fg-accent); background: var(--color-accent-muted); border-color: var(--color-accent-border); }
+  .label-success { color: var(--color-fg-success); background: var(--color-success-muted); border-color: var(--color-success-border); }
+  .label-attention { color: var(--color-fg-attention); background: var(--color-attention-muted); border-color: var(--color-attention-border); }
+  .label-danger { color: var(--color-fg-danger); background: var(--color-danger-muted); border-color: var(--color-danger-border); }
+  .label-done { color: var(--color-fg-done); background: var(--color-done-muted); border-color: var(--color-done-border); }
+
+  /* Counter */
+  .counter { display: inline-block; min-width: 20px; padding: 0 6px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 18px; text-align: center; border-radius: var(--radius-full); background: var(--color-neutral-muted); color: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .counter-primary { background: var(--color-neutral-emphasis); color: var(--color-fg-on-emphasis); }
+
+  /* StateLabel */
+  .state { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-md); padding: 0 var(--space-3); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap; color: var(--color-fg-on-emphasis); border-radius: var(--radius-full); }
+  .state svg { width: 16px; height: 16px; fill: currentColor; }
+  .state-sm { height: var(--control-xs); padding: 0 var(--space-2); font-size: var(--font-size-xs); }
+  .state-sm svg { width: 14px; height: 14px; }
+  .state-open { background: var(--color-success-emphasis); }
+  .state-closed { background: var(--color-danger-emphasis); }
+  .state-done, .state-merged { background: var(--color-done-emphasis); }
+  .state-draft { background: var(--color-neutral-emphasis); }
+
+  /* Topic tag */
+  .topic { display: inline-flex; align-items: center; padding: 0 10px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 22px; white-space: nowrap; color: var(--color-fg-accent); background: var(--color-accent-muted); border: var(--border-thin) solid transparent; border-radius: var(--radius-full); text-decoration: none; transition-property: color, background-color; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control); }
+  .topic:hover { color: var(--color-fg-on-emphasis); background: var(--color-accent-emphasis); }
+  .topic:active { transition: none; }
+  .topic:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+  /* Issue label (custom color); --label-bg / --label-fg are per-label demo data */
+  .issue-label { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: 18px; white-space: nowrap; color: var(--label-fg, var(--color-fg)); background: var(--label-bg); border: var(--border-thin) solid var(--color-border-translucent); border-radius: var(--radius-full); }
+  .on-dark { --label-fg: var(--color-fg-on-emphasis); }
+
+  .example { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); max-width: 720px; border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); }
+  .example .title { font-weight: var(--font-weight-semibold); }
+  .example .meta { color: var(--color-fg-muted); font-size: var(--font-size-xs); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-issue" viewBox="0 0 16 16"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/></symbol>
+  <symbol id="i-issue-closed" viewBox="0 0 16 16"><path d="M11.28 6.78a.75.75 0 0 0-1.06-1.06L7.25 8.69 5.78 7.22a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l3.5-3.5Z"/><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0Zm-1.5 0a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0Z"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 16 16"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"/></symbol>
+  <symbol id="i-pr-closed" viewBox="0 0 16 16"><path d="M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 5.5a.75.75 0 0 1 .75.75v3.378a2.251 2.251 0 1 1-1.5 0V7.25a.75.75 0 0 1 .75-.75Zm-2.03-5.273a.75.75 0 0 1 1.06 0l.97.97.97-.97a.748.748 0 0 1 1.265.332.75.75 0 0 1-.205.729l-.97.97.97.97a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-.97-.97-.97.97a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l.97-.97-.97-.97a.75.75 0 0 1 0-1.06ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></symbol>
+  <symbol id="i-merge" viewBox="0 0 16 16"><path d="M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z"/></symbol>
+  <symbol id="i-pr-draft" viewBox="0 0 16 16"><path d="M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 14a2.25 2.25 0 1 1 0-4.5 2.25 2.25 0 0 1 0 4.5ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM14 7.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm0-4.25a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z"/></symbol>
+</svg>
+
+<h2>Labels (small, 20px)</h2>
+<div class="row">
+  <span class="label">Default</span>
+  <span class="label label-primary">Primary</span>
+  <span class="label label-secondary">Secondary</span>
+  <span class="label label-accent">Accent</span>
+  <span class="label label-success">Success</span>
+  <span class="label label-attention">Attention</span>
+  <span class="label label-danger">Danger</span>
+  <span class="label label-done">Done</span>
+</div>
+
+<h2>Labels (large, 24px)</h2>
+<div class="row">
+  <span class="label label-lg">Public</span>
+  <span class="label label-lg label-primary">Owner</span>
+  <span class="label label-lg label-secondary">Archived</span>
+  <span class="label label-lg label-accent">Beta</span>
+  <span class="label label-lg label-success">Verified</span>
+  <span class="label label-lg label-attention">Pending</span>
+  <span class="label label-lg label-danger">Deprecated</span>
+  <span class="label label-lg label-done">Completed</span>
+</div>
+
+<h2>Counters</h2>
+<div class="row">
+  <span class="counter">3</span>
+  <span class="counter">24</span>
+  <span class="counter">1.2k</span>
+  <span class="counter counter-primary">8</span>
+  <span class="counter counter-primary">99+</span>
+  <span class="inline-demo">Issues <span class="counter">24</span></span>
+  <span class="inline-demo">Unread <span class="counter counter-primary">5</span></span>
+</div>
+
+<h2>State labels (32px)</h2>
+<div class="row">
+  <span class="state state-open"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-issue"/></svg>Open</span>
+  <span class="state state-done"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-issue-closed"/></svg>Closed</span>
+  <span class="state state-open"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-pr"/></svg>Open</span>
+  <span class="state state-closed"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-pr-closed"/></svg>Closed</span>
+  <span class="state state-merged"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-merge"/></svg>Merged</span>
+  <span class="state state-draft"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-pr-draft"/></svg>Draft</span>
+</div>
+<div class="row" style="margin-top:var(--space-1);color:var(--color-fg-muted);font-size:var(--font-size-xs)">
+  Issue open · issue closed as completed (purple) · PR open · PR closed unmerged (red) · PR merged · PR draft
+</div>
+
+<h2>State labels (small, 24px)</h2>
+<div class="row">
+  <span class="state state-sm state-open"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-issue"/></svg>Open</span>
+  <span class="state state-sm state-done"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-issue-closed"/></svg>Closed</span>
+  <span class="state state-sm state-closed"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-pr-closed"/></svg>Closed</span>
+  <span class="state state-sm state-merged"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-merge"/></svg>Merged</span>
+  <span class="state state-sm state-draft"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-pr-draft"/></svg>Draft</span>
+</div>
+
+<h2>Topic tags</h2>
+<div class="row">
+  <a class="topic" href="#">build-tool</a>
+  <a class="topic" href="#">monorepo</a>
+  <a class="topic" href="#">typescript</a>
+  <a class="topic" href="#">caching</a>
+  <a class="topic" href="#">remote-execution</a>
+  <a class="topic" href="#">developer-tools</a>
+</div>
+
+<h2>Issue labels (custom colors)</h2>
+<div class="row">
+  <span class="issue-label on-dark" style="--label-bg:#d73a4a">bug</span>
+  <span class="issue-label" style="--label-bg:#a2eeef">enhancement</span>
+  <span class="issue-label on-dark" style="--label-bg:#0075ca">documentation</span>
+  <span class="issue-label on-dark" style="--label-bg:#7057ff">good first issue</span>
+  <span class="issue-label on-dark" style="--label-bg:#008672">help wanted</span>
+  <span class="issue-label" style="--label-bg:#fbca04">needs triage</span>
+  <span class="issue-label" style="--label-bg:#c5def5">area: cache</span>
+  <span class="issue-label on-dark" style="--label-bg:#b60205">priority: high</span>
+  <span class="issue-label" style="--label-bg:var(--color-canvas)">wontfix</span>
+</div>
+
+<h2>In context</h2>
+<div class="example">
+  <svg class="octicon" style="color:var(--color-fg-success)" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-issue"/></svg>
+  <span class="title">Remote cache misses on Windows runners</span>
+  <span class="issue-label on-dark" style="--label-bg:#d73a4a">bug</span>
+  <span class="issue-label" style="--label-bg:#c5def5">area: cache</span>
+  <span class="meta">#128 opened 2 days ago by octo-dev</span>
+</div>
+</body>
+</html>

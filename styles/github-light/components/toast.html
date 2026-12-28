@@ -1,0 +1,163 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Primer Toast notifications with a colored icon column, message and dismiss button, shown in a fixed bottom-left region.
+variants: info, success, warning, danger, loading
+notes: Live toasts enter with toast-in (translateY(100%) + opacity 0 to none) over --motion-duration-toast --motion-ease-toast and exit with opacity to 0 over --motion-duration-short --motion-ease-in, then are removed. Auto-dismiss after 5s. Motion only under prefers-reduced-motion: no-preference; with reduce they appear and disappear instantly (removal does not wait for animationend). Loading spinner always rotates (1s linear infinite).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  a { color: var(--color-fg-accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+  /* Buttons (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: var(--control-md); padding: 0 var(--space-3);
+    font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap;
+    color: var(--color-control-fg); background: var(--color-control-bg);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-button); cursor: pointer; user-select: none;
+    transition-property: color, fill, background-color, border-color;
+    transition-duration: var(--motion-duration-control);
+    transition-timing-function: var(--motion-ease-control);
+  }
+  .btn svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  .btn:hover { background: var(--color-control-bg-hover); }
+  .btn:active { background: var(--color-control-bg-active); transition: none; }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .btn-invisible { color: var(--color-fg-muted); background: transparent; border-color: transparent; box-shadow: none; }
+  .btn-invisible:hover { background: var(--color-control-transparent-hover); }
+  .btn-invisible:active { background: var(--color-control-transparent-active); }
+  .btn-icon { width: var(--control-md); padding: 0; }
+
+  /* Toast */
+  .stack { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+  .Toast {
+    display: flex; min-width: 300px; max-width: 450px; color: var(--color-fg); background: var(--color-overlay);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-floating-md);
+  }
+  .Toast-icon {
+    display: flex; align-items: center; justify-content: center; flex: none; width: var(--space-12); padding: var(--space-4);
+    color: var(--color-fg-on-emphasis); background: var(--color-accent-emphasis);
+    border-radius: calc(var(--radius-md) - 1px) 0 0 calc(var(--radius-md) - 1px);
+  }
+  .Toast-icon svg { width: 16px; height: 16px; fill: currentColor; }
+  .Toast-content { flex: 1; padding: var(--space-4); overflow-wrap: anywhere; }
+  .Toast-dismiss { flex: none; align-self: flex-start; margin: var(--space-2) var(--space-2) 0 0; }
+  .Toast--success .Toast-icon { background: var(--color-success-emphasis); }
+  .Toast--warning .Toast-icon { background: var(--color-attention-emphasis); }
+  .Toast--danger .Toast-icon { background: var(--color-danger-emphasis); }
+  .Toast--loading .Toast-icon { background: var(--color-neutral-emphasis); }
+
+  /* Live region: fixed, so it never adds to document height. */
+  .Toast-region { position: fixed; left: 0; bottom: 0; z-index: 100; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-4); pointer-events: none; }
+  .Toast-region .Toast { pointer-events: auto; }
+
+  .spinner { width: 16px; height: 16px; animation: rotate-keyframes var(--motion-duration-loop) linear infinite; }
+  .spinner circle { fill: none; stroke: currentColor; stroke-width: 2; }
+  .spinner .track { opacity: 0.25; }
+  .spinner .arc { stroke-dasharray: 11 33; stroke-linecap: round; }
+  @keyframes rotate-keyframes { 100% { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .Toast.is-entering { animation: toast-in var(--motion-duration-toast) var(--motion-ease-toast); }
+    .Toast.is-leaving { animation: toast-out var(--motion-duration-short) var(--motion-ease-in) forwards; }
+  }
+  @keyframes toast-in { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes toast-out { to { opacity: 0; } }
+</style>
+</head>
+<body>
+<h2>Variants</h2>
+<div class="stack">
+  <div class="Toast" role="status">
+    <span class="Toast-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg></span>
+    <span class="Toast-content">Workflow run queued. <a href="#">View run</a></span>
+    <button class="btn btn-invisible btn-icon Toast-dismiss" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="Toast Toast--success" role="status">
+    <span class="Toast-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+    <span class="Toast-content">Pull request #1347 merged into <strong>main</strong>.</span>
+    <button class="btn btn-invisible btn-icon Toast-dismiss" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="Toast Toast--warning" role="status">
+    <span class="Toast-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg></span>
+    <span class="Toast-content">Your token expires in 3 days. <a href="#">Regenerate</a></span>
+    <button class="btn btn-invisible btn-icon Toast-dismiss" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="Toast Toast--danger" role="alert">
+    <span class="Toast-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg></span>
+    <span class="Toast-content">Couldn’t save branch protection rule. Try again.</span>
+    <button class="btn btn-invisible btn-icon Toast-dismiss" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="Toast Toast--loading" role="status" aria-busy="true">
+    <span class="Toast-icon"><svg class="spinner" viewBox="0 0 16 16" aria-hidden="true"><circle class="track" cx="8" cy="8" r="7"/><circle class="arc" cx="8" cy="8" r="7"/></svg></span>
+    <span class="Toast-content">Importing 2,481 issues…</span>
+  </div>
+</div>
+
+<h2>Live toasts (bottom-left, auto-dismiss after 5s)</h2>
+<div class="row">
+  <button class="btn" type="button" data-toast="info">Show info toast</button>
+  <button class="btn" type="button" data-toast="success">Show success toast</button>
+  <button class="btn" type="button" data-toast="warning">Show warning toast</button>
+  <button class="btn" type="button" data-toast="danger">Show danger toast</button>
+  <button class="btn" type="button" data-toast="loading">Show loading toast</button>
+</div>
+
+<div class="Toast-region" id="toast-region" aria-live="polite"></div>
+
+<script>
+  const region = document.getElementById('toast-region');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const messages = {
+    info: 'Workflow run queued.', success: 'Changes saved.', warning: 'Rate limit almost reached.',
+    danger: 'Push rejected by branch protection.', loading: 'Deploying to production…'
+  };
+
+  function dismiss(toast) {
+    if (toast.dataset.leaving) return;
+    toast.dataset.leaving = '1';
+    clearTimeout(toast._timer);
+    toast.classList.remove('is-entering');
+    toast.classList.add('is-leaving');
+    // With reduced motion there is no exit animation, so animationend never fires: remove now.
+    if (reduce.matches || getComputedStyle(toast).animationName === 'none') { toast.remove(); return; }
+    toast.addEventListener('animationend', () => toast.remove(), { once: true });
+    setTimeout(() => toast.remove(), 400); // safety net
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-toast]');
+    if (trigger) {
+      const type = trigger.dataset.toast;
+      const tpl = document.querySelector(type === 'info' ? '.stack .Toast:not([class*="Toast--"])' : '.stack .Toast--' + type);
+      const toast = tpl.cloneNode(true);
+      toast.querySelector('.Toast-content').textContent = messages[type];
+      toast.classList.add('is-entering');
+      toast.addEventListener('animationend', (ev) => { if (ev.animationName === 'toast-in') toast.classList.remove('is-entering'); });
+      region.appendChild(toast);
+      toast._timer = setTimeout(() => dismiss(toast), 5000);
+      return;
+    }
+    const close = e.target.closest('.Toast-dismiss');
+    if (close) {
+      const toast = close.closest('.Toast');
+      if (region.contains(toast)) dismiss(toast); else toast.remove(); // static examples just vanish, no animation
+    }
+  });
+</script>
+</body>
+</html>

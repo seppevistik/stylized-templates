@@ -1,0 +1,137 @@
+/* Mirror of tokens.json. GitHub Primer light theme. Light only. */
+:root {
+  --color-canvas: #ffffff;
+  --color-canvas-subtle: #f6f8fa;
+  --color-canvas-inset: #f6f8fa;
+  --color-overlay: #ffffff;
+  --color-backdrop: rgba(200, 209, 218, 0.4);
+  --color-fg: #1f2328;
+  --color-fg-muted: #59636e;
+  --color-fg-on-emphasis: #ffffff;
+  --color-fg-accent: #0969da;
+  --color-fg-success: #1a7f37;
+  --color-fg-danger: #d1242f;
+  --color-fg-attention: #9a6700;
+  --color-fg-done: #8250df;
+  --color-border: #d1d9e0;
+  --color-border-muted: rgba(209, 217, 224, 0.7);
+  --color-border-emphasis: #818b98;
+  --color-border-translucent: rgba(31, 35, 40, 0.15);
+  --color-accent-muted: #ddf4ff;
+  --color-accent-border: rgba(84, 174, 255, 0.4);
+  --color-accent-emphasis: #0969da;
+  --color-success-muted: #dafbe1;
+  --color-success-border: rgba(74, 194, 107, 0.4);
+  --color-success-emphasis: #1f883d;
+  --color-danger-muted: #ffebe9;
+  --color-danger-border: rgba(255, 129, 130, 0.4);
+  --color-danger-emphasis: #cf222e;
+  --color-attention-muted: #fff8c5;
+  --color-attention-border: rgba(212, 167, 44, 0.4);
+  --color-attention-emphasis: #9a6700;
+  --color-done-muted: #fbefff;
+  --color-done-border: rgba(194, 151, 255, 0.4);
+  --color-done-emphasis: #8250df;
+  --color-neutral-muted: rgba(129, 139, 152, 0.12);
+  --color-neutral-emphasis: #59636e;
+  --color-control-bg: #f6f8fa;
+  --color-control-bg-hover: #eff2f5;
+  --color-control-bg-active: #e6eaef;
+  --color-control-fg: #25292e;
+  --color-control-transparent-hover: rgba(129, 139, 152, 0.15);
+  --color-control-transparent-active: rgba(129, 139, 152, 0.24);
+  --color-primary: #1f883d;
+  --color-primary-hover: #1c8139;
+  --color-primary-active: #197935;
+  --color-primary-disabled: #95d8a6;
+  --color-danger-hover: #a40e26;
+  --color-focus: #0969da;
+  --color-underline-active: #fd8c73;
+  --color-tooltip-bg: #25292e;
+  --color-tooltip-fg: #ffffff;
+  --color-skeleton: rgba(129, 139, 152, 0.1);
+  --color-header-bg: #f6f8fa;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-display: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 32px;
+  --font-size-2xl: 40px;
+  --font-size-code: 13px;
+
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+  --line-height-loose: 1.75;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-0-5: 2px;
+  --space-1-5: 6px;
+
+  --control-xs: 24px;
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-lg: 40px;
+  --control-xl: 48px;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --border-thin: 1px;
+  --border-thick: 2px;
+  --border-thicker: 4px;
+
+  --shadow-inset: inset 0px 1px 0px 0px rgba(31, 35, 40, 0.04);
+  --shadow-resting-xs: 0px 1px 1px 0px rgba(31, 35, 40, 0.05);
+  --shadow-resting-sm: 0px 1px 1px 0px rgba(31, 35, 40, 0.04), 0px 1px 2px 0px rgba(31, 35, 40, 0.03);
+  --shadow-resting-md: 0px 1px 1px 0px rgba(37, 41, 46, 0.1), 0px 3px 6px 0px rgba(37, 41, 46, 0.12);
+  --shadow-button: 0px 1px 0px 0px rgba(31, 35, 40, 0.04);
+  --shadow-floating-sm: 0px 0px 0px 1px rgba(209, 217, 224, 0.5), 0px 6px 12px -3px rgba(37, 41, 46, 0.04), 0px 6px 18px 0px rgba(37, 41, 46, 0.12);
+  --shadow-floating-md: 0px 8px 16px -4px rgba(37, 41, 46, 0.08), 0px 4px 32px -4px rgba(37, 41, 46, 0.08), 0px 24px 48px -12px rgba(37, 41, 46, 0.08), 0px 48px 96px -24px rgba(37, 41, 46, 0.08);
+  --shadow-floating-lg: 0px 0px 0px 1px rgba(209, 217, 224, 0.5), 0px 40px 80px 0px rgba(37, 41, 46, 0.24);
+  --shadow-floating-xl: 0px 0px 0px 1px rgba(209, 217, 224, 0.5), 0px 56px 112px 0px rgba(37, 41, 46, 0.32);
+
+  --motion-duration-instant: 33ms;
+  --motion-duration-control: 80ms;
+  --motion-duration-micro: 100ms;
+  --motion-duration-toast: 180ms;
+  --motion-duration-short: 200ms;
+  --motion-duration-sheet: 250ms;
+  --motion-duration-medium: 300ms;
+  --motion-duration-long: 500ms;
+  --motion-duration-loop: 1000ms;
+  --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-in: cubic-bezier(0.7, 0.1, 0.75, 0.9);
+  --motion-ease-out: cubic-bezier(0.3, 0.8, 0.6, 1);
+  --motion-ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
+  --motion-ease-linear: cubic-bezier(0, 0, 1, 1);
+  --motion-ease-control: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-ease-toggle: cubic-bezier(0.5, 1, 0.89, 1);
+  --motion-ease-overlay: cubic-bezier(0.33, 1, 0.68, 1);
+  --motion-ease-toast: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-ease-check-out: cubic-bezier(0.32, 0, 0.67, 0);
+}

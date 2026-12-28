@@ -1,0 +1,255 @@
+<!doctype html>
+<!--
+component: composer
+purpose: GitHub comment box with Write/Preview tabs, markdown toolbar, file-drop hint and submit actions.
+variants: write, preview, empty, filled, toolbar, close-with-comment
+notes: Tabs, toolbar buttons and action buttons use color-only 80ms --motion-ease-control transitions with instant :active. The selected tab joins the body (white, 1px border, bottom border removed). Preview renders a small markdown subset with inline JS. Comment stays disabled while the textarea is empty.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>composer</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-2); max-width: 760px; }
+
+  /* Buttons (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: var(--control-md); padding: 0 var(--space-3);
+    font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap;
+    color: var(--color-control-fg); background: var(--color-control-bg);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-button); cursor: pointer; user-select: none;
+    transition-property: color, fill, background-color, border-color;
+    transition-duration: var(--motion-duration-control);
+    transition-timing-function: var(--motion-ease-control);
+  }
+  .btn svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  .btn:hover { background: var(--color-control-bg-hover); }
+  .btn:active { background: var(--color-control-bg-active); transition: none; }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .btn-primary { color: var(--color-fg-on-emphasis); background: var(--color-primary); border-color: var(--color-border-translucent); box-shadow: var(--shadow-resting-xs); }
+  .btn-primary:hover { background: var(--color-primary-hover); }
+  .btn-primary:active { background: var(--color-primary-active); }
+  .btn-primary:focus-visible { box-shadow: inset 0 0 0 3px var(--color-fg-on-emphasis); }
+  .btn-primary:disabled { cursor: not-allowed; color: rgba(255, 255, 255, 0.8); background: var(--color-primary-disabled); border-color: var(--color-border-translucent); }
+  .btn .icon-done { color: var(--color-fg-done); }
+  .btn-icon-sm {
+    display: inline-flex; align-items: center; justify-content: center; width: var(--control-sm); height: var(--control-sm); padding: 0;
+    color: var(--color-fg-muted); background: transparent; border: 0; border-radius: var(--radius-md); cursor: pointer;
+    transition-property: color, fill, background-color;
+    transition-duration: var(--motion-duration-control);
+    transition-timing-function: var(--motion-ease-control);
+  }
+  .btn-icon-sm svg { width: 16px; height: 16px; fill: currentColor; }
+  .btn-icon-sm:hover { color: var(--color-fg); background: var(--color-control-transparent-hover); }
+  .btn-icon-sm:active { background: var(--color-control-transparent-active); transition: none; }
+  .btn-icon-sm:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+  /* Comment box */
+  .composer { border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-canvas); }
+  .composer-header {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2);
+    padding: var(--space-2) var(--space-2) 0;
+    background: var(--color-canvas-subtle);
+    border-bottom: var(--border-thin) solid var(--color-border);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+  .tabs { display: flex; margin-bottom: -1px; }
+  .tab {
+    height: 40px; padding: 0 var(--space-4);
+    font: inherit; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-fg-muted);
+    background: transparent; border: var(--border-thin) solid transparent; border-bottom: 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0; cursor: pointer;
+    transition: color var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .tab:hover { color: var(--color-fg); }
+  .tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .tab[aria-selected="true"] {
+    color: var(--color-fg); background: var(--color-canvas);
+    border-color: var(--color-border);
+    /* Cover the header's bottom border so the tab joins the body. */
+    box-shadow: 0 1px 0 0 var(--color-canvas);
+  }
+  .toolbar { display: flex; align-items: center; gap: var(--space-1); padding-bottom: var(--space-1-5); }
+  .toolbar-group { display: flex; }
+  .toolbar-group + .toolbar-group { padding-left: var(--space-1); border-left: var(--border-thin) solid var(--color-border); }
+  .composer[data-mode="preview"] .toolbar { visibility: hidden; }
+
+  .composer-body { padding: var(--space-2); }
+  .field { border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-canvas); box-shadow: var(--shadow-inset); transition: border-color var(--motion-duration-control) var(--motion-ease-control); }
+  .field:focus-within { border-color: var(--color-focus); outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .field textarea {
+    display: block; width: 100%; min-height: 100px; max-height: 500px; padding: var(--space-2);
+    font: inherit; font-size: var(--font-size-sm); line-height: var(--line-height-normal); color: var(--color-fg);
+    background: transparent; border: 0; outline: none; resize: vertical;
+  }
+  .field textarea::placeholder { color: var(--color-fg-muted); opacity: 1; }
+  .file-hint {
+    display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: var(--space-1) var(--space-2);
+    font: inherit; font-size: var(--font-size-xs); line-height: 20px; text-align: left; color: var(--color-fg-muted);
+    background: var(--color-canvas-subtle); border: 0; border-top: var(--border-thin) solid var(--color-border-muted);
+    border-radius: 0 0 var(--radius-md) var(--radius-md); cursor: pointer;
+    transition: color var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .file-hint svg { width: 16px; height: 16px; fill: currentColor; }
+  .file-hint:hover { color: var(--color-fg-accent); }
+
+  .preview { min-height: 136px; padding: var(--space-2); border-bottom: var(--border-thin) solid var(--color-border); }
+  .composer[data-mode="write"] .preview { display: none; }
+  .composer[data-mode="preview"] .field { display: none; }
+  .preview .empty { color: var(--color-fg-muted); }
+
+  .composer-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2); padding-top: 0; }
+  .composer[data-mode="preview"] .composer-footer { padding-top: var(--space-2); }
+  .md-hint { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-xs); color: var(--color-fg-muted); text-decoration: none; }
+  .md-hint svg { width: 16px; height: 16px; fill: currentColor; }
+  .md-hint:hover { color: var(--color-fg-accent); }
+  .actions { display: flex; gap: var(--space-2); }
+
+  /* Rendered markdown (subset) */
+  .markdown-body > :first-child { margin-top: 0; }
+  .markdown-body > :last-child { margin-bottom: 0; }
+  .markdown-body p, .markdown-body ul, .markdown-body blockquote, .markdown-body pre { margin: 0 0 var(--space-4); }
+  .markdown-body h1, .markdown-body h2, .markdown-body h3 { margin: var(--space-6) 0 var(--space-4); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); color: var(--color-fg); }
+  .markdown-body h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: var(--border-thin) solid var(--color-border-muted); }
+  .markdown-body h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: var(--border-thin) solid var(--color-border-muted); }
+  .markdown-body h3 { font-size: 1.25em; }
+  .markdown-body ul { padding-left: 2em; }
+  .markdown-body li + li { margin-top: 0.25em; }
+  .markdown-body li.task { list-style: none; margin-left: -1.5em; }
+  .markdown-body li.task input { margin: 0 0.3em 0.2em 0; vertical-align: middle; }
+  .markdown-body a { color: var(--color-fg-accent); text-decoration: none; }
+  .markdown-body a:hover { text-decoration: underline; }
+  .markdown-body code { padding: 0.2em 0.4em; font-family: var(--font-mono); font-size: 85%; background: var(--color-neutral-muted); border-radius: var(--radius-md); }
+  .markdown-body blockquote { padding: 0 1em; color: var(--color-fg-muted); border-left: 0.25em solid var(--color-border); }
+  .markdown-body .mention { font-weight: var(--font-weight-semibold); color: var(--color-fg); }
+</style>
+</head>
+<body>
+<h2>Write (empty)</h2>
+<div class="stack">
+  <div class="composer" data-mode="write">
+    <div class="composer-header">
+      <div class="tabs" role="tablist" aria-label="Comment mode">
+        <button class="tab" type="button" role="tab" aria-selected="true" data-tab="write">Write</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="preview">Preview</button>
+      </div>
+      <div class="toolbar" role="toolbar" aria-label="Formatting tools">
+        <div class="toolbar-group">
+          <button class="btn-icon-sm" type="button" aria-label="Heading" data-md="### |"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 2a.75.75 0 0 1 .75.75V7h7V2.75a.75.75 0 0 1 1.5 0v10.5a.75.75 0 0 1-1.5 0V8.5h-7v4.75a.75.75 0 0 1-1.5 0V2.75A.75.75 0 0 1 3.75 2Z"/></svg></button>
+          <button class="btn-icon-sm" type="button" aria-label="Bold" data-md="**|**"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h4.5a3.501 3.501 0 0 1 2.852 5.53A3.499 3.499 0 0 1 9.5 14H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm1 7v3h4.5a1.5 1.5 0 0 0 0-3Zm3.5-2a1.5 1.5 0 0 0 0-3H5v3Z"/></svg></button>
+          <button class="btn-icon-sm" type="button" aria-label="Italic" data-md="_|_"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.75A.75.75 0 0 1 6.75 2h6.5a.75.75 0 0 1 0 1.5h-2.505l-3.858 9H9.25a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1 0-1.5h2.505l3.858-9H6.75A.75.75 0 0 1 6 2.75Z"/></svg></button>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn-icon-sm" type="button" aria-label="Quote" data-md="> |"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 2.5h10.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Zm4 5h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1 0-1.5Zm0 5h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1 0-1.5ZM2.5 7.75v6a.75.75 0 0 1-1.5 0v-6a.75.75 0 0 1 1.5 0Z"/></svg></button>
+          <button class="btn-icon-sm" type="button" aria-label="Code" data-md="`|`"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06Z"/></svg></button>
+          <button class="btn-icon-sm" type="button" aria-label="Link" data-md="[|](url)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"/></svg></button>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn-icon-sm" type="button" aria-label="Unordered list" data-md="- |"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.75 2.5h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1 0-1.5Zm0 5h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1 0-1.5Zm0 5h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1 0-1.5ZM2 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm1-6a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM2 4a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg></button>
+          <button class="btn-icon-sm" type="button" aria-label="Task list" data-md="- [ ] |"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm4.655 8.595a.75.75 0 0 1 0 1.06L4.03 14.28a.75.75 0 0 1-1.06 0l-1.5-1.5a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l.97.97 2.095-2.095a.75.75 0 0 1 1.06 0ZM9.75 2.5h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1 0-1.5Zm0 5h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1 0-1.5Zm0 5h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1 0-1.5Zm-7.25-9v3h3v-3Z"/></svg></button>
+          <button class="btn-icon-sm" type="button" aria-label="Mention" data-md="@|"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.75 2.37a6.501 6.501 0 0 0 6.5 11.26.75.75 0 0 1 .75 1.298A7.999 7.999 0 0 1 .989 4.148 8 8 0 0 1 16 7.75v1.5a2.75 2.75 0 0 1-5.072 1.475 3.999 3.999 0 0 1-6.65-4.19A4 4 0 0 1 12 8v1.25a1.25 1.25 0 0 0 2.5 0V7.867a6.5 6.5 0 0 0-9.75-5.496ZM10.5 8a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="composer-body">
+      <div class="field">
+        <textarea placeholder="Add your comment here..." aria-label="Comment body"></textarea>
+        <button class="file-hint" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M16 13.25A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25V2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75ZM1.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h.94l.03-.03 6.077-6.078a1.75 1.75 0 0 1 2.412-.06L14.5 10.31V2.75a.25.25 0 0 0-.25-.25Zm12.5 11a.25.25 0 0 0 .25-.25v-.917l-4.298-3.889a.25.25 0 0 0-.344.009L4.81 13.5ZM7 6a2 2 0 1 1-3.999.001A2 2 0 0 1 7 6ZM5.5 6a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0Z"/></svg>Paste, drop, or click to add files</button>
+      </div>
+    </div>
+    <div class="preview markdown-body" aria-live="polite"></div>
+    <div class="composer-footer">
+      <a class="md-hint" href="#" onclick="return false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.85 3c.63 0 1.15.52 1.14 1.15v7.7c0 .63-.51 1.15-1.15 1.15H1.15C.52 13 0 12.48 0 11.84V4.15C0 3.52.52 3 1.15 3ZM9 11V5H7L5.5 7 4 5H2v6h2V8l1.5 1.92L7 8v3Zm2.99.5L14.5 8H13V5h-2v3H9.5Z"/></svg>Markdown is supported</a>
+      <div class="actions">
+        <button class="btn" type="button" data-close><svg class="icon-done" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.28 6.78a.75.75 0 0 0-1.06-1.06L7.25 8.689 5.78 7.22a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l3.5-3.5Z"/><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0Zm-1.5 0a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0Z"/></svg><span>Close issue</span></button>
+        <button class="btn btn-primary" type="button" data-submit>Comment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Preview (filled)</h2>
+<div class="stack" id="second"></div>
+
+<script>
+  // Tiny markdown subset renderer for the Preview tab (escape first, then inline/block rules).
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = (s) => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|\W)_([^_]+)_(?=\W|$)/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/(^|\s)@([\w-]+)/g, '$1<a class="mention" href="#">@$2</a>');
+  function render(md) {
+    const out = []; let list = null; let para = [];
+    const flushPara = () => { if (para.length) { out.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; } };
+    const flushList = () => { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } };
+    for (const line of md.split('\n')) {
+      let m;
+      if (!line.trim()) { flushPara(); flushList(); continue; }
+      if ((m = line.match(/^(#{1,3})\s+(.*)/))) { flushPara(); flushList(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
+      if ((m = line.match(/^>\s?(.*)/))) { flushPara(); flushList(); out.push(`<blockquote><p>${inline(m[1])}</p></blockquote>`); continue; }
+      if ((m = line.match(/^[-*]\s+\[( |x)\]\s+(.*)/i))) { flushPara(); list = list || []; list.push(`<li class="task"><input type="checkbox" disabled${m[1].trim() ? ' checked' : ''}>${inline(m[2])}</li>`); continue; }
+      if ((m = line.match(/^[-*]\s+(.*)/))) { flushPara(); list = list || []; list.push(`<li>${inline(m[1])}</li>`); continue; }
+      flushList(); para.push(line);
+    }
+    flushPara(); flushList();
+    return out.join('');
+  }
+
+  function setup(box) {
+    const ta = box.querySelector('textarea');
+    const preview = box.querySelector('.preview');
+    const submit = box.querySelector('[data-submit]');
+    const closeLabel = box.querySelector('[data-close] span');
+    const sync = () => {
+      const has = ta.value.trim().length > 0;
+      submit.disabled = !has;
+      closeLabel.textContent = has ? 'Close with comment' : 'Close issue';
+    };
+    const setMode = (mode) => {
+      box.dataset.mode = mode;
+      box.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === mode)));
+      if (mode === 'preview') preview.innerHTML = ta.value.trim() ? render(ta.value) : '<p class="empty">Nothing to preview</p>';
+      else ta.focus({ preventScroll: true });
+    };
+    box.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => setMode(t.dataset.tab)));
+    // Toolbar: wrap the selection with the button's markdown pattern ("|" marks the selection).
+    box.querySelectorAll('[data-md]').forEach((b) => b.addEventListener('click', () => {
+      const [before, after] = b.dataset.md.split('|');
+      const { selectionStart: s, selectionEnd: e, value } = ta;
+      ta.value = value.slice(0, s) + before + value.slice(s, e) + after + value.slice(e);
+      ta.setSelectionRange(s + before.length, e + before.length);
+      ta.focus(); sync();
+    }));
+    ta.addEventListener('input', sync);
+    sync();
+    return setMode;
+  }
+
+  // Second instance: clone the first, prefill, and open on Preview.
+  const first = document.querySelector('.composer');
+  const second = first.cloneNode(true);
+  document.getElementById('second').appendChild(second);
+  second.querySelector('textarea').value = [
+    '### Steps to reproduce',
+    'Running `npm test` on **Node 22** fails with a timeout. cc @monalisa',
+    '',
+    '- [x] Reproduced on main',
+    '- [ ] Bisect the failing commit',
+    '',
+    '> Possibly related to [#1432](#).',
+  ].join('\n');
+  setup(first);
+  setup(second)('preview');
+</script>
+</body>
+</html>

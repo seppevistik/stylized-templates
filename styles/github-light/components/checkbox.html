@@ -1,0 +1,149 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Primer Checkbox with animated clip-path checkmark, indeterminate dash, labels, captions and a fieldset group.
+variants: unchecked, checked, indeterminate, disabled, disabled-checked, with-label, with-caption, group
+notes: Real input with appearance none. Box transitions background-color, border-color 80ms --motion-ease-overlay (checked: --motion-ease-check-out). Glyph is a masked ::before revealed by checkmarkIn, clip-path inset(16px 0 0 0) to inset(0), 80ms --motion-ease-control after an 80ms delay; unchecking plays checkmarkOut and hides after 230ms. Reduced motion: no animation or transition.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+
+  .checkbox {
+    appearance: none; -webkit-appearance: none;
+    position: relative; display: grid; place-content: center; flex: none;
+    width: 16px; height: 16px; margin: 0;
+    background-color: var(--color-canvas);
+    border: var(--border-thin) solid var(--color-border-emphasis); border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color, border-color var(--motion-duration-control) var(--motion-ease-overlay);
+  }
+  .checkbox::before {
+    content: ""; width: 16px; height: 16px;
+    background-color: var(--color-fg-on-emphasis);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='12' height='9' viewBox='0 0 12 9' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M11.7803 0.219668C12.0732 0.512561 12.0732 0.987435 11.7803 1.28033L4.28033 8.78033C3.98744 9.07322 3.51256 9.07322 3.21967 8.78033L0.21967 5.78033C-0.0732233 5.48744 -0.0732233 5.01256 0.21967 4.71967C0.512563 4.42678 0.987437 4.42678 1.28033 4.71967L3.75 7.18934L10.7197 0.219668C11.0126 -0.0732225 11.4874 -0.0732225 11.7803 0.219668Z' fill='black'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg width='12' height='9' viewBox='0 0 12 9' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M11.7803 0.219668C12.0732 0.512561 12.0732 0.987435 11.7803 1.28033L4.28033 8.78033C3.98744 9.07322 3.51256 9.07322 3.21967 8.78033L0.21967 5.78033C-0.0732233 5.48744 -0.0732233 5.01256 0.21967 4.71967C0.512563 4.42678 0.987437 4.42678 1.28033 4.71967L3.75 7.18934L10.7197 0.219668C11.0126 -0.0732225 11.4874 -0.0732225 11.7803 0.219668Z' fill='black'/%3E%3C/svg%3E");
+    -webkit-mask-size: 75%; mask-size: 75%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    visibility: hidden;
+    animation: checkmarkOut var(--motion-duration-control) cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    transition: visibility 0s linear 230ms;
+  }
+  .checkbox:checked, .checkbox:indeterminate {
+    background-color: var(--color-accent-emphasis);
+    border-color: var(--color-accent-emphasis);
+    transition: background-color, border-color var(--motion-duration-control) var(--motion-ease-check-out);
+  }
+  .checkbox:checked::before, .checkbox:indeterminate::before {
+    visibility: visible;
+    animation: checkmarkIn var(--motion-duration-control) var(--motion-ease-control) forwards var(--motion-duration-control);
+    transition: visibility 0s linear 0s;
+  }
+  .checkbox:indeterminate::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='10' height='2' viewBox='0 0 10 2' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M0 1C0 0.447715 0.447715 0 1 0H9C9.55228 0 10 0.447715 10 1C10 1.55228 9.55228 2 9 2H1C0.447715 2 0 1.55228 0 1Z' fill='black'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg width='10' height='2' viewBox='0 0 10 2' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M0 1C0 0.447715 0.447715 0 1 0H9C9.55228 0 10 0.447715 10 1C10 1.55228 9.55228 2 9 2H1C0.447715 2 0 1.55228 0 1Z' fill='black'/%3E%3C/svg%3E");
+  }
+  .checkbox:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .checkbox:disabled { cursor: not-allowed; background-color: var(--color-control-bg-hover); border-color: var(--color-border); }
+  .checkbox:disabled:checked, .checkbox:disabled:indeterminate { background-color: var(--color-border-emphasis); border-color: var(--color-border-emphasis); }
+
+  @keyframes checkmarkIn { from { clip-path: inset(16px 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes checkmarkOut { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(16px 0 0 0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checkbox, .checkbox::before { animation: none !important; transition: none !important; }
+  }
+
+  /* Choice layout: 16px control aligned to the first 20px text line. */
+  .choice { display: flex; gap: var(--space-2); align-items: flex-start; }
+  .choice .checkbox { margin-top: var(--space-0-5); }
+  .choice-text { display: flex; flex-direction: column; gap: var(--space-0-5); }
+  .choice label { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); line-height: 20px; cursor: pointer; }
+  .choice .caption { font-size: var(--font-size-xs); line-height: var(--line-height-tight); color: var(--color-fg-muted); }
+  .choice.is-disabled label { color: var(--color-fg-muted); cursor: not-allowed; }
+  .plain label { font-weight: var(--font-weight-normal); }
+
+  .states { display: flex; gap: var(--space-6); align-items: center; }
+  .state { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--color-fg-muted); }
+
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); line-height: 20px; }
+  .group-caption { margin: 0 0 var(--space-2); font-size: var(--font-size-xs); line-height: var(--line-height-tight); color: var(--color-fg-muted); }
+  .stack { display: flex; flex-direction: column; gap: var(--space-2); }
+</style>
+</head>
+<body>
+<h2>States</h2>
+<div class="states">
+  <div class="state"><input class="checkbox" type="checkbox" aria-label="Unchecked">Unchecked</div>
+  <div class="state"><input class="checkbox" type="checkbox" checked aria-label="Checked">Checked</div>
+  <div class="state"><input class="checkbox" type="checkbox" data-indeterminate aria-label="Indeterminate">Indeterminate</div>
+  <div class="state"><input class="checkbox" type="checkbox" disabled aria-label="Disabled">Disabled</div>
+  <div class="state"><input class="checkbox" type="checkbox" checked disabled aria-label="Disabled checked">Disabled checked</div>
+  <div class="state"><input class="checkbox" type="checkbox" data-indeterminate disabled aria-label="Disabled indeterminate">Disabled mixed</div>
+</div>
+
+<h2>With label and caption</h2>
+<div class="row">
+  <div class="choice">
+    <input class="checkbox" type="checkbox" id="readme" checked>
+    <div class="choice-text">
+      <label for="readme">Add a README file</label>
+      <span class="caption">This is where you can write a long description for your project.</span>
+    </div>
+  </div>
+  <div class="choice is-disabled">
+    <input class="checkbox" type="checkbox" id="template" disabled>
+    <div class="choice-text">
+      <label for="template">Template repository</label>
+      <span class="caption">Only available for public repositories.</span>
+    </div>
+  </div>
+</div>
+
+<h2>Group</h2>
+<div class="row">
+  <fieldset>
+    <legend>Email notifications</legend>
+    <p class="group-caption">Choose which events send you an email.</p>
+    <div class="choice" style="margin-bottom:var(--space-2)">
+      <input class="checkbox" type="checkbox" id="all" data-parent>
+      <div class="choice-text"><label for="all">All events</label></div>
+    </div>
+    <div class="stack" style="padding-left:var(--space-6)">
+      <div class="choice plain"><input class="checkbox" type="checkbox" id="e1" data-child checked><div class="choice-text"><label for="e1">Issues</label></div></div>
+      <div class="choice plain"><input class="checkbox" type="checkbox" id="e2" data-child checked><div class="choice-text"><label for="e2">Pull requests</label></div></div>
+      <div class="choice plain"><input class="checkbox" type="checkbox" id="e3" data-child><div class="choice-text"><label for="e3">Releases</label></div></div>
+      <div class="choice plain"><input class="checkbox" type="checkbox" id="e4" data-child><div class="choice-text"><label for="e4">Discussions</label></div></div>
+    </div>
+  </fieldset>
+</div>
+
+<script>
+  // Indeterminate can only be set from script.
+  document.querySelectorAll('[data-indeterminate]').forEach((c) => { c.indeterminate = true; });
+
+  // Parent checkbox reflects children: all, none or mixed.
+  const parent = document.querySelector('[data-parent]');
+  const children = [...document.querySelectorAll('[data-child]')];
+  const sync = () => {
+    const n = children.filter((c) => c.checked).length;
+    parent.checked = n === children.length;
+    parent.indeterminate = n > 0 && n < children.length;
+  };
+  children.forEach((c) => c.addEventListener('change', sync));
+  parent.addEventListener('change', () => { children.forEach((c) => { c.checked = parent.checked; }); sync(); });
+  sync();
+</script>
+</body>
+</html>

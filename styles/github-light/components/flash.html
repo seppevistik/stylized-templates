@@ -1,0 +1,154 @@
+<!doctype html>
+<!--
+component: flash
+purpose: Primer Flash alerts and Banner messages for info, success, warning and danger feedback.
+variants: info, success, warning, danger, with-action, dismissible, full (page-top), banner with title, description and actions
+notes: Muted bg + muted border + fg icon per semantic pair. Dismiss removes the element instantly with no animation, matching Primer.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flash</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-8); background: var(--color-canvas); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--font-size-sm); line-height: var(--line-height-normal); }
+  h2 { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); margin: var(--space-6) 0 var(--space-2); }
+  h2:first-child { margin-top: 0; }
+  .stack { display: grid; gap: var(--space-3); }
+  a { color: var(--color-fg-accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+  p { margin: 0; }
+
+  /* Buttons (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: var(--control-md); padding: 0 var(--space-3);
+    font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 20px; white-space: nowrap;
+    color: var(--color-control-fg); background: var(--color-control-bg);
+    border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-button); cursor: pointer; user-select: none;
+    transition-property: color, fill, background-color, border-color;
+    transition-duration: var(--motion-duration-control);
+    transition-timing-function: var(--motion-ease-control);
+  }
+  .btn svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  .btn:hover { background: var(--color-control-bg-hover); }
+  .btn:active { background: var(--color-control-bg-active); transition: none; }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  .btn-primary { color: var(--color-fg-on-emphasis); background: var(--color-primary); border-color: var(--color-border-translucent); box-shadow: var(--shadow-resting-xs); }
+  .btn-primary:hover { background: var(--color-primary-hover); }
+  .btn-primary:active { background: var(--color-primary-active); }
+  .btn-primary:focus-visible { box-shadow: inset 0 0 0 3px var(--color-fg-on-emphasis); }
+  .btn-invisible { color: var(--color-fg-muted); background: transparent; border-color: transparent; box-shadow: none; }
+  .btn-invisible:hover { background: var(--color-control-transparent-hover); }
+  .btn-invisible:active { background: var(--color-control-transparent-active); }
+  .btn-sm { height: var(--control-sm); padding: 0 var(--space-2); font-size: var(--font-size-xs); gap: var(--space-1); }
+  .btn-icon { width: var(--control-md); padding: 0; }
+  .btn-icon.btn-sm { width: var(--control-sm); }
+
+  /* Flash */
+  .flash {
+    --flash-bg: var(--color-accent-muted); --flash-border: var(--color-accent-border); --flash-icon: var(--color-fg-accent);
+    position: relative; display: flex; align-items: flex-start; gap: var(--space-3);
+    padding: var(--space-5) var(--space-4); color: var(--color-fg);
+    background: var(--flash-bg); border: var(--border-thin) solid var(--flash-border); border-radius: var(--radius-md);
+  }
+  .flash-success { --flash-bg: var(--color-success-muted); --flash-border: var(--color-success-border); --flash-icon: var(--color-fg-success); }
+  .flash-warn { --flash-bg: var(--color-attention-muted); --flash-border: var(--color-attention-border); --flash-icon: var(--color-fg-attention); }
+  .flash-error { --flash-bg: var(--color-danger-muted); --flash-border: var(--color-danger-border); --flash-icon: var(--color-fg-danger); }
+  .flash-icon { flex: none; width: 16px; height: 16px; margin-top: 2px; fill: var(--flash-icon); }
+  .flash-text { flex: 1; min-width: 0; }
+  /* Trailing controls are taller than one text line; negative margins keep the 20px padding visually even. */
+  .flash-action { flex: none; margin: calc(-1 * var(--space-1)) 0; }
+  .flash-close { flex: none; margin: calc(-1 * var(--space-1-5)) calc(-1 * var(--space-2)) calc(-1 * var(--space-1-5)) 0; }
+  .flash-full { border-width: var(--border-thin) 0; border-radius: 0; }
+  .page-top { border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+  .page-top .Header { height: var(--space-16); display: flex; align-items: center; padding: 0 var(--space-4); background: var(--color-header-bg); border-bottom: var(--border-thin) solid var(--color-border); font-weight: var(--font-weight-semibold); }
+  .page-top .flash-full { margin-top: -1px; }
+  .page-top .content { padding: var(--space-4); color: var(--color-fg-muted); }
+
+  /* Banner */
+  .Banner { padding: var(--space-4); align-items: flex-start; }
+  .Banner-title { margin: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+  .Banner-desc { margin-top: var(--space-1); color: var(--color-fg); }
+  .Banner-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+  .Banner .flash-close { margin: calc(-1 * var(--space-1-5)) calc(-1 * var(--space-2)) 0 0; }
+  code { font-family: var(--font-mono); font-size: 85%; padding: 0.2em 0.4em; background: var(--color-neutral-muted); border-radius: var(--radius-md); }
+</style>
+</head>
+<body>
+<h2>Flash variants</h2>
+<div class="stack">
+  <div class="flash" role="status">
+    <svg class="flash-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+    <div class="flash-text">GitHub Actions is now available for this repository. <a href="#">Learn more</a></div>
+    <button class="btn btn-invisible btn-icon flash-close" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="flash flash-success" role="status">
+    <svg class="flash-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm1.5 0a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm10.28-1.72-4.5 4.5a.75.75 0 0 1-1.06 0l-2-2a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l1.47 1.47 3.97-3.97a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"/></svg>
+    <div class="flash-text">Your profile was updated successfully.</div>
+    <button class="btn btn-sm flash-action" type="button">View profile</button>
+    <button class="btn btn-invisible btn-icon flash-close" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="flash flash-warn" role="status">
+    <svg class="flash-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>
+    <div class="flash-text">This branch is 12 commits behind <code>main</code>.</div>
+    <button class="btn btn-sm flash-action" type="button">Update branch</button>
+  </div>
+  <div class="flash flash-error" role="alert">
+    <svg class="flash-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+    <div class="flash-text">We couldn’t process your payment. Check your billing details and try again.</div>
+    <button class="btn btn-invisible btn-icon flash-close" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+</div>
+
+<h2>Full width (top of page)</h2>
+<div class="page-top">
+  <div class="Header">Settings</div>
+  <div class="flash flash-warn flash-full" role="status">
+    <svg class="flash-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>
+    <div class="flash-text">Scheduled maintenance on Saturday 02:00–04:00 UTC. Some features may be unavailable.</div>
+    <button class="btn btn-invisible btn-icon flash-close" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="content">Page content starts here.</div>
+</div>
+
+<h2>Banner with title and actions</h2>
+<div class="stack">
+  <div class="flash Banner" role="region" aria-labelledby="b1">
+    <svg class="flash-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+    <div class="flash-text">
+      <h3 class="Banner-title" id="b1">Enable two-factor authentication</h3>
+      <p class="Banner-desc">Protect your account with an authenticator app or security key. You’ll need it to sign in from new devices.</p>
+      <div class="Banner-actions">
+        <button class="btn btn-primary btn-sm" type="button">Enable 2FA</button>
+        <button class="btn btn-sm" type="button">Remind me later</button>
+      </div>
+    </div>
+    <button class="btn btn-invisible btn-icon flash-close" type="button" aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button>
+  </div>
+  <div class="flash flash-error Banner" role="region" aria-labelledby="b2">
+    <svg class="flash-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+    <div class="flash-text">
+      <h3 class="Banner-title" id="b2">Workflow run failed</h3>
+      <p class="Banner-desc"><code>build / test (ubuntu-latest)</code> exited with code 1 after 4m 12s.</p>
+      <div class="Banner-actions">
+        <button class="btn btn-sm" type="button">Re-run jobs</button>
+        <button class="btn btn-sm" type="button">View logs</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Primer removes dismissed flashes instantly (no exit animation).
+  document.addEventListener('click', (e) => {
+    const close = e.target.closest('.flash-close');
+    if (close) close.closest('.flash').remove();
+  });
+</script>
+</body>
+</html>
