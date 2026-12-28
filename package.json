@@ -1,0 +1,12 @@
+{
+  "name": "stylized-templates",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-catalog.mjs",
+    "check": "node scripts/build-catalog.mjs --check",
+    "test": "node --test",
+    "screenshot": "node scripts/screenshot.mjs",
+    "serve": "node scripts/serve.mjs"
+  }
+}
