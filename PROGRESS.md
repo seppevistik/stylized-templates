@@ -3,7 +3,7 @@
 Plan: `docs/superpowers/plans/2026-12-28-style-library.md`
 Spec: `docs/superpowers/specs/2026-12-28-style-library-design.md`
 
-## Status (survey 2026-12-28)
+## Status (last survey 2026-12-28, after commit 6be2f2d)
 
 Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 available.
 
@@ -37,6 +37,27 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
   `npm run build` still waits on Task 5.
 
 ## Next: Task 5 — Catalog builder CLI (plan lines 826–1029)
+
+Files: `scripts/build-catalog.mjs`, `tests/build-catalog.test.mjs`, and a generated `catalog.json`.
+Depends on `validateStyle` (Task 4, done). Tasks 6, 8, 9 and 11 need this.
+
+Acceptance criteria:
+- Exports `listStyleSlugs(root)` (sorted directory names under `styles/`, `[]` when `styles/` is missing),
+  `buildCatalog(root)` returning `{ styles, problems }`, and `main(argv, root)`.
+- Build mode: all styles valid, so it writes `{ generated, styles }` with 2-space indent and a trailing newline,
+  then exits 0. When the styles are unchanged it keeps the existing `generated` timestamp.
+- Any invalid style: it prints the errors grouped by slug, writes nothing, and exits 1.
+- `--check`: it never writes. It exits 1 on any invalid style or a missing/stale catalog (message contains "stale"),
+  otherwise it prints `✓ N style(s) valid, catalog.json up to date.` and exits 0.
+- It runs from the repo root via `process.cwd()`.
+
+Test steps:
+1. Copy `tests/build-catalog.test.mjs` from the plan (6 tests, which spawn the CLI in temp repos).
+   Run `node --test tests/build-catalog.test.mjs` and expect FAIL.
+2. Copy the implementation from the plan, then run `npm test` and expect 40/40 (34 + 6).
+3. `npm run build` should print `✓ catalog.json written with 0 style(s).`, and `npm run check` should print
+   `✓ 0 style(s) valid, catalog.json up to date.`
+4. Commit `feat: add catalog builder with check mode` with `catalog.json`.
 
 ## Done: Task 3 — Token helpers
 
