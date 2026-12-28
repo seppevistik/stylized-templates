@@ -118,3 +118,13 @@ test('component header required and must match file name', () => {
 test('preview.png required', () => {
   assertHasError(errorsFor({ preview: null }), /preview\.png missing/);
 });
+
+test('blank scalar field is reported as missing', () => {
+  assertHasError(errorsFor({ styleMd: VALID_STYLE_MD.replace('description: A style used in tests.', 'description:') }), /"description" missing/);
+  assertHasError(errorsFor({ styleMd: VALID_STYLE_MD.replace('name: Test Style', 'name:') }), /"name" missing/);
+});
+
+test('tokens.json must be a JSON object', () => {
+  assertHasError(errorsFor({ tokensJson: 'null' }), /tokens\.json: must be a JSON object/);
+  assertHasError(errorsFor({ tokensJson: '[]' }), /tokens\.json: must be a JSON object/);
+});

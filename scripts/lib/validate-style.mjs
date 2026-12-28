@@ -11,9 +11,13 @@ export const SOURCE_TYPES = ['url', 'screenshot', 'description', 'manual'];
 export const BODY_HEADINGS = ['Intent', 'Rules', 'Do', "Don't", 'Typography', 'Color usage', 'Layout & spacing', 'Motion', 'Components'];
 export const KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+// A blank `key:` line parses as an empty map, so treat {} like an absent value.
+const isBlank = (v) =>
+  v === undefined || v === '' || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0);
+
 function checkFrontmatter(data, slug, errors) {
   for (const f of REQUIRED_FIELDS) {
-    if (data[f] === undefined || data[f] === '') errors.push(`frontmatter: "${f}" missing`);
+    if (isBlank(data[f])) errors.push(`frontmatter: "${f}" missing`);
   }
   for (const f of LIST_FIELDS) {
     if (data[f] !== undefined && !Array.isArray(data[f])) errors.push(`frontmatter: "${f}" must be a list like [a, b]`);
@@ -50,10 +54,16 @@ function checkTokens(dir, errors) {
   let tokens = null;
   if (!existsSync(jsonPath)) errors.push('tokens.json missing');
   else {
+    let parsed = false;
     try {
       tokens = JSON.parse(readFileSync(jsonPath, 'utf8'));
+      parsed = true;
     } catch (e) {
       errors.push(`tokens.json: invalid JSON (${e.message})`);
+    }
+    if (parsed && (tokens === null || typeof tokens !== 'object' || Array.isArray(tokens))) {
+      errors.push('tokens.json: must be a JSON object of token groups');
+      tokens = null;
     }
   }
   if (!existsSync(cssPath)) errors.push('tokens.css missing');
