@@ -13,8 +13,8 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
 | 2. Component header parser | done (3/3 tests pass) |
 | 3. Token helpers | done (4/4 tests pass) |
 | 4. Style validator | done (19/19 tests pass, 32 total) |
-| 5. Catalog builder CLI | **NEXT** |
-| 6. Style template | todo |
+| 5. Catalog builder CLI | done (6/6 tests pass, 40 total; build + check OK) |
+| 6. Style template | **NEXT** |
 | 7. Static file server | todo |
 | 8. Screenshot script | todo |
 | 9. Gallery | todo |
