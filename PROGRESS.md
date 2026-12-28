@@ -22,7 +22,21 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
 | 11. CI workflow | todo |
 | 12. Publish to GitHub | todo |
 
-## Current task: Task 1 — Project scaffold + frontmatter parser
+## Verification log
+
+- 2026-12-28 (after Task 2): `npm test` passes 9/9. `node --check` is clean on `scripts/lib/*.mjs`. Committed
+  files match the plan's code blocks byte-for-byte (`package.json`, frontmatter + component-header modules and tests).
+  No lint is configured (the plan defines none). `npm run build` fails as expected until Task 5 adds
+  `scripts/build-catalog.mjs`. No defects found.
+
+## Next: Task 3 — Token helpers
+
+Files: `scripts/lib/tokens.mjs`, `tests/tokens.test.mjs` (plan lines 321–425).
+Acceptance criteria: `flattenTokens` (skips `$` keys, a token is an object with `$value`), `cssVarName` (`--` + path joined by `-`),
+`cssCustomProperties` (declarations only, usages are ignored), `missingCssVars` (in token order).
+Test steps: test fails with `Cannot find module`, then implement, `npm test` passes, then commit `feat: add DTCG token helpers`.
+
+## Done: Task 1 — Project scaffold + frontmatter parser
 
 Files: `package.json`, `.gitignore`, `scripts/lib/frontmatter.mjs`, `tests/frontmatter.test.mjs`
 (exact contents in plan, lines 52–227).
