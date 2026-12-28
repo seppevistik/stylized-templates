@@ -41,7 +41,19 @@ Repo has only the spec + plan commits. No code yet. Node v22.23.4, npm 10.9.9 av
   All `tokens.json` values match `tokens.css` (the shadow leaves out a 0 spread, which is equivalent). The template
   validates when copied as `style-slug`. No defects found.
 
-## Next: Task 7 — Static file server (plan lines 1264–1415)
+- 2026-12-28 (after Task 8): `npm test` passes 45/45 with Playwright installed (no test imports it). `node --check` is clean.
+  With the temporary `styles/` moved aside, `npm run build` and `check` pass and the tree stays clean. `serve.mjs`, its test,
+  and `screenshot.mjs` matched the plan byte-for-byte. One defect was found and fixed (an intentional deviation from the plan):
+  the screenshot viewport was 1280x800, and a full-page shot is never shorter than the viewport, so the template preview was
+  800px tall with about 700px blank. That goes against the spec's "full height" and wastes the preview. The viewport height is now 100.
+  Checked: the template preview is 1280x103, and a 2-component stack (button + 400px block) is 1280x567 with nothing cut off.
+
+## Next: Task 9 — Gallery (plan lines 1542–1807)
+
+Use the uncommitted `styles/style-slug/` for the gallery check, then delete it at the end of Task 9 and re-run `npm run build`
+so that `catalog.json` is back to 0 styles.
+
+## Done: Task 7 — Static file server (plan lines 1264–1415)
 
 Files: `scripts/serve.mjs`, `tests/serve.test.mjs`. Task 8 (screenshots) imports `createStaticServer`.
 Acceptance criteria: `createStaticServer(root)` returns an unstarted `http.Server`. A directory maps to its `index.html`.
@@ -111,5 +123,4 @@ Test steps:
   `node scripts/screenshot.mjs does-not-exist` exits 1 with `style "does-not-exist" not found in styles/`.
 - The temporary `styles/style-slug/` (copied from the template, with a preview) is kept **uncommitted** for Task 9's check.
   It must be deleted at the end of Task 9. `npm run check` fails while it exists because the catalog is stale. That is expected.
-- To review in verify: `preview.png` is 1280x800 even though the content is about 100px tall. The 800px viewport sets the
-  minimum height of a full-page shot, so the rest is blank. This matches the plan as written.
+- ~~`preview.png` was 1280x800 for about 100px of content~~. Fixed in verify (see log): viewport height is now 100.

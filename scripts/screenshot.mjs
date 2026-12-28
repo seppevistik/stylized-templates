@@ -59,7 +59,9 @@ async function main() {
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    // Small viewport height: a fullPage shot is never shorter than the viewport, so a tall one adds blank space.
+    // Components render inside their own iframes, so this doesn't affect their layout.
+    const page = await browser.newPage({ viewport: { width: 1280, height: 100 } });
     for (const slug of slugs) await shoot(page, base, slug);
   } finally {
     await browser.close();
