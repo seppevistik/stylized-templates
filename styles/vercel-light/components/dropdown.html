@@ -3,7 +3,7 @@
 component: dropdown
 purpose: Geist Menu, a floating action list opened from a button, for row actions and overflow menus in the Vercel dashboard.
 variants: default (with destructive item), prefix icons, suffix shortcuts, disabled and locked items, section label with separator, triggers (primary, secondary with chevron, icon-only), item hover/focus, interactive open/close
-notes: Measured on vercel.com/geist/menu (light), with menus opened via their triggers. Menu 200px wide (narrower menus shrink to content, e.g. 150px), background-100, radius 12px, padding 6px, --shadow-menu. It opens 10px below the trigger, aligned to its start edge, fading in over 150ms cubic-bezier(0.4,0,0.2,1). Rows are 36px tall, padding 0 8px, radius 6px, 14px/20px 400 gray-1000. Hover/highlight fills gray-alpha-100 (rgba(0,0,0,.05)). Destructive rows use red-900 text. Disabled and locked rows use gray-700 text with a default cursor; locked rows add a 16px lock icon pushed right with 12px left padding. Prefix icons are 16px with an 8px right margin. Section labels are 36px rows with 8px padding in gray-800. Separators are 1px gray-alpha-400 lines spanning the full menu width (margin 6px -6px). Chevron trigger: secondary button with 40px right padding and a 14px chevron 12px from the right edge, rotated when open. Shortcut suffixes use the small kbd (assumption; the live page shows icon suffixes only).
+notes: Measured on vercel.com/geist/menu (light), with menus opened via their triggers. Menu 200px wide (narrower menus shrink to content, e.g. 150px), background-100, radius 12px, padding 6px, --shadow-menu. It opens 10px below the trigger, aligned to its start edge, fading in over 150ms cubic-bezier(0.4,0,0.2,1). Rows are 36px tall, padding 0 8px, radius 6px, 14px/20px 400 gray-1000. Hover/highlight fills gray-alpha-100 (rgba(0,0,0,.05)). Destructive rows use red-900 text. Disabled and locked rows use gray-700 text with a default cursor; locked rows add a 16px lock icon pushed right with 12px left padding. Prefix icons are 16px with an 8px right margin. Section labels are 36px rows with 8px padding in gray-800. Separators are 1px gray-alpha-400 lines spanning the full menu width (margin 6px -6px). Chevron trigger: secondary button with 40px right padding and a 14px chevron 12px from the right edge, rotated when open. Shortcut suffixes use the small kbd (assumption; the live page shows icon suffixes only). Menus open with Geist's popover motion (--ds-motion-popover: opacity and scale 0.96→1 over 200ms cubic-bezier(.175,.885,.32,1.1)); reduced motion removes the transition.
 -->
 <html lang="en">
 <head>
@@ -61,10 +61,10 @@ notes: Measured on vercel.com/geist/menu (light), with menus opened via their tr
     position: absolute; top: calc(100% + 10px); left: 0; z-index: 20; width: var(--size-menu-width); margin: 0; padding: 6px; list-style: none;
     background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-menu);
     font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
-    opacity: 0; visibility: hidden; transition: opacity var(--motion-duration-control) var(--motion-ease-control), visibility 0s linear var(--motion-duration-control);
+    opacity: 0; visibility: hidden; transform: scale(var(--motion-overlay-scale)); transform-origin: top left; transition: opacity var(--motion-duration-popover) var(--motion-ease-swift), transform var(--motion-duration-popover) var(--motion-ease-swift), visibility 0s linear var(--motion-duration-popover); /* Geist --ds-motion-popover: .2s swift, scale .96 */
   }
-  .menu.is-open { opacity: 1; visibility: visible; transition: opacity var(--motion-duration-control) var(--motion-ease-control); }
-  .menu.is-static { position: static; opacity: 1; visibility: visible; }
+  .menu.is-open { opacity: 1; visibility: visible; transform: scale(1); transition: opacity var(--motion-duration-popover) var(--motion-ease-swift), transform var(--motion-duration-popover) var(--motion-ease-swift); }
+  .menu.is-static { position: static; opacity: 1; visibility: visible; transform: none; }
   .menu.is-auto { width: auto; min-width: 150px; }
   .menu-item {
     display: flex; align-items: center; width: 100%; height: var(--size-popover-row); padding: 0 var(--space-2); border-radius: var(--radius-sm);
@@ -93,7 +93,7 @@ notes: Measured on vercel.com/geist/menu (light), with menus opened via their tr
   /* in context */
   .proj { display: flex; align-items: center; justify-content: space-between; max-width: 720px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); }
   .proj .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); color: var(--color-gray-900); }
-  .proj .menu { left: auto; right: 0; }
+  .proj .menu { left: auto; right: 0; transform-origin: top right; }
 
   @media (prefers-reduced-motion: reduce) {
     .btn, .menu, .menu.is-open, .btn-chevron .chev { transition: none; }
