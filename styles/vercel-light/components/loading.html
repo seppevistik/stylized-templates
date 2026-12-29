@@ -1,0 +1,227 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Geist loading indicators: the bar spinner in every measured size and color, shimmering skeleton placeholders, and the three-dot loading indicator.
+variants: spinner sizes 12/16/20/24/32/40/56, spinner colors (gray, red, green, blue), spinner in button, skeleton default (set width), box height, wrapping children, pill, rounded, squared, no animation, loading dots sizes 2/3/4, loading dots with text, in context loading list
+notes: Measured on vercel.com/geist/spinner, /skeleton and /loading-dots (light). Spinner: N pill bars in currentColor (default gray-700 #8f8f8f), each translated R from the center at 360/N degree steps, running spinner-opacity (1 → 0.15) linear infinite, with delays stepping duration/N up to 0 (the fade travels around the ring; the bars do not rotate). Measured sets (size: bars, bar w×h, R, duration): 12: 8, 3×1.5, 4.38, 1s · 16: 10, 4×1.5, 5.84, 1s · 20: 12, 5×2, 7.3, 1.2s · 24: 12, 6×2.5, 8.76, 1.2s · 32: 15, 8×2.5, 11.68, 1.2s · 40: 15, 10×3, 14.6, 1.2s · 56: 18, 14×3.5, 20.44, 1.3s (literal px, no tokens). Colors on the page: red-700, green-700, blue-700. Skeleton: block, radius 5px (--radius-skeleton), overflow hidden; an ::after spans inset 0 with right -200%, a gray-100 → gray-200 → gray-100 gradient at background-size 50% 100%, animated translateX(-50%) over 1.5s ease-in-out infinite. Default 24px tall; pill and rounded use radius full; squared radius 0; wrapped children are hidden (visibility hidden) and set the size. Loading dots: three dots in gray-900 with 1px side margins (2px gap), sizes 2/3/4px, animation blink 1.4s ease infinite (opacity 0.2 → 1 at 20% → 0.2), delays 0 / 0.2 / 0.4s; with text: label-14 gray-900 then 3px dots, 8px apart. Under reduced motion the spinner and dots show a static snapshot of the fade and the skeleton keeps its static gradient.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-8); }
+  .lbl { display: block; margin-bottom: var(--space-3); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover { background: var(--color-button-primary-hover); }
+  .btn-secondary { background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-border-small); }
+  .btn-secondary:hover { background: var(--color-gray-100); }
+  .btn:disabled, .btn.is-disabled { cursor: not-allowed; background: var(--color-gray-100); color: var(--color-gray-700); box-shadow: none; }
+  .btn.is-loading .label { padding-inline-start: var(--space-2); }
+
+  /* Geist spinner (16px, verbatim from button.html): 10 pill bars, each fading 1 → 0.15 over 1s, staggered 0.1s */
+  .spinner { position: relative; display: inline-block; width: 16px; height: 16px; color: currentColor; flex: none; }
+  .spinner i { position: absolute; top: 50%; left: 50%; width: 4px; height: 1.5px; margin: -0.75px 0 0 -2px; border-radius: var(--radius-full); background: currentColor;
+    animation: spinner-opacity 1s linear infinite; }
+  .spinner i:nth-child(1)  { transform: rotate(0deg)   translateX(5.84px); animation-delay: -0.9s; }
+  .spinner i:nth-child(2)  { transform: rotate(36deg)  translateX(5.84px); animation-delay: -0.8s; }
+  .spinner i:nth-child(3)  { transform: rotate(72deg)  translateX(5.84px); animation-delay: -0.7s; }
+  .spinner i:nth-child(4)  { transform: rotate(108deg) translateX(5.84px); animation-delay: -0.6s; }
+  .spinner i:nth-child(5)  { transform: rotate(144deg) translateX(5.84px); animation-delay: -0.5s; }
+  .spinner i:nth-child(6)  { transform: rotate(180deg) translateX(5.84px); animation-delay: -0.4s; }
+  .spinner i:nth-child(7)  { transform: rotate(216deg) translateX(5.84px); animation-delay: -0.3s; }
+  .spinner i:nth-child(8)  { transform: rotate(252deg) translateX(5.84px); animation-delay: -0.2s; }
+  .spinner i:nth-child(9)  { transform: rotate(288deg) translateX(5.84px); animation-delay: -0.1s; }
+  .spinner i:nth-child(10) { transform: rotate(324deg) translateX(5.84px); animation-delay: 0s; }
+  @keyframes spinner-opacity { 0% { opacity: 1; } 100% { opacity: 0.15; } }
+
+  /* Sized spinner: same geometry, parameterised by the measured sets */
+  .spin { --s: 16px; --n: 10; --w: 4px; --h: 1.5px; --r: 5.84px; --dur: 1s;
+    position: relative; display: inline-block; width: var(--s); height: var(--s); flex: none; color: var(--color-gray-700); }
+  .spin i { --i: 0; position: absolute; top: 50%; left: 50%; width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+    border-radius: var(--radius-full); background: currentColor;
+    transform: rotate(calc(var(--i) * 360deg / var(--n))) translateX(var(--r));
+    animation: spinner-opacity var(--dur) linear infinite; animation-delay: calc(var(--dur) * (var(--i) + 1 - var(--n)) / var(--n)); }
+  .spin i:nth-child(2) { --i: 1; } .spin i:nth-child(3) { --i: 2; } .spin i:nth-child(4) { --i: 3; } .spin i:nth-child(5) { --i: 4; }
+  .spin i:nth-child(6) { --i: 5; } .spin i:nth-child(7) { --i: 6; } .spin i:nth-child(8) { --i: 7; } .spin i:nth-child(9) { --i: 8; }
+  .spin i:nth-child(10) { --i: 9; } .spin i:nth-child(11) { --i: 10; } .spin i:nth-child(12) { --i: 11; } .spin i:nth-child(13) { --i: 12; }
+  .spin i:nth-child(14) { --i: 13; } .spin i:nth-child(15) { --i: 14; } .spin i:nth-child(16) { --i: 15; } .spin i:nth-child(17) { --i: 16; } .spin i:nth-child(18) { --i: 17; }
+  .spin-12 { --s: 12px; --n: 8;  --w: 3px;  --h: 1.5px; --r: 4.38px; --dur: 1s; }
+  .spin-20 { --s: 20px; --n: 12; --w: 5px;  --h: 2px;   --r: 7.3px;  --dur: 1.2s; }
+  .spin-24 { --s: 24px; --n: 12; --w: 6px;  --h: 2.5px; --r: 8.76px; --dur: 1.2s; }
+  .spin-32 { --s: 32px; --n: 15; --w: 8px;  --h: 2.5px; --r: 11.68px; --dur: 1.2s; }
+  .spin-40 { --s: 40px; --n: 15; --w: 10px; --h: 3px;   --r: 14.6px; --dur: 1.2s; }
+  .spin-56 { --s: 56px; --n: 18; --w: 14px; --h: 3.5px; --r: 20.44px; --dur: 1.3s; }
+  .spin.red { color: var(--color-red-700); } .spin.green { color: var(--color-green-700); } .spin.blue { color: var(--color-blue-700); }
+  .sizes { display: flex; align-items: flex-end; gap: var(--space-8); }
+  .sizes figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+  .sizes figcaption { color: var(--color-gray-900); font-size: var(--type-label-12-size); line-height: var(--type-label-12-line-height); font-family: var(--font-mono); }
+
+  /* Skeleton */
+  .skeleton { position: relative; display: block; overflow: hidden; border-radius: var(--radius-skeleton); height: 24px; }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0; right: -200%;
+    background-image: linear-gradient(to right, var(--color-gray-100), var(--color-gray-200), var(--color-gray-100));
+    background-size: 50% 100%; animation: loading-skeleton 1.5s ease-in-out infinite;
+  }
+  .skeleton.wrap { height: auto; display: inline-block; }
+  .skeleton.wrap > * { visibility: hidden; }
+  .skeleton.pill { border-radius: var(--radius-full); }
+  .skeleton.rounded { border-radius: var(--radius-full); }
+  .skeleton.squared { border-radius: 0; }
+  .skeleton.static::after { animation: none; }
+  @keyframes loading-skeleton { 100% { transform: translateX(-50%); } }
+
+  /* Loading dots */
+  .dots { display: inline-flex; align-items: center; --d: 3px; }
+  .dots i { width: var(--d); height: var(--d); margin: 0 1px; border-radius: var(--radius-full); background: var(--color-gray-900); animation: blink 1.4s ease infinite; }
+  .dots i:nth-child(2) { animation-delay: 0.2s; }
+  .dots i:nth-child(3) { animation-delay: 0.4s; }
+  .dots.d2 { --d: 2px; } .dots.d4 { --d: 4px; }
+  @keyframes blink { 0% { opacity: 0.2; } 20% { opacity: 1; } 100% { opacity: 0.2; } }
+  .dots-text { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-gray-900); }
+
+  /* In context */
+  .list { border-radius: var(--radius-lg); box-shadow: var(--shadow-border); overflow: hidden; }
+  .item { display: grid; grid-template-columns: 32px 1fr 140px 100px 32px; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--color-background-100); }
+  .item + .item { box-shadow: inset 0 1px 0 var(--color-gray-alpha-400); }
+  .lines { display: flex; flex-direction: column; gap: var(--space-2); }
+  .ctx-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+  .ctx-head h3 { margin: 0; font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .spinner i, .spin i { animation: none; }
+    /* static snapshot of the fade at t=0 (opacity 1 → 0.15 around the ring) */
+    .spinner i:nth-child(1) { opacity: 0.235; } .spinner i:nth-child(2) { opacity: 0.32; } .spinner i:nth-child(3) { opacity: 0.405; }
+    .spinner i:nth-child(4) { opacity: 0.49; } .spinner i:nth-child(5) { opacity: 0.575; } .spinner i:nth-child(6) { opacity: 0.66; }
+    .spinner i:nth-child(7) { opacity: 0.745; } .spinner i:nth-child(8) { opacity: 0.83; } .spinner i:nth-child(9) { opacity: 0.915; } .spinner i:nth-child(10) { opacity: 1; }
+    .spin i { opacity: calc(1 - 0.85 * (var(--n) - 1 - var(--i)) / var(--n)); }
+    .skeleton::after { animation: none; }
+    .dots i { animation: none; opacity: 0.2; }
+    .dots i:nth-child(1) { opacity: 1; } .dots i:nth-child(2) { opacity: 0.45; }
+  }
+</style>
+</head>
+<body>
+  <h2>Spinner</h2>
+  <div class="panel grid2">
+    <div>
+      <span class="lbl">Sizes</span>
+      <div class="sizes">
+        <figure><span class="spin spin-12" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><figcaption>12</figcaption></figure>
+        <figure><span class="spin" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><figcaption>16</figcaption></figure>
+        <figure><span class="spin spin-20" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><figcaption>20</figcaption></figure>
+        <figure><span class="spin spin-24" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><figcaption>24</figcaption></figure>
+        <figure><span class="spin spin-32" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><figcaption>32</figcaption></figure>
+        <figure><span class="spin spin-40" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><figcaption>40</figcaption></figure>
+        <figure><span class="spin spin-56" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><figcaption>56</figcaption></figure>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">Colors and in buttons</span>
+      <div class="row" style="gap: var(--space-6)">
+        <span class="spin" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="spin red" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="spin green" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="spin blue" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="row">
+        <button class="btn is-loading" disabled><span class="spinner" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="label">Deploying</span></button>
+        <button class="btn btn-secondary is-loading is-disabled" disabled><span class="spinner" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="label">Saving</span></button>
+      </div>
+    </div>
+  </div>
+
+  <h2>Skeleton</h2>
+  <div class="panel grid2">
+    <div>
+      <span class="lbl">Default (set width, 24px) and box height</span>
+      <span class="skeleton" style="width:160px"></span>
+      <span class="skeleton" style="height:100px; margin-top: var(--space-4)"></span>
+    </div>
+    <div>
+      <span class="lbl">Wrapping children (sized by the hidden button)</span>
+      <span class="skeleton wrap"><button class="btn" tabindex="-1"><span class="label">Hidden by skeleton</span></button></span>
+      <div class="row" style="margin-top: var(--space-6); gap: var(--space-6); align-items: flex-start">
+        <div><span class="lbl">Pill</span><span class="skeleton pill" style="width:48px; height:24px"></span></div>
+        <div><span class="lbl">Rounded</span><span class="skeleton rounded" style="width:48px; height:48px"></span></div>
+        <div><span class="lbl">Squared</span><span class="skeleton squared" style="width:48px; height:48px"></span></div>
+        <div><span class="lbl">No animation</span><span class="skeleton static" style="width:160px; height:48px"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Loading dots</h2>
+  <div class="panel">
+    <div class="row" style="gap: var(--space-8)">
+      <span class="dots d2" role="status" aria-label="Loading"><i></i><i></i><i></i></span>
+      <span class="dots" role="status" aria-label="Loading"><i></i><i></i><i></i></span>
+      <span class="dots d4" role="status" aria-label="Loading"><i></i><i></i><i></i></span>
+      <span class="dots-text" role="status"><span>Loading</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+      <span class="dots-text" role="status"><span>Building <span class="mono">acme-web</span></span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="ctx-head">
+      <h3>Deployments</h3>
+      <span class="dots-text" role="status"><span class="spin" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Fetching deployments</span></span>
+    </div>
+    <div class="list" aria-busy="true">
+      <div class="item">
+        <span class="skeleton rounded" style="width:32px; height:32px"></span>
+        <div class="lines"><span class="skeleton" style="width:55%; height:16px"></span><span class="skeleton" style="width:35%; height:12px"></span></div>
+        <span class="skeleton" style="height:16px"></span>
+        <span class="skeleton" style="height:16px"></span>
+        <span class="skeleton" style="width:32px; height:32px"></span>
+      </div>
+      <div class="item">
+        <span class="skeleton rounded" style="width:32px; height:32px"></span>
+        <div class="lines"><span class="skeleton" style="width:45%; height:16px"></span><span class="skeleton" style="width:30%; height:12px"></span></div>
+        <span class="skeleton" style="height:16px"></span>
+        <span class="skeleton" style="height:16px"></span>
+        <span class="skeleton" style="width:32px; height:32px"></span>
+      </div>
+      <div class="item">
+        <span class="skeleton rounded" style="width:32px; height:32px"></span>
+        <div class="lines"><span class="skeleton" style="width:60%; height:16px"></span><span class="skeleton" style="width:40%; height:12px"></span></div>
+        <span class="skeleton" style="height:16px"></span>
+        <span class="skeleton" style="height:16px"></span>
+        <span class="skeleton" style="width:32px; height:32px"></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

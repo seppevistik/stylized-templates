@@ -1,0 +1,212 @@
+<!doctype html>
+<!--
+component: table
+purpose: Geist semantic data table: header rule, quiet 40px rows, striped, bordered and interactive variants, footer totals, plus a deployments table with status dots and mono cells.
+variants: basic, striped, bordered, interactive (hover), full featured (striped + interactive + footer), right-aligned numeric column, status dots, mono cells, row actions, in context deployments table
+notes: Measured on vercel.com/geist/table (light). Table text is 14/20 in gray-900 (#4d4d4d), not gray-1000. Header row 36px, th 14/20 500 gray-900, padding 0 8px, left aligned (last column right aligned), with a 1px #ebebeb (gray-400) bottom border on the header tr. A 12px spacer sits between thead and tbody. Body rows 40px, td padding 10px 8px, no dividers; the first and last cells carry radius 6px so filled rows look rounded. Striped: odd rows background-200 (#fafafa). Bordered: 1px gray-400 bottom border on each body row except the last. Interactive: row hover gray-100 (#f2f2f2). Footer: 1px gray-400 top border, 500 weight, gray-1000 text, padding 10px 8px. Row transitions 150ms ease-control on color/background. Status dots (10px) use green-700 / amber-700 / red-700 / gray-500 (not on the Geist page; from the dashboard pattern). .is-hover forces the hover state for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+  .lbl { display: block; margin-bottom: var(--space-2); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+
+  /* Table */
+  .table { width: 100%; border-collapse: collapse; border-spacing: 0; color: var(--color-gray-900); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height); }
+  .table th, .table td { text-align: left; white-space: nowrap; }
+  .table th:last-child, .table td:last-child { text-align: right; }
+  .table thead tr { border-bottom: 1px solid var(--color-gray-400); }
+  .table th { height: 36px; padding: 0 var(--space-2); font-weight: var(--font-weight-medium); color: var(--color-gray-900); vertical-align: middle; }
+  .table .spacer td { height: var(--space-3); padding: 0; }
+  .table tbody tr { transition-property: color, background-color, border-color; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control); }
+  .table td { height: 40px; padding: 10px var(--space-2); vertical-align: middle; transition: inherit; }
+  .table td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  .table td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .table tfoot tr { border-top: 1px solid var(--color-gray-400); }
+  .table tfoot td { color: var(--color-gray-1000); font-weight: var(--font-weight-medium); border-radius: 0; }
+
+  .table.striped tbody:not(.spacer-body) tr:nth-child(odd) td { background: var(--color-background-200); }
+  .table.bordered tbody:not(.spacer-body) tr:not(:last-child) { border-bottom: 1px solid var(--color-gray-400); }
+  .table.bordered td { border-radius: 0; }
+  .table.interactive tbody:not(.spacer-body) tr { cursor: pointer; }
+  .table.interactive tbody:not(.spacer-body) tr:hover td, .table.interactive tbody tr.is-hover td { background: var(--color-gray-100); }
+
+  /* Cells */
+  .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); }
+  .strong { color: var(--color-gray-1000); font-weight: var(--font-weight-medium); }
+  .status { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-gray-1000); }
+  .dot { width: 10px; height: 10px; border-radius: var(--radius-full); flex: none; background: var(--color-gray-500); }
+  .dot.ready { background: var(--color-green-700); }
+  .dot.building { background: var(--color-amber-700); }
+  .dot.error { background: var(--color-red-700); }
+  .muted { color: var(--color-gray-900); }
+  .branch { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .env { display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-full); background: var(--color-gray-100); color: var(--color-gray-1000); font-size: var(--type-label-12-size); line-height: var(--type-label-12-line-height); font-weight: var(--font-weight-medium); }
+  .env.prod { background: var(--color-blue-100); color: var(--color-blue-900); }
+  .table td.actions { padding-top: 0; padding-bottom: 0; }
+
+  /* Tertiary icon button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-small); width: var(--size-control-small); padding: 0; margin: 0; border: 0; border-radius: var(--radius-sm);
+    color: var(--color-gray-1000); background: transparent; cursor: pointer; outline: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn:hover { background: var(--color-gray-alpha-200); }
+  .btn:focus-visible { box-shadow: var(--shadow-focus-ring); }
+
+  /* In context header */
+  .ctx-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+  .ctx-head h3 { margin: 0; font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .search { display: flex; align-items: center; gap: var(--space-2); width: 240px; height: var(--size-control-small); padding: 0 var(--space-3); border-radius: var(--radius-sm); box-shadow: var(--shadow-input); color: var(--color-gray-700); background: var(--color-background-100); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .table tbody tr, .table td, .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Basic and striped</h2>
+  <div class="panel grid2">
+    <div>
+      <span class="lbl">Basic</span>
+      <table class="table">
+        <thead><tr><th>Col 1</th><th>Col 2</th><th>Col 3</th></tr></thead>
+        <tbody class="spacer-body"><tr class="spacer"><td colspan="3"></td></tr></tbody>
+        <tbody>
+          <tr><td>Value 1.1</td><td>Value 1.2</td><td>Value 1.3</td></tr>
+          <tr><td>Value 2.1</td><td>Value 2.2</td><td>Value 2.3</td></tr>
+          <tr><td>Value 3.1</td><td>Value 3.2</td><td>Value 3.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <span class="lbl">Striped</span>
+      <table class="table striped">
+        <thead><tr><th>Col 1</th><th>Col 2</th><th>Col 3</th></tr></thead>
+        <tbody class="spacer-body"><tr class="spacer"><td colspan="3"></td></tr></tbody>
+        <tbody>
+          <tr><td>Value 1.1</td><td>Value 1.2</td><td>Value 1.3</td></tr>
+          <tr><td>Value 2.1</td><td>Value 2.2</td><td>Value 2.3</td></tr>
+          <tr><td>Value 3.1</td><td>Value 3.2</td><td>Value 3.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Bordered and interactive</h2>
+  <div class="panel grid2">
+    <div>
+      <span class="lbl">Bordered</span>
+      <table class="table bordered">
+        <thead><tr><th>Col 1</th><th>Col 2</th><th>Col 3</th></tr></thead>
+        <tbody class="spacer-body"><tr class="spacer"><td colspan="3"></td></tr></tbody>
+        <tbody>
+          <tr><td>Value 1.1</td><td>Value 1.2</td><td>Value 1.3</td></tr>
+          <tr><td>Value 2.1</td><td>Value 2.2</td><td>Value 2.3</td></tr>
+          <tr><td>Value 3.1</td><td>Value 3.2</td><td>Value 3.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <span class="lbl">Interactive (row 2 hovered)</span>
+      <table class="table interactive">
+        <thead><tr><th>Col 1</th><th>Col 2</th><th>Col 3</th></tr></thead>
+        <tbody class="spacer-body"><tr class="spacer"><td colspan="3"></td></tr></tbody>
+        <tbody>
+          <tr><td>Value 1.1</td><td>Value 1.2</td><td>Value 1.3</td></tr>
+          <tr class="is-hover"><td>Value 2.1</td><td>Value 2.2</td><td>Value 2.3</td></tr>
+          <tr><td>Value 3.1</td><td>Value 3.2</td><td>Value 3.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Full featured (striped, interactive, footer)</h2>
+  <div class="panel">
+    <table class="table striped interactive">
+      <thead><tr><th style="width:44%">Product</th><th>Usage</th><th>Price</th><th>Charge</th></tr></thead>
+      <tbody class="spacer-body"><tr class="spacer"><td colspan="4"></td></tr></tbody>
+      <tbody>
+        <tr><td>Edge Requests</td><td>1.2M requests</td><td>$2 per 1M</td><td>$2.40</td></tr>
+        <tr><td>Fast Data Transfer</td><td>140 GB</td><td>$0.15 per GB</td><td>$21.00</td></tr>
+        <tr><td>Function Invocations</td><td>3.4M invocations</td><td>$0.60 per 1M</td><td>$2.04</td></tr>
+        <tr><td>Image Optimization</td><td>8,200 sources</td><td>$5 per 1K</td><td>$41.00</td></tr>
+      </tbody>
+      <tfoot><tr><td>Subtotal</td><td></td><td></td><td>$66.44</td></tr></tfoot>
+    </table>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="ctx-head">
+      <h3>Deployments</h3>
+      <div class="search"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M6.5 1.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10m5.1 9.04a6.5 6.5 0 1 0-1.06 1.06l3.96 3.96 1.06-1.06z" clip-rule="evenodd"/></svg></span>Filter deployments…</div>
+    </div>
+    <table class="table interactive">
+      <thead><tr><th>Deployment</th><th>Environment</th><th>Status</th><th>Branch</th><th>Commit</th><th>Created</th><th><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Actions</span></th></tr></thead>
+      <tbody class="spacer-body"><tr class="spacer"><td colspan="7"></td></tr></tbody>
+      <tbody>
+        <tr>
+          <td><span class="mono strong">acme-web-8h2kq1x</span></td>
+          <td><span class="env prod">Production</span></td>
+          <td><span class="status"><span class="dot ready"></span>Ready</span></td>
+          <td><span class="mono">main</span></td>
+          <td><span class="mono">a1f9e3c</span> <span class="muted">fix: cache headers</span></td>
+          <td class="muted">2m ago</td>
+          <td class="actions"><button class="btn" aria-label="More"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></td>
+        </tr>
+        <tr class="is-hover">
+          <td><span class="mono strong">acme-web-3jd92mz</span></td>
+          <td><span class="env">Preview</span></td>
+          <td><span class="status"><span class="dot building"></span>Building</span></td>
+          <td><span class="mono">feat/checkout</span></td>
+          <td><span class="mono">7c04b1e</span> <span class="muted">add stripe webhooks</span></td>
+          <td class="muted">8m ago</td>
+          <td class="actions"><button class="btn" aria-label="More"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></td>
+        </tr>
+        <tr>
+          <td><span class="mono strong">acme-web-p0q7w4r</span></td>
+          <td><span class="env">Preview</span></td>
+          <td><span class="status"><span class="dot error"></span>Error</span></td>
+          <td><span class="mono">fix/env</span></td>
+          <td><span class="mono">e52d8aa</span> <span class="muted">read DATABASE_URL</span></td>
+          <td class="muted">1h ago</td>
+          <td class="actions"><button class="btn" aria-label="More"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></td>
+        </tr>
+        <tr>
+          <td><span class="mono strong">acme-web-k8v1n6t</span></td>
+          <td><span class="env">Preview</span></td>
+          <td><span class="status"><span class="dot"></span>Canceled</span></td>
+          <td><span class="mono">docs/readme</span></td>
+          <td><span class="mono">0b3f6d2</span> <span class="muted">update readme</span></td>
+          <td class="muted">3h ago</td>
+          <td class="actions"><button class="btn" aria-label="More"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Geist tooltip, a small inverted label with an arrow shown on hover or focus to explain an element.
+variants: top, bottom, left, right, custom content (multi-line, bold), with kbd shortcut, no arrow, left-aligned text, box align start/end, hover/focus demo
+notes: Measured on vercel.com/geist/tooltip (light). The tooltip uses Geist's invert-theme, so in light mode it is dark: fill #0a0a0a (mapped to gray-1000) with #ededed text (mapped to gray-100). No box-shadow on the live element (--shadow-tooltip is not applied). Radius 8px, padding 6px 8px, 13px with line-height 1.3 (16.9px, literal), weight 400, centered, text-wrap balance, max-width 250px. Sits 10px from the trigger. Arrow is a 14×6 SVG in the same fill, centered on the edge facing the trigger. With a kbd: inline-flex, gap 4px, right padding 6px; the key is 20px tall, min-width 20px, 12px, radius 4px, no ring, on dark gray-400 (#2e2e2e; built here as color-mix of 10% white into gray-1000). Entry animation is an opacity fade (Geist fadeInTooltip, 0 → 1); the duration is not exposed, 150ms is assumed. The .is-open class pins tooltips open for the demo; real triggers show on :hover and :focus-visible.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover, .btn.is-hover { background: var(--color-button-primary-hover); }
+  .btn-secondary { background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-border-small); }
+  .btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-gray-100); }
+  .btn-secondary:focus-visible, .btn-secondary.is-focus { box-shadow: var(--shadow-border-small), var(--shadow-focus-ring); }
+  .btn-tertiary { background: transparent; color: var(--color-gray-1000); }
+  .btn-tertiary:hover, .btn-tertiary.is-hover { background: var(--color-gray-alpha-200); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+  .btn-icon { padding: 0; width: var(--size-control-medium); }
+  .btn-icon.btn-sm { width: var(--size-control-small); }
+
+  /* Tooltip */
+  .tt { position: relative; display: inline-flex; }
+  .tooltip {
+    position: absolute; z-index: 10; width: max-content; max-width: 250px; padding: 6px var(--space-2);
+    border-radius: var(--radius-md); background: var(--color-gray-1000); color: var(--color-gray-100);
+    font-family: var(--font-sans); font-size: var(--type-label-13-size); line-height: 1.3; font-weight: var(--font-weight-normal);
+    text-align: center; text-wrap: balance; overflow-wrap: break-word; white-space: pre-line; pointer-events: none;
+    opacity: 0; visibility: hidden;
+  }
+  .tt:hover > .tooltip, .tt:focus-within > .tooltip, .tooltip.is-open {
+    opacity: 1; visibility: visible; animation: tooltip-fade 150ms var(--motion-ease-control);
+  }
+  @keyframes tooltip-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .tooltip.top    { bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
+  .tooltip.bottom { top: calc(100% + 10px);    left: 50%; transform: translateX(-50%); }
+  .tooltip.left   { right: calc(100% + 10px);  top: 50%;  transform: translateY(-50%); }
+  .tooltip.right  { left: calc(100% + 10px);   top: 50%;  transform: translateY(-50%); }
+  .tooltip.top.align-start, .tooltip.bottom.align-start { left: 0; transform: none; }
+  .tooltip.top.align-end, .tooltip.bottom.align-end { left: auto; right: 0; transform: none; }
+  .tooltip.text-left { text-align: left; }
+
+  .tooltip .arrow { position: absolute; display: flex; width: 14px; height: 6px; color: var(--color-gray-1000); }
+  .tooltip .arrow svg { width: 14px; height: 6px; display: block; }
+  .tooltip.top .arrow    { top: 100%; left: 50%; transform: translate(-50%, -0.6px); }
+  .tooltip.bottom .arrow { bottom: 100%; left: 50%; transform: translate(-50%, 0.6px) rotate(180deg); }
+  .tooltip.left .arrow   { left: 100%; top: 50%; transform: translate(-4.6px, -50%) rotate(-90deg); }
+  .tooltip.right .arrow  { right: 100%; top: 50%; transform: translate(4.6px, -50%) rotate(90deg); }
+  .tooltip.align-start .arrow { left: clamp(12px, 20%, 20px); }
+  .tooltip.align-end .arrow { left: auto; right: clamp(12px, 20%, 20px); transform: translate(50%, -0.6px); }
+  .tooltip.bottom.align-start .arrow { transform: translate(-50%, 0.6px) rotate(180deg); }
+
+  .tooltip.has-kbd { display: inline-flex; align-items: center; gap: var(--space-1); padding-right: 6px; }
+  .tooltip .kbd {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 var(--space-1);
+    border-radius: var(--radius-xs); background: color-mix(in srgb, var(--color-white) 10%, var(--color-gray-1000)); color: var(--color-gray-100);
+    font-family: var(--font-sans); font-size: var(--type-label-12-size); line-height: 1;
+  }
+
+  /* demo grid */
+  .positions { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
+  .cell { display: flex; align-items: center; justify-content: center; height: 112px; }
+  .cell.tall { height: 120px; align-items: flex-end; padding-bottom: var(--space-4); }
+  .trigger { font-size: var(--type-label-16-size); line-height: 24px; cursor: default; }
+  .trigger:focus-visible { outline: none; border-radius: var(--radius-xs); box-shadow: var(--shadow-focus-ring); }
+  .hint { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); margin: var(--space-4) 0 0; }
+
+  /* in context */
+  .toolbar { display: flex; align-items: center; justify-content: space-between; max-width: 720px; margin-top: 56px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); }
+  .toolbar .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); }
+  .toolbar .row { gap: var(--space-1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .tt:hover > .tooltip, .tt:focus-within > .tooltip, .tooltip.is-open { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Positions</h2>
+  <div class="panel">
+    <div class="positions">
+      <div class="cell"><span class="tt"><span class="trigger" tabindex="0">Top</span><span class="tooltip top is-open" role="tooltip">Deployments are immutable once built<span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+      <div class="cell"><span class="tt"><span class="trigger" tabindex="0">Bottom</span><span class="tooltip bottom is-open" role="tooltip">Deployments are immutable once built<span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+      <div class="cell" style="justify-content: flex-end; padding-right: var(--space-6)"><span class="tt"><span class="trigger" tabindex="0">Left</span><span class="tooltip left is-open" role="tooltip">Deploy hooks<span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+      <div class="cell" style="justify-content: flex-start; padding-left: var(--space-6)"><span class="tt"><span class="trigger" tabindex="0">Right</span><span class="tooltip right is-open" role="tooltip">Deploy hooks<span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+    </div>
+  </div>
+
+  <h2>Content</h2>
+  <div class="panel">
+    <div class="positions">
+      <div class="cell tall"><span class="tt"><span class="trigger" tabindex="0">Custom content</span><span class="tooltip top is-open" role="tooltip">Deployments are <b>immutable</b>
+Jumped over the <i>Fence</i>.<span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+      <div class="cell tall"><span class="tt"><span class="trigger" tabindex="0">With kbd</span><span class="tooltip top has-kbd is-open" role="tooltip">Search<kbd class="kbd">⌘K</kbd><span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+      <div class="cell tall"><span class="tt"><span class="trigger" tabindex="0">No tip indicator</span><span class="tooltip top is-open" role="tooltip">Deployments are immutable once built</span></span></div>
+      <div class="cell tall"><span class="tt"><span class="trigger" tabindex="0">No center text</span><span class="tooltip top text-left is-open" role="tooltip">Deployments are immutable once built multiple times and kept going.<span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+    </div>
+  </div>
+
+  <h2>Box align</h2>
+  <div class="panel">
+    <div class="positions" style="grid-template-columns: repeat(3, 1fr)">
+      <div class="cell"><span class="tt"><span class="trigger" tabindex="0">Bottom / Start</span><span class="tooltip bottom align-start is-open" role="tooltip">Aligned to the start<span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+      <div class="cell"><span class="tt"><span class="trigger" tabindex="0">Bottom / Center</span><span class="tooltip bottom is-open" role="tooltip">Aligned to the center<span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+      <div class="cell"><span class="tt"><span class="trigger" tabindex="0">Top / End</span><span class="tooltip top align-end is-open" role="tooltip">Aligned to the end<span class="arrow"><svg><use href="#tip"/></svg></span></span></span></div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="toolbar">
+      <div><div style="font-weight: var(--font-weight-medium)">Production deployment</div><div class="mono" style="color: var(--color-gray-900)">acme-web.vercel.app</div></div>
+      <div class="row">
+        <span class="tt">
+          <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Copy URL"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.25 2c.14 0 .25.11.25.25V3H10v-.75C10 1.28 9.22.5 8.25.5h-5.5C1.78.5 1 1.28 1 2.25v7.5c0 .97.78 1.75 1.75 1.75H4.5V10H2.75a.25.25 0 0 1-.25-.25v-7.5c0-.14.11-.25.25-.25zm5 4c.14 0 .25.11.25.25v7.5q-.02.23-.25.25h-5.5a.25.25 0 0 1-.25-.25v-7.5c0-.14.11-.25.25-.25zm0 9.5c.97 0 1.75-.78 1.75-1.75v-7.5c0-.97-.78-1.75-1.75-1.75h-5.5C6.78 4.5 6 5.28 6 6.25v7.5c0 .97.78 1.75 1.75 1.75z" clip-rule="evenodd"/></svg></span></button>
+          <span class="tooltip top has-kbd is-open" role="tooltip">Copy URL<kbd class="kbd">⌘C</kbd><span class="arrow"><svg><use href="#tip"/></svg></span></span>
+        </span>
+        <span class="tt">
+          <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Redeploy"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M1.5 10.6V13H0V8.83c0-.42.34-.75.75-.75h4.18v1.5h-2.2a5.5 5.5 0 0 0 10.1 1.06l.36-.66 1.31.72-.36.66A7 7 0 0 1 1.5 10.6m13-5.2a7 7 0 0 0-12.66-.73l-.36.66 1.32.72.36-.66a5.5 5.5 0 0 1 10.11 1.03h-2.2v1.5h4.18c.41 0 .75-.33.75-.75V3h-1.5z" clip-rule="evenodd"/></svg></span></button>
+          <span class="tooltip top" role="tooltip">Redeploy<span class="arrow"><svg><use href="#tip"/></svg></span></span>
+        </span>
+        <span class="tt">
+          <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Open in new tab"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M7 3H4.75C3.78 3 3 3.78 3 4.75v6.5c0 .97.78 1.75 1.75 1.75h6.5c.97 0 1.75-.78 1.75-1.75V9h-1.5v2.25q-.02.23-.25.25h-6.5a.25.25 0 0 1-.25-.25v-6.5c0-.14.11-.25.25-.25H7zm1.5 1.5h1.94L6.94 8 8 9.06l3.5-3.5V7.5H13V3.75a.75.75 0 0 0-.75-.75H8.5z" clip-rule="evenodd"/></svg></span></button>
+          <span class="tooltip top" role="tooltip">Open in new tab<span class="arrow"><svg><use href="#tip"/></svg></span></span>
+        </span>
+        <span class="tt"><button class="btn btn-sm"><span class="label">Visit</span></button><span class="tooltip bottom" role="tooltip">acme-web.vercel.app<span class="arrow"><svg><use href="#tip"/></svg></span></span></span>
+      </div>
+    </div>
+    <p class="hint">Hover or tab to the other toolbar buttons to see their tooltips.</p>
+  </div>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="tip" viewBox="0 0 14 6"><path fill="currentColor" d="M13.8284 0H0.17157C0.702003 0 1.21071 0.210714 1.58578 0.585787L5.58578 4.58579C6.36683 5.36684 7.63316 5.36683 8.41421 4.58579L12.4142 0.585786C12.7893 0.210714 13.298 0 13.8284 0Z"/></symbol>
+  </svg>
+</body>
+</html>

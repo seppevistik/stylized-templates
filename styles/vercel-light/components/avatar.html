@@ -1,0 +1,207 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: Geist circular user and team avatars, stacked groups and git-provider avatars for the Vercel dashboard.
+variants: sizes 16/24/32/48, image, initials (letter), placeholder loading, group with overlap and +N counter, git avatar (neutral git-branch badge)
+notes: Measured on vercel.com/geist/avatar (light). Default size 32px, fully round, overflow hidden, with a ::after 1px gray-alpha-400 border inside the circle. Group items sit in a wrapper with a 1px background-100 ring (0 0 0 1px) and a negative left margin (overlap 10px at 32px, 7px at 24px, 5px at 16px); earlier avatars stack on top. The +N counter is rendered inverted on the live page (dark gray-100 fill, light text, 10px/600); mapped here to gray-1000 / gray-100. Letter avatars use a #444 fill at 50% opacity with white 500 text (#444 has no token: gray-900 at 0.5 opacity is used). Placeholder is a background-200 → gray-200 → background-200 gradient sweeping at 400% width (Geist animate-loading; 8s timing is unverified). Git badge: 16px circle, white fill, 1px white border, at left -3px / bottom -5px, holding a 14px neutral git-branch glyph (the dashboard shows the git provider logo here; third-party logos are deliberately not reproduced). Photos are replaced by token gradients.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .row + .row { margin-top: var(--space-4); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); margin-top: var(--space-8); }
+  .cols h2 { margin-top: 0; }
+  .lbl { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); margin: 0 0 var(--space-3); }
+
+  /* Avatar */
+  .avatar {
+    --size: 32px;
+    position: relative; display: inline-block; flex: none; width: var(--size); height: var(--size); border-radius: var(--radius-full);
+    overflow: hidden; vertical-align: top; line-height: 0; background: var(--color-gray-100);
+  }
+  .avatar::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-full); border: 1px solid var(--color-gray-alpha-400); pointer-events: none; }
+  .avatar-16 { --size: 16px; } .avatar-24 { --size: 24px; } .avatar-48 { --size: 48px; } .avatar-90 { --size: 90px; }
+
+  /* stand-in "photos" built from token gradients */
+  .g1 { background: linear-gradient(135deg, var(--color-teal-600), var(--color-blue-700)); }
+  .g2 { background: linear-gradient(135deg, var(--color-amber-600), var(--color-pink-700)); }
+  .g3 { background: linear-gradient(135deg, var(--color-purple-600), var(--color-blue-800)); }
+  .g4 { background: linear-gradient(135deg, var(--color-green-600), var(--color-teal-800)); }
+  .g5 { background: linear-gradient(135deg, var(--color-pink-500), var(--color-purple-800)); }
+  .g6 { background: linear-gradient(135deg, var(--color-gray-600), var(--color-gray-1000)); }
+
+  /* letter (initials) */
+  .avatar-letter { background: var(--color-background-100); }
+  .avatar-letter > span {
+    display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+    background: var(--color-gray-900); opacity: 0.5; color: var(--color-white);
+    font-size: calc(var(--size) / 2); line-height: 1; font-weight: var(--font-weight-medium);
+  }
+
+  /* placeholder (loading) */
+  .avatar-placeholder {
+    background: linear-gradient(90deg, var(--color-background-200), var(--color-gray-200), var(--color-background-200));
+    background-size: 400% 100%; animation: avatar-loading 8s ease-in-out infinite;
+  }
+  @keyframes avatar-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* group */
+  .avatar-group { --overlap: 10px; display: flex; align-items: center; }
+  .avatar-group > .avatar-item { position: relative; display: inline-flex; border-radius: var(--radius-full); box-shadow: 0 0 0 1px var(--color-background-100); }
+  .avatar-group > .avatar-item + .avatar-item { margin-left: calc(-1 * var(--overlap)); }
+  .avatar-group.is-24 { --overlap: 7px; }
+  .avatar-group.is-16 { --overlap: 5px; }
+  .avatar-count {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full);
+    background: var(--color-gray-1000); color: var(--color-gray-100); font-size: 10px; line-height: 1; font-weight: var(--font-weight-semibold);
+  }
+
+  /* git avatar */
+  .git-avatar { position: relative; display: inline-flex; flex: none; }
+  .git-badge {
+    position: absolute; left: -3px; bottom: -5px; display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: var(--radius-full); overflow: hidden;
+    background: var(--color-white); border: 1px solid var(--color-white); color: var(--color-black);
+  }
+  .git-badge svg { width: 14px; height: 14px; display: block; }
+
+  /* in context */
+  .scope { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--font-weight-medium); }
+  .slash { width: 16px; height: 16px; color: var(--color-gray-alpha-400); }
+  .members { max-width: 720px; border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); margin-top: var(--space-6); }
+  .member { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+  .member + .member { border-top: 1px solid var(--color-gray-alpha-400); }
+  .member .who { flex: 1; min-width: 0; }
+  .member .name { font-weight: var(--font-weight-medium); }
+  .member .mail { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .member .role { color: var(--color-gray-900); }
+  .commit { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-6); }
+  .commit .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); color: var(--color-gray-900); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .avatar-placeholder { animation: none; background-position: 50% 0; }
+  }
+</style>
+</head>
+<body>
+  <h2>Sizes</h2>
+  <div class="panel">
+    <div class="row">
+      <span class="avatar avatar-16 g1" role="img" aria-label="Avatar for nadia"></span>
+      <span class="avatar avatar-24 g1" role="img" aria-label="Avatar for nadia"></span>
+      <span class="avatar g1" role="img" aria-label="Avatar for nadia"></span>
+      <span class="avatar avatar-48 g1" role="img" aria-label="Avatar for nadia"></span>
+      <span class="avatar avatar-16 avatar-letter" aria-label="Sam Lee"><span>S</span></span>
+      <span class="avatar avatar-24 avatar-letter" aria-label="Sam Lee"><span>SL</span></span>
+      <span class="avatar avatar-letter" aria-label="Sam Lee"><span>SL</span></span>
+      <span class="avatar avatar-48 avatar-letter" aria-label="Sam Lee"><span>SL</span></span>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>Letter</h2>
+      <div class="panel">
+        <div class="row">
+          <span class="avatar avatar-letter" aria-label="Sam Lee"><span>SL</span></span>
+          <span class="avatar avatar-letter" aria-label="Emma Kim"><span>EK</span></span>
+          <span class="avatar avatar-letter" aria-label="Chris Kay"><span>CK</span></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Placeholder</h2>
+      <div class="panel">
+        <div class="row">
+          <span class="avatar avatar-placeholder" aria-label="Loading avatar"></span>
+          <span class="avatar avatar-48 avatar-placeholder" aria-label="Loading avatar"></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Git</h2>
+      <div class="panel">
+        <div class="row">
+          <span class="git-avatar"><span class="avatar g3" role="img" aria-label="Git author"></span><span class="git-badge" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M4.5 2.75v7.5M4.5 10.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 5.75c0 3-3.5 2.5-6.5 4.5"/></svg></span></span>
+          <span class="git-avatar"><span class="avatar g6" role="img" aria-label="Git author"></span><span class="git-badge" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M4.5 2.75v7.5M4.5 10.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 5.75c0 3-3.5 2.5-6.5 4.5"/></svg></span></span>
+          <span class="git-avatar"><span class="avatar g2" role="img" aria-label="Git author"></span><span class="git-badge" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M4.5 2.75v7.5M4.5 10.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 5.75c0 3-3.5 2.5-6.5 4.5"/></svg></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Group</h2>
+  <div class="panel">
+    <div class="row" style="gap: var(--space-8)">
+      <div class="avatar-group">
+        <span class="avatar-item" style="z-index: 3"><span class="avatar g1"></span></span>
+        <span class="avatar-item" style="z-index: 2"><span class="avatar g2"></span></span>
+        <span class="avatar-item" style="z-index: 1"><span class="avatar g3"></span></span>
+      </div>
+      <div class="avatar-group">
+        <span class="avatar-item" style="z-index: 4"><span class="avatar g4"></span></span>
+        <span class="avatar-item" style="z-index: 3"><span class="avatar g5"></span></span>
+        <span class="avatar-item" style="z-index: 2"><span class="avatar g6"></span></span>
+        <span class="avatar-item" style="z-index: 1"><span class="avatar"></span><span class="avatar-count">+2</span></span>
+      </div>
+      <div class="avatar-group is-24">
+        <span class="avatar-item" style="z-index: 3"><span class="avatar avatar-24 g3"></span></span>
+        <span class="avatar-item" style="z-index: 2"><span class="avatar avatar-24 avatar-letter"><span>EK</span></span></span>
+        <span class="avatar-item" style="z-index: 1"><span class="avatar avatar-24 g1"></span></span>
+      </div>
+      <div class="avatar-group is-16">
+        <span class="avatar-item" style="z-index: 3"><span class="avatar avatar-16 g2"></span></span>
+        <span class="avatar-item" style="z-index: 2"><span class="avatar avatar-16 g4"></span></span>
+        <span class="avatar-item" style="z-index: 1"><span class="avatar avatar-16 g5"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="scope">
+      <span class="avatar avatar-24 g3"></span>
+      <span>Acme Inc</span>
+      <svg class="slash" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4.01 15.38 10.4.62l1.37.6-6.38 14.75z"/></svg>
+      <span>acme-web</span>
+      <span style="flex: 1"></span>
+      <div class="avatar-group is-24">
+        <span class="avatar-item" style="z-index: 3"><span class="avatar avatar-24 g1"></span></span>
+        <span class="avatar-item" style="z-index: 2"><span class="avatar avatar-24 g2"></span></span>
+        <span class="avatar-item" style="z-index: 1"><span class="avatar avatar-24 avatar-letter"><span>CK</span></span></span>
+      </div>
+    </div>
+    <div class="members">
+      <div class="member"><span class="avatar g1"></span><div class="who"><div class="name">Nadia Torres</div><div class="mail">nadia@acme.com</div></div><span class="role">Owner</span></div>
+      <div class="member"><span class="avatar avatar-letter"><span>EK</span></span><div class="who"><div class="name">Emma Kim</div><div class="mail">emma@acme.com</div></div><span class="role">Member</span></div>
+      <div class="member"><span class="avatar avatar-placeholder"></span><div class="who"><div class="name">Pending invite</div><div class="mail">chris@acme.com</div></div><span class="role">Viewer</span></div>
+    </div>
+    <div class="commit">
+      <span class="git-avatar"><span class="avatar g3"></span><span class="git-badge" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M4.5 2.75v7.5M4.5 10.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 5.75c0 3-3.5 2.5-6.5 4.5"/></svg></span></span>
+      <div><div>fix: handle empty env vars in build step</div><div class="mono">main · 3f9a2c1 · 4m ago by nadia</div></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<!--
+component: button
+purpose: Geist buttons for primary, secondary, tertiary, error and warning actions in the Vercel dashboard.
+variants: primary, secondary, tertiary, error, warning, small/medium/large, prefix and suffix icon, icon-only square and round, rounded pill, loading, disabled, hover, focus
+notes: Measured on vercel.com/geist/button (light). Heights are 32/36/40 with padding 0 6/10/14px, and the label span adds its own 0 6px. Text is 14px/500 (large 16px). Radius is 6px (large 8px). Icon-only buttons are 24/32/36/40 squares with radius 4/6/6/8 and a 16px icon. Pill buttons use 0 12px padding. Fills: primary #171717 → hover #383838; secondary white with the border-small ring → hover #f2f2f2; tertiary transparent → hover gray-alpha-200; error red-800 → #ae292f; warning amber-800 → #d27504. Disabled is #f2f2f2 with #8f8f8f text (tertiary disabled stays transparent). Transition is 150ms cubic-bezier(0.4,0,0.2,1). Focus-visible uses --shadow-focus-ring. The spinner is Geist's 10-bar opacity ring. Icons are official Geist 16px glyphs. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+
+  /* Button */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover, .btn.is-hover { background: var(--color-button-primary-hover); }
+
+  .btn-secondary { background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-border-small); }
+  .btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-gray-100); }
+  .btn-secondary:focus-visible, .btn-secondary.is-focus { box-shadow: var(--shadow-border-small), var(--shadow-focus-ring); }
+  .btn-tertiary { background: transparent; color: var(--color-gray-1000); }
+  .btn-tertiary:hover, .btn-tertiary.is-hover { background: var(--color-gray-alpha-200); }
+  .btn-error { background: var(--color-red-800); color: var(--color-button-error-text); }
+  .btn-error:hover, .btn-error.is-hover { background: var(--color-button-error-hover); }
+  .btn-warning { background: var(--color-amber-800); color: var(--color-button-warning-text); }
+  .btn-warning:hover, .btn-warning.is-hover { background: var(--color-button-warning-hover); }
+
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+  .btn-lg { height: var(--size-control-large); padding: 0 14px; border-radius: var(--radius-md); font-size: var(--type-button-16-size); line-height: var(--type-button-16-line-height); }
+  .btn-pill { border-radius: var(--radius-full); padding: 0 var(--space-3); }
+
+  .btn-icon { padding: 0; width: var(--size-control-medium); }
+  .btn-icon.btn-xs { width: 24px; height: 24px; border-radius: var(--radius-xs); }
+  .btn-icon.btn-sm { width: var(--size-control-small); }
+  .btn-icon.btn-lg { width: var(--size-control-large); }
+  .btn-icon.btn-round { border-radius: var(--radius-full); }
+
+  .btn:disabled, .btn.is-disabled { cursor: not-allowed; background: var(--color-gray-100); color: var(--color-gray-700); box-shadow: none; }
+  .btn-tertiary:disabled { background: transparent; color: var(--color-gray-700); }
+  .btn.is-loading .label { padding-inline-start: var(--space-2); }
+
+  /* Geist spinner: 10 pill bars, each fading 1 → 0.15 over 1s, staggered 0.1s */
+  .spinner { position: relative; display: inline-block; width: 16px; height: 16px; color: currentColor; flex: none; }
+  .spinner i { position: absolute; top: 50%; left: 50%; width: 4px; height: 1.5px; margin: -0.75px 0 0 -2px; border-radius: var(--radius-full); background: currentColor;
+    animation: spinner-opacity 1s linear infinite; }
+  .spinner i:nth-child(1)  { transform: rotate(0deg)   translateX(5.84px); animation-delay: -0.9s; }
+  .spinner i:nth-child(2)  { transform: rotate(36deg)  translateX(5.84px); animation-delay: -0.8s; }
+  .spinner i:nth-child(3)  { transform: rotate(72deg)  translateX(5.84px); animation-delay: -0.7s; }
+  .spinner i:nth-child(4)  { transform: rotate(108deg) translateX(5.84px); animation-delay: -0.6s; }
+  .spinner i:nth-child(5)  { transform: rotate(144deg) translateX(5.84px); animation-delay: -0.5s; }
+  .spinner i:nth-child(6)  { transform: rotate(180deg) translateX(5.84px); animation-delay: -0.4s; }
+  .spinner i:nth-child(7)  { transform: rotate(216deg) translateX(5.84px); animation-delay: -0.3s; }
+  .spinner i:nth-child(8)  { transform: rotate(252deg) translateX(5.84px); animation-delay: -0.2s; }
+  .spinner i:nth-child(9)  { transform: rotate(288deg) translateX(5.84px); animation-delay: -0.1s; }
+  .spinner i:nth-child(10) { transform: rotate(324deg) translateX(5.84px); animation-delay: 0s; }
+  @keyframes spinner-opacity { 0% { opacity: 1; } 100% { opacity: 0.15; } }
+
+  .grid { display: grid; grid-template-columns: 88px repeat(5, max-content); gap: var(--space-3) var(--space-4); align-items: center; }
+  .lbl { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); white-space: nowrap; }
+  .deploy .row { flex-wrap: nowrap; }
+
+  .deploy { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); max-width: 960px; }
+  .deploy h3 { margin: 0; font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .deploy p { margin: var(--space-1) 0 0; color: var(--color-gray-900); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .spinner i { animation: none; }
+    /* static snapshot of the fade at t=0 (opacity 1 → 0.15 around the ring) */
+    .spinner i:nth-child(1) { opacity: 0.235; } .spinner i:nth-child(2) { opacity: 0.32; } .spinner i:nth-child(3) { opacity: 0.405; }
+    .spinner i:nth-child(4) { opacity: 0.49; } .spinner i:nth-child(5) { opacity: 0.575; } .spinner i:nth-child(6) { opacity: 0.66; }
+    .spinner i:nth-child(7) { opacity: 0.745; } .spinner i:nth-child(8) { opacity: 0.83; } .spinner i:nth-child(9) { opacity: 0.915; } .spinner i:nth-child(10) { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+  <h2>Types</h2>
+  <div class="panel">
+    <div class="row">
+      <button class="btn"><span class="label">Primary</span></button>
+      <button class="btn btn-secondary"><span class="label">Secondary</span></button>
+      <button class="btn btn-tertiary"><span class="label">Tertiary</span></button>
+      <button class="btn btn-error"><span class="label">Error</span></button>
+      <button class="btn btn-warning"><span class="label">Warning</span></button>
+    </div>
+  </div>
+
+  <h2>Sizes</h2>
+  <div class="panel">
+    <div class="row">
+      <button class="btn btn-sm"><span class="label">Upload</span></button>
+      <button class="btn"><span class="label">Upload</span></button>
+      <button class="btn btn-lg"><span class="label">Upload</span></button>
+      <button class="btn btn-secondary btn-sm"><span class="label">Upload</span></button>
+      <button class="btn btn-secondary"><span class="label">Upload</span></button>
+      <button class="btn btn-secondary btn-lg"><span class="label">Upload</span></button>
+      <button class="btn btn-secondary btn-pill btn-sm"><span class="label">Rounded</span></button>
+      <button class="btn btn-secondary btn-pill"><span class="label">Rounded</span></button>
+    </div>
+  </div>
+
+  <h2>Icons and loading</h2>
+  <div class="panel">
+    <div class="row">
+      <button class="btn"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.7 1.4a1 1 0 0 0-1.33-.07l-.08.07L1.7 7l1.06 1.06 4.5-4.5V15h1.5V3.56l4.5 4.5L14.31 7z" clip-rule="evenodd"/></svg></span><span class="label">Upload</span></button>
+      <button class="btn btn-secondary"><span class="label">Continue</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="m9 14.31 5.6-5.6a1 1 0 0 0 0-1.42L9 1.7 7.94 2.75l4.5 4.5H1v1.5h11.44l-4.5 4.5z" clip-rule="evenodd"/></svg></span></button>
+      <button class="btn btn-secondary"><span class="label">Branch</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.1a1 1 0 0 1-1.4 0L3.93 6.75 5 5.69l3 3 3-3 1.06 1.06z"/></svg></span></button>
+      <button class="btn btn-icon btn-xs" aria-label="Upload"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.7 1.4a1 1 0 0 0-1.33-.07l-.08.07L1.7 7l1.06 1.06 4.5-4.5V15h1.5V3.56l4.5 4.5L14.31 7z" clip-rule="evenodd"/></svg></span></button>
+      <button class="btn btn-icon btn-sm" aria-label="Upload"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.7 1.4a1 1 0 0 0-1.33-.07l-.08.07L1.7 7l1.06 1.06 4.5-4.5V15h1.5V3.56l4.5 4.5L14.31 7z" clip-rule="evenodd"/></svg></span></button>
+      <button class="btn btn-icon" aria-label="Upload"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.7 1.4a1 1 0 0 0-1.33-.07l-.08.07L1.7 7l1.06 1.06 4.5-4.5V15h1.5V3.56l4.5 4.5L14.31 7z" clip-rule="evenodd"/></svg></span></button>
+      <button class="btn btn-icon btn-lg" aria-label="Upload"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.7 1.4a1 1 0 0 0-1.33-.07l-.08.07L1.7 7l1.06 1.06 4.5-4.5V15h1.5V3.56l4.5 4.5L14.31 7z" clip-rule="evenodd"/></svg></span></button>
+      <button class="btn btn-secondary btn-icon btn-round" aria-label="Search"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M6.5 1.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10m5.1 9.04a6.5 6.5 0 1 0-1.06 1.06l3.96 3.96 1.06-1.06z" clip-rule="evenodd"/></svg></span></button>
+    </div>
+    <div class="row">
+      <button class="btn is-loading" disabled><span class="spinner" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="label">Loading</span></button>
+      <button class="btn btn-sm is-loading" disabled><span class="spinner" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="label">Deploying</span></button>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="panel">
+    <div class="grid">
+      <span></span><span class="lbl">Primary</span><span class="lbl">Secondary</span><span class="lbl">Tertiary</span><span class="lbl">Error</span><span class="lbl">Warning</span>
+      <span class="lbl">Default</span>
+      <button class="btn"><span class="label">Button</span></button><button class="btn btn-secondary"><span class="label">Button</span></button><button class="btn btn-tertiary"><span class="label">Button</span></button><button class="btn btn-error"><span class="label">Button</span></button><button class="btn btn-warning"><span class="label">Button</span></button>
+      <span class="lbl">Hover</span>
+      <button class="btn is-hover"><span class="label">Button</span></button><button class="btn btn-secondary is-hover"><span class="label">Button</span></button><button class="btn btn-tertiary is-hover"><span class="label">Button</span></button><button class="btn btn-error is-hover"><span class="label">Button</span></button><button class="btn btn-warning is-hover"><span class="label">Button</span></button>
+      <span class="lbl">Focus</span>
+      <button class="btn is-focus"><span class="label">Button</span></button><button class="btn btn-secondary is-focus"><span class="label">Button</span></button><button class="btn btn-tertiary is-focus"><span class="label">Button</span></button><button class="btn btn-error is-focus"><span class="label">Button</span></button><button class="btn btn-warning is-focus"><span class="label">Button</span></button>
+      <span class="lbl">Disabled</span>
+      <button class="btn" disabled><span class="label">Button</span></button><button class="btn btn-secondary" disabled><span class="label">Button</span></button><button class="btn btn-tertiary" disabled><span class="label">Button</span></button><button class="btn btn-error" disabled><span class="label">Button</span></button><button class="btn btn-warning" disabled><span class="label">Button</span></button>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="deploy">
+      <div>
+        <h3>Production deployment</h3>
+        <p>The deployment that is available to your visitors. <span class="mono">acme-web.vercel.app</span></p>
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary"><span class="label">Build logs</span></button>
+        <button class="btn btn-secondary"><span class="label">Instant rollback</span></button>
+        <button class="btn"><span class="label">Visit</span></button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!doctype html>
+<!--
+component: dropdown
+purpose: Geist Menu, a floating action list opened from a button, for row actions and overflow menus in the Vercel dashboard.
+variants: default (with destructive item), prefix icons, suffix shortcuts, disabled and locked items, section label with separator, triggers (primary, secondary with chevron, icon-only), item hover/focus, interactive open/close
+notes: Measured on vercel.com/geist/menu (light), with menus opened via their triggers. Menu 200px wide (narrower menus shrink to content, e.g. 150px), background-100, radius 12px, padding 6px, --shadow-menu. It opens 10px below the trigger, aligned to its start edge, fading in over 150ms cubic-bezier(0.4,0,0.2,1). Rows are 36px tall, padding 0 8px, radius 6px, 14px/20px 400 gray-1000. Hover/highlight fills gray-alpha-100 (rgba(0,0,0,.05)). Destructive rows use red-900 text. Disabled and locked rows use gray-700 text with a default cursor; locked rows add a 16px lock icon pushed right with 12px left padding. Prefix icons are 16px with an 8px right margin. Section labels are 36px rows with 8px padding in gray-800. Separators are 1px gray-alpha-400 lines spanning the full menu width (margin 6px -6px). Chevron trigger: secondary button with 40px right padding and a 14px chevron 12px from the right edge, rotated when open. Shortcut suffixes use the small kbd (assumption; the live page shows icon suffixes only).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dropdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover, .btn.is-hover { background: var(--color-button-primary-hover); }
+  .btn-secondary { background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-border-small); }
+  .btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-gray-100); }
+  .btn-secondary:focus-visible, .btn-secondary.is-focus { box-shadow: var(--shadow-border-small), var(--shadow-focus-ring); }
+  .btn-tertiary { background: transparent; color: var(--color-gray-1000); }
+  .btn-tertiary:hover, .btn-tertiary.is-hover { background: var(--color-gray-alpha-200); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+  .btn-icon { padding: 0; width: var(--size-control-medium); }
+  .btn-icon.btn-sm { width: var(--size-control-small); }
+  .btn-chevron { padding-right: 40px; }
+  .btn-chevron .chev { position: absolute; right: var(--space-3); top: 50%; width: 14px; height: 14px; margin-top: -7px; transition: transform var(--motion-duration-control) var(--motion-ease-control); }
+  .btn-chevron .chev svg { width: 14px; height: 14px; display: block; }
+  [aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+  /* Menu */
+  .menu-wrap { position: relative; display: inline-block; vertical-align: top; }
+  .menu {
+    position: absolute; top: calc(100% + 10px); left: 0; z-index: 20; width: var(--size-menu-width); margin: 0; padding: 6px; list-style: none;
+    background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-menu);
+    font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    opacity: 0; visibility: hidden; transition: opacity var(--motion-duration-control) var(--motion-ease-control), visibility 0s linear var(--motion-duration-control);
+  }
+  .menu.is-open { opacity: 1; visibility: visible; transition: opacity var(--motion-duration-control) var(--motion-ease-control); }
+  .menu.is-static { position: static; opacity: 1; visibility: visible; }
+  .menu.is-auto { width: auto; min-width: 150px; }
+  .menu-item {
+    display: flex; align-items: center; width: 100%; height: var(--size-popover-row); padding: 0 var(--space-2); border-radius: var(--radius-sm);
+    color: var(--color-gray-1000); cursor: pointer; outline: none; text-decoration: none; white-space: nowrap;
+  }
+  .menu-item:hover, .menu-item:focus-visible, .menu-item.is-hover { background: var(--color-gray-alpha-100); }
+  .menu-item .prefix { margin-right: var(--space-2); }
+  .menu-item .suffix { margin-left: auto; padding-left: var(--space-3); display: inline-flex; align-items: center; }
+  .menu-item.is-danger { color: var(--color-red-900); }
+  .menu-item[aria-disabled="true"] { color: var(--color-gray-700); cursor: default; background: transparent; }
+  .menu-item[aria-disabled="true"] .suffix { color: var(--color-gray-700); }
+  .menu-section { display: block; height: var(--size-popover-row); padding: var(--space-2); color: var(--color-gray-800); }
+  .menu-sep { height: 1px; margin: 6px -6px; background: var(--color-gray-alpha-400); }
+
+  /* small kbd for shortcuts */
+  .kbd {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 var(--space-1);
+    border-radius: var(--radius-xs); background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: 0 0 0 1px var(--color-gray-alpha-400);
+    font-family: var(--font-sans); font-size: var(--type-label-12-size); line-height: 1;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(4, max-content); gap: var(--space-8); align-items: start; }
+  .lbl { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); margin: 0 0 var(--space-3); }
+  .stage { min-height: 300px; }
+
+  /* in context */
+  .proj { display: flex; align-items: center; justify-content: space-between; max-width: 720px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); }
+  .proj .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); color: var(--color-gray-900); }
+  .proj .menu { left: auto; right: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .menu, .menu.is-open, .btn-chevron .chev { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Menus</h2>
+  <div class="panel">
+    <div class="grid">
+      <div>
+        <p class="lbl">Default</p>
+        <ul class="menu is-static" role="menu">
+          <li class="menu-item" role="menuitem" tabindex="-1">One</li>
+          <li class="menu-item is-hover" role="menuitem" tabindex="-1">Two</li>
+          <li class="menu-item" role="menuitem" tabindex="-1">Three</li>
+          <li role="none"><a class="menu-item" role="menuitem" href="#" tabindex="-1">Test for Link</a></li>
+          <li class="menu-item is-danger" role="menuitem" tabindex="-1">Delete</li>
+        </ul>
+      </div>
+      <div>
+        <p class="lbl">Prefix and suffix</p>
+        <ul class="menu is-static" role="menu">
+          <li class="menu-item" role="menuitem" tabindex="-1"><span class="icon prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.25 2c.14 0 .25.11.25.25V3H10v-.75C10 1.28 9.22.5 8.25.5h-5.5C1.78.5 1 1.28 1 2.25v7.5c0 .97.78 1.75 1.75 1.75H4.5V10H2.75a.25.25 0 0 1-.25-.25v-7.5c0-.14.11-.25.25-.25zm5 4c.14 0 .25.11.25.25v7.5q-.02.23-.25.25h-5.5a.25.25 0 0 1-.25-.25v-7.5c0-.14.11-.25.25-.25zm0 9.5c.97 0 1.75-.78 1.75-1.75v-7.5c0-.97-.78-1.75-1.75-1.75h-5.5C6.78 4.5 6 5.28 6 6.25v7.5c0 .97.78 1.75 1.75 1.75z" clip-rule="evenodd"/></svg></span>Copy URL<span class="suffix"><kbd class="kbd">⌘C</kbd></span></li>
+          <li class="menu-item" role="menuitem" tabindex="-1"><span class="icon prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M1.5 10.6V13H0V8.83c0-.42.34-.75.75-.75h4.18v1.5h-2.2a5.5 5.5 0 0 0 10.1 1.06l.36-.66 1.31.72-.36.66A7 7 0 0 1 1.5 10.6m13-5.2a7 7 0 0 0-12.66-.73l-.36.66 1.32.72.36-.66a5.5 5.5 0 0 1 10.11 1.03h-2.2v1.5h4.18c.41 0 .75-.33.75-.75V3h-1.5z" clip-rule="evenodd"/></svg></span>Redeploy<span class="suffix"><kbd class="kbd">⌘R</kbd></span></li>
+          <li class="menu-item" role="menuitem" tabindex="-1"><span class="icon prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M7 3H4.75C3.78 3 3 3.78 3 4.75v6.5c0 .97.78 1.75 1.75 1.75h6.5c.97 0 1.75-.78 1.75-1.75V9h-1.5v2.25q-.02.23-.25.25h-6.5a.25.25 0 0 1-.25-.25v-6.5c0-.14.11-.25.25-.25H7zm1.5 1.5h1.94L6.94 8 8 9.06l3.5-3.5V7.5H13V3.75a.75.75 0 0 0-.75-.75H8.5z" clip-rule="evenodd"/></svg></span>Visit<span class="suffix"><kbd class="kbd">↵</kbd></span></li>
+          <li class="menu-item" role="menuitem" tabindex="-1"><span class="icon prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M7.25 1h1.5v7.69l2.5-2.5 1.06 1.06-3.6 3.6a1 1 0 0 1-1.34.07l-.08-.07-3.6-3.6 1.06-1.06 2.5 2.5zM1 14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5h-1.5v5h-11v-5H1z" clip-rule="evenodd"/></svg></span>Download logs</li>
+        </ul>
+      </div>
+      <div>
+        <p class="lbl">Disabled and locked</p>
+        <ul class="menu is-static" role="menu">
+          <li class="menu-item" role="menuitem" tabindex="-1">View Details</li>
+          <li class="menu-item" role="menuitem" tabindex="-1">Edit</li>
+          <li class="menu-item" role="menuitem" aria-disabled="true" tabindex="-1">Three</li>
+          <li class="menu-item is-danger" role="menuitem" tabindex="-1">Delete</li>
+          <li class="menu-item" role="menuitem" aria-disabled="true" tabindex="-1">Delete Forever<span class="suffix"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 1a3.5 3.5 0 0 1 3.5 3.5V6H14v6.5a2.5 2.5 0 0 1-2.5 2.5h-7l-.26-.01A2.5 2.5 0 0 1 2 12.5V6h2.5V4.5A3.5 3.5 0 0 1 8 1M3.5 12.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-5h-9zM8 2.5a2 2 0 0 0-2 2V6h4V4.5a2 2 0 0 0-2-2"/></svg></span></span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="lbl">Section and separator</p>
+        <ul class="menu is-static" role="menu">
+          <li role="presentation">
+            <span class="menu-section">Section</span>
+            <ul role="group" style="margin: 0; padding: 0; list-style: none">
+              <li class="menu-item" role="menuitem" tabindex="-1">One</li>
+              <li class="menu-item" role="menuitem" tabindex="-1">Two</li>
+              <li class="menu-item" role="menuitem" tabindex="-1">Three</li>
+            </ul>
+          </li>
+          <li class="menu-item" role="menuitem" aria-disabled="true" tabindex="-1">Locked<span class="suffix"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 1a3.5 3.5 0 0 1 3.5 3.5V6H14v6.5a2.5 2.5 0 0 1-2.5 2.5h-7l-.26-.01A2.5 2.5 0 0 1 2 12.5V6h2.5V4.5A3.5 3.5 0 0 1 8 1M3.5 12.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-5h-9zM8 2.5a2 2 0 0 0-2 2V6h4V4.5a2 2 0 0 0-2-2"/></svg></span></span></li>
+          <li class="menu-sep" role="separator"></li>
+          <li class="menu-item is-danger" role="menuitem" tabindex="-1">Delete</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2>Triggers (click to open)</h2>
+  <div class="panel stage">
+    <div class="row" style="align-items: flex-start; gap: var(--space-8)">
+      <div class="menu-wrap" data-menu>
+        <button class="btn" aria-haspopup="menu" aria-expanded="true"><span class="label">Actions</span></button>
+        <ul class="menu is-open" role="menu">
+          <li class="menu-item" role="menuitem" tabindex="-1">One</li>
+          <li class="menu-item" role="menuitem" tabindex="-1">Two</li>
+          <li class="menu-item" role="menuitem" tabindex="-1">Three</li>
+          <li class="menu-item" role="menuitem" tabindex="-1">Test for Link</li>
+          <li class="menu-item is-danger" role="menuitem" tabindex="-1">Delete</li>
+        </ul>
+      </div>
+      <div class="menu-wrap" data-menu>
+        <button class="btn btn-secondary btn-chevron" aria-haspopup="menu" aria-expanded="false"><span class="label">Actions</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></button>
+        <ul class="menu" role="menu">
+          <li class="menu-item" role="menuitem" tabindex="-1">Production</li>
+          <li class="menu-item" role="menuitem" tabindex="-1">Preview</li>
+          <li class="menu-item" role="menuitem" tabindex="-1">Development</li>
+        </ul>
+      </div>
+      <div class="menu-wrap" data-menu>
+        <button class="btn btn-secondary btn-icon btn-sm" aria-label="More actions" aria-haspopup="menu" aria-expanded="false"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button>
+        <ul class="menu is-auto" role="menu">
+          <li class="menu-item" role="menuitem" tabindex="-1"><span class="icon prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="m8.66 1.64 1.93 3.54 3.97.75-.14.73.14-.73 1.35.25-.95 1-2.77 2.93.52 4 .18 1.37-1.24-.6.32-.67-.32.68L8 13.16l-3.65 1.73-1.24.59.18-1.37.52-4-2.77-2.93-.95-1 1.35-.25 3.97-.75 1.93-3.54L8 .44zm-2.1 4.57-.18.32-.34.06-2.97.56 2.07 2.19.25.26-.05.35-.39 3 2.73-1.3.32-.15.32.15 2.73 1.3-.4-3-.04-.35.25-.26 2.07-2.2-2.97-.55-.34-.06-.18-.32L8 3.57z"/></svg></span>Favorite</li>
+          <li class="menu-item" role="menuitem" tabindex="-1"><span class="icon prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M1 0h1.74c2.51.08 4.6 1.35 6.41 2.5.96.6 1.82 1.16 2.68 1.58q1.26.65 2.42.67l.42 1.37-.02.01-.04.03-.13.09-.5.3q-.68.38-1.8.89A15 15 0 0 1 6.5 8.75c-1.88 0-2.86.47-3.37.93-.5.46-.63 1-.63 1.32v5H1zm1.5 8.27c.88-.62 2.17-1.02 4-1.02a13 13 0 0 0 5.59-1.42 10 10 0 0 1-.92-.4c-.95-.47-1.9-1.09-2.82-1.67C6.46 2.56 4.63 1.5 2.5 1.5z"/></svg></span>Report</li>
+          <li class="menu-item" role="menuitem" tabindex="-1"><span class="icon prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.47 1.47a4.29 4.29 0 1 1 6.06 6.06l-2.5 2.5-1.06-1.06 2.5-2.5a2.79 2.79 0 1 0-3.94-3.94l-2.5 2.5-1.06-1.06zm3.06 4.06-6 6-1.06-1.06 6-6zm-10.06 9a4.3 4.3 0 0 0 6.06 0l2.5-2.5-1.06-1.06-2.5 2.5a2.79 2.79 0 1 1-3.94-3.94l2.5-2.5-1.06-1.06-2.5 2.5a4.3 4.3 0 0 0 0 6.06" clip-rule="evenodd"/></svg></span>Copy link</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel stage" style="min-height: 0; padding-bottom: 260px">
+    <div class="proj">
+      <div><div style="font-weight: var(--font-weight-medium)">acme-web</div><div class="mono">acme-web.vercel.app · main</div></div>
+      <div class="menu-wrap" data-menu>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Project actions" aria-haspopup="menu" aria-expanded="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button>
+        <ul class="menu is-open" role="menu">
+          <li class="menu-item" role="menuitem" tabindex="-1">Visit<span class="suffix"><kbd class="kbd">↵</kbd></span></li>
+          <li class="menu-item" role="menuitem" tabindex="-1">Copy URL<span class="suffix"><kbd class="kbd">⌘C</kbd></span></li>
+          <li class="menu-item" role="menuitem" tabindex="-1">View Build Logs</li>
+          <li class="menu-item" role="menuitem" tabindex="-1">Settings</li>
+          <li class="menu-sep" role="separator"></li>
+          <li class="menu-item is-danger" role="menuitem" tabindex="-1">Delete Project</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Minimal open/close: click toggles, outside click and Escape close.
+    document.querySelectorAll('[data-menu]').forEach(function (wrap) {
+      var btn = wrap.querySelector('button'), menu = wrap.querySelector('.menu');
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = !menu.classList.contains('is-open');
+        closeAll();
+        menu.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open);
+      });
+    });
+    function closeAll() {
+      document.querySelectorAll('[data-menu]').forEach(function (w) {
+        w.querySelector('.menu').classList.remove('is-open'); w.querySelector('button').setAttribute('aria-expanded', 'false');
+      });
+    }
+    document.addEventListener('click', closeAll);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  </script>
+</body>
+</html>

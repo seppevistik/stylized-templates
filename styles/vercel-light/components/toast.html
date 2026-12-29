@@ -1,0 +1,226 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Geist toasts: short temporary messages in the bottom-right corner, with optional actions, colored status types, and the collapsed / expanded stack.
+variants: default, multi-line, with rich text, with link, action (dismiss + undo), success, warning, error, collapsed stack of 3 (depth scaling), expanded stack, live demo (show toast)
+notes: Measured on vercel.com/geist/toast (light), open state. Toast 420px wide, padding 16px, radius 12px, bg background-100 with --shadow-menu (ring + layered soft shadow); text 14px gray-1000 (line-height 21px live; label-14 20px here). Row: message + actions, gap 16px; the close button is a 32px tertiary icon button (radius 6, 16px cross icon). Multi-line with actions stacks the message above a right-aligned action row (gap 12px between them, 2px between buttons): Dismiss is a small tertiary button, Undo a small primary button. Rich text uses 600 for the subject; links are 500 gray-1000, no underline. Status types are SOLID fills without the ring: success bg blue-700 (#0072f5) with white text, error bg red-800 (#da2f35) white, warning bg amber-800 (#ff990a) gray-1000; the shadow keeps the soft layers only. Container is fixed 24px from the bottom and right. Collapsed stack: toasts behind the newest take its height, hide their content (opacity 0) and scale to 0.95 and 0.90, peeking about 19px above each other. Expanded (hover) stack: full size, 20px apart. Enter: opacity + translateY over 350ms cubic-bezier(0.25, 0.75, 0.6, 0.98) (literal, no token); stack moves with 400ms ease-control. Live demo uses small inline JS (auto-dismiss after 4s).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, var(--size-toast-width)); gap: var(--space-6) var(--space-8); align-items: start; }
+  .lbl { display: block; margin-bottom: var(--space-2); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover { background: var(--color-button-primary-hover); }
+  .btn-tertiary { background: transparent; color: inherit; }
+  .btn-tertiary:hover { background: var(--color-gray-alpha-200); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+  .btn-icon { padding: 0; width: var(--size-control-medium); }
+  .btn-icon.btn-sm { width: var(--size-control-small); }
+
+  /* Toast */
+  .toast {
+    width: var(--size-toast-width); max-width: 100%; padding: var(--space-4); border-radius: var(--radius-lg);
+    background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-menu);
+    font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+  }
+  .toast-inner { display: flex; flex-direction: column; gap: var(--space-3); }
+  .toast-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+  .toast-msg { flex: 1; min-width: 0; }
+  .toast-msg b { font-weight: var(--font-weight-semibold); }
+  .toast-msg a { color: inherit; font-weight: var(--font-weight-medium); text-decoration: none; }
+  .toast-msg a:hover { text-decoration: underline; }
+  .toast-actions { display: flex; justify-content: flex-end; gap: 2px; }
+  .toast-success { background: var(--color-blue-700); color: var(--color-white); box-shadow: var(--shadow-xl); }
+  .toast-error { background: var(--color-red-800); color: var(--color-white); box-shadow: var(--shadow-xl); }
+  .toast-warning { background: var(--color-amber-800); color: var(--color-gray-1000); box-shadow: var(--shadow-xl); }
+
+  /* Static stacks inside a framed screen */
+  .screen { position: relative; height: 300px; border-radius: var(--radius-lg); box-shadow: var(--shadow-border); background: var(--color-background-200); overflow: hidden; }
+  .stack { position: absolute; right: var(--size-page-margin); bottom: var(--size-page-margin); width: var(--size-toast-width); }
+  .stack .toast { position: absolute; right: 0; bottom: 0; transform-origin: top center;
+    transition: transform 400ms var(--motion-ease-control), opacity 350ms cubic-bezier(0.25, 0.75, 0.6, 0.98); }
+  .stack .toast .toast-inner { transition: opacity 400ms var(--motion-ease-control); }
+  /* collapsed: index 1 and 2 behind the front toast */
+  .stack.collapsed .toast[data-i="1"] { transform: translateY(-19px) scale(0.95); }
+  .stack.collapsed .toast[data-i="2"] { transform: translateY(-37px) scale(0.9); }
+  .stack.collapsed .toast:not([data-i="0"]) .toast-inner { opacity: 0; }
+  .stack.collapsed .toast[data-i="0"] { z-index: 3; } .stack .toast[data-i="1"] { z-index: 2; } .stack .toast[data-i="2"] { z-index: 1; }
+  /* expanded: full size, 20px apart (toast height 64px) */
+  .stack.expanded .toast[data-i="1"] { transform: translateY(calc(-100% - 20px)); }
+  .stack.expanded .toast[data-i="2"] { transform: translateY(calc(-200% - 40px)); }
+
+  /* Live toaster */
+  .toaster { position: fixed; right: var(--size-page-margin); bottom: var(--size-page-margin); z-index: 5000; display: flex; flex-direction: column; gap: var(--space-3); }
+  .toaster .toast { animation: toast-in 350ms cubic-bezier(0.25, 0.75, 0.6, 0.98); }
+  .toaster .toast.leaving { opacity: 0; transform: translateY(8px); transition: opacity 200ms var(--motion-ease-control), transform 200ms var(--motion-ease-control); }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .stack .toast, .stack .toast .toast-inner { transition: none; }
+    .toaster .toast { animation: toast-fade 150ms linear; }
+    .toaster .toast.leaving { transform: none; }
+    @keyframes toast-fade { from { opacity: 0; } to { opacity: 1; } }
+  }
+</style>
+</head>
+<body>
+  <h2>Types</h2>
+  <div class="panel grid2">
+    <div>
+      <span class="lbl">Default</span>
+      <div class="toast" role="status"><div class="toast-inner"><div class="toast-row">
+        <span class="toast-msg">The deployment was promoted to production.</span>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button>
+      </div></div></div>
+    </div>
+    <div>
+      <span class="lbl">Success</span>
+      <div class="toast toast-success" role="status"><div class="toast-inner"><div class="toast-row">
+        <span class="toast-msg">Environment variable saved.</span>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button>
+      </div></div></div>
+    </div>
+    <div>
+      <span class="lbl">Warning</span>
+      <div class="toast toast-warning" role="status"><div class="toast-inner"><div class="toast-row">
+        <span class="toast-msg">You have used 90% of your build minutes.</span>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button>
+      </div></div></div>
+    </div>
+    <div>
+      <span class="lbl">Error</span>
+      <div class="toast toast-error" role="alert"><div class="toast-inner"><div class="toast-row">
+        <span class="toast-msg">Failed to add domain. Please try again.</span>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button>
+      </div></div></div>
+    </div>
+  </div>
+
+  <h2>Content</h2>
+  <div class="panel grid2">
+    <div>
+      <span class="lbl">Rich text and link</span>
+      <div class="toast" role="status"><div class="toast-inner"><div class="toast-row">
+        <span class="toast-msg"><b>acme-web</b> was deployed. <a href="#">View deployment</a></span>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button>
+      </div></div></div>
+      <div class="toast" role="status" style="margin-top: var(--space-4)"><div class="toast-inner"><div class="toast-row">
+        <span class="toast-msg">The build cache was cleared for all preview deployments. Your next build will take longer than usual.</span>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button>
+      </div></div></div>
+    </div>
+    <div>
+      <span class="lbl">Action (multi-line)</span>
+      <div class="toast" role="status"><div class="toast-inner">
+        <div class="toast-msg">The project <b>acme-docs</b> was archived. Archived projects stop receiving deployments.</div>
+        <div class="toast-actions">
+          <button class="btn btn-tertiary btn-sm"><span class="label">Dismiss</span></button>
+          <button class="btn btn-sm"><span class="label">Undo</span></button>
+        </div>
+      </div></div>
+      <div class="toast" role="status" style="margin-top: var(--space-4)"><div class="toast-inner"><div class="toast-row">
+        <span class="toast-msg">Domain removed.</span>
+        <div class="toast-actions">
+          <button class="btn btn-tertiary btn-sm"><span class="label">Undo</span></button>
+          <button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button>
+        </div>
+      </div></div></div>
+    </div>
+  </div>
+
+  <h2>Stacked bottom-right</h2>
+  <div class="grid2" style="grid-template-columns: 1fr 1fr">
+    <div>
+      <span class="lbl">Collapsed (newest in front, depth scaling 0.95 / 0.90)</span>
+      <div class="screen">
+        <div class="stack collapsed">
+          <div class="toast" data-i="2" role="status"><div class="toast-inner"><div class="toast-row"><span class="toast-msg">Build started.</span><button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button></div></div></div>
+          <div class="toast toast-success" data-i="1" role="status"><div class="toast-inner"><div class="toast-row"><span class="toast-msg">Deployment is ready.</span><button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button></div></div></div>
+          <div class="toast toast-error" data-i="0" role="alert"><div class="toast-inner"><div class="toast-row"><span class="toast-msg">Function exceeded its 10s timeout.</span><button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">Expanded (on hover), 20px apart</span>
+      <div class="screen">
+        <div class="stack expanded">
+          <div class="toast" data-i="2" role="status"><div class="toast-inner"><div class="toast-row"><span class="toast-msg">Build started.</span><button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button></div></div></div>
+          <div class="toast toast-success" data-i="1" role="status"><div class="toast-inner"><div class="toast-row"><span class="toast-msg">Deployment is ready.</span><button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button></div></div></div>
+          <div class="toast toast-error" data-i="0" role="alert"><div class="toast-inner"><div class="toast-row"><span class="toast-msg">Function exceeded its 10s timeout.</span><button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M3 1.94 1.94 3l5 5-5 5L3 14.06l5-5 5 5L14.06 13l-5-5 5-5L13 1.94l-5 5z" clip-rule="evenodd"/></svg></span></button></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="row" style="justify-content: space-between">
+      <div>
+        <div style="font-weight: var(--font-weight-semibold); font-size: var(--type-heading-16-size); letter-spacing: var(--type-heading-16-tracking)">Redeploy</div>
+        <div style="color: var(--color-gray-900)">Shows a real toast in the bottom-right corner; it dismisses itself after 4 seconds.</div>
+      </div>
+      <div class="row">
+        <button class="btn" data-toast="default"><span class="label">Show Toast</span></button>
+        <button class="btn" data-toast="success" style="background: var(--color-blue-700)"><span class="label">Success</span></button>
+        <button class="btn" data-toast="error" style="background: var(--color-red-800)"><span class="label">Error</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="toaster" id="toaster" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var toaster = document.getElementById('toaster');
+      var text = { 'default': 'Redeployment queued for acme-web.', success: 'acme-web is ready.', error: 'Redeployment failed. Check the build logs.' };
+      var closeSvg = document.querySelector('.toast .btn-icon').innerHTML;
+      function dismiss(t) { t.classList.add('leaving'); setTimeout(function () { t.remove(); }, 200); }
+      document.querySelectorAll('[data-toast]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var type = b.getAttribute('data-toast');
+          var t = document.createElement('div');
+          t.className = 'toast' + (type === 'default' ? '' : ' toast-' + type);
+          t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+          t.innerHTML = '<div class="toast-inner"><div class="toast-row"><span class="toast-msg"></span><button class="btn btn-tertiary btn-icon btn-sm" aria-label="Close">' + closeSvg + '</button></div></div>';
+          t.querySelector('.toast-msg').textContent = text[type];
+          t.querySelector('button').addEventListener('click', function () { dismiss(t); });
+          toaster.appendChild(t);
+          setTimeout(function () { if (t.isConnected) dismiss(t); }, 4000);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

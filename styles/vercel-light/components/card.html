@@ -1,0 +1,364 @@
+<!doctype html>
+<!--
+component: card
+purpose: Dashboard cards in the Vercel look: project cards with deployment status, stat cards, settings cards with a footer bar, and entity/deployment list rows.
+variants: project card (ready, building, error, queued, hover, focus), stat card (up delta, down delta, neutral), settings card (default with field and save, danger with error button, disabled), entity list rows (deployments list, members list)
+notes: Measured on vercel.com/geist (light). Settings card = Geist Fieldset (vercel.com/geist/fieldset): white, --shadow-border ring, radius 6px (measured; not 12), body padding 20px 20px 0, title heading-20, description copy-14 gray-900 with 8px top / 20px bottom padding, footer min-height 56px on background-200 with a 1px #ebebeb (gray-400) top border, padding 12px 12px 12px 20px, small 32px buttons, footer link #0072f5 (blue-700). Entity rows (vercel.com/geist/entity): row padding 16px, gap 16px, 32px avatar, title copy-14/600, subtitle and right column copy-14 gray-900. Status dot (vercel.com/geist/status-dot): 10px circle, label-14 at 16px line-height, 8px gap; live colors are Geist's legacy #50e3c2 / #f5a623 / #ee0000 / #eaeaea, mapped here to green-700 (Ready, per STYLE.md), amber-700, red-700 and gray-400. Small badge (vercel.com/geist/badge): 20px tall, padding 0 8px, 11px/500 +0.2px tracking (11px and 0.2px are literal, no token). Search/kbd not used here. Pattern, not measured (dashboard needs login): project card layout, 16px padding, 12px radius, hover --shadow-border-medium, the deployments-list columns and 1px gray-alpha-400 row dividers, stat card layout. Literal px: 10px dot, 20/24/32px avatar sizes, 11px badge text, 320px field width. The git-branch icon is drawn by hand in a 1.5px stroke (no official Geist glyph harvested); other icons are official Geist 16px glyphs. Avatars are token gradients (no images). .is-hover / .is-focus force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .muted { color: var(--color-gray-900); }
+
+  /* Button (verbatim from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover, .btn.is-hover { background: var(--color-button-primary-hover); }
+  .btn-secondary { background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-border-small); }
+  .btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-gray-100); }
+  .btn-secondary:focus-visible, .btn-secondary.is-focus { box-shadow: var(--shadow-border-small), var(--shadow-focus-ring); }
+  .btn-tertiary { background: transparent; color: var(--color-gray-1000); }
+  .btn-tertiary:hover, .btn-tertiary.is-hover { background: var(--color-gray-alpha-200); }
+  .btn-error { background: var(--color-red-800); color: var(--color-button-error-text); }
+  .btn-error:hover, .btn-error.is-hover { background: var(--color-button-error-hover); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+  .btn-icon { padding: 0; width: var(--size-control-medium); }
+  .btn-icon.btn-sm { width: var(--size-control-small); }
+  .btn:disabled, .btn.is-disabled { cursor: not-allowed; background: var(--color-gray-100); color: var(--color-gray-700); box-shadow: none; }
+
+  /* Avatars and favicons (token gradients, no images) */
+  .avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--color-blue-600), var(--color-purple-600)); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); }
+  .avatar.sm { width: 24px; height: 24px; }
+  .avatar.g2 { background: linear-gradient(135deg, var(--color-teal-600), var(--color-blue-600)); }
+  .avatar.g3 { background: linear-gradient(135deg, var(--color-pink-600), var(--color-amber-600)); }
+  .avatar.g4 { background: linear-gradient(135deg, var(--color-green-600), var(--color-teal-700)); }
+  .favicon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-full);
+    background: var(--color-background-100); box-shadow: var(--shadow-border); color: var(--color-gray-1000);
+    font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); font-weight: var(--font-weight-semibold); }
+
+  /* Status dot (Geist Status Dot: 10px) */
+  .status { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: var(--radius-full); flex: none; background: var(--color-gray-400); }
+  .dot.ready { background: var(--color-green-700); }
+  .dot.building { background: var(--color-amber-700); }
+  .dot.error { background: var(--color-red-700); }
+  .dot.queued { background: var(--color-gray-400); }
+
+  /* Badge (small, subtle) */
+  .badge { display: inline-flex; align-items: center; gap: var(--space-1); height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-full);
+    font-size: 11px; line-height: 20px; font-weight: var(--font-weight-medium); letter-spacing: 0.2px; white-space: nowrap;
+    background: var(--color-gray-200); color: var(--color-gray-1000); }
+  .badge.green { background: var(--color-green-200); color: var(--color-green-900); }
+  .badge.red { background: var(--color-red-200); color: var(--color-red-900); }
+
+  /* Project card */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+  .project {
+    position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4);
+    background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border);
+    transition: box-shadow var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .project:hover, .project.is-hover { box-shadow: var(--shadow-border-medium); }
+  .project:focus-within, .project.is-focus { box-shadow: var(--shadow-border), var(--shadow-focus-ring); }
+  .project-link { position: absolute; inset: 0; border-radius: inherit; outline: none; }
+  .project-head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .project-id { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .project-name { font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height); font-weight: var(--font-weight-semibold);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .project-domain { color: var(--color-gray-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .project-head .btn { position: relative; z-index: 1; margin-right: calc(var(--space-1) * -1); }
+  .project-body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .commit { font-weight: var(--font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { display: flex; align-items: center; gap: var(--space-2); color: var(--color-gray-900); white-space: nowrap; min-width: 0; }
+  .meta .status { color: var(--color-gray-1000); }
+  .branch { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
+  .branch .icon { color: var(--color-gray-900); }
+  .branch .mono { overflow: hidden; text-overflow: ellipsis; }
+  .sep { color: var(--color-gray-500); }
+
+  /* Stat card */
+  .stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-6) var(--space-6) ;
+    background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); }
+  .stat-label { display: flex; align-items: center; justify-content: space-between; color: var(--color-gray-900); }
+  .stat-label .icon { color: var(--color-gray-700); }
+  .stat-value { display: flex; align-items: baseline; gap: var(--space-2); }
+  .stat-value strong { font-size: var(--type-heading-32-size); line-height: var(--type-heading-32-line-height); letter-spacing: var(--type-heading-32-tracking); font-weight: var(--font-weight-semibold); }
+  .stat-foot { display: flex; align-items: center; gap: var(--space-2); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+
+  /* Settings card (Geist Fieldset) */
+  .stack { display: flex; flex-direction: column; gap: var(--space-6); max-width: 860px; }
+  .settings { overflow: hidden; background: var(--color-background-100); border-radius: var(--radius-sm); box-shadow: var(--shadow-border); }
+  .settings-body { padding: 20px 20px 0; }
+  .settings-body h3 { margin: 0; font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .settings-body p { padding: var(--space-2) 0 20px; color: var(--color-gray-900); font-size: var(--type-copy-14-size); line-height: var(--type-copy-14-line-height); }
+  .settings-body .field { padding-bottom: 20px; }
+  .settings-foot { display: flex; align-items: center; gap: var(--space-4); min-height: 56px; padding: var(--space-3) var(--space-3) var(--space-3) 20px;
+    background: var(--color-background-200); border-top: 1px solid var(--color-gray-400); color: var(--color-gray-900); }
+  .settings-foot .actions { margin-left: auto; display: flex; gap: var(--space-2); }
+  .settings-foot a { color: var(--color-blue-700); }
+  .settings-foot a:hover { text-decoration: underline; }
+
+  /* Input (from STYLE.md rules) */
+  .input { display: flex; align-items: center; width: 320px; height: var(--size-control-medium); border-radius: var(--radius-sm);
+    background: var(--color-background-100); box-shadow: var(--shadow-input); overflow: hidden;
+    transition: box-shadow var(--motion-duration-control) var(--motion-ease-control); }
+  .input:hover { box-shadow: var(--shadow-input-hover); }
+  .input:focus-within { box-shadow: var(--shadow-input-focus); }
+  .input .prefix { display: flex; align-items: center; height: 100%; padding: 0 var(--space-3); background: var(--color-background-200);
+    color: var(--color-gray-900); box-shadow: inset -1px 0 0 var(--color-gray-alpha-400); }
+  .input input { flex: 1; min-width: 0; height: 100%; padding: 0 var(--space-3); border: 0; outline: none; background: transparent;
+    font: inherit; color: var(--color-gray-1000); }
+  .input input:disabled { color: var(--color-gray-700); cursor: not-allowed; background: var(--color-gray-100); }
+
+  /* Entity list */
+  .list { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); overflow: hidden; }
+  .entity { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4); transition: background var(--motion-duration-control) var(--motion-ease-control); }
+  .entity + .entity { border-top: 1px solid var(--color-gray-alpha-400); }
+  .entity:hover, .entity.is-hover { background: var(--color-background-200); }
+  .entity .title { font-size: var(--type-copy-14-size); line-height: var(--type-copy-14-line-height); font-weight: var(--font-weight-semibold); }
+  .entity .sub { font-size: var(--type-copy-14-size); line-height: var(--type-copy-14-line-height); color: var(--color-gray-900); }
+  .entity .col { display: flex; flex-direction: column; min-width: 0; }
+  .entity .right { margin-left: auto; display: flex; align-items: center; gap: var(--space-4); color: var(--color-gray-900); white-space: nowrap; }
+  .deploy .c-id { width: 200px; }
+  .deploy .c-status { width: 150px; }
+  .deploy .c-src { flex: 1; min-width: 0; }
+  .deploy .c-src .sub, .deploy .c-src .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deploy .c-src .title { font-weight: var(--font-weight-normal); }
+  .deploy .c-id .title { font-family: var(--font-mono); font-weight: var(--font-weight-medium); }
+  .deploy .c-status .sub { font-size: var(--type-label-13-size); }
+  .deploy .when { display: flex; align-items: center; gap: var(--space-3); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .project, .entity, .input { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Project cards</h2>
+  <div class="grid-3">
+    <article class="project">
+      <a class="project-link" href="#" aria-label="Open acme-web"></a>
+      <div class="project-head">
+        <span class="favicon" aria-hidden="true">A</span>
+        <div class="project-id"><span class="project-name">acme-web</span><span class="project-domain mono">acme.com</span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button>
+      </div>
+      <div class="project-body">
+        <p class="commit">feat: add pricing page with annual toggle</p>
+        <div class="meta"><span class="status"><span class="dot ready"></span>Ready</span><span class="sep">·</span><span>2h ago on</span>
+          <span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span></div>
+      </div>
+    </article>
+
+    <article class="project">
+      <a class="project-link" href="#" aria-label="Open docs"></a>
+      <div class="project-head">
+        <span class="favicon" aria-hidden="true">D</span>
+        <div class="project-id"><span class="project-name">docs</span><span class="project-domain mono">docs.acme.com</span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button>
+      </div>
+      <div class="project-body">
+        <p class="commit">docs: document edge config limits</p>
+        <div class="meta"><span class="status"><span class="dot building"></span>Building</span><span class="sep">·</span><span>Just now on</span>
+          <span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">docs/edge-config</span></span></div>
+      </div>
+    </article>
+
+    <article class="project">
+      <a class="project-link" href="#" aria-label="Open api-gateway"></a>
+      <div class="project-head">
+        <span class="favicon" aria-hidden="true">G</span>
+        <div class="project-id"><span class="project-name">api-gateway</span><span class="project-domain mono">api.acme.dev</span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button>
+      </div>
+      <div class="project-body">
+        <p class="commit">fix: retry upstream on 502</p>
+        <div class="meta"><span class="status"><span class="dot error"></span>Error</span><span class="sep">·</span><span>14m ago on</span>
+          <span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">fix/retry</span></span></div>
+      </div>
+    </article>
+
+    <article class="project">
+      <a class="project-link" href="#" aria-label="Open storefront"></a>
+      <div class="project-head">
+        <span class="favicon" aria-hidden="true">S</span>
+        <div class="project-id"><span class="project-name">storefront</span><span class="project-domain mono">shop.acme.com</span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button>
+      </div>
+      <div class="project-body">
+        <p class="commit">chore: bump next to 16.1</p>
+        <div class="meta"><span class="status"><span class="dot queued"></span>Queued</span><span class="sep">·</span><span>1m ago on</span>
+          <span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span></div>
+      </div>
+    </article>
+
+    <article class="project is-hover">
+      <a class="project-link" href="#" aria-label="Open acme-web (hover)"></a>
+      <div class="project-head">
+        <span class="favicon" aria-hidden="true">A</span>
+        <div class="project-id"><span class="project-name">Hover</span><span class="project-domain mono">--shadow-border-medium</span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm is-hover" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button>
+      </div>
+      <div class="project-body">
+        <p class="commit">Card lifts with a soft border shadow</p>
+        <div class="meta"><span class="status"><span class="dot ready"></span>Ready</span><span class="sep">·</span><span>3d ago on</span>
+          <span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span></div>
+      </div>
+    </article>
+
+    <article class="project is-focus">
+      <a class="project-link" href="#" aria-label="Open acme-web (focus)"></a>
+      <div class="project-head">
+        <span class="favicon" aria-hidden="true">A</span>
+        <div class="project-id"><span class="project-name">Focus</span><span class="project-domain mono">--shadow-focus-ring</span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button>
+      </div>
+      <div class="project-body">
+        <p class="commit">Keyboard focus on the card link</p>
+        <div class="meta"><span class="status"><span class="dot ready"></span>Ready</span><span class="sep">·</span><span>5d ago on</span>
+          <span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span></div>
+      </div>
+    </article>
+  </div>
+
+  <h2>Stat cards</h2>
+  <div class="grid-4">
+    <div class="stat">
+      <div class="stat-label"><span>Edge Requests</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0M8 16A8 8 0 1 1 8 0a8 8 0 0 1 0 16m1-5a1 1 0 1 1-2 0 1 1 0 0 1 2 0M8 5.25a1 1 0 0 1 .23 1.97l-.09.02c-.44.06-.89.44-.89 1.01v1h1.5v-.62a2.5 2.5 0 1 0-3-3.45l-.33.68 1.35.64.33-.68a1 1 0 0 1 .9-.57" clip-rule="evenodd"/></svg></span></div>
+      <div class="stat-value"><strong>1.28M</strong><span class="badge green">+12.4%</span></div>
+      <div class="stat-foot">vs. previous 7 days</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span>Function Invocations</span></div>
+      <div class="stat-value"><strong>342K</strong><span class="badge red">−3.1%</span></div>
+      <div class="stat-foot">vs. previous 7 days</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span>Deployments</span></div>
+      <div class="stat-value"><strong>86</strong><span class="badge">0%</span></div>
+      <div class="stat-foot">Last 7 days</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span>Error Rate</span></div>
+      <div class="stat-value"><strong>0.04%</strong></div>
+      <div class="stat-foot"><span class="status"><span class="dot ready"></span>Healthy</span></div>
+    </div>
+  </div>
+
+  <h2>Settings cards</h2>
+  <div class="stack">
+    <form class="settings" onsubmit="return false">
+      <div class="settings-body">
+        <h3>Project Name</h3>
+        <p>Used to identify your Project on the Dashboard, CLI, and in the URL of your Deployments.</p>
+        <div class="field">
+          <label class="input"><span class="prefix">acme.com/</span><input value="acme-web" aria-label="Project name"></label>
+        </div>
+      </div>
+      <div class="settings-foot">
+        <span>Learn more about <a href="#">Project Name</a></span>
+        <div class="actions"><button class="btn btn-sm"><span class="label">Save</span></button></div>
+      </div>
+    </form>
+
+    <div class="settings">
+      <div class="settings-body">
+        <h3>Delete Project</h3>
+        <p>The project will be permanently deleted, including its deployments and domains. This action is irreversible and can not be undone.</p>
+      </div>
+      <div class="settings-foot">
+        <span>This removes <span class="mono">acme-web</span> and 128 deployments.</span>
+        <div class="actions"><button class="btn btn-error btn-sm"><span class="label">Delete</span></button></div>
+      </div>
+    </div>
+
+    <div class="settings is-disabled">
+      <div class="settings-body">
+        <h3>Transfer Project</h3>
+        <p>Move this project to another team without downtime or workflow interruptions.</p>
+      </div>
+      <div class="settings-foot">
+        <span>You need additional permissions to transfer this project.</span>
+        <div class="actions"><button class="btn btn-sm" disabled><span class="label">Transfer</span></button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Entity list rows</h2>
+  <div class="list deploy" role="list">
+    <div class="entity" role="listitem">
+      <div class="col c-id"><span class="title">8hT2kQ9xa</span><span class="sub">Production · Current</span></div>
+      <div class="col c-status"><span class="status"><span class="dot ready"></span>Ready</span><span class="sub">42s (2h ago)</span></div>
+      <div class="col c-src"><span class="title branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span><span class="sub"><span class="mono">a1f9c3e</span> feat: add pricing page with annual toggle</span></div>
+      <div class="right"><div class="when"><span>2h ago by mira</span><span class="avatar sm" aria-hidden="true"></span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+    </div>
+    <div class="entity is-hover" role="listitem">
+      <div class="col c-id"><span class="title">Fq3nW7cpe</span><span class="sub">Preview</span></div>
+      <div class="col c-status"><span class="status"><span class="dot building"></span>Building</span><span class="sub">18s</span></div>
+      <div class="col c-src"><span class="title branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">feat/checkout</span></span><span class="sub"><span class="mono">7d02b4a</span> wip: stripe checkout session</span></div>
+      <div class="right"><div class="when"><span>Just now by jon</span><span class="avatar sm g2" aria-hidden="true"></span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+    </div>
+    <div class="entity" role="listitem">
+      <div class="col c-id"><span class="title">Kp81zLm0r</span><span class="sub">Preview</span></div>
+      <div class="col c-status"><span class="status"><span class="dot error"></span>Error</span><span class="sub">1m 12s (14m ago)</span></div>
+      <div class="col c-src"><span class="title branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">fix/retry</span></span><span class="sub"><span class="mono">c4e81d0</span> fix: retry upstream on 502</span></div>
+      <div class="right"><div class="when"><span>14m ago by ana</span><span class="avatar sm g3" aria-hidden="true"></span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+    </div>
+    <div class="entity" role="listitem">
+      <div class="col c-id"><span class="title">Zr5aYb2Ht</span><span class="sub">Preview</span></div>
+      <div class="col c-status"><span class="status"><span class="dot queued"></span>Queued</span><span class="sub">Waiting</span></div>
+      <div class="col c-src"><span class="title branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span><span class="sub"><span class="mono">0b7e2f9</span> chore: bump next to 16.1</span></div>
+      <div class="right"><div class="when"><span>1m ago by mira</span><span class="avatar sm" aria-hidden="true"></span></div>
+        <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+    </div>
+  </div>
+
+  <div class="list" role="list" style="margin-top: var(--space-4); max-width: 860px;">
+    <div class="entity" role="listitem">
+      <span class="avatar g4" aria-hidden="true"></span>
+      <div class="col"><span class="title">Mira Okafor</span><span class="sub">mira@acme.com</span></div>
+      <div class="right"><span>Owner</span></div>
+    </div>
+    <div class="entity" role="listitem">
+      <span class="avatar g2" aria-hidden="true"></span>
+      <div class="col"><span class="title">Jon Reyes</span><span class="sub">jon@acme.com</span></div>
+      <div class="right"><span>Connected 1h ago</span><button class="btn btn-secondary btn-sm"><span class="label">Manage</span></button></div>
+    </div>
+  </div>
+</body>
+</html>

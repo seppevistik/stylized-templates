@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+component: kbd
+purpose: Geist keyboard-input keys for shortcuts in search fields, menus, tooltips and inline help text.
+variants: modifiers, single keys, combination in one key, separate keys, small, inline in text, in a search input, in menu rows
+notes: Measured on vercel.com/geist/keyboard-input (light). Default key 24px tall (line-height 1.7em at 14px = 23.8px), min-width 24px, padding 0 6px, radius 4px, 14px Geist Sans 400 (not mono), gray-1000 text on background-100 with a 0 0 0 1px gray-alpha-400 ring. Small key 20px tall, min-width 20px, padding 0 4px, 12px, with a 2px left margin. Geist renders a combination as glyphs inside one key (e.g. Ctrl⇧ or ⌘K); separate keys sit 4px apart. Mac glyphs: ⌘ ⇧ ⌥ ⌃.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kbd</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+  .row + .row { margin-top: var(--space-4); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); }
+  .lbl { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); margin: 0 0 var(--space-3); }
+
+  /* Kbd */
+  .kbd {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 24px; padding: 0 6px; margin: 0;
+    border-radius: var(--radius-xs); background: var(--color-background-100); color: var(--color-gray-1000);
+    box-shadow: 0 0 0 1px var(--color-gray-alpha-400);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: 1.7em; font-weight: var(--font-weight-normal);
+    vertical-align: middle;
+  }
+  .kbd > span { display: inline-block; min-width: 1em; text-align: center; }
+  .kbd-sm { height: 20px; min-width: 20px; padding: 0 var(--space-1); margin-left: 2px; font-size: var(--type-label-12-size); }
+  .plus { color: var(--color-gray-700); font-size: var(--type-label-13-size); }
+
+  /* inline text */
+  .copy { margin: 0; color: var(--color-gray-900); font-size: var(--type-copy-14-size); line-height: 24px; }
+
+  /* in context: search input + menu rows */
+  .ctx { display: grid; grid-template-columns: 360px 240px; gap: var(--space-8); align-items: start; }
+  .search {
+    display: flex; align-items: center; gap: var(--space-2); height: var(--size-control-small); padding: 0 var(--space-1) 0 var(--space-3);
+    border-radius: var(--radius-sm); background: var(--color-background-100); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); color: var(--color-gray-700);
+  }
+  .search span.ph { flex: 1; }
+  .menu { width: var(--size-menu-width); padding: 6px; border-radius: var(--radius-lg); background: var(--color-background-100); box-shadow: var(--shadow-menu); }
+  .menu-item { display: flex; align-items: center; height: var(--size-popover-row); padding: 0 var(--space-2); border-radius: var(--radius-sm); cursor: pointer; }
+  .menu-item:hover { background: var(--color-gray-alpha-100); }
+  .menu-item .sfx { margin-left: auto; display: inline-flex; gap: var(--space-1); }
+  .menu-item .sfx .kbd-sm { margin-left: 0; }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>Modifiers</h2>
+      <div class="panel">
+        <div class="row">
+          <kbd class="kbd">⌘</kbd>
+          <kbd class="kbd">⇧</kbd>
+          <kbd class="kbd">⌥</kbd>
+          <kbd class="kbd">⌃</kbd>
+          <kbd class="kbd"><span>Ctrl</span></kbd>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Keys</h2>
+      <div class="panel">
+        <div class="row">
+          <kbd class="kbd">K</kbd>
+          <kbd class="kbd">/</kbd>
+          <kbd class="kbd">Esc</kbd>
+          <kbd class="kbd">↵</kbd>
+          <kbd class="kbd">Tab</kbd>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Combination</h2>
+      <div class="panel">
+        <div class="row">
+          <kbd class="kbd">⌘K</kbd>
+          <kbd class="kbd">⌘⇧P</kbd>
+          <kbd class="kbd"><span>Ctrl</span>⇧</kbd>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Small</h2>
+      <div class="panel">
+        <div class="row">
+          <kbd class="kbd kbd-sm">/</kbd>
+          <kbd class="kbd kbd-sm">⌘K</kbd>
+          <kbd class="kbd kbd-sm">Esc</kbd>
+          <kbd class="kbd kbd-sm">↵</kbd>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Separate keys and inline</h2>
+  <div class="panel">
+    <div class="row">
+      <kbd class="kbd">⌘</kbd><kbd class="kbd">⇧</kbd><kbd class="kbd">P</kbd>
+      <span style="width: var(--space-6)"></span>
+      <kbd class="kbd"><span>Ctrl</span></kbd><span class="plus">+</span><kbd class="kbd">K</kbd>
+    </div>
+    <div class="row">
+      <p class="copy">Press <kbd class="kbd">⌘K</kbd> to open the command menu, or <kbd class="kbd kbd-sm">/</kbd> to focus search. Use <kbd class="kbd">Esc</kbd> to close.</p>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="ctx">
+      <div class="search">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M6.5 1.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10m5.1 9.04a6.5 6.5 0 1 0-1.06 1.06l3.96 3.96 1.06-1.06z" clip-rule="evenodd"/></svg></span>
+        <span class="ph">Search projects…</span>
+        <kbd class="kbd kbd-sm">⌘K</kbd>
+      </div>
+      <div class="menu" role="menu">
+        <div class="menu-item" role="menuitem">New project<span class="sfx"><kbd class="kbd kbd-sm">⌘N</kbd></span></div>
+        <div class="menu-item" role="menuitem">Copy URL<span class="sfx"><kbd class="kbd kbd-sm">⌘⇧C</kbd></span></div>
+        <div class="menu-item" role="menuitem">Search<span class="sfx"><kbd class="kbd kbd-sm">/</kbd></span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

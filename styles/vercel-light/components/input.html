@@ -1,0 +1,298 @@
+<!doctype html>
+<!--
+component: input
+purpose: Geist text input with optional prefix and suffix areas, search and ⌘K variants, label, helper and error text.
+variants: default, small/medium/large, prefix and suffix (icon or text, styled or plain), search, search with kbd hint, rounded, hover, focus, error, disabled, with label, with helper text
+notes: Measured on vercel.com/geist/input (light). Borderless: the wrapper draws a ring with --shadow-input (gray-alpha-400, .08), hover --shadow-input-hover (.21), focus-within --shadow-input-focus (.34 ring + 4px .16 halo), transition box-shadow 150ms; no blue on focus. Heights 32/36/40, radius 6 (large 8, rounded = full), input padding 0 12px, text 14/20 (large 16/24), value gray-1000, placeholder gray-700. Styled prefix/suffix: background-200 fill, 0 12px padding, 1px gray-alpha-400 divider; prefix text gray-700, suffix text gray-1000. Plain affixes stay white and the input drops its left padding. Search/⌘K icons are 14px (Geist control-decoration size) in gray-700. Kbd hint: 20px tall, 0 4px padding, radius 4, 12px/500 gray-900, .08 ring, 6px apart. Error (measured): ring 1px red-900 plus 4px red-300 (hover red-500); message 13/20 red-900 with the 16px stop icon, 8px below the field (large 16/24). Disabled: input fill gray-100, text gray-700, ring stays .08; the live page paints the disabled placeholder #999 (legacy accents-3, no token) so gray-700 is used. Label 13px with 1.5 line height (19.5px), gray-900, 8px above the control. Helper text styling is not shown on the Geist page (unverified; 13px gray-900 used). The .is-hover / .is-focus classes force states for the demo. Icons are official Geist 16px glyphs.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); align-items: start; }
+
+  /* Input wrapper: ring lives on the wrapper so prefix/suffix share it */
+  .input {
+    display: flex; width: 100%; max-width: 100%; overflow: hidden; border-radius: var(--radius-sm);
+    background: var(--color-background-100); box-shadow: var(--shadow-input);
+    transition: box-shadow var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .input:hover, .input.is-hover { box-shadow: var(--shadow-input-hover); }
+  .input:focus-within, .input.is-focus { box-shadow: var(--shadow-input-focus); }
+  .input input {
+    order: 1; flex: 1; min-width: 0; width: 100%; height: var(--size-control-medium); margin: 0; padding: 0 var(--space-3);
+    border: 0; border-radius: 0; outline: none; appearance: none; background: var(--color-background-100);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height); font-weight: var(--font-weight-normal);
+    color: var(--color-gray-1000);
+  }
+  .input input::placeholder { color: var(--color-gray-700); opacity: 1; }
+  .input input::-webkit-search-cancel-button { display: none; }
+
+  .input-sm input { height: var(--size-control-small); }
+  .input-lg { border-radius: var(--radius-md); }
+  .input-lg input { height: var(--size-control-large); font-size: var(--type-copy-16-size); line-height: var(--type-copy-16-line-height); }
+  .input-pill { border-radius: var(--radius-full); }
+
+  /* Prefix / suffix */
+  .affix {
+    display: flex; align-items: center; flex: none; padding: 0 var(--space-3); background: var(--color-background-200);
+    color: var(--color-gray-700); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+  }
+  .affix.prefix { order: 0; border-right: 1px solid var(--color-gray-alpha-400); }
+  .affix.suffix { order: 2; border-left: 1px solid var(--color-gray-alpha-400); color: var(--color-gray-1000); }
+  .affix.plain { background: var(--color-background-100); border: 0; }
+  .affix.plain.prefix + input, .input:has(.affix.plain.prefix) input { padding-left: 0; }
+  .input:has(.affix.plain.suffix) input { padding-right: 0; }
+  .affix .icon-sm, .icon-sm { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon-sm svg { width: 14px; height: 14px; }
+  .affix-btn { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: inline-flex; border-radius: var(--radius-xs); outline: none; }
+  .affix-btn:hover { color: var(--color-gray-1000); }
+  .affix-btn:focus-visible { box-shadow: var(--shadow-focus-ring); }
+
+  /* Kbd hint (⌘K) */
+  .affix.kbds { gap: 6px; padding: 0 var(--space-2) 0 var(--space-3); }
+  kbd {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 var(--space-1);
+    border-radius: var(--radius-xs); background: var(--color-background-100); box-shadow: var(--shadow-input);
+    font-family: var(--font-sans); font-size: var(--type-label-12-size); line-height: 20px; font-weight: var(--font-weight-medium); color: var(--color-gray-900);
+  }
+
+  /* Error */
+  .input.is-error { box-shadow: 0 0 0 1px var(--color-red-900), 0 0 0 4px var(--color-red-300); }
+  .input.is-error:hover { box-shadow: 0 0 0 1px var(--color-red-900), 0 0 0 4px var(--color-red-500); }
+  .input.is-error:focus-within { box-shadow: 0 0 0 1px var(--color-red-900), 0 0 0 4px var(--color-red-300); }
+  .error {
+    display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-2); color: var(--color-red-900);
+    font-size: var(--type-label-13-size); line-height: 20px;
+  }
+  .error .icon { margin-top: 2px; }
+  .error.lg { font-size: var(--type-copy-16-size); line-height: var(--type-copy-16-line-height); }
+  .error.lg .icon { margin-top: 4px; }
+
+  /* Disabled */
+  .input.is-disabled, .input.is-disabled:hover { box-shadow: var(--shadow-input); }
+  .input input:disabled { background: var(--color-gray-100); color: var(--color-gray-700); -webkit-text-fill-color: var(--color-gray-700); cursor: not-allowed; }
+  .input input:disabled::placeholder { color: var(--color-gray-700); }
+  .input.is-disabled .affix.plain { background: var(--color-gray-100); }
+
+  /* Field: label + control + helper */
+  .field { display: flex; flex-direction: column; min-width: 0; }
+  .field-label { margin-bottom: var(--space-2); font-size: var(--type-label-13-size); line-height: 1.5; color: var(--color-gray-900); }
+  .helper { margin-top: var(--space-2); font-size: var(--type-label-13-size); line-height: 20px; color: var(--color-gray-900); }
+  .w-215 { width: 215px; }
+  .w-260 { width: 260px; }
+  .w-350 { width: 350px; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
+  .lbl { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .grid { display: grid; grid-template-columns: 72px repeat(3, 240px); gap: var(--space-3) var(--space-6); align-items: center; }
+  .mono, .input input.mono { font-family: var(--font-mono); }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover, .btn.is-hover { background: var(--color-button-primary-hover); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+
+  /* In context: settings card */
+  .settings { max-width: 720px; padding: 0; overflow: hidden; }
+  .settings-body { padding: var(--space-6); }
+  .settings h3 { margin: 0 0 var(--space-1); font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .settings p { margin: 0 0 var(--space-6); color: var(--color-gray-900); }
+  .settings .form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-4); }
+  .settings .span-2 { grid-column: span 2; }
+  .settings-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-6);
+    background: var(--color-background-200); border-top: 1px solid var(--color-gray-400); color: var(--color-gray-900);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .input, .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Sizes</h2>
+  <div class="panel">
+    <div class="row">
+      <div class="input input-sm w-215"><input type="text" placeholder="Small" aria-label="Small"></div>
+      <div class="input w-215"><input type="text" placeholder="Default" aria-label="Default"></div>
+      <div class="input input-lg w-260"><input type="text" placeholder="Large" aria-label="Large"></div>
+    </div>
+  </div>
+
+  <h2>Prefix and suffix</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack">
+        <div class="input w-260">
+          <span class="affix prefix"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M0 8a8 8 0 1 0 16 0A8 8 0 0 0 0 8m7.25-1.44-2 2L4.19 7.5l3.28-3.28.06-.05a.75.75 0 0 1 1 .05l3.28 3.28-1.06 1.06-2-2v4.94h-1.5z" clip-rule="evenodd"/></svg></span></span>
+          <input type="text" placeholder="Default" aria-label="With prefix icon">
+        </div>
+        <div class="input w-260">
+          <input type="text" placeholder="Default" aria-label="With suffix icon">
+          <span class="affix suffix"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M0 8a8 8 0 1 0 16 0A8 8 0 0 0 0 8m7.25-1.44-2 2L4.19 7.5l3.28-3.28.06-.05a.75.75 0 0 1 1 .05l3.28 3.28-1.06 1.06-2-2v4.94h-1.5z" clip-rule="evenodd"/></svg></span></span>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="input w-350">
+          <span class="affix prefix">https://</span>
+          <input type="text" placeholder="Default" aria-label="Domain">
+          <span class="affix suffix">.com</span>
+        </div>
+        <div class="input w-350">
+          <span class="affix prefix">vercel/</span>
+          <input type="text" placeholder="Default" aria-label="Repository">
+        </div>
+      </div>
+      <div class="stack">
+        <div class="input w-260">
+          <span class="affix prefix plain"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.47 1.47a4.29 4.29 0 1 1 6.06 6.06l-2.5 2.5-1.06-1.06 2.5-2.5a2.79 2.79 0 1 0-3.94-3.94l-2.5 2.5-1.06-1.06zm3.06 4.06-6 6-1.06-1.06 6-6zm-10.06 9a4.3 4.3 0 0 0 6.06 0l2.5-2.5-1.06-1.06-2.5 2.5a2.79 2.79 0 1 1-3.94-3.94l2.5-2.5-1.06-1.06-2.5 2.5a4.3 4.3 0 0 0 0 6.06" clip-rule="evenodd"/></svg></span></span>
+          <input type="text" placeholder="Plain prefix" aria-label="Plain prefix">
+          <span class="affix suffix plain"><button class="affix-btn" type="button" aria-label="Copy"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8.25 2c.14 0 .25.11.25.25V3H10v-.75C10 1.28 9.22.5 8.25.5h-5.5C1.78.5 1 1.28 1 2.25v7.5c0 .97.78 1.75 1.75 1.75H4.5V10H2.75a.25.25 0 0 1-.25-.25v-7.5c0-.14.11-.25.25-.25zm5 4c.14 0 .25.11.25.25v7.5q-.02.23-.25.25h-5.5a.25.25 0 0 1-.25-.25v-7.5c0-.14.11-.25.25-.25zm0 9.5c.97 0 1.75-.78 1.75-1.75v-7.5c0-.97-.78-1.75-1.75-1.75h-5.5C6.78 4.5 6 5.28 6 6.25v7.5c0 .97.78 1.75 1.75 1.75z" clip-rule="evenodd"/></svg></span></button></span>
+        </div>
+        <div class="input w-260">
+          <input type="password" value="hunter2hunter2" aria-label="Password">
+          <span class="affix suffix plain"><button class="affix-btn" type="button" aria-label="Show password"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M13.12 3.8a6.75 6.75 0 0 0-10.24 0L-.32 7.5v.98l3.2 3.72a6.75 6.75 0 0 0 10.24 0l3.2-3.72V7.5zm-9.1.97a5.25 5.25 0 0 1 7.96 0L14.76 8l-2.78 3.23a5.25 5.25 0 0 1-7.96 0L1.24 8zM8 6.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6" clip-rule="evenodd"/></svg></span></button></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Search and ⌘K</h2>
+  <div class="panel">
+    <div class="cols" style="grid-template-columns: 1fr 1fr 300px;">
+      <div class="input">
+        <span class="affix prefix plain"><span class="icon-sm" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M6.5 1.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10m5.1 9.04a6.5 6.5 0 1 0-1.06 1.06l3.96 3.96 1.06-1.06z" clip-rule="evenodd"/></svg></span></span>
+        <input type="search" placeholder="Enter some text..." aria-label="Search">
+      </div>
+      <div class="input">
+        <span class="affix prefix plain"><span class="icon-sm" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M6.5 1.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10m5.1 9.04a6.5 6.5 0 1 0-1.06 1.06l3.96 3.96 1.06-1.06z" clip-rule="evenodd"/></svg></span></span>
+        <input type="search" placeholder="Enter some text..." aria-label="Search with shortcut">
+        <span class="affix suffix plain kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </div>
+      <div class="input input-pill">
+        <span class="affix prefix">www.</span>
+        <input type="text" placeholder="Rounded" aria-label="Rounded">
+        <span class="affix suffix">.com</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="panel">
+    <div class="grid">
+      <span></span><span class="lbl">Small</span><span class="lbl">Medium</span><span class="lbl">Large</span>
+      <span class="lbl">Default</span>
+      <div class="input input-sm"><input type="text" placeholder="Placeholder" aria-label="Default small"></div>
+      <div class="input"><input type="text" value="acme-web" aria-label="Default medium"></div>
+      <div class="input input-lg"><input type="text" placeholder="Placeholder" aria-label="Default large"></div>
+      <span class="lbl">Hover</span>
+      <div class="input input-sm is-hover"><input type="text" placeholder="Placeholder" aria-label="Hover small"></div>
+      <div class="input is-hover"><input type="text" value="acme-web" aria-label="Hover medium"></div>
+      <div class="input input-lg is-hover"><input type="text" placeholder="Placeholder" aria-label="Hover large"></div>
+      <span class="lbl">Focus</span>
+      <div class="input input-sm is-focus"><input type="text" placeholder="Placeholder" aria-label="Focus small"></div>
+      <div class="input is-focus"><input type="text" value="acme-web" aria-label="Focus medium"></div>
+      <div class="input input-lg is-focus"><input type="text" placeholder="Placeholder" aria-label="Focus large"></div>
+      <span class="lbl">Disabled</span>
+      <div class="input input-sm is-disabled"><input type="text" placeholder="Disabled" aria-label="Disabled small" disabled></div>
+      <div class="input is-disabled"><input type="text" value="Disabled with value" aria-label="Disabled medium" disabled></div>
+      <div class="input input-lg is-disabled"><span class="affix prefix">https://</span><input type="text" placeholder="Disabled" aria-label="Disabled large" disabled></div>
+    </div>
+  </div>
+
+  <h2>Error</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="field w-260">
+        <div class="input input-sm is-error"><input type="email" value="long-error@gmail" aria-label="Email small" aria-invalid="true"></div>
+        <div class="error" role="alert"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M10.9 0a1 1 0 0 1 .7.3l4.1 4.1.07.07a1 1 0 0 1 .23.63v5.8a1 1 0 0 1-.3.7l-4.1 4.1a1 1 0 0 1-.7.3H5a1 1 0 0 1-.53-.23l-.08-.06-4.1-4.1A1 1 0 0 1 0 10.9V5.1a1 1 0 0 1 .3-.7L4.4.3A1 1 0 0 1 5 0h5.9M1.5 5.3v5.4l3.8 3.8h5.4l3.8-3.8V5.3l-3.8-3.8H5.3zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m.75-1.25h-1.5v-5h1.5z"/></svg></span><span>An error message.</span></div>
+      </div>
+      <div class="field w-260">
+        <div class="input is-error"><input type="email" value="long-error@gmail" aria-label="Email" aria-invalid="true"></div>
+        <div class="error" role="alert"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M10.9 0a1 1 0 0 1 .7.3l4.1 4.1.07.07a1 1 0 0 1 .23.63v5.8a1 1 0 0 1-.3.7l-4.1 4.1a1 1 0 0 1-.7.3H5a1 1 0 0 1-.53-.23l-.08-.06-4.1-4.1A1 1 0 0 1 0 10.9V5.1a1 1 0 0 1 .3-.7L4.4.3A1 1 0 0 1 5 0h5.9M1.5 5.3v5.4l3.8 3.8h5.4l3.8-3.8V5.3l-3.8-3.8H5.3zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m.75-1.25h-1.5v-5h1.5z"/></svg></span><span>An error message.</span></div>
+      </div>
+      <div class="field w-260">
+        <div class="input input-lg is-error"><input type="email" value="long-error@gmail" aria-label="Email large" aria-invalid="true"></div>
+        <div class="error lg" role="alert"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M10.9 0a1 1 0 0 1 .7.3l4.1 4.1.07.07a1 1 0 0 1 .23.63v5.8a1 1 0 0 1-.3.7l-4.1 4.1a1 1 0 0 1-.7.3H5a1 1 0 0 1-.53-.23l-.08-.06-4.1-4.1A1 1 0 0 1 0 10.9V5.1a1 1 0 0 1 .3-.7L4.4.3A1 1 0 0 1 5 0h5.9M1.5 5.3v5.4l3.8 3.8h5.4l3.8-3.8V5.3l-3.8-3.8H5.3zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m.75-1.25h-1.5v-5h1.5z"/></svg></span><span>An error message.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Label and helper text</h2>
+  <div class="panel">
+    <div class="cols">
+      <label class="field">
+        <span class="field-label">Label</span>
+        <span class="input"><input type="text" placeholder="Label"></span>
+      </label>
+      <label class="field">
+        <span class="field-label">Project name</span>
+        <span class="input"><input type="text" value="acme-web"></span>
+        <span class="helper">Used in your deployment URLs.</span>
+      </label>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel settings">
+    <div class="settings-body">
+      <h3>Project settings</h3>
+      <p>Configure how this project is named and deployed.</p>
+      <div class="form">
+        <label class="field">
+          <span class="field-label">Project name</span>
+          <span class="input"><input type="text" value="acme-web"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">Root directory</span>
+          <span class="input"><span class="affix prefix mono">./</span><input type="text" class="mono" value="apps/web"></span>
+        </label>
+        <label class="field span-2">
+          <span class="field-label">Production domain</span>
+          <span class="input"><span class="affix prefix">https://</span><input type="text" value="acme-web"><span class="affix suffix">.vercel.app</span></span>
+          <span class="helper">The domain your visitors see for production deployments.</span>
+        </label>
+        <div class="field span-2">
+          <label class="field-label" for="build-cmd">Build command</label>
+          <div class="input is-error"><input id="build-cmd" type="text" class="mono" value="npm run buld" aria-invalid="true" aria-describedby="build-err"></div>
+          <div class="error" id="build-err" role="alert"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M10.9 0a1 1 0 0 1 .7.3l4.1 4.1.07.07a1 1 0 0 1 .23.63v5.8a1 1 0 0 1-.3.7l-4.1 4.1a1 1 0 0 1-.7.3H5a1 1 0 0 1-.53-.23l-.08-.06-4.1-4.1A1 1 0 0 1 0 10.9V5.1a1 1 0 0 1 .3-.7L4.4.3A1 1 0 0 1 5 0h5.9M1.5 5.3v5.4l3.8 3.8h5.4l3.8-3.8V5.3l-3.8-3.8H5.3zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m.75-1.25h-1.5v-5h1.5z"/></svg></span><span>Script “buld” was not found in package.json.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="settings-foot">
+      <span>Changes apply to the next deployment.</span>
+      <button class="btn btn-sm"><span class="label">Save</span></button>
+    </div>
+  </div>
+</body>
+</html>

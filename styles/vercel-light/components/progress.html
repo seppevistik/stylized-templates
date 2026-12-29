@@ -1,0 +1,193 @@
+<!doctype html>
+<!--
+component: progress
+purpose: Geist progress bars (native progress element), status-colored and stepped variants, circular gauges, and usage (capacity) meters for dashboards.
+variants: default, custom max, dynamic colors by value, themed colors (blue, red, amber, gray), with stops, widths, heights, with label and value, gauge sizes (20/32/64/128), gauge with label, gauge default color scale, gauge custom colors, gauge indeterminate, capacity usage meters, in context usage card
+notes: Measured on vercel.com/geist/progress and /geist/gauge (light). Progress is a native <progress>: 10px tall, radius 6px (--radius-sm) on both bar and value, appearance none, track gray-200 (#ebebeb), value var(--fg) = gray-1000 by default; transition width/background 0.1s ease-in (literal). Dynamic colors on the live page: 10 → red-700, 40 → amber-700, 70 → gray-700, 100 → blue-700. Stops: a 1px gray-alpha-600 line plus a 1px background-100 line at each stop. Heights shown on the page: 4, 10, 50px. Gauge: SVG viewBox 100, two round-capped circles (r 45, stroke 10; the 20px size uses r 42.5, stroke 15). Value arc starts at 12 o'clock; the track arc is gray-alpha-400 and leaves a gap on both sides (gap 9% at 20px, 6% at 32px, 5% at 64/128px, 0 at 0 and 100). Default color scale: under 34 red-800, 34–66 amber-700, 67+ green-700. Label inside: 11px/500 at 32px, 18px/500 at 64px, 32px/600 at 128px (literal sizes from Geist). Transition 1s on the arcs. Indeterminate gauge rotation is not measured (a 25% red-800 arc is what renders statically); the spin here is an assumption. /geist/capacity redirects to the introduction page, so the capacity meters are composed from the measured progress bar (label-13 gray-900 label, mono value) and are not a verified Geist component.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-8); }
+  .stack { display: flex; flex-direction: column; gap: var(--space-6); }
+  .lbl { display: block; margin-bottom: var(--space-2); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); }
+
+  /* Progress */
+  .progress {
+    --fg: var(--color-gray-1000);
+    display: block; width: 100%; height: 10px; border: 0; border-radius: var(--radius-sm); overflow: hidden;
+    -webkit-appearance: none; appearance: none; background: var(--color-gray-200); color: var(--fg);
+  }
+  .progress::-webkit-progress-bar { background: var(--color-gray-200); border-radius: var(--radius-sm); }
+  .progress::-webkit-progress-value { background: var(--fg); border-radius: var(--radius-sm); transition: width 0.1s ease-in, background-color 0.1s ease-in; }
+  .progress::-moz-progress-bar { background: var(--fg); border-radius: var(--radius-sm); }
+  .progress.blue { --fg: var(--color-blue-700); }
+  .progress.red { --fg: var(--color-red-700); }
+  .progress.amber { --fg: var(--color-amber-700); }
+  .progress.gray { --fg: var(--color-gray-700); }
+  .progress.green { --fg: var(--color-green-700); }
+
+  .stops { position: relative; }
+  .stop { position: absolute; top: 0; bottom: 0; display: flex; width: 2px; margin-left: -1px; pointer-events: none; }
+  .stop::before { content: ""; width: 1px; background: var(--color-gray-alpha-600); }
+  .stop::after { content: ""; width: 1px; background: var(--color-background-100); }
+
+  .meter-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-2); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .meter-head .name { color: var(--color-gray-900); }
+  .meter-head .val { color: var(--color-gray-1000); }
+  .meter-head .val span { color: var(--color-gray-700); }
+
+  /* Gauge */
+  .gauge { position: relative; display: inline-grid; place-items: center; flex: none; --size: 32px; width: var(--size); height: var(--size); }
+  .gauge svg { width: 100%; height: 100%; overflow: visible; }
+  .gauge circle { fill: none; stroke-width: 10; stroke-linecap: round; transform-origin: 50px 50px; transition: stroke-dasharray 1s, transform 1s, stroke 1s; }
+  .gauge.xs circle { stroke-width: 15; }
+  .gauge .track { stroke: var(--color-gray-alpha-400); }
+  .gauge .value { stroke: var(--color-gray-1000); transform: rotate(-90deg); }
+  .gauge .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; line-height: var(--type-label-14-line-height); font-weight: var(--font-weight-medium); color: var(--color-gray-1000); }
+  .gauge.md .num { font-size: var(--type-label-18-size); }
+  .gauge.lg .num { font-size: var(--type-heading-32-size); font-weight: var(--font-weight-semibold); }
+  .gauge.spin svg { animation: gauge-spin 1s linear infinite; }
+  @keyframes gauge-spin { to { transform: rotate(360deg); } }
+  .gauges { display: flex; align-items: center; gap: var(--space-8); }
+
+  /* In context */
+  .usage { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-8); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); }
+  .card-head h3 { margin: 0; font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .card-head p { margin: var(--space-1) 0 0; color: var(--color-gray-900); }
+  .with-gauge { display: flex; align-items: center; gap: var(--space-3); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress::-webkit-progress-value { transition: none; }
+    .gauge circle { transition: none; }
+    .gauge.spin svg { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Default and custom max</h2>
+  <div class="panel grid2">
+    <div><span class="lbl">value 30 / max 100</span><progress class="progress" max="100" value="30">30%</progress></div>
+    <div><span class="lbl">value 30 / max 40</span><progress class="progress" max="40" value="30">75%</progress></div>
+  </div>
+
+  <h2>Colors</h2>
+  <div class="panel grid2">
+    <div class="stack">
+      <div><span class="lbl">Dynamic: 10 → red-700</span><progress class="progress red" max="100" value="10"></progress></div>
+      <div><span class="lbl">Dynamic: 40 → amber-700</span><progress class="progress amber" max="100" value="40"></progress></div>
+      <div><span class="lbl">Dynamic: 70 → gray-700</span><progress class="progress gray" max="100" value="70"></progress></div>
+      <div><span class="lbl">Dynamic: 100 → blue-700</span><progress class="progress blue" max="100" value="100"></progress></div>
+    </div>
+    <div class="stack">
+      <div><span class="lbl">With stops (every 10%)</span>
+        <div class="stops">
+          <progress class="progress blue" max="100" value="30"></progress>
+          <span class="stop" style="left:10%"></span><span class="stop" style="left:20%"></span><span class="stop" style="left:30%"></span><span class="stop" style="left:40%"></span><span class="stop" style="left:50%"></span><span class="stop" style="left:60%"></span><span class="stop" style="left:70%"></span><span class="stop" style="left:80%"></span><span class="stop" style="left:90%"></span>
+        </div>
+      </div>
+      <div><span class="lbl">Widths</span>
+        <div class="stack" style="gap: var(--space-2)">
+          <progress class="progress" max="100" value="60" style="width:100px"></progress>
+          <progress class="progress" max="100" value="60" style="width:200px"></progress>
+          <progress class="progress" max="100" value="60" style="width:300px"></progress>
+        </div>
+      </div>
+      <div><span class="lbl">Heights (4px and 10px)</span>
+        <div class="stack" style="gap: var(--space-2)">
+          <progress class="progress" max="100" value="60" style="height:4px"></progress>
+          <progress class="progress" max="100" value="60"></progress>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Gauge</h2>
+  <div class="panel grid2">
+    <div>
+      <span class="lbl">Sizes 20 / 32 / 64 / 128 (value 50)</span>
+      <div class="gauges">
+        <div class="gauge xs" style="--size:20px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42.5" pathLength="100" stroke-dasharray="32 100" style="transform: rotate(122.4deg)"/><circle class="value" cx="50" cy="50" r="42.5" pathLength="100" stroke-dasharray="50 100" style="stroke: var(--color-amber-700)"/></svg></div>
+        <div class="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="38 100" style="transform: rotate(111.6deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="50 100" style="stroke: var(--color-amber-700)"/></svg></div>
+        <div class="gauge md" style="--size:64px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="40 100" style="transform: rotate(108deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="50 100" style="stroke: var(--color-amber-700)"/></svg></div>
+        <div class="gauge lg" style="--size:128px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="40 100" style="transform: rotate(108deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="50 100" style="stroke: var(--color-amber-700)"/></svg></div>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">With label (80 and 100)</span>
+      <div class="gauges">
+        <div class="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="8 100" style="transform: rotate(219.6deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="80 100" style="stroke: var(--color-green-700)"/></svg><span class="num">80</span></div>
+        <div class="gauge md" style="--size:64px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="10 100" style="transform: rotate(216deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="80 100" style="stroke: var(--color-green-700)"/></svg><span class="num">80</span></div>
+        <div class="gauge lg" style="--size:128px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="100 100" style="stroke: var(--color-green-700)"/></svg><span class="num">100</span></div>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">Default color scale (14 / 34 / 68) and indeterminate</span>
+      <div class="gauges">
+        <div class="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="14"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="74 100" style="transform: rotate(-18deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="14 100" style="stroke: var(--color-red-800)"/></svg></div>
+        <div class="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="34"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="54 100" style="transform: rotate(54deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="34 100" style="stroke: var(--color-amber-700)"/></svg></div>
+        <div class="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="20 100" style="transform: rotate(176.4deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="68 100" style="stroke: var(--color-green-700)"/></svg></div>
+        <div class="gauge spin" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Loading"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="63 100" style="transform: rotate(21.6deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="25 100" style="stroke: var(--color-red-800)"/></svg></div>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">Custom colors (blue-300 track, blue-700 value) and arc priority</span>
+      <div class="gauges">
+        <div class="gauge md" style="--size:64px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="40 100" style="transform: rotate(108deg); stroke: var(--color-blue-300)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="50 100" style="stroke: var(--color-blue-700)"/></svg></div>
+        <div class="gauge md" style="--size:64px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="45 100" style="transform: rotate(108deg); stroke: var(--color-red-700)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="45 100" style="stroke: var(--color-blue-700)"/></svg><span class="num">50</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Capacity (usage meters)</h2>
+  <div class="panel grid2">
+    <div>
+      <div class="meter-head"><span class="name">Bandwidth</span><span class="val mono">42.1 GB <span>/ 100 GB</span></span></div>
+      <progress class="progress" max="100" value="42"></progress>
+    </div>
+    <div>
+      <div class="meter-head"><span class="name">Build minutes</span><span class="val mono">5,520 <span>/ 6,000</span></span></div>
+      <progress class="progress amber" max="6000" value="5520"></progress>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="card-head">
+      <div><h3>Usage</h3><p>Last 30 days · resets on <span class="mono">Jan 14</span></p></div>
+      <div class="with-gauge">
+        <div class="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="20 100" style="transform: rotate(176.4deg)"/><circle class="value" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="68 100" style="stroke: var(--color-green-700)"/></svg></div>
+        <span style="color: var(--color-gray-900)">68% of the Pro plan included usage</span>
+      </div>
+    </div>
+    <div class="usage">
+      <div><div class="meter-head"><span class="name">Edge Requests</span><span class="val mono">612K <span>/ 1M</span></span></div><progress class="progress" max="100" value="61"></progress></div>
+      <div><div class="meter-head"><span class="name">Fast Data Transfer</span><span class="val mono">94 GB <span>/ 100 GB</span></span></div><progress class="progress red" max="100" value="94"></progress></div>
+      <div><div class="meter-head"><span class="name">Function Invocations</span><span class="val mono">180K <span>/ 1M</span></span></div><progress class="progress" max="100" value="18"></progress></div>
+      <div><div class="meter-head"><span class="name">Image Optimization</span><span class="val mono">4,100 <span>/ 5,000</span></span></div><progress class="progress amber" max="100" value="82"></progress></div>
+    </div>
+  </div>
+</body>
+</html>

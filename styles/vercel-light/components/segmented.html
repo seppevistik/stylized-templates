@@ -1,0 +1,191 @@
+<!doctype html>
+<!--
+component: segmented
+purpose: Geist Switch: a segmented control for picking one of 2–3 mutually exclusive views of the same surface.
+variants: small/medium/large, text items, icon items, full width, hover, focus, disabled, in a toolbar
+notes: Measured on vercel.com/geist/switch (light); Geist calls this component Switch. Container background-100 with a 1px gray-alpha-400 ring (--shadow-input), radius 6 (large 8), padding 4px, height 32/36/40 (items 24/28/32). Items are radio labels: 14px/500, padding 0 12px, gray-900 text, hover gray-1000 (color transition 150ms); the checked item gets gray-1000 text on a gray-100 fill with radius 4 (large: 16px/24px text, padding 0 16px, radius 6). Icon items: 32px wide with a 16px icon (small, medium), 44px wide with a 20px icon (large). Disabled items use gray-800 text; the checked fill stays gray-100 (the live demo keeps a pointer cursor; not-allowed is used here). Full width stretches items equally. Focus-visible on the item uses --shadow-focus-ring. The .is-hover / .is-focus classes force states for the demo. Icons are official Geist 16px glyphs.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>segmented</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+
+  /* Segmented (Geist Switch) */
+  .segmented {
+    display: inline-flex; height: var(--size-control-medium); padding: var(--space-1); border-radius: var(--radius-sm);
+    background: var(--color-background-100); box-shadow: var(--shadow-input);
+  }
+  .segmented label { display: flex; flex: 1; align-self: stretch; }
+  .segmented input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .segmented .item {
+    display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; padding: 0 var(--space-3); border-radius: var(--radius-xs);
+    font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium); white-space: nowrap;
+    color: var(--color-gray-900); cursor: pointer;
+    transition: color var(--motion-duration-control) var(--motion-ease-control), background-color var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .segmented .item:hover, .segmented .item.is-hover { color: var(--color-gray-1000); }
+  .segmented input:checked + .item { color: var(--color-gray-1000); background: var(--color-gray-100); }
+  .segmented input:focus-visible + .item, .segmented .item.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .segmented input:disabled + .item { color: var(--color-gray-800); cursor: not-allowed; }
+
+  .segmented-sm { height: var(--size-control-small); }
+  .segmented-lg { height: var(--size-control-large); border-radius: var(--radius-md); }
+  .segmented-lg .item { padding: 0 var(--space-4); border-radius: var(--radius-sm); font-size: var(--type-button-16-size); line-height: var(--type-copy-16-line-height); }
+  .segmented.full { display: flex; width: 100%; }
+
+  .segmented .item.icon-only { flex: none; width: var(--space-8); padding: 0; }
+  .segmented .item.icon-only svg { width: 16px; height: 16px; }
+  .segmented-lg .item.icon-only { width: 44px; }
+  .segmented-lg .item.icon-only svg { width: 20px; height: 20px; }
+
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); align-items: end; }
+  .cols > .segmented { justify-self: start; }
+  .lbl { display: block; margin-bottom: var(--space-3); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+
+  /* In context: deployment source viewer toolbar */
+  .viewer { max-width: 960px; padding: 0; overflow: hidden; }
+  .viewer-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-gray-alpha-400);
+  }
+  .viewer-bar .path { font-family: var(--font-mono); font-size: var(--type-label-13-size); color: var(--color-gray-900); }
+  .viewer-bar .path b { color: var(--color-gray-1000); font-weight: var(--font-weight-medium); }
+  .viewer-bar .tools { display: flex; align-items: center; gap: var(--space-3); }
+  .code {
+    margin: 0; padding: var(--space-4); background: var(--color-background-200); font-family: var(--font-mono);
+    font-size: var(--type-label-13-size); line-height: 20px; color: var(--color-gray-1000); white-space: pre;
+  }
+  .code .ln { display: inline-block; width: 24px; margin-right: var(--space-4); color: var(--color-gray-700); text-align: right; user-select: none; }
+  .code .k { color: var(--color-purple-900); }
+  .code .s { color: var(--color-green-900); }
+  .code .f { color: var(--color-blue-900); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .segmented .item { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Sizes</h2>
+  <div class="panel">
+    <div class="cols">
+      <div>
+        <span class="lbl">Small 32</span>
+        <div class="segmented segmented-sm" role="radiogroup" aria-label="Small">
+          <label><input type="radio" name="s1" checked><span class="item">Source</span></label>
+          <label><input type="radio" name="s1"><span class="item">Output</span></label>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Medium 36 (default)</span>
+        <div class="segmented" role="radiogroup" aria-label="Medium">
+          <label><input type="radio" name="s2" checked><span class="item">Source</span></label>
+          <label><input type="radio" name="s2"><span class="item">Output</span></label>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Large 40</span>
+        <div class="segmented segmented-lg" role="radiogroup" aria-label="Large">
+          <label><input type="radio" name="s3" checked><span class="item">Source</span></label>
+          <label><input type="radio" name="s3"><span class="item">Output</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Icons</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="segmented segmented-sm" role="radiogroup" aria-label="View small">
+        <label><input type="radio" name="i1" checked aria-label="Grid"><span class="item icon-only"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 6a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM1 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM10 7a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1zm.5-1.5h3v-3h-3zM9 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3z" clip-rule="evenodd"/></svg></span></label>
+        <label><input type="radio" name="i1" aria-label="List"><span class="item icon-only"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.5 4a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m0 5a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m1.25 3.75a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M6 13.5h9V12H6zm9-5V7H6v1.5zm0-5V2H6v1.5z" clip-rule="evenodd"/></svg></span></label>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="View medium">
+        <label><input type="radio" name="i2" checked aria-label="Grid"><span class="item icon-only"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 6a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM1 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM10 7a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1zm.5-1.5h3v-3h-3zM9 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3z" clip-rule="evenodd"/></svg></span></label>
+        <label><input type="radio" name="i2" aria-label="List"><span class="item icon-only"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.5 4a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m0 5a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m1.25 3.75a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M6 13.5h9V12H6zm9-5V7H6v1.5zm0-5V2H6v1.5z" clip-rule="evenodd"/></svg></span></label>
+      </div>
+      <div class="segmented segmented-lg" role="radiogroup" aria-label="View large">
+        <label><input type="radio" name="i3" checked aria-label="Grid"><span class="item icon-only"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 6a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM1 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM10 7a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1zm.5-1.5h3v-3h-3zM9 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3z" clip-rule="evenodd"/></svg></span></label>
+        <label><input type="radio" name="i3" aria-label="List"><span class="item icon-only"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.5 4a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m0 5a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m1.25 3.75a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M6 13.5h9V12H6zm9-5V7H6v1.5zm0-5V2H6v1.5z" clip-rule="evenodd"/></svg></span></label>
+      </div>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="panel">
+    <div class="cols">
+      <div>
+        <span class="lbl">Hover (Output) and focus (Preview)</span>
+        <div class="segmented" role="radiogroup" aria-label="States">
+          <label><input type="radio" name="st" checked><span class="item">Source</span></label>
+          <label><input type="radio" name="st"><span class="item is-hover">Output</span></label>
+          <label><input type="radio" name="st"><span class="item is-focus">Preview</span></label>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Disabled</span>
+        <div class="segmented" role="radiogroup" aria-label="Disabled">
+          <label><input type="radio" name="d1" checked disabled><span class="item">Source</span></label>
+          <label><input type="radio" name="d1" disabled><span class="item">Output</span></label>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Three options</span>
+        <div class="segmented segmented-sm" role="radiogroup" aria-label="Range">
+          <label><input type="radio" name="r1"><span class="item">1h</span></label>
+          <label><input type="radio" name="r1" checked><span class="item">24h</span></label>
+          <label><input type="radio" name="r1"><span class="item">7d</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top: var(--space-6);">
+      <div class="segmented full" role="radiogroup" aria-label="Full width">
+        <label><input type="radio" name="fw" checked><span class="item">Source</span></label>
+        <label><input type="radio" name="fw"><span class="item">Output</span></label>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel viewer">
+    <div class="viewer-bar">
+      <span class="path">app/<b>page.tsx</b></span>
+      <div class="tools">
+        <div class="segmented segmented-sm" role="radiogroup" aria-label="Show">
+          <label><input type="radio" name="v" checked><span class="item">Source</span></label>
+          <label><input type="radio" name="v"><span class="item">Output</span></label>
+        </div>
+        <div class="segmented segmented-sm" role="radiogroup" aria-label="Layout">
+          <label><input type="radio" name="vl" checked aria-label="Grid"><span class="item icon-only"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 6a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM1 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM10 7a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1zm.5-1.5h3v-3h-3zM9 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3z" clip-rule="evenodd"/></svg></span></label>
+          <label><input type="radio" name="vl" aria-label="List"><span class="item icon-only"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.5 4a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m0 5a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m1.25 3.75a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M6 13.5h9V12H6zm9-5V7H6v1.5zm0-5V2H6v1.5z" clip-rule="evenodd"/></svg></span></label>
+        </div>
+      </div>
+    </div>
+<pre class="code"><span class="ln">1</span><span class="k">export default function</span> <span class="f">Page</span>() {
+<span class="ln">2</span>  <span class="k">return</span> &lt;<span class="f">main</span>&gt;<span class="s">Hello, world</span>&lt;/<span class="f">main</span>&gt;;
+<span class="ln">3</span>}</pre>
+  </div>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<!--
+component: tabs
+purpose: Geist underline tabs for switching sibling views, plus the secondary (filled pill) tab style and a dashboard tab row.
+variants: default underline, hover, focus, disabled (all), disabled single tab, with icons, secondary (filled), secondary disabled, in a page header
+notes: Measured on vercel.com/geist/tabs (light). Tab buttons are 50px tall with padding 14px 2px, label-14 (14/20, 400) and a 2px bottom border: gray-1000 on the active tab, transparent otherwise. Gap 24px. The tablist has padding-bottom 1px and a 1px line drawn as box-shadow inset 0 -1px 0 0 (#eaeaea renders, mapped to gray-400). Active text gray-1000, inactive gray-900, hover gray-1000. Disabled tabs keep their colors and only switch to cursor: not-allowed (that is what the live page does). Keyboard focus is --shadow-focus-ring; the live tab has radius 0, but radius-sm is used here per the style Rules. Secondary tabs: 32px tall, padding 0 12px, 13/16 400, radius 6px; active bg #ebebeb (gray-200) with gray-1000 text; inactive transparent gray-900, hover gray-1000; disabled keeps the gray-200 fill with gray-900 text. Transition is 150ms ease-control on color/border/background. Icons are official Geist 16px glyphs with an 8px gap (the live demo uses git-provider logos; replaced with neutral icons). .is-hover / .is-focus force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+  .lbl { display: block; margin-bottom: var(--space-2); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+
+  /* Tabs (default underline) */
+  .tabs { display: flex; align-items: center; gap: var(--space-6); padding-bottom: 1px; box-shadow: inset 0 -1px 0 0 var(--color-gray-400); }
+  .tab {
+    display: inline-flex; align-items: center; gap: var(--space-2); flex: none;
+    height: 50px; padding: 14px 2px; margin: 0; border: 0; border-bottom: 2px solid transparent; background: none;
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height); font-weight: var(--font-weight-normal);
+    color: var(--color-gray-900); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: color, border-color, background, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .tab:hover, .tab.is-hover { color: var(--color-gray-1000); }
+  .tab[aria-selected="true"] { color: var(--color-gray-1000); border-bottom-color: var(--color-gray-1000); }
+  .tab:focus-visible, .tab.is-focus { border-radius: var(--radius-sm); outline: var(--border-focus-outline) solid var(--color-focus); outline-offset: calc(var(--border-focus-outline) * -1); } /* inset, like nav: the tab row clips outer rings */
+  .tab:disabled, .tab[aria-disabled="true"] { cursor: not-allowed; }
+  .tab:disabled:hover { color: var(--color-gray-900); }
+  .tab[aria-selected="true"]:disabled:hover { color: var(--color-gray-1000); }
+
+  /* Secondary tabs (filled) */
+  .tabs-secondary { display: flex; align-items: center; padding-bottom: 1px; }
+  .tabs-secondary .tab {
+    height: var(--size-control-small); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm);
+    font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height);
+  }
+  .tabs-secondary .tab[aria-selected="true"] { background: var(--color-gray-200); color: var(--color-gray-1000); }
+  .tabs-secondary .tab:disabled { background: var(--color-gray-200); color: var(--color-gray-900); }
+
+  .tabpanel { padding-top: var(--space-4); color: var(--color-gray-900); }
+
+  /* In context: project header */
+  .page { border-radius: var(--radius-lg); box-shadow: var(--shadow-border); background: var(--color-background-100); overflow: hidden; }
+  .page-top { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 var(--space-6); }
+  .crumbs { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--font-weight-medium); }
+  .crumbs .sep { color: var(--color-gray-500); font-weight: var(--font-weight-normal); }
+  .crumbs .muted { color: var(--color-gray-900); font-weight: var(--font-weight-normal); }
+  .avatar { width: 20px; height: 20px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--color-blue-600), var(--color-purple-600)); }
+  .page .tabs { padding: 0 var(--space-6) 1px; height: 48px; gap: var(--space-6); }
+  .page .tab { height: 48px; padding: 13px 2px; }
+  .page-body { background: var(--color-background-200); padding: var(--space-6); }
+  .page-body h3 { margin: 0; font-size: var(--type-heading-24-size); line-height: var(--type-heading-24-line-height); letter-spacing: var(--type-heading-24-tracking); font-weight: var(--font-weight-semibold); }
+  .page-body p { margin: var(--space-1) 0 0; color: var(--color-gray-900); }
+  .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Default</h2>
+  <div class="panel">
+    <div class="tabs" role="tablist" aria-label="Fruits">
+      <button class="tab" role="tab" aria-selected="true">Apple</button>
+      <button class="tab" role="tab" aria-selected="false">Orange</button>
+      <button class="tab" role="tab" aria-selected="false">Mango</button>
+    </div>
+    <div class="tabpanel" role="tabpanel">Apples are the default view.</div>
+  </div>
+
+  <h2>States</h2>
+  <div class="panel grid2">
+    <div>
+      <span class="lbl">Hover (Orange) and keyboard focus (Mango)</span>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true">Apple</button>
+        <button class="tab is-hover" role="tab" aria-selected="false">Orange</button>
+        <button class="tab is-focus" role="tab" aria-selected="false">Mango</button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">Disabled (all) and disabled single tab (Mango)</span>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" disabled>Apple</button>
+        <button class="tab" role="tab" aria-selected="false" disabled>Orange</button>
+        <button class="tab" role="tab" aria-selected="false" disabled>Mango</button>
+      </div>
+      <div class="tabs" role="tablist" style="margin-top: var(--space-3)">
+        <button class="tab" role="tab" aria-selected="true">Apple</button>
+        <button class="tab" role="tab" aria-selected="false">Orange</button>
+        <button class="tab" role="tab" aria-selected="false" disabled>Mango</button>
+      </div>
+    </div>
+  </div>
+
+  <h2>With icons</h2>
+  <div class="panel">
+    <div class="tabs" role="tablist" aria-label="View">
+      <button class="tab" role="tab" aria-selected="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M1 6a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM1 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM10 7a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1zm.5-1.5h3v-3h-3zM9 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3z" clip-rule="evenodd"/></svg></span>Grid</button>
+      <button class="tab" role="tab" aria-selected="false"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M2.5 4a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m0 5a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m1.25 3.75a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M6 13.5h9V12H6zm9-5V7H6v1.5zm0-5V2H6v1.5z" clip-rule="evenodd"/></svg></span>List</button>
+      <button class="tab" role="tab" aria-selected="false"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M7.25 1h1.5v14h-1.5zM2 9h1.5v6H2zm12-3h-1.5v9H14z" clip-rule="evenodd"/></svg></span>Analytics</button>
+    </div>
+  </div>
+
+  <h2>Secondary</h2>
+  <div class="panel grid2">
+    <div>
+      <span class="lbl">Default (hover on List)</span>
+      <div class="tabs-secondary" role="tablist">
+        <button class="tab" role="tab" aria-selected="true">Grid</button>
+        <button class="tab is-hover" role="tab" aria-selected="false">List</button>
+        <button class="tab" role="tab" aria-selected="false">Analytics</button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">Disabled tab (Analytics)</span>
+      <div class="tabs-secondary" role="tablist">
+        <button class="tab" role="tab" aria-selected="true">Grid</button>
+        <button class="tab" role="tab" aria-selected="false">List</button>
+        <button class="tab" role="tab" aria-selected="false" disabled>Analytics</button>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="page">
+    <div class="page-top">
+      <div class="crumbs"><span class="avatar" aria-hidden="true"></span><span class="muted">acme</span><span class="sep">/</span><span>acme-web</span></div>
+      <span class="mono" style="color: var(--color-gray-900)">acme-web.vercel.app</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Project">
+      <a class="tab" role="tab" aria-selected="true" href="#">Overview</a>
+      <a class="tab" role="tab" aria-selected="false" href="#">Deployments</a>
+      <a class="tab" role="tab" aria-selected="false" href="#">Analytics</a>
+      <a class="tab" role="tab" aria-selected="false" href="#">Logs</a>
+      <a class="tab" role="tab" aria-selected="false" href="#">Storage</a>
+      <a class="tab" role="tab" aria-selected="false" href="#">Settings</a>
+    </nav>
+    <div class="page-body">
+      <h3>Production Deployment</h3>
+      <p>The deployment that is available to your visitors.</p>
+    </div>
+  </div>
+</body>
+</html>

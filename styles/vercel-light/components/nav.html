@@ -1,0 +1,258 @@
+<!doctype html>
+<!--
+component: nav
+purpose: Vercel-style navigation: the two-row dashboard header (scope switcher with slashes, actions, underline tab row), a docs-style top nav, and breadcrumbs.
+variants: dashboard header with project scope, dashboard header with team scope, tab states (active, hover, focus, disabled), docs top nav with search and kbd, breadcrumb with slashes, breadcrumb with chevrons, breadcrumb with avatars
+notes: Tabs measured on vercel.com/geist/tabs: 14px/20px 400, padding 14px 2px, 2px bottom border (gray-1000 active, transparent otherwise) so each tab is 50px tall, 24px gap, inactive text gray-900, tab list rule inset 0 -1px 0 #eaeaea (≈ --color-gray-400). Docs nav measured on vercel.com/docs: 64px bar, padding 0 24px, menu triggers 14px/20px gray-900 with padding 6px 8px 6px 12px and a 14px chevron 3px from the label, plain link padding 6px 12px; right cluster gap 12px of 32px controls: search button (padding 0 6px 0 14px, radius 6, ring 0 0 0 1px #ebebeb, label padding-right 24px, kbd 20px tall radius 4 padding 0 4px 12px text), secondary and primary small buttons. Dashboard header is a pattern, not measured (login only): 64px top row (24px initial mark, slash separators, 20px team avatar, project favicon, up/down selector buttons, Feedback/links/bell/avatar on the right) over the measured Geist tab row. Literal px: 64px bar, 50px tabs (14px 2px padding + 2px border), 24/20/16px avatar and mark sizes, 3px chevron gap, 14px nav chevrons, 11px badge text. The slash separator and the up/down selector glyph are drawn by hand (no Geist glyph harvested); other icons are official Geist 16px glyphs. A neutral initial mark replaces any logo. .is-hover / .is-focus force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nav</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  a { color: inherit; text-decoration: none; }
+  .frame { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); overflow: hidden; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); }
+
+  /* Button (verbatim from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover, .btn.is-hover { background: var(--color-button-primary-hover); }
+  .btn-secondary { background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-border-small); }
+  .btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-gray-100); }
+  .btn-secondary:focus-visible, .btn-secondary.is-focus { box-shadow: var(--shadow-border-small), var(--shadow-focus-ring); }
+  .btn-tertiary { background: transparent; color: var(--color-gray-1000); }
+  .btn-tertiary:hover, .btn-tertiary.is-hover { background: var(--color-gray-alpha-200); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+  .btn-icon { padding: 0; width: var(--size-control-medium); }
+  .btn-icon.btn-sm { width: var(--size-control-small); }
+  .btn-icon.btn-round { border-radius: var(--radius-full); }
+
+  /* Avatars, mark, badge */
+  .mark { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: var(--radius-full);
+    background: var(--color-gray-1000); color: var(--color-white); font-size: var(--type-label-12-size); line-height: 1; font-weight: var(--font-weight-semibold); }
+  .avatar { display: inline-block; flex: none; width: 32px; height: 32px; border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--color-blue-600), var(--color-purple-600)); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); }
+  .avatar.xs { width: 20px; height: 20px; }
+  .avatar.team { background: linear-gradient(135deg, var(--color-teal-600), var(--color-green-600)); }
+  .favicon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: var(--radius-full);
+    background: var(--color-background-100); box-shadow: var(--shadow-border); font-size: 10px; line-height: 1; font-weight: var(--font-weight-semibold); }
+  .favicon.xs { width: 16px; height: 16px; font-size: 9px; }
+  .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-full);
+    font-size: 11px; line-height: 20px; font-weight: var(--font-weight-medium); letter-spacing: 0.2px; background: var(--color-gray-200); color: var(--color-gray-1000); }
+
+  /* Dashboard header (pattern) */
+  .dash { background: var(--color-background-100); }
+  .dash-top { display: flex; align-items: center; gap: var(--space-2); height: 64px; padding: 0 var(--size-page-margin); }
+  .slash { display: inline-flex; width: 24px; height: 24px; flex: none; color: var(--color-gray-alpha-400); }
+  .slash svg { width: 24px; height: 24px; }
+  .scope { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; padding: 0 var(--space-1); border-radius: var(--radius-sm); font-weight: var(--font-weight-medium); white-space: nowrap; }
+  .scope:hover { color: var(--color-gray-1000); }
+  .selector { width: 24px; height: var(--size-control-small); padding: 0; color: var(--color-gray-900); margin-left: calc(var(--space-1) * -1); }
+  .selector:hover, .selector.is-hover { color: var(--color-gray-1000); }
+  .dash-actions { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+  .navlink { display: inline-flex; align-items: center; height: var(--size-control-small); padding: 0 var(--space-1); border-radius: var(--radius-sm); color: var(--color-gray-900); outline: none;
+    transition: color var(--motion-duration-control) var(--motion-ease-control); }
+  .navlink:hover, .navlink.is-hover { color: var(--color-gray-1000); }
+  .navlink:focus-visible { box-shadow: var(--shadow-focus-ring); }
+
+  /* Geist tabs (measured) */
+  .tabs { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-6); padding: 0 var(--size-page-margin); overflow-x: auto;
+    box-shadow: inset 0 -1px 0 var(--color-gray-400); }
+  .tab { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; margin: 0; padding: 14px 2px; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+    background: transparent; color: var(--color-gray-900); font: inherit; font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height); font-weight: var(--font-weight-normal);
+    cursor: pointer; outline: none; white-space: nowrap; transition: color var(--motion-duration-control) var(--motion-ease-control), border-color var(--motion-duration-control) var(--motion-ease-control); }
+  .tab:hover, .tab.is-hover { color: var(--color-gray-1000); }
+  .tab[aria-selected="true"] { color: var(--color-gray-1000); border-bottom-color: var(--color-gray-1000); }
+  .tab:focus-visible, .tab.is-focus { border-radius: var(--radius-sm); outline: var(--border-focus-outline) solid var(--color-focus); outline-offset: calc(var(--border-focus-outline) * -1); } /* inset: the scrollable tab row clips outer rings */
+  .tab:disabled { color: var(--color-gray-700); cursor: not-allowed; }
+
+  /* Page strip under the header (context only) */
+  .page { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-8) var(--size-page-margin); background: var(--color-background-200); }
+  .page h1 { margin: 0; font-size: var(--type-heading-32-size); line-height: var(--type-heading-32-line-height); letter-spacing: var(--type-heading-32-tracking); font-weight: var(--font-weight-semibold); }
+  .row { display: flex; align-items: center; gap: var(--space-3); }
+
+  /* Docs top nav (measured on vercel.com/docs) */
+  .docs-nav { display: flex; align-items: center; height: 64px; padding: 0 var(--size-page-margin); background: var(--color-background-200); }
+  .docs-nav .home { display: inline-flex; padding: var(--space-2); margin-left: calc(var(--space-2) * -1); border-radius: var(--radius-sm); }
+  .docs-menu { display: flex; align-items: center; height: 100%; margin-left: var(--space-1); }
+  .menu-trigger { display: inline-flex; align-items: center; gap: 3px; padding: 6px var(--space-2) 6px var(--space-3); border: 0; background: transparent; border-radius: var(--radius-sm);
+    font: inherit; color: var(--color-gray-900); cursor: pointer; outline: none; transition: color var(--motion-duration-control) var(--motion-ease-control); }
+  .menu-trigger.plain { padding: 6px var(--space-3); }
+  .menu-trigger .icon, .menu-trigger .icon svg { width: 14px; height: 14px; }
+  .menu-trigger:hover, .menu-trigger.is-hover { color: var(--color-gray-1000); }
+  .menu-trigger:focus-visible { box-shadow: var(--shadow-focus-ring); }
+  .docs-actions { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+  .search-btn { display: inline-flex; align-items: center; height: var(--size-control-small); padding: 0 6px 0 14px; border: 0; border-radius: var(--radius-sm);
+    background: var(--color-background-100); box-shadow: 0 0 0 1px var(--color-gray-400); font: inherit; color: var(--color-gray-1000); cursor: pointer; outline: none;
+    transition: box-shadow var(--motion-duration-control) var(--motion-ease-control); }
+  .search-btn:hover { box-shadow: 0 0 0 1px var(--color-gray-500); }
+  .search-btn:focus-visible { box-shadow: 0 0 0 1px var(--color-gray-400), var(--shadow-focus-ring); }
+  .search-btn .text { padding-right: var(--space-6); }
+  kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 var(--space-1); border-radius: var(--radius-xs);
+    background: var(--color-background-100); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); font-family: var(--font-sans); font-size: var(--type-label-12-size); line-height: 20px; color: var(--color-gray-1000); }
+
+  /* Breadcrumbs */
+  .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  .crumbs li { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .crumbs a { display: inline-flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-1); border-radius: var(--radius-sm); color: var(--color-gray-900); outline: none;
+    transition: color var(--motion-duration-control) var(--motion-ease-control); }
+  .crumbs a:hover { color: var(--color-gray-1000); }
+  .crumbs a:focus-visible { box-shadow: var(--shadow-focus-ring); }
+  .crumbs [aria-current] { padding: 2px var(--space-1); color: var(--color-gray-1000); font-weight: var(--font-weight-medium); display: inline-flex; align-items: center; gap: var(--space-2); }
+  .crumbs .slash { width: 20px; height: 20px; }
+  .crumbs .slash svg { width: 20px; height: 20px; }
+  .crumbs .chev { color: var(--color-gray-700); }
+  .crumb-stack { display: flex; flex-direction: column; gap: var(--space-6); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .tab, .navlink, .menu-trigger, .search-btn, .crumbs a { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Dashboard header, project scope</h2>
+  <div class="frame">
+    <header class="dash">
+      <div class="dash-top">
+        <a class="mark" href="#" aria-label="Home">A</a>
+        <span class="slash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M16.88 3.55 7.12 20.45"/></svg></span>
+        <a class="scope" href="#"><span class="avatar xs team" aria-hidden="true"></span>Acme Inc<span class="badge">Pro</span></a>
+        <button class="btn btn-tertiary selector" aria-label="Switch team"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 6l3-3 3 3M5 10l3 3 3-3"/></svg></span></button>
+        <span class="slash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M16.88 3.55 7.12 20.45"/></svg></span>
+        <a class="scope" href="#"><span class="favicon" aria-hidden="true">A</span>acme-web</a>
+        <button class="btn btn-tertiary selector" aria-label="Switch project"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 6l3-3 3 3M5 10l3 3 3-3"/></svg></span></button>
+        <nav class="dash-actions" aria-label="Account">
+          <button class="btn btn-secondary btn-sm"><span class="label">Feedback</span></button>
+          <a class="navlink" href="#">Changelog</a>
+          <a class="navlink" href="#">Help</a>
+          <a class="navlink" href="#">Docs</a>
+          <button class="btn btn-secondary btn-icon btn-sm btn-round" aria-label="Notifications"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M12 5.5v2.72c0 .87.36 1.7.98 2.28H3.01c.62-.59.98-1.4.98-2.27V5.5a4 4 0 1 1 8.01 0m2.23 4.09c-.46-.3-.73-.82-.73-1.37V5.51a5.5 5.5 0 0 0-11.01 0v2.72c0 .54-.28 1.05-.73 1.36l-.43.29-.33.22V12h14v-1.9l-.33-.22zm-3.48 3.91H9.17v.01q-.1.31-.45.54-.3.19-.72.2-.42-.01-.72-.2a1 1 0 0 1-.44-.54v-.01H5.24l.16.49q.31.85 1.08 1.33a2.9 2.9 0 0 0 3.02 0c.5-.3.89-.77 1.08-1.33z" clip-rule="evenodd"/></svg></span></button>
+          <a class="avatar" href="#" aria-label="Account menu"></a>
+        </nav>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Project">
+        <button class="tab" role="tab" aria-selected="true">Overview</button>
+        <button class="tab" role="tab" aria-selected="false">Deployments</button>
+        <button class="tab" role="tab" aria-selected="false">Analytics</button>
+        <button class="tab" role="tab" aria-selected="false">Speed Insights</button>
+        <button class="tab" role="tab" aria-selected="false">Logs</button>
+        <button class="tab" role="tab" aria-selected="false">Observability</button>
+        <button class="tab" role="tab" aria-selected="false">Firewall</button>
+        <button class="tab" role="tab" aria-selected="false">Storage</button>
+        <button class="tab" role="tab" aria-selected="false">Flags</button>
+        <button class="tab" role="tab" aria-selected="false">Settings</button>
+      </nav>
+    </header>
+    <div class="page">
+      <h1>acme-web</h1>
+      <div class="row">
+        <button class="btn btn-secondary"><span class="label">Repository</span></button>
+        <button class="btn btn-secondary"><span class="label">Usage</span></button>
+        <button class="btn btn-secondary"><span class="label">Domains</span></button>
+        <button class="btn"><span class="label">Visit</span></button>
+      </div>
+    </div>
+  </div>
+
+  <h2>Dashboard header, team scope (tab states: active, hover, focus, disabled)</h2>
+  <div class="frame">
+    <header class="dash">
+      <div class="dash-top">
+        <a class="mark" href="#" aria-label="Home">A</a>
+        <span class="slash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M16.88 3.55 7.12 20.45"/></svg></span>
+        <a class="scope" href="#"><span class="avatar xs team" aria-hidden="true"></span>Acme Inc<span class="badge">Pro</span></a>
+        <button class="btn btn-tertiary selector is-hover" aria-label="Switch team"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 6l3-3 3 3M5 10l3 3 3-3"/></svg></span></button>
+        <nav class="dash-actions" aria-label="Account">
+          <button class="btn btn-secondary btn-sm"><span class="label">Feedback</span></button>
+          <a class="navlink" href="#">Changelog</a>
+          <a class="navlink is-hover" href="#">Help</a>
+          <a class="navlink" href="#">Docs</a>
+          <button class="btn btn-secondary btn-icon btn-sm btn-round" aria-label="Notifications"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M12 5.5v2.72c0 .87.36 1.7.98 2.28H3.01c.62-.59.98-1.4.98-2.27V5.5a4 4 0 1 1 8.01 0m2.23 4.09c-.46-.3-.73-.82-.73-1.37V5.51a5.5 5.5 0 0 0-11.01 0v2.72c0 .54-.28 1.05-.73 1.36l-.43.29-.33.22V12h14v-1.9l-.33-.22zm-3.48 3.91H9.17v.01q-.1.31-.45.54-.3.19-.72.2-.42-.01-.72-.2a1 1 0 0 1-.44-.54v-.01H5.24l.16.49q.31.85 1.08 1.33a2.9 2.9 0 0 0 3.02 0c.5-.3.89-.77 1.08-1.33z" clip-rule="evenodd"/></svg></span></button>
+          <a class="avatar" href="#" aria-label="Account menu"></a>
+        </nav>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Team">
+        <button class="tab" role="tab" aria-selected="false">Overview</button>
+        <button class="tab" role="tab" aria-selected="false">Integrations</button>
+        <button class="tab is-hover" role="tab" aria-selected="false">Activity</button>
+        <button class="tab is-focus" role="tab" aria-selected="false">Domains</button>
+        <button class="tab" role="tab" aria-selected="true">Usage</button>
+        <button class="tab" role="tab" aria-selected="false" disabled>AI Gateway</button>
+        <button class="tab" role="tab" aria-selected="false">Settings</button>
+      </nav>
+    </header>
+  </div>
+
+  <h2>Docs top nav</h2>
+  <div class="frame">
+    <header class="docs-nav">
+      <a class="home" href="#" aria-label="Home"><span class="mark" aria-hidden="true">A</span></a>
+      <nav class="docs-menu" aria-label="Main">
+        <button class="menu-trigger">Build<span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.1a1 1 0 0 1-1.4 0L3.93 6.75 5 5.69l3 3 3-3 1.06 1.06z"/></svg></span></button>
+        <button class="menu-trigger is-hover">Learn<span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.1a1 1 0 0 1-1.4 0L3.93 6.75 5 5.69l3 3 3-3 1.06 1.06z"/></svg></span></button>
+        <a class="menu-trigger plain" href="#">Getting Started</a>
+      </nav>
+      <div class="docs-actions">
+        <button class="search-btn"><span class="text">Search…</span><kbd>⌘K</kbd></button>
+        <button class="btn btn-secondary btn-sm"><span class="label">Ask AI</span></button>
+        <button class="btn btn-secondary btn-sm"><span class="label">Log In</span></button>
+        <button class="btn btn-sm"><span class="label">Sign Up</span></button>
+      </div>
+    </header>
+  </div>
+
+  <h2>Breadcrumbs</h2>
+  <div class="panel">
+    <div class="crumb-stack">
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          <li><a href="#">Acme Inc</a><span class="slash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M16.88 3.55 7.12 20.45"/></svg></span></li>
+          <li><a href="#">acme-web</a><span class="slash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M16.88 3.55 7.12 20.45"/></svg></span></li>
+          <li><a href="#">Deployments</a><span class="slash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M16.88 3.55 7.12 20.45"/></svg></span></li>
+          <li><span aria-current="page" class="mono">8hT2kQ9xa</span></li>
+        </ol>
+      </nav>
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          <li><a href="#">Settings</a><span class="icon chev" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M10.1 7.3a1 1 0 0 1 0 1.4l-3.35 3.36L5.69 11l3-3-3-3 1.06-1.06z"/></svg></span></li>
+          <li><a href="#">Environment Variables</a><span class="icon chev" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M10.1 7.3a1 1 0 0 1 0 1.4l-3.35 3.36L5.69 11l3-3-3-3 1.06-1.06z"/></svg></span></li>
+          <li><span aria-current="page"><span class="mono">DATABASE_URL</span></span></li>
+        </ol>
+      </nav>
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          <li><a href="#"><span class="avatar xs team" aria-hidden="true"></span>Acme Inc</a><span class="slash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M16.88 3.55 7.12 20.45"/></svg></span></li>
+          <li><span aria-current="page"><span class="favicon xs" aria-hidden="true">D</span>docs</span></li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</body>
+</html>

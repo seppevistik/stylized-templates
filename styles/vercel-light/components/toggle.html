@@ -1,0 +1,195 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: Geist Toggle: an on/off pill switch for instantly applied settings, in three sizes, with optional label and thumb icon.
+variants: off, on, small/medium/large, disabled off, disabled on, focus, with label (left or right), custom color with icon, in a settings list
+notes: Measured on vercel.com/geist/toggle (light). Track sizes 28x14 (small, default), 36x20 (medium) and 40x24 (large), fully round. Off track gray-400 (#ebebeb, same value as gray-200); on track is rgb(0,112,243) live, mapped to --color-blue-700 (#0072f5). Thumb is a white circle 11/17/21px, inset 1.5px, sliding by track − thumb − 3px (14/16/16px) with transform 150ms cubic-bezier(0.4,0,0.2,1); track background 150ms cubic-bezier(0,0,0.2,1) (literal curve, measured). Thumb shadow (measured) 0 0 3px -1px rgba(0,0,0,.24), 0 0 .5px rgba(0,0,0,.16), -.5px 2px 3px -2px rgba(0,0,0,.36) has no tokens; mapped to gray-alpha-500 (.21), gray-alpha-300 (.10) and gray-alpha-600 (.34). Disabled off: gray-400 track, background-200 thumb, no shadow; disabled on: gray-500 track, gray-100 thumb. Custom color demo: amber-700 / red-600 tracks with the Geist lock-open icon in the thumb (11px small, 16px large) in amber-1000 / red-1000. Label 12px/500 with 18px line height, capitalized, 12px gap; the live label is #666 (legacy --geist-secondary, no token), mapped to gray-900. Focus-visible adds --shadow-focus-ring. The .is-focus class forces focus for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+
+  /* Toggle */
+  .toggle {
+    --track-w: 28px; --track-h: 14px; --thumb: 11px; --shift: 14px; --on: var(--color-blue-700); --off: var(--color-gray-400);
+    position: relative; display: inline-flex; align-items: center; gap: var(--space-3); padding: 3px 0; cursor: pointer; user-select: none; white-space: nowrap;
+    font-size: var(--type-label-12-size); line-height: 18px; font-weight: var(--font-weight-medium); color: var(--color-gray-900); text-transform: capitalize;
+  }
+  .toggle input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .toggle .track {
+    position: relative; display: inline-block; flex: none; width: var(--track-w); height: var(--track-h); border-radius: var(--radius-full);
+    background: var(--off); transition: background var(--motion-duration-control) cubic-bezier(0, 0, 0.2, 1);
+  }
+  .toggle .thumb {
+    position: absolute; top: 50%; left: 1.5px; display: flex; align-items: center; justify-content: center;
+    width: var(--thumb); height: var(--thumb); border-radius: 50%; background: var(--color-background-100);
+    box-shadow: 0 0 3px -1px var(--color-gray-alpha-500), 0 0 0.5px var(--color-gray-alpha-300), -0.5px 2px 3px -2px var(--color-gray-alpha-600);
+    transform: translate(0, -50%); transition: transform var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .toggle .thumb svg { width: 100%; height: 100%; }
+  .toggle input:checked + .track { background: var(--on); }
+  .toggle input:checked + .track .thumb { transform: translate(var(--shift), -50%); }
+  .toggle input:focus-visible + .track, .toggle.is-focus .track { box-shadow: var(--shadow-focus-ring); }
+
+  .toggle-md { --track-w: 36px; --track-h: 20px; --thumb: 17px; --shift: 16px; }
+  .toggle-lg { --track-w: 40px; --track-h: 24px; --thumb: 21px; --shift: 16px; }
+
+  .toggle:has(input:disabled) { cursor: not-allowed; }
+  .toggle input:disabled + .track { background: var(--color-gray-400); }
+  .toggle input:disabled + .track .thumb { background: var(--color-background-200); box-shadow: none; }
+  .toggle input:disabled:checked + .track { background: var(--color-gray-500); }
+  .toggle input:disabled:checked + .track .thumb { background: var(--color-gray-100); }
+
+  /* Custom color with icon in the thumb */
+  .toggle-amber { --off: var(--color-amber-700); --on: var(--color-amber-700); }
+  .toggle-amber .thumb { color: var(--color-amber-1000); }
+  .toggle-red { --off: var(--color-red-600); --on: var(--color-red-600); }
+  .toggle-red .thumb { color: var(--color-red-1000); }
+  .toggle-lg .thumb svg { width: 16px; height: 16px; }
+  .toggle .thumb.has-icon { color: var(--color-gray-1000); }
+  .toggle-amber .thumb.has-icon { color: var(--color-amber-1000); }
+  .toggle-red .thumb.has-icon { color: var(--color-red-1000); }
+
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); align-items: start; }
+  .lbl { display: block; margin-bottom: var(--space-3); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .stack { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
+
+  /* In context: settings list */
+  .settings { max-width: 720px; padding: 0; overflow: hidden; }
+  .settings-head { padding: var(--space-6) var(--space-6) var(--space-2); }
+  .settings h3 { margin: 0 0 var(--space-1); font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .settings p { margin: 0; color: var(--color-gray-900); }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); padding: var(--space-4) var(--space-6); }
+  .setting + .setting { border-top: 1px solid var(--color-gray-alpha-400); }
+  .setting .title { display: block; font-weight: var(--font-weight-medium); }
+  .setting .desc { display: block; color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-copy-13-line-height); }
+  .setting .desc code { font-family: var(--font-mono); font-size: var(--type-label-12-size); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle .track, .toggle .thumb { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Default and disabled</h2>
+  <div class="panel">
+    <div class="cols">
+      <div>
+        <span class="lbl">Default</span>
+        <div class="stack">
+          <label class="toggle" aria-label="Off"><input type="checkbox"><span class="track"><span class="thumb"></span></span></label>
+          <label class="toggle" aria-label="On"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span></label>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Disabled</span>
+        <div class="stack">
+          <label class="toggle" aria-label="Disabled off"><input type="checkbox" disabled><span class="track"><span class="thumb"></span></span></label>
+          <label class="toggle" aria-label="Disabled on"><input type="checkbox" checked disabled><span class="track"><span class="thumb"></span></span></label>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Focus</span>
+        <div class="stack">
+          <label class="toggle is-focus" aria-label="Focus off"><input type="checkbox"><span class="track"><span class="thumb"></span></span></label>
+          <label class="toggle is-focus" aria-label="Focus on"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Sizes</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack">
+        <span class="lbl">Small 28×14</span>
+        <label class="toggle" aria-label="Small off"><input type="checkbox"><span class="track"><span class="thumb"></span></span></label>
+        <label class="toggle" aria-label="Small on"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span></label>
+      </div>
+      <div class="stack">
+        <span class="lbl">Medium 36×20</span>
+        <label class="toggle toggle-md" aria-label="Medium off"><input type="checkbox"><span class="track"><span class="thumb"></span></span></label>
+        <label class="toggle toggle-md" aria-label="Medium on"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span></label>
+      </div>
+      <div class="stack">
+        <span class="lbl">Large 40×24</span>
+        <label class="toggle toggle-lg" aria-label="Large off"><input type="checkbox"><span class="track"><span class="thumb"></span></span></label>
+        <label class="toggle toggle-lg" aria-label="Large on"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span></label>
+      </div>
+    </div>
+  </div>
+
+  <h2>Custom color and label</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack">
+        <span class="lbl">Color with icon</span>
+        <label class="toggle toggle-amber" aria-label="Amber"><input type="checkbox"><span class="track"><span class="thumb has-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12 4.5c-.83 0-1.5.67-1.5 1.5v1H12v4.5c0 .83-.67 1.5-1.5 1.5h-5A1.5 1.5 0 0 1 4 11.5V7h5V6a3 3 0 1 1 6 0v1h-1.5V6c0-.83-.67-1.5-1.5-1.5"/></svg></span></span></label>
+        <label class="toggle toggle-red" aria-label="Red"><input type="checkbox"><span class="track"><span class="thumb has-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12 4.5c-.83 0-1.5.67-1.5 1.5v1H12v4.5c0 .83-.67 1.5-1.5 1.5h-5A1.5 1.5 0 0 1 4 11.5V7h5V6a3 3 0 1 1 6 0v1h-1.5V6c0-.83-.67-1.5-1.5-1.5"/></svg></span></span></label>
+      </div>
+      <div class="stack">
+        <span class="lbl">Large color with icon</span>
+        <label class="toggle toggle-lg toggle-amber" aria-label="Amber large"><input type="checkbox"><span class="track"><span class="thumb has-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12 4.5c-.83 0-1.5.67-1.5 1.5v1H12v4.5c0 .83-.67 1.5-1.5 1.5h-5A1.5 1.5 0 0 1 4 11.5V7h5V6a3 3 0 1 1 6 0v1h-1.5V6c0-.83-.67-1.5-1.5-1.5"/></svg></span></span></label>
+        <label class="toggle toggle-lg toggle-red" aria-label="Red large"><input type="checkbox"><span class="track"><span class="thumb has-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12 4.5c-.83 0-1.5.67-1.5 1.5v1H12v4.5c0 .83-.67 1.5-1.5 1.5h-5A1.5 1.5 0 0 1 4 11.5V7h5V6a3 3 0 1 1 6 0v1h-1.5V6c0-.83-.67-1.5-1.5-1.5"/></svg></span></span></label>
+      </div>
+      <div class="stack">
+        <span class="lbl">Label left / right</span>
+        <label class="toggle"><span>Enable firewall</span><input type="checkbox"><span class="track"><span class="thumb"></span></span></label>
+        <label class="toggle"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span><span>Enable firewall</span></label>
+      </div>
+      <div class="stack">
+        <span class="lbl">Large with label</span>
+        <label class="toggle toggle-lg"><span>Enable firewall</span><input type="checkbox"><span class="track"><span class="thumb"></span></span></label>
+        <label class="toggle toggle-lg"><input type="checkbox"><span class="track"><span class="thumb has-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12 4.5c-.83 0-1.5.67-1.5 1.5v1H12v4.5c0 .83-.67 1.5-1.5 1.5h-5A1.5 1.5 0 0 1 4 11.5V7h5V6a3 3 0 1 1 6 0v1h-1.5V6c0-.83-.67-1.5-1.5-1.5"/></svg></span></span><span>Enable firewall</span></label>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel settings">
+    <div class="settings-head">
+      <h3>Security</h3>
+      <p>Changes take effect immediately for all deployments in this project.</p>
+    </div>
+    <div class="setting">
+      <span><span class="title">Vercel Firewall</span><span class="desc">Block common attacks and abusive traffic at the edge.</span></span>
+      <label class="toggle toggle-md" aria-label="Vercel Firewall"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span></label>
+    </div>
+    <div class="setting">
+      <span><span class="title">Attack Challenge Mode</span><span class="desc">Challenge every visitor before serving the page.</span></span>
+      <label class="toggle toggle-md" aria-label="Attack Challenge Mode"><input type="checkbox"><span class="track"><span class="thumb"></span></span></label>
+    </div>
+    <div class="setting">
+      <span><span class="title">Expose system variables</span><span class="desc">Make <code>VERCEL_URL</code> and related values available at build time.</span></span>
+      <label class="toggle toggle-md" aria-label="Expose system variables"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span></label>
+    </div>
+    <div class="setting">
+      <span><span class="title">Skew Protection</span><span class="desc">Available on the Pro plan.</span></span>
+      <label class="toggle toggle-md" aria-label="Skew Protection"><input type="checkbox" disabled><span class="track"><span class="thumb"></span></span></label>
+    </div>
+  </div>
+</body>
+</html>

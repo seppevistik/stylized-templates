@@ -1,0 +1,293 @@
+<!doctype html>
+<!--
+component: hero
+purpose: Projects dashboard page in the Vercel look: header with scope and tabs, a toolbar (search with kbd hint, grid/list switch, Add New), a project card grid and a side column with usage bars and recent activity.
+variants: full page composition, toolbar (search with prefix icon and kbd, segmented grid/list, primary button with chevron), project cards (ready, building, error, queued), usage panel with progress bars (default, warning, error), recent activity list, footer
+notes: Composition is a pattern, not measured (the dashboard needs a login): max-width 1200px content with 24px margins, 24px gaps, side column 360px, 2-column card grid with 16px gaps. Measured parts: Geist tabs (vercel.com/geist/tabs: 14px/20px, padding 14px 2px, 2px gray-1000 indicator, 24px gap, inset 1px #eaeaea rule); search input (vercel.com/geist/search-input: 36px, ring 0 0 0 1px gray-alpha-400, radius 6, 38px prefix slot with a 14px gray-700 icon, input padding 0 12px, cmd-K suffix with two 20px kbds, radius 4, 12px/500 gray-900, 4px apart, 10px right padding); status dot 10px (vercel.com/geist/status-dot); segmented container per Geist Switch survey (1px alpha ring, 4px padding, 28px items, selected gray-100, radius 4); progress per Geist Progress survey (10px bar, gray-200 track, gray-1000 value, radius 6); buttons from button.html. Usage-bar warning/error colors (amber-700 / red-700) are a pattern. Literal px: 64px and 50px header rows, 360px column, 10px dot and bar, 14px search icon, 20/24/32px avatars, 11px badge text. The git-branch, slash and up/down selector glyphs are drawn by hand; other icons are official Geist 16px glyphs. Avatars and favicons are token gradients/initials; a neutral initial mark replaces any logo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  p { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .container { max-width: calc(var(--size-page-width) + 2 * var(--size-page-margin)); margin: 0 auto; padding: 0 var(--size-page-margin); }
+
+  /* Button (verbatim from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover, .btn.is-hover { background: var(--color-button-primary-hover); }
+  .btn-secondary { background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-border-small); }
+  .btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-gray-100); }
+  .btn-secondary:focus-visible, .btn-secondary.is-focus { box-shadow: var(--shadow-border-small), var(--shadow-focus-ring); }
+  .btn-tertiary { background: transparent; color: var(--color-gray-1000); }
+  .btn-tertiary:hover, .btn-tertiary.is-hover { background: var(--color-gray-alpha-200); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+  .btn-icon { padding: 0; width: var(--size-control-medium); }
+  .btn-icon.btn-sm { width: var(--size-control-small); }
+  .btn-icon.btn-round { border-radius: var(--radius-full); }
+
+  /* Avatars, favicons, mark, badge, dot */
+  .mark { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: var(--radius-full);
+    background: var(--color-gray-1000); color: var(--color-white); font-size: var(--type-label-12-size); line-height: 1; font-weight: var(--font-weight-semibold); }
+  .avatar { display: inline-block; flex: none; width: 32px; height: 32px; border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--color-blue-600), var(--color-purple-600)); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); }
+  .avatar.xs { width: 20px; height: 20px; }
+  .avatar.sm { width: 24px; height: 24px; }
+  .avatar.team { background: linear-gradient(135deg, var(--color-teal-600), var(--color-green-600)); }
+  .avatar.g2 { background: linear-gradient(135deg, var(--color-teal-600), var(--color-blue-600)); }
+  .avatar.g3 { background: linear-gradient(135deg, var(--color-pink-600), var(--color-amber-600)); }
+  .favicon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-full);
+    background: var(--color-background-100); box-shadow: var(--shadow-border); font-size: var(--type-label-13-size); line-height: 1; font-weight: var(--font-weight-semibold); }
+  .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-full);
+    font-size: 11px; line-height: 20px; font-weight: var(--font-weight-medium); letter-spacing: 0.2px; background: var(--color-gray-200); color: var(--color-gray-1000); }
+  .status { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: var(--radius-full); flex: none; background: var(--color-gray-400); }
+  .dot.ready { background: var(--color-green-700); }
+  .dot.building { background: var(--color-amber-700); }
+  .dot.error { background: var(--color-red-700); }
+  .dot.info { background: var(--color-blue-700); }
+
+  /* Header (same as nav.html) */
+  .dash { background: var(--color-background-100); }
+  .dash-top { display: flex; align-items: center; gap: var(--space-2); height: 64px; padding: 0 var(--size-page-margin); }
+  .slash { display: inline-flex; width: 24px; height: 24px; flex: none; color: var(--color-gray-alpha-400); }
+  .slash svg { width: 24px; height: 24px; }
+  .scope { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-1); font-weight: var(--font-weight-medium); white-space: nowrap; }
+  .selector { width: 24px; height: var(--size-control-small); padding: 0; color: var(--color-gray-900); margin-left: calc(var(--space-1) * -1); }
+  .dash-actions { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+  .navlink { display: inline-flex; align-items: center; height: var(--size-control-small); padding: 0 var(--space-1); color: var(--color-gray-900);
+    transition: color var(--motion-duration-control) var(--motion-ease-control); }
+  .navlink:hover { color: var(--color-gray-1000); }
+  .tabs { display: flex; align-items: center; gap: var(--space-6); padding: 0 var(--size-page-margin); box-shadow: inset 0 -1px 0 var(--color-gray-400); }
+  .tab { flex: none; margin: 0; padding: 14px 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-gray-900);
+    font: inherit; cursor: pointer; outline: none; white-space: nowrap; transition: color var(--motion-duration-control) var(--motion-ease-control); }
+  .tab:hover { color: var(--color-gray-1000); }
+  .tab[aria-selected="true"] { color: var(--color-gray-1000); border-bottom-color: var(--color-gray-1000); }
+  .tab:focus-visible { border-radius: var(--radius-sm); box-shadow: var(--shadow-focus-ring); }
+
+  /* Toolbar */
+  .toolbar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-6) 0; }
+  .search { display: flex; flex: 1; min-width: 0; height: var(--size-control-medium); border-radius: var(--radius-sm); background: var(--color-background-100);
+    box-shadow: var(--shadow-input); overflow: hidden; transition: box-shadow var(--motion-duration-control) var(--motion-ease-control); }
+  .search:hover { box-shadow: var(--shadow-input-hover); }
+  .search:focus-within { box-shadow: var(--shadow-input-focus); }
+  .search .prefix { display: flex; align-items: center; padding: 0 0 0 var(--space-3); color: var(--color-gray-700); }
+  .search .prefix svg { width: 14px; height: 14px; }
+  .search input { flex: 1; min-width: 0; padding: 0 var(--space-3); border: 0; outline: none; background: transparent; font: inherit; color: var(--color-gray-1000); }
+  .search input::placeholder { color: var(--color-gray-700); }
+  .search .suffix { display: flex; align-items: center; gap: var(--space-1); padding: 0 10px 0 var(--space-3); }
+  kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 var(--space-1); border-radius: var(--radius-xs);
+    background: var(--color-background-100); box-shadow: 0 0 0 1px var(--color-gray-alpha-400);
+    font-family: var(--font-sans); font-size: var(--type-label-12-size); line-height: 20px; font-weight: var(--font-weight-medium); color: var(--color-gray-900); }
+  .segmented { display: inline-flex; gap: 0; padding: var(--space-1); height: var(--size-control-medium); border-radius: var(--radius-sm);
+    background: var(--color-background-100); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); }
+  .segmented button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-xs);
+    background: transparent; color: var(--color-gray-900); cursor: pointer; outline: none; transition: background var(--motion-duration-control) var(--motion-ease-control), color var(--motion-duration-control) var(--motion-ease-control); }
+  .segmented button:hover { color: var(--color-gray-1000); }
+  .segmented button[aria-pressed="true"] { background: var(--color-gray-100); color: var(--color-gray-1000); }
+  .segmented button:focus-visible { box-shadow: var(--shadow-focus-ring); }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+  .aside { display: flex; flex-direction: column; gap: var(--space-6); }
+  .card { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); overflow: hidden; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); }
+  .card-head h2 { margin: 0; font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height); letter-spacing: var(--type-heading-16-tracking); font-weight: var(--font-weight-semibold); }
+  .card-head p { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .usage-row { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-gray-alpha-400); }
+  .usage-row .line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+  .usage-row .val { color: var(--color-gray-900); }
+  .bar { height: 10px; border-radius: var(--radius-sm); background: var(--color-gray-200); overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-gray-1000); }
+  .bar.warn span { background: var(--color-amber-700); }
+  .bar.err span { background: var(--color-red-700); }
+  .activity { list-style: none; margin: 0; padding: 0; }
+  .activity li { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-gray-alpha-400); }
+  .activity .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .activity .txt p { color: var(--color-gray-900); }
+  .activity .txt strong { color: var(--color-gray-1000); font-weight: var(--font-weight-medium); }
+  .activity .time { display: flex; align-items: center; gap: var(--space-2); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .card-foot { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-gray-alpha-400); }
+  .card-foot a { color: var(--color-gray-900); }
+  .card-foot a:hover { color: var(--color-gray-1000); }
+
+  /* Project card (same as card.html) */
+  .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .project {
+    position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4);
+    background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border);
+    transition: box-shadow var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .project:hover { box-shadow: var(--shadow-border-medium); }
+  .project:focus-within { box-shadow: var(--shadow-border), var(--shadow-focus-ring); }
+  .project-link { position: absolute; inset: 0; border-radius: inherit; outline: none; }
+  .project-head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .project-id { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .project-name { font-weight: var(--font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .project-domain { color: var(--color-gray-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .project-head .btn { position: relative; z-index: 1; margin-right: calc(var(--space-1) * -1); }
+  .project-body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .commit { font-weight: var(--font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { display: flex; align-items: center; gap: var(--space-2); color: var(--color-gray-900); white-space: nowrap; min-width: 0; }
+  .meta .status { color: var(--color-gray-1000); }
+  .branch { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
+  .branch .mono { overflow: hidden; text-overflow: ellipsis; }
+  .sep { color: var(--color-gray-500); }
+
+  /* Footer */
+  .footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-16); padding: var(--space-6) 0 var(--space-8);
+    border-top: 1px solid var(--color-gray-alpha-400); color: var(--color-gray-900); }
+  .footer nav { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+  .footer a:hover { color: var(--color-gray-1000); }
+  .footer .status { color: var(--color-blue-900); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .tab, .navlink, .search, .segmented button, .project { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="dash">
+    <div class="dash-top">
+      <a class="mark" href="#" aria-label="Home">A</a>
+      <span class="slash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M16.88 3.55 7.12 20.45"/></svg></span>
+      <a class="scope" href="#"><span class="avatar xs team" aria-hidden="true"></span>Acme Inc<span class="badge">Pro</span></a>
+      <button class="btn btn-tertiary selector" aria-label="Switch team"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 6l3-3 3 3M5 10l3 3 3-3"/></svg></span></button>
+      <nav class="dash-actions" aria-label="Account">
+        <button class="btn btn-secondary btn-sm"><span class="label">Feedback</span></button>
+        <a class="navlink" href="#">Changelog</a>
+        <a class="navlink" href="#">Help</a>
+        <a class="navlink" href="#">Docs</a>
+        <button class="btn btn-secondary btn-icon btn-sm btn-round" aria-label="Notifications"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M12 5.5v2.72c0 .87.36 1.7.98 2.28H3.01c.62-.59.98-1.4.98-2.27V5.5a4 4 0 1 1 8.01 0m2.23 4.09c-.46-.3-.73-.82-.73-1.37V5.51a5.5 5.5 0 0 0-11.01 0v2.72c0 .54-.28 1.05-.73 1.36l-.43.29-.33.22V12h14v-1.9l-.33-.22zm-3.48 3.91H9.17v.01q-.1.31-.45.54-.3.19-.72.2-.42-.01-.72-.2a1 1 0 0 1-.44-.54v-.01H5.24l.16.49q.31.85 1.08 1.33a2.9 2.9 0 0 0 3.02 0c.5-.3.89-.77 1.08-1.33z" clip-rule="evenodd"/></svg></span></button>
+        <a class="avatar" href="#" aria-label="Account menu"></a>
+      </nav>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Team">
+      <button class="tab" role="tab" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" aria-selected="false">Integrations</button>
+      <button class="tab" role="tab" aria-selected="false">Deployments</button>
+      <button class="tab" role="tab" aria-selected="false">Activity</button>
+      <button class="tab" role="tab" aria-selected="false">Domains</button>
+      <button class="tab" role="tab" aria-selected="false">Usage</button>
+      <button class="tab" role="tab" aria-selected="false">Observability</button>
+      <button class="tab" role="tab" aria-selected="false">Storage</button>
+      <button class="tab" role="tab" aria-selected="false">Settings</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <label class="search">
+        <span class="prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M6.5 1.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10m5.1 9.04a6.5 6.5 0 1 0-1.06 1.06l3.96 3.96 1.06-1.06z" clip-rule="evenodd"/></svg></span>
+        <input type="search" placeholder="Search Projects…" aria-label="Search projects">
+        <span class="suffix" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </label>
+      <div class="segmented" role="group" aria-label="View">
+        <button aria-pressed="true" aria-label="Grid view"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M1 6a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM1 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3zM10 7a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1zm.5-1.5h3v-3h-3zM9 14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1zm4.5-.5h-3v-3h3z" clip-rule="evenodd"/></svg></span></button>
+        <button aria-pressed="false" aria-label="List view"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M2.5 4a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m0 5a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m1.25 3.75a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M6 13.5h9V12H6zm9-5V7H6v1.5zm0-5V2H6v1.5z" clip-rule="evenodd"/></svg></span></button>
+      </div>
+      <button class="btn btn-secondary btn-icon" aria-label="Filter"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M15 2v1.5H1V2zm-4 10v1.5H5V12zm2-3.5V7H3v1.5z" clip-rule="evenodd"/></svg></span></button>
+      <button class="btn"><span class="label">Add New…</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.1a1 1 0 0 1-1.4 0L3.93 6.75 5 5.69l3 3 3-3 1.06 1.06z"/></svg></span></button>
+    </div>
+
+    <div class="layout">
+      <aside class="aside">
+        <section class="card" aria-labelledby="usage-h">
+          <div class="card-head">
+            <div><h2 id="usage-h">Usage</h2><p>Last 30 days</p></div>
+            <button class="btn btn-secondary btn-sm"><span class="label">Upgrade</span></button>
+          </div>
+          <div class="usage-row"><div class="line"><span>Fast Data Transfer</span><span class="val mono">12.4 GB / 100 GB</span></div><div class="bar" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="100"><span style="width: 12%"></span></div></div>
+          <div class="usage-row"><div class="line"><span>Function Invocations</span><span class="val mono">342K / 1M</span></div><div class="bar" role="progressbar" aria-valuenow="34" aria-valuemin="0" aria-valuemax="100"><span style="width: 34%"></span></div></div>
+          <div class="usage-row"><div class="line"><span>Edge Requests</span><span class="val mono">842K / 1M</span></div><div class="bar warn" role="progressbar" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100"><span style="width: 84%"></span></div></div>
+          <div class="usage-row"><div class="line"><span>Image Optimizations</span><span class="val mono">4.9K / 5K</span></div><div class="bar err" role="progressbar" aria-valuenow="98" aria-valuemin="0" aria-valuemax="100"><span style="width: 98%"></span></div></div>
+        </section>
+
+        <section class="card" aria-labelledby="act-h">
+          <div class="card-head"><h2 id="act-h">Recent activity</h2></div>
+          <ul class="activity">
+            <li><span class="avatar sm" aria-hidden="true"></span><div class="txt"><p><strong>mira</strong> deployed <strong>acme-web</strong> to Production</p><span class="time"><span class="dot ready"></span>2h ago</span></div></li>
+            <li><span class="avatar sm g2" aria-hidden="true"></span><div class="txt"><p><strong>jon</strong> started a build of <strong>docs</strong></p><span class="time"><span class="dot building"></span>Just now</span></div></li>
+            <li><span class="avatar sm g3" aria-hidden="true"></span><div class="txt"><p><strong>ana</strong>’s deployment of <strong>api-gateway</strong> failed</p><span class="time"><span class="dot error"></span>14m ago</span></div></li>
+            <li><span class="avatar sm" aria-hidden="true"></span><div class="txt"><p><strong>mira</strong> added <span class="mono">shop.acme.com</span> to <strong>storefront</strong></p><span class="time">Yesterday</span></div></li>
+          </ul>
+          <div class="card-foot"><a href="#">View all activity</a></div>
+        </section>
+      </aside>
+
+      <section class="projects" aria-label="Projects">
+        <article class="project">
+          <a class="project-link" href="#" aria-label="Open acme-web"></a>
+          <div class="project-head"><span class="favicon" aria-hidden="true">A</span><div class="project-id"><span class="project-name">acme-web</span><span class="project-domain mono">acme.com</span></div>
+            <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+          <div class="project-body"><p class="commit">feat: add pricing page with annual toggle</p>
+            <div class="meta"><span class="status"><span class="dot ready"></span>Ready</span><span class="sep">·</span><span>2h ago on</span><span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span></div></div>
+        </article>
+        <article class="project">
+          <a class="project-link" href="#" aria-label="Open docs"></a>
+          <div class="project-head"><span class="favicon" aria-hidden="true">D</span><div class="project-id"><span class="project-name">docs</span><span class="project-domain mono">docs.acme.com</span></div>
+            <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+          <div class="project-body"><p class="commit">docs: document edge config limits</p>
+            <div class="meta"><span class="status"><span class="dot building"></span>Building</span><span class="sep">·</span><span>Just now on</span><span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">docs/edge-config</span></span></div></div>
+        </article>
+        <article class="project">
+          <a class="project-link" href="#" aria-label="Open api-gateway"></a>
+          <div class="project-head"><span class="favicon" aria-hidden="true">G</span><div class="project-id"><span class="project-name">api-gateway</span><span class="project-domain mono">api.acme.dev</span></div>
+            <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+          <div class="project-body"><p class="commit">fix: retry upstream on 502</p>
+            <div class="meta"><span class="status"><span class="dot error"></span>Error</span><span class="sep">·</span><span>14m ago on</span><span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">fix/retry</span></span></div></div>
+        </article>
+        <article class="project">
+          <a class="project-link" href="#" aria-label="Open storefront"></a>
+          <div class="project-head"><span class="favicon" aria-hidden="true">S</span><div class="project-id"><span class="project-name">storefront</span><span class="project-domain mono">shop.acme.com</span></div>
+            <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+          <div class="project-body"><p class="commit">chore: bump next to 16.1</p>
+            <div class="meta"><span class="status"><span class="dot"></span>Queued</span><span class="sep">·</span><span>1m ago on</span><span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span></div></div>
+        </article>
+        <article class="project">
+          <a class="project-link" href="#" aria-label="Open blog"></a>
+          <div class="project-head"><span class="favicon" aria-hidden="true">B</span><div class="project-id"><span class="project-name">blog</span><span class="project-domain mono">blog.acme.com</span></div>
+            <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+          <div class="project-body"><p class="commit">post: shipping faster cold starts</p>
+            <div class="meta"><span class="status"><span class="dot ready"></span>Ready</span><span class="sep">·</span><span>3d ago on</span><span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span></div></div>
+        </article>
+        <article class="project">
+          <a class="project-link" href="#" aria-label="Open admin"></a>
+          <div class="project-head"><span class="favicon" aria-hidden="true">P</span><div class="project-id"><span class="project-name">admin-portal</span><span class="project-domain mono">admin.acme.dev</span></div>
+            <button class="btn btn-tertiary btn-icon btn-sm" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" clip-rule="evenodd"/></svg></span></button></div>
+          <div class="project-body"><p class="commit">feat: role-based access for billing</p>
+            <div class="meta"><span class="status"><span class="dot ready"></span>Ready</span><span class="sep">·</span><span>Dec 22 on</span><span class="branch"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4.5" cy="3.5" r="1.75"/><circle cx="4.5" cy="12.5" r="1.75"/><circle cx="11.5" cy="4.5" r="1.75"/><path d="M4.5 5.25v5.5M11.5 6.25c0 3.25-7 1.75-7 4.5"/></svg></span><span class="mono">main</span></span></div></div>
+        </article>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <nav aria-label="Footer"><a href="#">Home</a><a href="#">Docs</a><a href="#">Guides</a><a href="#">Help</a><a href="#">Contact</a><a href="#">Legal</a></nav>
+      <span class="status"><span class="dot info"></span>All systems normal.</span>
+    </footer>
+  </main>
+</body>
+</html>

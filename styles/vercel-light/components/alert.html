@@ -1,0 +1,167 @@
+<!doctype html>
+<!--
+component: alert
+purpose: Geist Note, an inline bordered message for contextual info, success, warnings and errors, optionally with an action button.
+variants: default, secondary, success (blue), error, warning, violet, cyan; outlined and filled; small/medium; with action; multi-line with action; inline link; label prefix; disabled; no icon
+notes: Measured on vercel.com/geist/note (light). Outlined note: transparent fill, 1px solid border in the 400 step, text and icon in the 900 step, radius 6px, padding 6px 12px, min-height 36px, copy-14 (14/20), gap 12px. Small: padding 6px 8px, 13px/18px, 32px tall. Icon is 14px, placed in a 20px (1lh) box at the top so it stays on the first line. Geist's "success" note is BLUE (blue-400 border, blue-900 text). Secondary: gray-alpha-400 border, rgba(0,0,0,.7) text (gray-alpha-900). Violet uses purple, cyan uses teal. Filled: background in the 200 step with a 100-step border; filled secondary is gray-alpha-200 with a transparent border. Notes with an action switch to radius 10px (literal, no token) and padding 6px 8px 6px 12px, with a small (32px) primary button on the right. Links inside are 500 weight in the 1000 step, underline on hover with a 2px offset. Label prefix is 600 weight in the note color. Disabled: gray-700 text and icon, gray-alpha-400 border, disabled button. Icons: information (default, secondary, violet, cyan), check-circle (success), stop (error), warning (warning).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .stack { display: flex; flex-direction: column; gap: var(--space-3); }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .lbl { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); margin: 0 0 var(--space-3); }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover, .btn.is-hover { background: var(--color-button-primary-hover); }
+  .btn-secondary { background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-border-small); }
+  .btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-gray-100); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+  .btn:disabled, .btn.is-disabled { cursor: not-allowed; background: var(--color-gray-100); color: var(--color-gray-700); box-shadow: none; }
+
+  /* Note */
+  .note {
+    --note-border: var(--color-gray-400); --note-fg: var(--color-gray-900); --note-link: var(--color-gray-1000);
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--size-control-medium);
+    padding: 6px var(--space-3); border: 1px solid var(--note-border); border-radius: var(--radius-sm);
+    background: transparent; color: var(--note-fg); overflow-wrap: break-word;
+    font-size: var(--type-copy-14-size); line-height: var(--type-copy-14-line-height);
+  }
+  .note-body { display: flex; align-items: flex-start; gap: var(--space-3); flex: 1; min-width: 0; }
+  .note-icon { display: flex; align-items: center; height: 1lh; flex: none; }
+  .note-icon svg { width: 14px; height: 14px; display: block; }
+  .note-content { flex: 1; min-width: 0; }
+  .note-content b { font-weight: var(--font-weight-semibold); }
+  .note-content a { color: var(--note-link); font-weight: var(--font-weight-medium); text-decoration: none; text-underline-offset: 2px; border-radius: 2px; }
+  .note-content a:hover { text-decoration: underline; }
+  .note-content a:focus-visible { outline: none; box-shadow: var(--shadow-focus-ring); }
+  .note-action { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); flex: none; align-self: center; }
+  .note.has-action { border-radius: 10px; padding: 6px var(--space-2) 6px var(--space-3); }
+  .note-sm { min-height: var(--size-control-small); padding: 6px var(--space-2); font-size: var(--type-copy-13-size); line-height: var(--type-copy-13-line-height); }
+
+  .note-secondary { --note-border: var(--color-gray-alpha-400); --note-fg: var(--color-gray-alpha-900); }
+  .note-success   { --note-border: var(--color-blue-400);   --note-fg: var(--color-blue-900);   --note-link: var(--color-blue-1000); }
+  .note-error     { --note-border: var(--color-red-400);    --note-fg: var(--color-red-900);    --note-link: var(--color-red-1000); }
+  .note-warning   { --note-border: var(--color-amber-400);  --note-fg: var(--color-amber-900);  --note-link: var(--color-amber-1000); }
+  .note-violet    { --note-border: var(--color-purple-400); --note-fg: var(--color-purple-900); --note-link: var(--color-purple-1000); }
+  .note-cyan      { --note-border: var(--color-teal-400);   --note-fg: var(--color-teal-900);   --note-link: var(--color-teal-1000); }
+  .note-disabled  { --note-border: var(--color-gray-alpha-400); --note-fg: var(--color-gray-700); --note-link: var(--color-gray-700); }
+
+  .note-filled.note-success   { background: var(--color-blue-200);   --note-border: var(--color-blue-100); }
+  .note-filled.note-error     { background: var(--color-red-200);    --note-border: var(--color-red-100); }
+  .note-filled.note-warning   { background: var(--color-amber-200);  --note-border: var(--color-amber-100); }
+  .note-filled.note-violet    { background: var(--color-purple-200); --note-border: var(--color-purple-100); }
+  .note-filled.note-cyan      { background: var(--color-teal-200);   --note-border: var(--color-teal-100); }
+  .note-filled.note-secondary { background: var(--color-gray-alpha-200); --note-border: transparent; }
+
+  /* in context */
+  .settings { max-width: 720px; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); overflow: hidden; }
+  .settings-body { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+  .settings h3 { margin: 0; font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .settings p { margin: 0; color: var(--color-gray-900); }
+  .select { display: flex; align-items: center; justify-content: space-between; height: var(--size-control-medium); padding: 0 var(--space-3); max-width: 320px; border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--color-gray-alpha-400); }
+  .select .icon { color: var(--color-gray-900); }
+  .settings-foot { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-6); background: var(--color-background-200); border-top: 1px solid var(--color-gray-alpha-400); color: var(--color-gray-900); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Variants</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack">
+        <p class="lbl">Outlined</p>
+        <div class="note" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">A default note.</div></div></div>
+        <div class="note note-secondary" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">This note details some secondary information.</div></div></div>
+        <div class="note note-success" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-check"/></svg></span><div class="note-content">This note details some success information.</div></div></div>
+        <div class="note note-error" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-stop"/></svg></span><div class="note-content">This note details some error information.</div></div></div>
+        <div class="note note-warning" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-warning"/></svg></span><div class="note-content">This note details some warning information.</div></div></div>
+        <div class="note note-violet" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">This note details some violet information.</div></div></div>
+        <div class="note note-cyan" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">This note details some cyan information.</div></div></div>
+      </div>
+      <div class="stack">
+        <p class="lbl">Filled</p>
+        <div class="note note-filled note-secondary" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">This filled note details some secondary information.</div></div></div>
+        <div class="note note-filled note-success" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-check"/></svg></span><div class="note-content">This filled note details some success information.</div></div></div>
+        <div class="note note-filled note-error" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-stop"/></svg></span><div class="note-content">This filled note details some error information.</div></div></div>
+        <div class="note note-filled note-warning" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-warning"/></svg></span><div class="note-content">This filled note details some warning information.</div></div></div>
+        <div class="note note-filled note-violet" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">This filled note details some violet information.</div></div></div>
+        <div class="note note-filled note-cyan" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">This filled note details some cyan information.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Sizes</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="note note-sm" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">A small note.</div></div></div>
+      <div class="note" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">A medium note.</div></div></div>
+    </div>
+  </div>
+
+  <h2>Action, link and label</h2>
+  <div class="panel">
+    <div class="stack">
+      <div class="note has-action" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">This note details some information.</div></div><div class="note-action"><button class="btn btn-sm"><span class="label">Upgrade</span></button></div></div>
+      <div class="note has-action" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content">This note details a large amount information that could potentially wrap into two or more lines, forcing the height of the Note to be larger. Usage limits reset at the start of each billing cycle, and overages are billed per GB.</div></div><div class="note-action"><button class="btn btn-sm"><span class="label">Upgrade</span></button></div></div>
+      <div class="note note-success has-action" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-check"/></svg></span><div class="note-content">This note details some success information. Check <a href="#">the documentation</a> to learn more.</div></div><div class="note-action"><button class="btn btn-sm"><span class="label">Upgrade</span></button></div></div>
+      <div class="note note-filled note-error has-action" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-stop"/></svg></span><div class="note-content">This filled note details some error information. Check <a href="#">the documentation</a> to learn more.</div></div><div class="note-action"><button class="btn btn-sm"><span class="label">Upgrade</span></button></div></div>
+      <div class="note" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-info"/></svg></span><div class="note-content"><b>Region Change:</b> Changing this region restarts all functions.</div></div></div>
+      <div class="note note-disabled has-action" role="note" aria-disabled="true"><div class="note-body"><span class="note-icon"><svg><use href="#i-warning"/></svg></span><div class="note-content">This note details a warning.</div></div><div class="note-action"><button class="btn btn-sm" disabled><span class="label">Upgrade</span></button></div></div>
+      <div class="note note-secondary" role="note"><div class="note-body"><div class="note-content">A note without an icon.</div></div></div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="settings">
+      <div class="settings-body">
+        <h3>Function Region</h3>
+        <p>Choose the region where your Serverless Functions run. Pick one close to your data source.</p>
+        <div class="select"><span>Washington, D.C., USA (iad1)</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></div>
+        <div class="note note-warning" role="note"><div class="note-body"><span class="note-icon"><svg><use href="#i-warning"/></svg></span><div class="note-content"><b>Region Change:</b> Changing this region restarts all functions in the next deployment.</div></div></div>
+      </div>
+      <div class="settings-foot"><span>Learn more about <a href="#" style="color: var(--color-link); text-decoration: none">Function Regions</a></span><button class="btn btn-sm"><span class="label">Save</span></button></div>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0M8 16A8 8 0 1 1 8 0a8 8 0 0 1 0 16m-.25-9a1 1 0 0 1 1 1v4.25h-1.5V8.5h-1V7zM8 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2" clip-rule="evenodd"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M0 8a8 8 0 1 0 16 0A8 8 0 0 0 0 8m7.03 3.03L12.06 6 11 4.94l-4.5 4.5L5 7.94 3.94 9l2.03 2.03c.3.3.77.3 1.06 0" clip-rule="evenodd"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 16 16"><path fill="currentColor" d="M10.9 0a1 1 0 0 1 .7.3l4.1 4.1.07.07a1 1 0 0 1 .23.63v5.8a1 1 0 0 1-.3.7l-4.1 4.1a1 1 0 0 1-.7.3H5a1 1 0 0 1-.53-.23l-.08-.06-4.1-4.1A1 1 0 0 1 0 10.9V5.1a1 1 0 0 1 .3-.7L4.4.3A1 1 0 0 1 5 0h5.9M1.5 5.3v5.4l3.8 3.8h5.4l3.8-3.8V5.3l-3.8-3.8H5.3zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m.75-1.25h-1.5v-5h1.5z"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 16 16"><path fill="currentColor" d="M8.56.5c.57 0 1.1.33 1.35.85l5.9 12.22a1 1 0 0 1-.9 1.43H1.09a1 1 0 0 1-.9-1.43L6.1 1.35A1.5 1.5 0 0 1 7.44.5zm-6.67 13h12.22L8.56 2H7.44zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m.75-1.25h-1.5v-4h1.5z"/></symbol>
+  </svg>
+</body>
+</html>

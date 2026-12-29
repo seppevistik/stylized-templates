@@ -1,0 +1,230 @@
+<!doctype html>
+<!--
+component: select
+purpose: Geist native select with a 1px alpha ring, chevron indicator, optional prefix and suffix icons, label and error message.
+variants: small/medium/large, prefix and suffix icons, hover, focus, error, disabled, with label, full width
+notes: Measured on vercel.com/geist/select (light). Native <select> with appearance none and no border; ring is --shadow-input (gray-alpha-400 .08), hover --shadow-input-hover (.21), focus --shadow-input-focus (.34 ring + 4px .16 halo). Heights 32/36/40, radius 6 (large 8), padding 0 36px 0 12px (40px left with a prefix icon), text 14/20 (large 16/24) gray-1000. Chevron-down at right 12px, rendered 14px (Geist control-decoration size), gray-700, gray-1000 while the select is hovered. Prefix icon 16px gray-900 at left 12px; suffix icon 16px gray-700. Transition box-shadow and color 200ms cubic-bezier(0.4,0,0.2,1) (literal 200ms, measured). Disabled: fill gray-100, text gray-700, ring stays .08. Error: the live select paints a 1px #ee0000 ring (legacy --geist-error) and a 4px red-900 at 16% halo; neither has a token, so the input's measured error treatment (1px red-900 + 4px red-300) is used. Error message 13/20 red-900 with the 16px stop icon, 8px below (large 16/24). Label 13px/1.5 gray-900, 8px above. The .is-hover / .is-focus classes force states for the demo. Icons are official Geist 16px glyphs.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); align-items: start; }
+
+  /* Select */
+  .select { position: relative; display: inline-flex; align-items: center; max-width: 100%; }
+  .select select {
+    width: 100%; height: var(--size-control-medium); margin: 0; padding: 0 36px 0 var(--space-3); border: 0; border-radius: var(--radius-sm);
+    appearance: none; -webkit-appearance: none; outline: none; cursor: pointer; text-overflow: ellipsis;
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height); font-weight: var(--font-weight-normal);
+    color: var(--color-gray-1000); background: var(--color-background-100); box-shadow: var(--shadow-input);
+    transition: box-shadow 200ms var(--motion-ease-control), color 200ms var(--motion-ease-control);
+  }
+  .select select:hover, .select.is-hover select { box-shadow: var(--shadow-input-hover); }
+  .select select:focus, .select.is-focus select { box-shadow: var(--shadow-input-focus); }
+  .select .chevron, .select .suffix {
+    position: absolute; right: var(--space-3); display: inline-flex; pointer-events: none; color: var(--color-gray-700);
+    transition: color var(--motion-duration-control) var(--motion-ease-control);
+  }
+  .select .chevron svg { width: 14px; height: 14px; }
+  .select .suffix svg { width: 16px; height: 16px; }
+  .select:hover .chevron, .select.is-hover .chevron { color: var(--color-gray-1000); }
+  .select .prefix { position: absolute; left: var(--space-3); display: inline-flex; pointer-events: none; color: var(--color-gray-900); }
+  .select .prefix svg { width: 16px; height: 16px; }
+  .select:has(.prefix) select { padding-left: var(--space-10); }
+
+  .select-sm select { height: var(--size-control-small); }
+  .select-lg select { height: var(--size-control-large); border-radius: var(--radius-md); font-size: var(--type-copy-16-size); line-height: var(--type-copy-16-line-height); }
+  .select.full { display: flex; width: 100%; }
+
+  .select select:disabled { background: var(--color-gray-100); color: var(--color-gray-700); -webkit-text-fill-color: var(--color-gray-700); cursor: not-allowed; box-shadow: var(--shadow-input); }
+  .select:has(select:disabled) .chevron { color: var(--color-gray-700); }
+
+  .select.is-error select, .select.is-error select:focus { box-shadow: 0 0 0 1px var(--color-red-900), 0 0 0 4px var(--color-red-300); }
+  .select.is-error select:hover { box-shadow: 0 0 0 1px var(--color-red-900), 0 0 0 4px var(--color-red-500); }
+  .error {
+    display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-2); color: var(--color-red-900);
+    font-size: var(--type-label-13-size); line-height: 20px;
+  }
+  .error .icon { margin-top: 2px; }
+  .error.lg { font-size: var(--type-copy-16-size); line-height: var(--type-copy-16-line-height); }
+  .error.lg .icon { margin-top: 4px; }
+
+  .field { display: flex; flex-direction: column; min-width: 0; }
+  .field-label { margin-bottom: var(--space-2); font-size: var(--type-label-13-size); line-height: 1.5; color: var(--color-gray-900); }
+  .helper { margin-top: var(--space-2); font-size: var(--type-label-13-size); line-height: 20px; color: var(--color-gray-900); }
+  .w-150 { width: 150px; }
+  .w-180 { width: 180px; }
+  .w-240 { width: 240px; }
+  .lbl { color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .grid { display: grid; grid-template-columns: 72px repeat(3, 180px); gap: var(--space-3) var(--space-6); align-items: center; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover, .btn.is-hover { background: var(--color-button-primary-hover); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+
+  /* In context */
+  .settings { max-width: 720px; padding: 0; overflow: hidden; }
+  .settings-body { padding: var(--space-6); }
+  .settings h3 { margin: 0 0 var(--space-1); font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .settings p { margin: 0 0 var(--space-6); color: var(--color-gray-900); }
+  .settings .form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-4); }
+  .settings .span-2 { grid-column: span 2; }
+  .settings-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-6);
+    background: var(--color-background-200); border-top: 1px solid var(--color-gray-400); color: var(--color-gray-900);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .select select, .select .chevron, .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Sizes</h2>
+  <div class="panel">
+    <div class="row" style="gap: var(--space-6);">
+      <span class="select select-sm w-150">
+        <select aria-label="Small"><option>Small</option><option>Option 1</option><option>Option 2</option></select>
+        <span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span>
+      </span>
+      <span class="select w-150">
+        <select aria-label="Default"><option>Default</option><option>Option 1</option><option>Option 2</option></select>
+        <span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span>
+      </span>
+      <span class="select select-lg w-150">
+        <select aria-label="Large"><option>Large</option><option>Option 1</option><option>Option 2</option></select>
+        <span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span>
+      </span>
+    </div>
+  </div>
+
+  <h2>Prefix and suffix</h2>
+  <div class="panel">
+    <div class="row" style="gap: var(--space-6);">
+      <span class="select select-sm">
+        <span class="prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M0 8a8 8 0 1 0 16 0A8 8 0 0 0 0 8m7.25-1.44-2 2L4.19 7.5l3.28-3.28.06-.05a.75.75 0 0 1 1 .05l3.28 3.28-1.06 1.06-2-2v4.94h-1.5z" clip-rule="evenodd"/></svg></span>
+        <select aria-label="Small with icons"><option>Small</option><option>Option 1</option></select>
+        <span class="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M0 8a8 8 0 1 0 16 0A8 8 0 0 0 0 8m7.25-1.44-2 2L4.19 7.5l3.28-3.28.06-.05a.75.75 0 0 1 1 .05l3.28 3.28-1.06 1.06-2-2v4.94h-1.5z" clip-rule="evenodd"/></svg></span>
+      </span>
+      <span class="select">
+        <span class="prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M0 8a8 8 0 1 0 16 0A8 8 0 0 0 0 8m7.25-1.44-2 2L4.19 7.5l3.28-3.28.06-.05a.75.75 0 0 1 1 .05l3.28 3.28-1.06 1.06-2-2v4.94h-1.5z" clip-rule="evenodd"/></svg></span>
+        <select aria-label="Default with icons"><option>Default</option><option>Option 1</option></select>
+        <span class="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M0 8a8 8 0 1 0 16 0A8 8 0 0 0 0 8m7.25-1.44-2 2L4.19 7.5l3.28-3.28.06-.05a.75.75 0 0 1 1 .05l3.28 3.28-1.06 1.06-2-2v4.94h-1.5z" clip-rule="evenodd"/></svg></span>
+      </span>
+      <span class="select select-lg">
+        <span class="prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M0 8a8 8 0 1 0 16 0A8 8 0 0 0 0 8m7.25-1.44-2 2L4.19 7.5l3.28-3.28.06-.05a.75.75 0 0 1 1 .05l3.28 3.28-1.06 1.06-2-2v4.94h-1.5z" clip-rule="evenodd"/></svg></span>
+        <select aria-label="Large with icons"><option>Large</option><option>Option 1</option></select>
+        <span class="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M0 8a8 8 0 1 0 16 0A8 8 0 0 0 0 8m7.25-1.44-2 2L4.19 7.5l3.28-3.28.06-.05a.75.75 0 0 1 1 .05l3.28 3.28-1.06 1.06-2-2v4.94h-1.5z" clip-rule="evenodd"/></svg></span>
+      </span>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="panel">
+    <div class="grid">
+      <span></span><span class="lbl">Small</span><span class="lbl">Medium</span><span class="lbl">Large</span>
+      <span class="lbl">Default</span>
+      <span class="select select-sm full"><select aria-label="Default small"><option>Node.js 22.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="select full"><select aria-label="Default medium"><option>Node.js 22.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="select select-lg full"><select aria-label="Default large"><option>Node.js 22.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="lbl">Hover</span>
+      <span class="select select-sm full is-hover"><select aria-label="Hover small"><option>Node.js 22.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="select full is-hover"><select aria-label="Hover medium"><option>Node.js 22.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="select select-lg full is-hover"><select aria-label="Hover large"><option>Node.js 22.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="lbl">Focus</span>
+      <span class="select select-sm full is-focus"><select aria-label="Focus small"><option>Node.js 22.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="select full is-focus"><select aria-label="Focus medium"><option>Node.js 22.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="select select-lg full is-focus"><select aria-label="Focus large"><option>Node.js 22.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="lbl">Disabled</span>
+      <span class="select select-sm full"><select aria-label="Disabled small" disabled><option>Disabled</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="select full"><select aria-label="Disabled medium" disabled><option>Disabled</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      <span class="select select-lg full"><select aria-label="Disabled large" disabled><option>Disabled</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+    </div>
+  </div>
+
+  <h2>Error and label</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="field w-180">
+        <span class="select select-sm full is-error"><select aria-label="Small" aria-invalid="true"><option>Small</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+        <div class="error" role="alert"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M10.9 0a1 1 0 0 1 .7.3l4.1 4.1.07.07a1 1 0 0 1 .23.63v5.8a1 1 0 0 1-.3.7l-4.1 4.1a1 1 0 0 1-.7.3H5a1 1 0 0 1-.53-.23l-.08-.06-4.1-4.1A1 1 0 0 1 0 10.9V5.1a1 1 0 0 1 .3-.7L4.4.3A1 1 0 0 1 5 0h5.9M1.5 5.3v5.4l3.8 3.8h5.4l3.8-3.8V5.3l-3.8-3.8H5.3zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m.75-1.25h-1.5v-5h1.5z"/></svg></span><span>Please select a value.</span></div>
+      </div>
+      <div class="field w-240">
+        <span class="select select-lg full is-error"><select aria-label="Large" aria-invalid="true"><option>Large</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+        <div class="error lg" role="alert"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M10.9 0a1 1 0 0 1 .7.3l4.1 4.1.07.07a1 1 0 0 1 .23.63v5.8a1 1 0 0 1-.3.7l-4.1 4.1a1 1 0 0 1-.7.3H5a1 1 0 0 1-.53-.23l-.08-.06-4.1-4.1A1 1 0 0 1 0 10.9V5.1a1 1 0 0 1 .3-.7L4.4.3A1 1 0 0 1 5 0h5.9M1.5 5.3v5.4l3.8 3.8h5.4l3.8-3.8V5.3l-3.8-3.8H5.3zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m.75-1.25h-1.5v-5h1.5z"/></svg></span><span>Please select a value.</span></div>
+      </div>
+      <label class="field">
+        <span class="field-label">My Label</span>
+        <span class="select full"><select><option>With label</option><option>Option 1</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+      </label>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel settings">
+    <div class="settings-body">
+      <h3>Build &amp; Development Settings</h3>
+      <p>Choose the framework preset, runtime and region for this project.</p>
+      <div class="form">
+        <label class="field">
+          <span class="field-label">Framework Preset</span>
+          <span class="select full"><select><option>Next.js</option><option>Astro</option><option>SvelteKit</option><option>Other</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+        </label>
+        <label class="field">
+          <span class="field-label">Node.js Version</span>
+          <span class="select full"><select><option>22.x</option><option>20.x</option><option>18.x</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+        </label>
+        <label class="field span-2">
+          <span class="field-label">Function Region</span>
+          <span class="select full">
+            <span class="prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0M8 16A8 8 0 1 1 8 0a8 8 0 0 1 0 16m-.25-9a1 1 0 0 1 1 1v4.25h-1.5V8.5h-1V7zM8 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2" clip-rule="evenodd"/></svg></span>
+            <select><option>Washington, D.C., USA (East) – iad1</option><option>Frankfurt, Germany – fra1</option><option>Tokyo, Japan – hnd1</option></select>
+            <span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span>
+          </span>
+          <span class="helper">Serverless functions run in this region by default.</span>
+        </label>
+        <label class="field span-2">
+          <span class="field-label">Output Directory</span>
+          <span class="select full"><select disabled><option>Detected automatically (.next)</option></select><span class="chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.7 10.85a1 1 0 0 1-1.4 0L1.93 5.5 3 4.44l5 5 5-5 1.06 1.06z"/></svg></span></span>
+        </label>
+      </div>
+    </div>
+    <div class="settings-foot">
+      <span>Changes apply to the next deployment.</span>
+      <button class="btn btn-sm"><span class="label">Save</span></button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T10:46:54.909Z",
+  "generated": "2026-12-29T11:08:36.751Z",
   "styles": [
     {
       "slug": "ant-design-light",
@@ -4951,6 +4951,459 @@
           ],
           "path": "styles/uiverse/components/tooltip.html",
           "preview": "styles/uiverse/previews/tooltip.png"
+        }
+      ]
+    },
+    {
+      "slug": "vercel-light",
+      "name": "Vercel Light",
+      "description": "Vercel's Geist design system in light mode, the look of the Vercel dashboard. Monochrome near-black (#171717) on white and #fafafa, hairline 1px alpha rings instead of borders, Geist Sans with tight negative tracking on headings, 6px controls at 32/36/40px, 12px floating menus and modals with soft layered shadows, and color reserved for status.",
+      "tags": [
+        "light",
+        "saas",
+        "developer-tools",
+        "dashboard",
+        "monochrome",
+        "minimal",
+        "vercel",
+        "geist"
+      ],
+      "mood": [
+        "precise",
+        "minimal",
+        "technical",
+        "calm",
+        "premium"
+      ],
+      "use_cases": [
+        "developer dashboard",
+        "saas app",
+        "deployment console",
+        "settings",
+        "docs site",
+        "admin panel",
+        "marketing site"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "Geist",
+        "Geist Mono"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://vercel.com/geist (Geist design system: colors, typography, materials and component pages). Colors are the sRGB values Chromium computes for Geist's --ds-* tokens on vercel.com/geist in the light scheme; the hex fallbacks in Geist's CSS differ from what renders. Type scale, spacing, radius, shadow and motion values come from Geist's live CSS. Component sizes were measured with getComputedStyle on the live component pages. Visual style only: no Vercel logo or triangle mark.",
+        "captured": "2026-12-29"
+      },
+      "paths": {
+        "style": "styles/vercel-light/STYLE.md",
+        "tokens": "styles/vercel-light/tokens.json",
+        "tokens_css": "styles/vercel-light/tokens.css",
+        "preview": "styles/vercel-light/preview.png",
+        "brief": "styles/vercel-light/BRIEF.md"
+      },
+      "components": [
+        {
+          "name": "alert",
+          "purpose": "Geist Note, an inline bordered message for contextual info, success, warnings and errors, optionally with an action button.",
+          "variants": [
+            "default",
+            "secondary",
+            "success (blue)",
+            "error",
+            "warning",
+            "violet",
+            "cyan; outlined and filled; small/medium; with action; multi-line with action; inline link; label prefix; disabled; no icon"
+          ],
+          "path": "styles/vercel-light/components/alert.html",
+          "preview": "styles/vercel-light/previews/alert.png"
+        },
+        {
+          "name": "avatar",
+          "purpose": "Geist circular user and team avatars, stacked groups and git-provider avatars for the Vercel dashboard.",
+          "variants": [
+            "sizes 16/24/32/48",
+            "image",
+            "initials (letter)",
+            "placeholder loading",
+            "group with overlap and +N counter",
+            "git avatar (neutral git-branch badge)"
+          ],
+          "path": "styles/vercel-light/components/avatar.html",
+          "preview": "styles/vercel-light/previews/avatar.png"
+        },
+        {
+          "name": "badge",
+          "purpose": "Geist pill badges for status, environment and category labels in the Vercel dashboard.",
+          "variants": [
+            "gray",
+            "blue",
+            "purple",
+            "amber",
+            "red",
+            "pink",
+            "green",
+            "teal in solid and subtle; inverted; small/medium/large; with icon; pill (outlined link badge); gradient promo"
+          ],
+          "path": "styles/vercel-light/components/badge.html",
+          "preview": "styles/vercel-light/previews/badge.png"
+        },
+        {
+          "name": "button",
+          "purpose": "Geist buttons for primary, secondary, tertiary, error and warning actions in the Vercel dashboard.",
+          "variants": [
+            "primary",
+            "secondary",
+            "tertiary",
+            "error",
+            "warning",
+            "small/medium/large",
+            "prefix and suffix icon",
+            "icon-only square and round",
+            "rounded pill",
+            "loading",
+            "disabled",
+            "hover",
+            "focus"
+          ],
+          "path": "styles/vercel-light/components/button.html",
+          "preview": "styles/vercel-light/previews/button.png"
+        },
+        {
+          "name": "card",
+          "purpose": "Dashboard cards in the Vercel look: project cards with deployment status, stat cards, settings cards with a footer bar, and entity/deployment list rows.",
+          "variants": [
+            "project card (ready",
+            "building",
+            "error",
+            "queued",
+            "hover",
+            "focus)",
+            "stat card (up delta",
+            "down delta",
+            "neutral)",
+            "settings card (default with field and save",
+            "danger with error button",
+            "disabled)",
+            "entity list rows (deployments list",
+            "members list)"
+          ],
+          "path": "styles/vercel-light/components/card.html",
+          "preview": "styles/vercel-light/previews/card.png"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Geist checkbox for boolean options, with checked, indeterminate and disabled states and a select-all group.",
+          "variants": [
+            "unchecked",
+            "hover",
+            "focus",
+            "checked",
+            "indeterminate",
+            "disabled",
+            "disabled checked",
+            "disabled indeterminate",
+            "group with select-all",
+            "in a settings list"
+          ],
+          "path": "styles/vercel-light/components/checkbox.html",
+          "preview": "styles/vercel-light/previews/checkbox.png"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Geist Menu, a floating action list opened from a button, for row actions and overflow menus in the Vercel dashboard.",
+          "variants": [
+            "default (with destructive item)",
+            "prefix icons",
+            "suffix shortcuts",
+            "disabled and locked items",
+            "section label with separator",
+            "triggers (primary",
+            "secondary with chevron",
+            "icon-only)",
+            "item hover/focus",
+            "interactive open/close"
+          ],
+          "path": "styles/vercel-light/components/dropdown.html",
+          "preview": "styles/vercel-light/previews/dropdown.png"
+        },
+        {
+          "name": "hero",
+          "purpose": "Projects dashboard page in the Vercel look: header with scope and tabs, a toolbar (search with kbd hint, grid/list switch, Add New), a project card grid and a side column with usage bars and recent activity.",
+          "variants": [
+            "full page composition",
+            "toolbar (search with prefix icon and kbd",
+            "segmented grid/list",
+            "primary button with chevron)",
+            "project cards (ready",
+            "building",
+            "error",
+            "queued)",
+            "usage panel with progress bars (default",
+            "warning",
+            "error)",
+            "recent activity list",
+            "footer"
+          ],
+          "path": "styles/vercel-light/components/hero.html",
+          "preview": "styles/vercel-light/previews/hero.png"
+        },
+        {
+          "name": "input",
+          "purpose": "Geist text input with optional prefix and suffix areas, search and ⌘K variants, label, helper and error text.",
+          "variants": [
+            "default",
+            "small/medium/large",
+            "prefix and suffix (icon or text",
+            "styled or plain)",
+            "search",
+            "search with kbd hint",
+            "rounded",
+            "hover",
+            "focus",
+            "error",
+            "disabled",
+            "with label",
+            "with helper text"
+          ],
+          "path": "styles/vercel-light/components/input.html",
+          "preview": "styles/vercel-light/previews/input.png"
+        },
+        {
+          "name": "kbd",
+          "purpose": "Geist keyboard-input keys for shortcuts in search fields, menus, tooltips and inline help text.",
+          "variants": [
+            "modifiers",
+            "single keys",
+            "combination in one key",
+            "separate keys",
+            "small",
+            "inline in text",
+            "in a search input",
+            "in menu rows"
+          ],
+          "path": "styles/vercel-light/components/kbd.html",
+          "preview": "styles/vercel-light/previews/kbd.png"
+        },
+        {
+          "name": "loading",
+          "purpose": "Geist loading indicators: the bar spinner in every measured size and color, shimmering skeleton placeholders, and the three-dot loading indicator.",
+          "variants": [
+            "spinner sizes 12/16/20/24/32/40/56",
+            "spinner colors (gray",
+            "red",
+            "green",
+            "blue)",
+            "spinner in button",
+            "skeleton default (set width)",
+            "box height",
+            "wrapping children",
+            "pill",
+            "rounded",
+            "squared",
+            "no animation",
+            "loading dots sizes 2/3/4",
+            "loading dots with text",
+            "in context loading list"
+          ],
+          "path": "styles/vercel-light/components/loading.html",
+          "preview": "styles/vercel-light/previews/loading.png"
+        },
+        {
+          "name": "modal",
+          "purpose": "Geist modal dialog: header with heading-20 title and copy-14 description, body content, and a background-200 action footer, shown over the gray-100 backdrop.",
+          "variants": [
+            "default (cancel + submit)",
+            "single button (full width)",
+            "disabled actions",
+            "inset section",
+            "destructive confirmation in context",
+            "live open/close demo with enter animation"
+          ],
+          "path": "styles/vercel-light/components/modal.html",
+          "preview": "styles/vercel-light/previews/modal.png"
+        },
+        {
+          "name": "nav",
+          "purpose": "Vercel-style navigation: the two-row dashboard header (scope switcher with slashes, actions, underline tab row), a docs-style top nav, and breadcrumbs.",
+          "variants": [
+            "dashboard header with project scope",
+            "dashboard header with team scope",
+            "tab states (active",
+            "hover",
+            "focus",
+            "disabled)",
+            "docs top nav with search and kbd",
+            "breadcrumb with slashes",
+            "breadcrumb with chevrons",
+            "breadcrumb with avatars"
+          ],
+          "path": "styles/vercel-light/components/nav.html",
+          "preview": "styles/vercel-light/previews/nav.png"
+        },
+        {
+          "name": "progress",
+          "purpose": "Geist progress bars (native progress element), status-colored and stepped variants, circular gauges, and usage (capacity) meters for dashboards.",
+          "variants": [
+            "default",
+            "custom max",
+            "dynamic colors by value",
+            "themed colors (blue",
+            "red",
+            "amber",
+            "gray)",
+            "with stops",
+            "widths",
+            "heights",
+            "with label and value",
+            "gauge sizes (20/32/64/128)",
+            "gauge with label",
+            "gauge default color scale",
+            "gauge custom colors",
+            "gauge indeterminate",
+            "capacity usage meters",
+            "in context usage card"
+          ],
+          "path": "styles/vercel-light/components/progress.html",
+          "preview": "styles/vercel-light/previews/progress.png"
+        },
+        {
+          "name": "radio",
+          "purpose": "Geist radio buttons for choosing one option from a small set, as a labelled group or as right-aligned list rows.",
+          "variants": [
+            "radio group",
+            "unchecked",
+            "checked",
+            "hover",
+            "focus",
+            "disabled",
+            "disabled checked",
+            "list rows (headless)",
+            "in a settings card"
+          ],
+          "path": "styles/vercel-light/components/radio.html",
+          "preview": "styles/vercel-light/previews/radio.png"
+        },
+        {
+          "name": "segmented",
+          "purpose": "Geist Switch: a segmented control for picking one of 2–3 mutually exclusive views of the same surface.",
+          "variants": [
+            "small/medium/large",
+            "text items",
+            "icon items",
+            "full width",
+            "hover",
+            "focus",
+            "disabled",
+            "in a toolbar"
+          ],
+          "path": "styles/vercel-light/components/segmented.html",
+          "preview": "styles/vercel-light/previews/segmented.png"
+        },
+        {
+          "name": "select",
+          "purpose": "Geist native select with a 1px alpha ring, chevron indicator, optional prefix and suffix icons, label and error message.",
+          "variants": [
+            "small/medium/large",
+            "prefix and suffix icons",
+            "hover",
+            "focus",
+            "error",
+            "disabled",
+            "with label",
+            "full width"
+          ],
+          "path": "styles/vercel-light/components/select.html",
+          "preview": "styles/vercel-light/previews/select.png"
+        },
+        {
+          "name": "table",
+          "purpose": "Geist semantic data table: header rule, quiet 40px rows, striped, bordered and interactive variants, footer totals, plus a deployments table with status dots and mono cells.",
+          "variants": [
+            "basic",
+            "striped",
+            "bordered",
+            "interactive (hover)",
+            "full featured (striped + interactive + footer)",
+            "right-aligned numeric column",
+            "status dots",
+            "mono cells",
+            "row actions",
+            "in context deployments table"
+          ],
+          "path": "styles/vercel-light/components/table.html",
+          "preview": "styles/vercel-light/previews/table.png"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Geist underline tabs for switching sibling views, plus the secondary (filled pill) tab style and a dashboard tab row.",
+          "variants": [
+            "default underline",
+            "hover",
+            "focus",
+            "disabled (all)",
+            "disabled single tab",
+            "with icons",
+            "secondary (filled)",
+            "secondary disabled",
+            "in a page header"
+          ],
+          "path": "styles/vercel-light/components/tabs.html",
+          "preview": "styles/vercel-light/previews/tabs.png"
+        },
+        {
+          "name": "toast",
+          "purpose": "Geist toasts: short temporary messages in the bottom-right corner, with optional actions, colored status types, and the collapsed / expanded stack.",
+          "variants": [
+            "default",
+            "multi-line",
+            "with rich text",
+            "with link",
+            "action (dismiss + undo)",
+            "success",
+            "warning",
+            "error",
+            "collapsed stack of 3 (depth scaling)",
+            "expanded stack",
+            "live demo (show toast)"
+          ],
+          "path": "styles/vercel-light/components/toast.html",
+          "preview": "styles/vercel-light/previews/toast.png"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Geist Toggle: an on/off pill switch for instantly applied settings, in three sizes, with optional label and thumb icon.",
+          "variants": [
+            "off",
+            "on",
+            "small/medium/large",
+            "disabled off",
+            "disabled on",
+            "focus",
+            "with label (left or right)",
+            "custom color with icon",
+            "in a settings list"
+          ],
+          "path": "styles/vercel-light/components/toggle.html",
+          "preview": "styles/vercel-light/previews/toggle.png"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Geist tooltip, a small inverted label with an arrow shown on hover or focus to explain an element.",
+          "variants": [
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "custom content (multi-line",
+            "bold)",
+            "with kbd shortcut",
+            "no arrow",
+            "left-aligned text",
+            "box align start/end",
+            "hover/focus demo"
+          ],
+          "path": "styles/vercel-light/components/tooltip.html",
+          "preview": "styles/vercel-light/previews/tooltip.png"
         }
       ]
     },

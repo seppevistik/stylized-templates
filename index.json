@@ -393,6 +393,40 @@
       "preview": "styles/uiverse/preview.png"
     },
     {
+      "slug": "vercel-light",
+      "name": "Vercel Light",
+      "description": "Vercel's Geist design system in light mode, the look of the Vercel dashboard. Monochrome near-black (#171717) on white and #fafafa, hairline 1px alpha rings instead of borders, Geist Sans with tight negative tracking on headings, 6px controls at 32/36/40px, 12px floating menus and modals with soft layered shadows, and color reserved for status.",
+      "tags": [
+        "light",
+        "saas",
+        "developer-tools",
+        "dashboard",
+        "monochrome",
+        "minimal",
+        "vercel",
+        "geist"
+      ],
+      "mood": [
+        "precise",
+        "minimal",
+        "technical",
+        "calm",
+        "premium"
+      ],
+      "use_cases": [
+        "developer dashboard",
+        "saas app",
+        "deployment console",
+        "settings",
+        "docs site",
+        "admin panel",
+        "marketing site"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/vercel-light/BRIEF.md",
+      "preview": "styles/vercel-light/preview.png"
+    },
+    {
       "slug": "wise-light",
       "name": "Wise Light",
       "description": "Friendly fintech UI in Wise's personal light theme, with a white canvas, bright-green pill buttons with forest-green text, heavy uppercase display type, generous 16–32px radii, and soft decelerating slide motion.",

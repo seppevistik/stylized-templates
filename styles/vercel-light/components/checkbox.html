@@ -1,0 +1,184 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Geist checkbox for boolean options, with checked, indeterminate and disabled states and a select-all group.
+variants: unchecked, hover, focus, checked, indeterminate, disabled, disabled checked, disabled indeterminate, group with select-all, in a settings list
+notes: Measured on vercel.com/geist/checkbox (light). Box 16x16, radius 4 (--radius-xs), 1px gray-700 border on background-100. Hover (unchecked) fills gray-200. Checked fills and borders gray-1000 with a white check (Geist 20-unit path M14 7L8.5 12.5L6 10, stroke 2, round caps, scaled into the 14px content box). Indeterminate keeps the white box and gray-700 border and shows a gray-700 dash (x 5→15, stroke 2). Disabled: gray-100 fill, gray-500 border, gray-500 label; disabled checked fills gray-600; disabled indeterminate dash gray-500. Focus-visible adds --shadow-focus-ring. Transition background-color, border-color and box-shadow 200ms cubic-bezier(0.4,0,0.2,1) (literal 200ms, measured). Label 13px with a 1.5 line height (19.5px), gray-1000, 8px after the box. The real input is visually hidden and drives the box with :checked / :indeterminate; inline JS only sets the indeterminate property and wires the select-all demo. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+
+  /* Checkbox */
+  .checkbox {
+    display: inline-flex; align-items: flex-start; gap: var(--space-2); cursor: pointer;
+    font-size: var(--type-label-13-size); line-height: 1.5; color: var(--color-gray-1000);
+  }
+  .checkbox input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .checkbox .box {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 16px; height: 16px; margin-top: 2px; border: 1px solid var(--color-gray-700); border-radius: var(--radius-xs);
+    background: var(--color-background-100);
+    transition: background-color 200ms var(--motion-ease-control), border-color 200ms var(--motion-ease-control), box-shadow 200ms var(--motion-ease-control);
+  }
+  .checkbox .box svg { width: 14px; height: 14px; flex: none; }
+  .checkbox .box path { stroke: var(--color-background-100); visibility: hidden; }
+  .checkbox .box line { stroke: var(--color-gray-700); visibility: hidden; }
+
+  .checkbox:hover input:not(:checked):not(:indeterminate):not(:disabled) + .box,
+  .checkbox.is-hover .box { background: var(--color-gray-200); }
+  .checkbox input:focus-visible + .box, .checkbox.is-focus .box { box-shadow: var(--shadow-focus-ring); }
+
+  .checkbox input:checked:not(:indeterminate) + .box { background: var(--color-gray-1000); border-color: var(--color-gray-1000); }
+  .checkbox input:checked:not(:indeterminate) + .box path { visibility: visible; }
+  .checkbox input:indeterminate + .box line { visibility: visible; }
+
+  .checkbox:has(input:disabled) { cursor: not-allowed; color: var(--color-gray-500); }
+  .checkbox input:disabled + .box { background: var(--color-gray-100); border-color: var(--color-gray-500); }
+  .checkbox input:disabled:checked:not(:indeterminate) + .box { background: var(--color-gray-600); border-color: var(--color-gray-600); }
+  .checkbox input:disabled:indeterminate + .box line { stroke: var(--color-gray-500); }
+
+  .stack { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); align-items: start; }
+  .lbl { display: block; margin-bottom: var(--space-3); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .nested { padding-left: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+
+  /* In context: notification preferences */
+  .prefs { max-width: 720px; padding: 0; overflow: hidden; }
+  .prefs-head { padding: var(--space-6) var(--space-6) var(--space-4); }
+  .prefs h3 { margin: 0 0 var(--space-1); font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .prefs p { margin: 0; color: var(--color-gray-900); }
+  .prefs table { width: 100%; border-collapse: collapse; }
+  .prefs th {
+    height: 36px; padding: 0 var(--space-2); text-align: left; font-size: var(--type-label-14-size); font-weight: var(--font-weight-medium);
+    color: var(--color-gray-900); border-bottom: 1px solid var(--color-gray-400);
+  }
+  .prefs th:first-child, .prefs td:first-child { padding-left: var(--space-6); }
+  .prefs th.c, .prefs td.c { width: 96px; text-align: center; }
+  .prefs td { padding: var(--space-3) var(--space-2); }
+  .prefs td .title { display: block; color: var(--color-gray-1000); }
+  .prefs td .desc { display: block; color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .prefs td.c .checkbox { vertical-align: middle; }
+  .prefs td.c .box { margin-top: 0; }
+  .prefs tbody tr:last-child td { padding-bottom: var(--space-6); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checkbox .box { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>States</h2>
+  <div class="panel">
+    <div class="cols">
+      <div>
+        <span class="lbl">Unchecked</span>
+        <div class="stack">
+          <label class="checkbox"><input type="checkbox"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Option 1</span></label>
+          <label class="checkbox is-hover"><input type="checkbox"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Hover</span></label>
+          <label class="checkbox is-focus"><input type="checkbox"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Focus</span></label>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Checked</span>
+        <div class="stack">
+          <label class="checkbox"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Option 1</span></label>
+          <label class="checkbox is-focus"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Focus</span></label>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Indeterminate</span>
+        <div class="stack">
+          <label class="checkbox"><input type="checkbox" data-indeterminate><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Option 1</span></label>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Disabled</span>
+        <div class="stack">
+          <label class="checkbox"><input type="checkbox" disabled><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Disabled</span></label>
+          <label class="checkbox"><input type="checkbox" disabled checked><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Disabled Checked</span></label>
+          <label class="checkbox"><input type="checkbox" disabled data-indeterminate><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Disabled Indeterminate</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Group with select all</h2>
+  <div class="panel">
+    <div class="stack" data-group>
+      <label class="checkbox"><input type="checkbox" data-all><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>All environments</span></label>
+      <div class="nested">
+        <label class="checkbox"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Production</span></label>
+        <label class="checkbox"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Preview</span></label>
+        <label class="checkbox"><input type="checkbox"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span><span>Development</span></label>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel prefs">
+    <div class="prefs-head">
+      <h3>Notifications</h3>
+      <p>Choose where you hear about deployments and usage for this team.</p>
+    </div>
+    <table>
+      <thead><tr><th>Event</th><th class="c">Email</th><th class="c">Web</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="title">Deployment failed</span><span class="desc">A production or preview build errored.</span></td>
+          <td class="c"><label class="checkbox" aria-label="Deployment failed by email"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span></label></td>
+          <td class="c"><label class="checkbox" aria-label="Deployment failed on web"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span></label></td>
+        </tr>
+        <tr>
+          <td><span class="title">Deployment promoted</span><span class="desc">A deployment was promoted to production.</span></td>
+          <td class="c"><label class="checkbox" aria-label="Deployment promoted by email"><input type="checkbox"><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span></label></td>
+          <td class="c"><label class="checkbox" aria-label="Deployment promoted on web"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span></label></td>
+        </tr>
+        <tr>
+          <td><span class="title">Usage alerts</span><span class="desc">Managed by your team owner.</span></td>
+          <td class="c"><label class="checkbox" aria-label="Usage alerts by email"><input type="checkbox" checked disabled><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span></label></td>
+          <td class="c"><label class="checkbox" aria-label="Usage alerts on web"><input type="checkbox" disabled><span class="box" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M14 7L8.5 12.5L6 10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="10" x2="15" y2="10" stroke-width="2" stroke-linecap="round"/></svg></span></label></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    document.querySelectorAll('[data-indeterminate]').forEach(function (i) { i.indeterminate = true; });
+    document.querySelectorAll('[data-group]').forEach(function (g) {
+      var all = g.querySelector('[data-all]');
+      var items = Array.prototype.slice.call(g.querySelectorAll('.nested input'));
+      function sync() {
+        var n = items.filter(function (i) { return i.checked; }).length;
+        all.checked = n === items.length; all.indeterminate = n > 0 && n < items.length;
+      }
+      all.addEventListener('change', function () { items.forEach(function (i) { i.checked = all.checked; }); sync(); });
+      items.forEach(function (i) { i.addEventListener('change', sync); });
+      sync();
+    });
+  </script>
+</body>
+</html>

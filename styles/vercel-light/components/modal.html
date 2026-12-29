@@ -1,0 +1,244 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Geist modal dialog: header with heading-20 title and copy-14 description, body content, and a background-200 action footer, shown over the gray-100 backdrop.
+variants: default (cancel + submit), single button (full width), disabled actions, inset section, destructive confirmation in context, live open/close demo with enter animation
+notes: Measured on vercel.com/geist/modal (light), open state. Dialog 540px wide, radius 12px, bg background-100, --shadow-modal-elevated, overflow clip, max-height min(800px, 80vh). Body padding 20px, text copy-14 gray-900. Header mb 20px: title 20/26 600 tracking -0.4px gray-1000, description 14/20 gray-900 with margin 8px 0 4px. Footer padding 12px, flex space-between, bg background-200 with a 0 -1px 0 0 gray-alpha-400 top line; buttons are small (32px) secondary on the left and primary on the right. Single button: one full-width secondary button. Disabled action: gray-100 bg, gray-700 text, ring, not-allowed. Inset: full-bleed block with margin 0 -20px, padding 24px 20px, bg background-200, 1px gray-400 top and bottom borders, followed by 20px. Backdrop is gray-100 at opacity 0.8 (--opacity-overlay-backdrop), fading over 300ms ease-swift. Dialog enters with opacity 0 → 1 and scale 0.96 → 1 over 300ms --motion-ease-swift. The demos are rendered statically inside framed "screens"; the first panel opens a real modal (small inline JS, Esc / backdrop click to close).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-background-200); color: var(--color-gray-1000);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); line-height: var(--type-label-14-line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-3); font-size: var(--type-heading-16-size); line-height: var(--type-heading-16-line-height);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--type-heading-16-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-border); padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .icon svg { width: 16px; height: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+  .lbl { display: block; margin-bottom: var(--space-2); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .mono { font-family: var(--font-mono); font-size: var(--type-label-13-size); }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--size-control-medium); padding: 0 10px; margin: 0; border: 0; border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-size: var(--type-button-14-size); line-height: var(--type-button-14-line-height); font-weight: var(--font-weight-medium);
+    color: var(--color-white); background: var(--color-gray-1000); cursor: pointer; outline: none; white-space: nowrap; text-decoration: none;
+    transition-property: background, color, box-shadow; transition-duration: var(--motion-duration-control); transition-timing-function: var(--motion-ease-control);
+  }
+  .btn .label { padding: 0 6px; }
+  .btn:focus-visible { box-shadow: var(--shadow-focus-ring); }
+  .btn:hover { background: var(--color-button-primary-hover); }
+  .btn-secondary { background: var(--color-background-100); color: var(--color-gray-1000); box-shadow: var(--shadow-border-small); }
+  .btn-secondary:hover { background: var(--color-gray-100); }
+  .btn-secondary:focus-visible { box-shadow: var(--shadow-border-small), var(--shadow-focus-ring); }
+  .btn-error { background: var(--color-red-800); color: var(--color-button-error-text); }
+  .btn-error:hover { background: var(--color-button-error-hover); }
+  .btn-sm { height: var(--size-control-small); padding: 0 6px; }
+  .btn-block { width: 100%; }
+  .btn:disabled { cursor: not-allowed; background: var(--color-gray-100); color: var(--color-gray-700); box-shadow: var(--shadow-border-small); }
+
+  /* Stage: a framed screen with the backdrop */
+  .stage { position: relative; overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-border); background: var(--color-background-100); display: flex; align-items: center; justify-content: center; padding: var(--space-10) var(--space-6); }
+  .stage .ghost { position: absolute; inset: 0; padding: var(--space-6); }
+  .ghost-line { height: 12px; border-radius: var(--radius-full); background: var(--color-gray-200); margin-bottom: var(--space-3); }
+  .backdrop { position: absolute; inset: 0; background: var(--color-gray-100); opacity: var(--opacity-overlay-backdrop); }
+
+  /* Modal */
+  .modal {
+    position: relative; width: var(--size-modal-width); max-width: 100%; max-height: min(800px, 80vh);
+    display: flex; flex-direction: column; overflow: clip;
+    background: var(--color-background-100); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal-elevated); color: var(--color-gray-1000);
+  }
+  .modal-body { padding: 20px; color: var(--color-gray-900); font-size: var(--type-copy-14-size); line-height: var(--type-copy-14-line-height); overflow-y: auto; }
+  .modal-body p { margin: 0; }
+  .modal-header { margin-bottom: 20px; color: var(--color-gray-1000); }
+  .modal-header:last-child { margin-bottom: 0; }
+  .modal-title { margin: 0; font-size: var(--type-heading-20-size); line-height: var(--type-heading-20-line-height); letter-spacing: var(--type-heading-20-tracking); font-weight: var(--font-weight-semibold); }
+  .modal-desc { margin: var(--space-2) 0 var(--space-1); color: var(--color-gray-900); font-size: var(--type-copy-14-size); line-height: var(--type-copy-14-line-height); }
+  .modal-inset { margin: 0 -20px 20px; padding: var(--space-6) 20px; background: var(--color-background-200); border-top: 1px solid var(--color-gray-400); border-bottom: 1px solid var(--color-gray-400); }
+  .modal-footer {
+    display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex: none;
+    padding: var(--space-3); background: var(--color-background-200); box-shadow: 0 -1px 0 0 var(--color-gray-alpha-400);
+  }
+  .modal-footer .group { display: flex; gap: var(--space-2); }
+
+  /* In-context form bits */
+  .field { margin-top: var(--space-4); }
+  .field label { display: block; margin-bottom: var(--space-2); color: var(--color-gray-900); font-size: var(--type-label-13-size); line-height: var(--type-label-13-line-height); }
+  .field label b { color: var(--color-gray-1000); font-weight: var(--font-weight-medium); }
+  .input { display: block; width: 100%; height: var(--size-control-medium); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); box-shadow: var(--shadow-input); background: var(--color-background-100);
+    font-family: var(--font-sans); font-size: var(--type-label-14-size); color: var(--color-gray-1000); outline: none; }
+  .input::placeholder { color: var(--color-gray-700); }
+  .input:focus { box-shadow: var(--shadow-input-focus); }
+  .note { display: flex; gap: var(--space-2); align-items: flex-start; padding: 6px var(--space-3); border: 1px solid var(--color-red-400); border-radius: var(--radius-sm); color: var(--color-red-900); }
+  .note .icon { margin-top: 2px; }
+
+  /* Live modal */
+  .live { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: var(--space-4); visibility: hidden; }
+  .live .backdrop { position: fixed; opacity: 0; transition: opacity var(--motion-duration-overlay) var(--motion-ease-swift); }
+  .live .modal { opacity: 0; transform: scale(var(--motion-overlay-scale)); transition: opacity var(--motion-duration-overlay) var(--motion-ease-swift), transform var(--motion-duration-overlay) var(--motion-ease-swift); }
+  .live.open { visibility: visible; }
+  .live.open .backdrop { opacity: var(--opacity-overlay-backdrop); }
+  .live.open .modal { opacity: 1; transform: scale(1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .live .modal { transform: none; transition: opacity var(--motion-duration-control) linear; }
+    .live .backdrop { transition: opacity var(--motion-duration-control) linear; }
+  }
+</style>
+</head>
+<body>
+  <h2>Default</h2>
+  <div class="stage" style="min-height: 320px">
+    <div class="ghost" aria-hidden="true"><div class="ghost-line" style="width:30%"></div><div class="ghost-line" style="width:55%"></div><div class="ghost-line" style="width:45%"></div></div>
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m1-title">
+      <div class="modal-body">
+        <header class="modal-header">
+          <h3 class="modal-title" id="m1-title">Create Token</h3>
+          <p class="modal-desc">Enter a unique name for your token to differentiate it from other tokens and then select the scope.</p>
+        </header>
+        <p>Some content contained within the modal.</p>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn btn-secondary btn-sm"><span class="label">Cancel</span></button>
+        <button class="btn btn-sm"><span class="label">Submit</span></button>
+      </footer>
+    </div>
+  </div>
+
+  <h2>Single button and disabled actions</h2>
+  <div class="grid2">
+    <div class="stage" style="min-height: 260px">
+      <div class="backdrop" aria-hidden="true"></div>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m2-title">
+        <div class="modal-body">
+          <header class="modal-header">
+            <h3 class="modal-title" id="m2-title">Domain added</h3>
+            <p class="modal-desc">DNS records can take up to 48 hours to propagate.</p>
+          </header>
+        </div>
+        <footer class="modal-footer">
+          <button class="btn btn-secondary btn-sm btn-block"><span class="label">Close</span></button>
+        </footer>
+      </div>
+    </div>
+    <div class="stage" style="min-height: 260px">
+      <div class="backdrop" aria-hidden="true"></div>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m3-title">
+        <div class="modal-body">
+          <header class="modal-header">
+            <h3 class="modal-title" id="m3-title">Modal</h3>
+            <p class="modal-desc">This is a modal.</p>
+          </header>
+          <p>Submit is disabled until the form is valid.</p>
+        </div>
+        <footer class="modal-footer">
+          <button class="btn btn-secondary btn-sm"><span class="label">Cancel</span></button>
+          <button class="btn btn-sm" disabled><span class="label">Submit</span></button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <h2>Inset</h2>
+  <div class="stage" style="min-height: 360px">
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m4-title">
+      <div class="modal-body">
+        <header class="modal-header">
+          <h3 class="modal-title" id="m4-title">Transfer project</h3>
+          <p class="modal-desc">Move this project to another team.</p>
+        </header>
+        <div class="modal-inset"><span class="mono" style="color: var(--color-gray-1000)">acme-web</span> · 14 deployments · 3 domains</div>
+        <p>Content outside the inset.</p>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn btn-secondary btn-sm"><span class="label">Cancel</span></button>
+        <button class="btn btn-sm"><span class="label">Continue</span></button>
+      </footer>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="row" style="justify-content: space-between">
+      <div>
+        <div style="font-weight: var(--font-weight-semibold); font-size: var(--type-heading-16-size); letter-spacing: var(--type-heading-16-tracking)">Delete Project</div>
+        <div style="color: var(--color-gray-900)">Permanently remove <span class="mono">acme-web</span> and all of its deployments. Click to open the live modal.</div>
+      </div>
+      <button class="btn btn-error" id="open"><span class="label">Delete Project</span></button>
+    </div>
+  </div>
+  <div class="stage" style="min-height: 440px; margin-top: var(--space-4)">
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m5-title">
+      <div class="modal-body">
+        <header class="modal-header">
+          <h3 class="modal-title" id="m5-title">Delete Project</h3>
+          <p class="modal-desc">This project will be deleted, along with all of its Deployments, Domains, Environment Variables, and Settings.</p>
+        </header>
+        <div class="note"><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.56.5c.57 0 1.1.33 1.35.85l5.9 12.22a1 1 0 0 1-.9 1.43H1.09a1 1 0 0 1-.9-1.43L6.1 1.35A1.5 1.5 0 0 1 7.44.5zm-6.67 13h12.22L8.56 2H7.44zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m.75-1.25h-1.5v-4h1.5z"/></svg></span><span>This action is not reversible. Please be certain.</span></div>
+        <div class="field">
+          <label for="c1">Enter the project name <b>acme-web</b> to continue:</label>
+          <input class="input" id="c1" placeholder="acme-web">
+        </div>
+        <div class="field">
+          <label for="c2">To verify, type <b>delete my project</b> below:</label>
+          <input class="input" id="c2" placeholder="delete my project">
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn btn-secondary btn-sm"><span class="label">Cancel</span></button>
+        <button class="btn btn-error btn-sm" disabled><span class="label">Delete</span></button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Live modal (opened by the Delete Project button) -->
+  <div class="live" id="live" aria-hidden="true">
+    <div class="backdrop" data-close></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="live-title">
+      <div class="modal-body">
+        <header class="modal-header">
+          <h3 class="modal-title" id="live-title">Delete Project</h3>
+          <p class="modal-desc">This project will be deleted, along with all of its Deployments, Domains, Environment Variables, and Settings.</p>
+        </header>
+        <p>Press Esc or click outside to close.</p>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-close><span class="label">Cancel</span></button>
+        <button class="btn btn-error btn-sm" data-close><span class="label">Delete</span></button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var live = document.getElementById('live'), opener = document.getElementById('open');
+      function setOpen(v) { live.classList.toggle('open', v); live.setAttribute('aria-hidden', String(!v)); if (v) live.querySelector('.btn').focus(); else opener.focus(); }
+      opener.addEventListener('click', function () { setOpen(true); });
+      live.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) setOpen(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && live.classList.contains('open')) setOpen(false); });
+    })();
+  </script>
+</body>
+</html>
