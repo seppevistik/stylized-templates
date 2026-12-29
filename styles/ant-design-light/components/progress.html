@@ -1,0 +1,230 @@
+<!doctype html>
+<!--
+component: progress
+purpose: Ant Design progress indicators: line bars, segmented steps, circles and dashboards for task completion, quotas and uploads.
+variants: line (normal, active shimmer, exception, success, no info), line small, steps progress (default, success, small), circle (normal, exception, success), circle small 80px, dashboard (75 degree gap), in context storage card
+notes: Line: rail color-fill-secondary radius-full, bar color-primary radius-full, height 8px (small 6px), bar width transitions all 0.3s ease-in-out-circ. Info text 14px (small 12px) color-text, line-height 1, width 2em, 8px after the bar; success shows a color-success check-circle filled icon, exception a color-error close-circle filled icon (bar turns color-error). Active: a white overlay on the bar sweeps translateX(-100%) scaleX(0) to translateX(0) scaleX(1) while opacity goes 0.1 to 0.5 (at 20%) to 0 over 2.4s ease-out-quint, infinite; removed under prefers-reduced-motion. Steps: 14x8px blocks (small 2x6px), 2px apart, color-primary when filled, color-fill-secondary otherwise (100% uses color-success). Circle: 120px (small 80px) SVG on a 100-unit viewBox, radius 47, stroke-width 6, stroke-linecap round, trail color-fill-secondary, path starts at 12 o'clock (rotate -90deg); centre text color-text at width*0.15+6px (24px, small 18px), line-height 1; success/exception use check/close outlined icons in color-success/color-error. Dashboard: 75 degree gap at the bottom (arc rotated 127.5deg). Path transition stroke-dashoffset/stroke-dasharray 0.3s ease, stroke 0.3s. The steppers next to the in-context card use small inline JS to set percent.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-base); align-items: start; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); margin-bottom: var(--space-base); }
+  .stack > * + * { margin-top: var(--space-xs); }
+  .stack > .progress-steps { display: block; }
+
+  /* Buttons (verbatim subset from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-icon-only { width: var(--control-height-base); padding-inline: 0; }
+
+  /* Progress base */
+  .progress { display: inline-block; color: var(--color-text); font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .progress-line { position: relative; width: 100%; }
+  .progress-outer { display: inline-flex; align-items: center; width: 100%; }
+  .progress-inner { position: relative; display: inline-block; flex: 1; width: 100%; overflow: hidden; vertical-align: middle; background-color: var(--color-fill-secondary); border-radius: var(--radius-full); }
+  .progress-bg { position: relative; height: 8px; overflow: hidden; background: var(--color-primary); border-radius: var(--radius-full); transition: all var(--motion-duration-slow) var(--motion-ease-in-out-circ); }
+  .progress-text { display: inline-flex; align-items: center; flex: none; width: 2em; margin-inline-start: var(--space-xs); color: var(--color-text); line-height: 1; white-space: nowrap; text-align: start; vertical-align: middle; word-break: normal; }
+  .progress-text .anticon { font-size: var(--font-size-base); }
+  .progress-small .progress-bg { height: 6px; }
+  .progress-small.progress-line, .progress-small .progress-text .anticon { font-size: var(--font-size-sm); }
+
+  /* Status */
+  .progress-status-active .progress-bg::before {
+    content: ""; position: absolute; inset: 0; background: var(--color-bg-container); border-radius: var(--radius-full); opacity: 0;
+    animation: progress-active 2.4s var(--motion-ease-out-quint) infinite;
+  }
+  @keyframes progress-active {
+    0% { transform: translateX(-100%) scaleX(0); opacity: 0.1; }
+    20% { transform: translateX(-100%) scaleX(0); opacity: 0.5; }
+    to { transform: translateX(0) scaleX(1); opacity: 0; }
+  }
+  .progress-status-exception .progress-bg { background-color: var(--color-error); }
+  .progress-status-exception .progress-text { color: var(--color-error); }
+  .progress-status-success .progress-bg { background-color: var(--color-success); }
+  .progress-status-success .progress-text { color: var(--color-success); }
+
+  /* Steps */
+  .progress-steps-outer { display: flex; flex-direction: row; align-items: center; }
+  .progress-steps-item { flex-shrink: 0; width: 14px; height: 8px; min-width: 2px; margin-inline-end: 2px; background-color: var(--color-fill-secondary); transition: all var(--motion-duration-slow); }
+  .progress-steps-item-active { background-color: var(--color-primary); }
+  .progress-status-success .progress-steps-item-active { background-color: var(--color-success); }
+  .progress-steps .progress-text { width: auto; margin-inline-start: var(--space-xs); }
+  .progress-small .progress-steps-item { width: 2px; height: 6px; }
+
+  /* Circle */
+  .progress-circle .progress-inner { position: relative; display: inline-block; line-height: 1; background-color: transparent; overflow: visible; vertical-align: middle; }
+  .progress-circle svg.progress-svg { display: block; width: 100%; height: 100%; }
+  .progress-circle-trail { stroke: var(--color-fill-secondary); }
+  .progress-circle-path { stroke: var(--color-primary); transition: stroke-dashoffset var(--motion-duration-slow) ease 0s, stroke-dasharray var(--motion-duration-slow) ease 0s, stroke var(--motion-duration-slow), stroke-width 0.06s ease var(--motion-duration-slow), opacity var(--motion-duration-slow) ease 0s; }
+  .progress-status-exception .progress-circle-path { stroke: var(--color-error); }
+  .progress-status-success .progress-circle-path { stroke: var(--color-success); }
+  .progress-circle .progress-text {
+    position: absolute; inset-block-start: 50%; inset-inline-start: 0; display: block; width: 100%; margin: 0; padding: 0; color: var(--color-text);
+    font-size: 1em; line-height: 1; white-space: normal; text-align: center; transform: translateY(-50%);
+  }
+  .progress-circle .progress-text .anticon { display: inline-flex; font-size: 1.1667em; }
+  .progress-circle.progress-status-exception .progress-text { color: var(--color-error); }
+  .progress-circle.progress-status-success .progress-text { color: var(--color-success); }
+  .circle-120 .progress-inner { width: 120px; height: 120px; font-size: var(--font-size-heading3); }
+  .circle-80 .progress-inner { width: 80px; height: 80px; font-size: 18px; }
+
+  /* Demo helpers */
+  .circles { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xl); }
+  .file { display: flex; align-items: center; gap: var(--space-xs); }
+  .file + .file { margin-top: var(--space-base); }
+  .file .anticon.ic { font-size: var(--font-size-lg); color: var(--color-text-tertiary); }
+  .file .meta { flex: 1; min-width: 0; }
+  .file .name { display: flex; justify-content: space-between; }
+  .file .muted { color: var(--color-text-description); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin: calc(var(--space-lg) * -1) calc(var(--space-lg) * -1) var(--space-lg); padding: 0 var(--space-lg);
+    font-size: var(--font-size-lg); font-weight: var(--font-weight-strong); border-bottom: var(--border-width) solid var(--color-border-secondary); }
+  .usage { display: flex; align-items: center; gap: var(--space-lg); }
+  .usage .big { font-size: var(--font-size-heading3); line-height: var(--line-height-heading3); color: var(--color-text-heading); }
+  .usage .muted { color: var(--color-text-description); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .progress-bg, .progress-steps-item, .progress-circle-path { transition: none; }
+    .progress-status-active .progress-bg::before { animation: none; display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="cols-2">
+    <div>
+      <h2>Line</h2>
+      <div class="panel stack">
+        <div class="progress progress-line" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:30%"></div></div><span class="progress-text">30%</span></div></div>
+        <div class="progress progress-line progress-status-active" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:50%"></div></div><span class="progress-text">50%</span></div></div>
+        <div class="progress progress-line progress-status-exception" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:70%"></div></div><span class="progress-text"><span class="anticon" aria-label="Error"><svg aria-hidden="true" fill-rule="evenodd" viewBox="64 64 896 896"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span></span></div></div>
+        <div class="progress progress-line progress-status-success" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:100%"></div></div><span class="progress-text"><span class="anticon" aria-label="Done"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span></span></div></div>
+        <div class="progress progress-line" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:50%"></div></div></div></div>
+      </div>
+    </div>
+    <div>
+      <h2>Line small</h2>
+      <div class="panel stack">
+        <div class="progress progress-line progress-small" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:30%"></div></div><span class="progress-text">30%</span></div></div>
+        <div class="progress progress-line progress-small progress-status-active" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:50%"></div></div><span class="progress-text">50%</span></div></div>
+        <div class="progress progress-line progress-small progress-status-exception" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:70%"></div></div><span class="progress-text"><span class="anticon" aria-label="Error"><svg aria-hidden="true" fill-rule="evenodd" viewBox="64 64 896 896"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span></span></div></div>
+        <div class="progress progress-line progress-small progress-status-success" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:100%"></div></div><span class="progress-text"><span class="anticon" aria-label="Done"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span></span></div></div>
+      </div>
+      <h2>Steps</h2>
+      <div class="panel stack">
+        <div class="progress progress-steps" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="progress-steps-outer">
+          <div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item"></div><div class="progress-steps-item"></div><div class="progress-steps-item"></div>
+          <span class="progress-text">30%</span></div></div>
+        <div class="progress progress-steps" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><div class="progress-steps-outer">
+          <div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item"></div><div class="progress-steps-item"></div>
+          <span class="progress-text">60%</span></div></div>
+        <div class="progress progress-steps progress-status-success" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="progress-steps-outer">
+          <div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div>
+          <span class="progress-text"><span class="anticon" aria-label="Done"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span></span></div></div>
+        <div class="progress progress-steps progress-small" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><div class="progress-steps-outer">
+          <div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item progress-steps-item-active"></div><div class="progress-steps-item"></div><div class="progress-steps-item"></div><div class="progress-steps-item"></div><div class="progress-steps-item"></div><div class="progress-steps-item"></div>
+          <span class="progress-text" style="font-size: var(--font-size-sm)">50%</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Circle and dashboard</h2>
+  <div class="panel circles">
+    <div class="progress progress-circle circle-120" data-circle="75" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"><div class="progress-inner"><span class="progress-text">75%</span></div></div>
+    <div class="progress progress-circle circle-120 progress-status-exception" data-circle="70" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="progress-inner"><span class="progress-text"><span class="anticon" aria-label="Error"><svg aria-hidden="true" fill-rule="evenodd" viewBox="64 64 896 896"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span></div></div>
+    <div class="progress progress-circle circle-120 progress-status-success" data-circle="100" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="progress-inner"><span class="progress-text"><span class="anticon" aria-label="Done"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div></div>
+    <div class="progress progress-circle circle-120" data-circle="75" data-gap="75" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"><div class="progress-inner"><span class="progress-text">75%</span></div></div>
+    <div class="progress progress-circle circle-80" data-circle="30" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="progress-inner"><span class="progress-text">30%</span></div></div>
+    <div class="progress progress-circle circle-80 progress-status-exception" data-circle="70" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="progress-inner"><span class="progress-text"><span class="anticon" aria-label="Error"><svg aria-hidden="true" fill-rule="evenodd" viewBox="64 64 896 896"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span></div></div>
+    <div class="progress progress-circle circle-80 progress-status-success" data-circle="100" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="progress-inner"><span class="progress-text"><span class="anticon" aria-label="Done"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div></div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="cols-2">
+    <div class="panel">
+      <div class="card-head">Storage<span class="row"><button class="btn btn-default btn-icon-only" data-step="-10" aria-label="Decrease"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M872 474H152c-4.4 0-8 3.6-8 8v60c0 4.4 3.6 8 8 8h720c4.4 0 8-3.6 8-8v-60c0-4.4-3.6-8-8-8z"/></svg></span></button><button class="btn btn-default btn-icon-only" data-step="10" aria-label="Increase"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M482 152h60q8 0 8 8v704q0 8-8 8h-60q-8 0-8-8V160q0-8 8-8z"/><path d="M192 474h672q8 0 8 8v60q0 8-8 8H160q-8 0-8-8v-60q0-8 8-8z"/></svg></span></button></span></div>
+      <div class="usage">
+        <div class="progress progress-circle circle-80" id="quota" data-circle="64" data-gap="75" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><div class="progress-inner"><span class="progress-text">64%</span></div></div>
+        <div style="flex:1">
+          <div class="big" id="quota-used">64 GB</div>
+          <div class="muted">of 100 GB used</div>
+          <div class="progress progress-line" id="quota-line" style="margin-top: var(--space-xs)" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:64%"></div></div><span class="progress-text">64%</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="card-head">Uploads</div>
+      <div class="file"><span class="anticon ic"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M779.3 196.6c-94.2-94.2-247.6-94.2-341.7 0l-261 260.8c-1.7 1.7-2.6 4-2.6 6.4s.9 4.7 2.6 6.4l36.9 36.9a9 9 0 0012.7 0l261-260.8c32.4-32.4 75.5-50.2 121.3-50.2s88.9 17.8 121.2 50.2c32.4 32.4 50.2 75.5 50.2 121.2 0 45.8-17.8 88.8-50.2 121.2l-266 265.9-43.1 43.1c-40.3 40.3-105.8 40.3-146.1 0-19.5-19.5-30.2-45.4-30.2-73s10.7-53.5 30.2-73l263.9-263.8c6.7-6.6 15.5-10.3 24.9-10.3h.1c9.4 0 18.1 3.7 24.7 10.3 6.7 6.7 10.3 15.5 10.3 24.9 0 9.3-3.7 18.1-10.3 24.7L372.4 653c-1.7 1.7-2.6 4-2.6 6.4s.9 4.7 2.6 6.4l36.9 36.9a9 9 0 0012.7 0l215.6-215.6c19.9-19.9 30.8-46.3 30.8-74.4s-11-54.6-30.8-74.4c-41.1-41.1-107.9-41-149 0L463 364 224.8 602.1A172.22 172.22 0 00174 724.8c0 46.3 18.1 89.8 50.8 122.5 33.9 33.8 78.3 50.7 122.7 50.7 44.4 0 88.8-16.9 122.6-50.7l309.2-309C824.8 492.7 850 432 850 367.5c.1-64.6-25.1-125.3-70.7-170.9z"/></svg></span><div class="meta"><div class="name"><span>quarterly-report.pdf</span><span class="muted">2.4 MB</span></div>
+        <div class="progress progress-line progress-small progress-status-active" role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:45%"></div></div><span class="progress-text">45%</span></div></div></div></div>
+      <div class="file"><span class="anticon ic"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M779.3 196.6c-94.2-94.2-247.6-94.2-341.7 0l-261 260.8c-1.7 1.7-2.6 4-2.6 6.4s.9 4.7 2.6 6.4l36.9 36.9a9 9 0 0012.7 0l261-260.8c32.4-32.4 75.5-50.2 121.3-50.2s88.9 17.8 121.2 50.2c32.4 32.4 50.2 75.5 50.2 121.2 0 45.8-17.8 88.8-50.2 121.2l-266 265.9-43.1 43.1c-40.3 40.3-105.8 40.3-146.1 0-19.5-19.5-30.2-45.4-30.2-73s10.7-53.5 30.2-73l263.9-263.8c6.7-6.6 15.5-10.3 24.9-10.3h.1c9.4 0 18.1 3.7 24.7 10.3 6.7 6.7 10.3 15.5 10.3 24.9 0 9.3-3.7 18.1-10.3 24.7L372.4 653c-1.7 1.7-2.6 4-2.6 6.4s.9 4.7 2.6 6.4l36.9 36.9a9 9 0 0012.7 0l215.6-215.6c19.9-19.9 30.8-46.3 30.8-74.4s-11-54.6-30.8-74.4c-41.1-41.1-107.9-41-149 0L463 364 224.8 602.1A172.22 172.22 0 00174 724.8c0 46.3 18.1 89.8 50.8 122.5 33.9 33.8 78.3 50.7 122.7 50.7 44.4 0 88.8-16.9 122.6-50.7l309.2-309C824.8 492.7 850 432 850 367.5c.1-64.6-25.1-125.3-70.7-170.9z"/></svg></span><div class="meta"><div class="name"><span>team-photo.png</span><span class="muted">860 KB</span></div>
+        <div class="progress progress-line progress-small progress-status-success" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:100%"></div></div><span class="progress-text"><span class="anticon" aria-label="Done"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span></span></div></div></div></div>
+      <div class="file"><span class="anticon ic"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M779.3 196.6c-94.2-94.2-247.6-94.2-341.7 0l-261 260.8c-1.7 1.7-2.6 4-2.6 6.4s.9 4.7 2.6 6.4l36.9 36.9a9 9 0 0012.7 0l261-260.8c32.4-32.4 75.5-50.2 121.3-50.2s88.9 17.8 121.2 50.2c32.4 32.4 50.2 75.5 50.2 121.2 0 45.8-17.8 88.8-50.2 121.2l-266 265.9-43.1 43.1c-40.3 40.3-105.8 40.3-146.1 0-19.5-19.5-30.2-45.4-30.2-73s10.7-53.5 30.2-73l263.9-263.8c6.7-6.6 15.5-10.3 24.9-10.3h.1c9.4 0 18.1 3.7 24.7 10.3 6.7 6.7 10.3 15.5 10.3 24.9 0 9.3-3.7 18.1-10.3 24.7L372.4 653c-1.7 1.7-2.6 4-2.6 6.4s.9 4.7 2.6 6.4l36.9 36.9a9 9 0 0012.7 0l215.6-215.6c19.9-19.9 30.8-46.3 30.8-74.4s-11-54.6-30.8-74.4c-41.1-41.1-107.9-41-149 0L463 364 224.8 602.1A172.22 172.22 0 00174 724.8c0 46.3 18.1 89.8 50.8 122.5 33.9 33.8 78.3 50.7 122.7 50.7 44.4 0 88.8-16.9 122.6-50.7l309.2-309C824.8 492.7 850 432 850 367.5c.1-64.6-25.1-125.3-70.7-170.9z"/></svg></span><div class="meta"><div class="name"><span>backup.zip</span><span class="muted">1.2 GB</span></div>
+        <div class="progress progress-line progress-small progress-status-exception" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="progress-outer"><div class="progress-inner"><div class="progress-bg" style="width:30%"></div></div><span class="progress-text"><span class="anticon" aria-label="Error"><svg aria-hidden="true" fill-rule="evenodd" viewBox="64 64 896 896"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span></span></div></div></div></div>
+    </div>
+  </div>
+
+<script>
+  // Circle and dashboard (rc-progress geometry: 100-unit viewBox, r = 50 - strokeWidth/2, linecap round).
+  const NS = 'http://www.w3.org/2000/svg', SW = 6, R = 50 - SW / 2, P = 2 * Math.PI * R;
+  function drawCircle(el) {
+    const pct = Math.max(0, Math.min(100, +el.dataset.circle));
+    const gap = +(el.dataset.gap || 0);
+    const arc = P * (360 - gap) / 360;
+    const rot = gap ? 90 + gap / 2 : -90;
+    let svg = el.querySelector('svg.progress-svg');
+    if (!svg) {
+      svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'progress-svg'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('aria-hidden', 'true');
+      for (const cls of ['progress-circle-trail', 'progress-circle-path']) {
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('class', cls); c.setAttribute('cx', 50); c.setAttribute('cy', 50); c.setAttribute('r', R);
+        c.setAttribute('fill', 'none'); c.setAttribute('stroke-width', SW); c.setAttribute('stroke-linecap', 'round');
+        c.setAttribute('transform', `rotate(${rot} 50 50)`);
+        svg.appendChild(c);
+      }
+      el.querySelector('.progress-inner').prepend(svg);
+    }
+    const [trail, path] = svg.querySelectorAll('circle');
+    trail.setAttribute('stroke-dasharray', `${arc} ${P}`);
+    path.setAttribute('stroke-dasharray', `${arc} ${P}`);
+    path.setAttribute('stroke-dashoffset', arc * (1 - pct / 100));
+    path.style.opacity = pct === 0 ? 0 : 1;
+  }
+  document.querySelectorAll('[data-circle]').forEach(drawCircle);
+
+  // In-context quota stepper.
+  document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+    const q = document.getElementById('quota');
+    const v = Math.max(0, Math.min(100, +q.dataset.circle + +b.dataset.step));
+    q.dataset.circle = v; q.setAttribute('aria-valuenow', v); q.querySelector('.progress-text').textContent = v + '%';
+    drawCircle(q);
+    const line = document.getElementById('quota-line');
+    line.setAttribute('aria-valuenow', v); line.querySelector('.progress-bg').style.width = v + '%'; line.querySelector('.progress-text').textContent = v + '%';
+    document.getElementById('quota-used').textContent = v + ' GB';
+  }));
+</script>
+</body>
+</html>

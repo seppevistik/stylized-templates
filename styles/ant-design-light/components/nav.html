@@ -1,0 +1,333 @@
+<!doctype html>
+<!--
+component: nav
+purpose: Ant Design top navigation: Layout header with horizontal Menu (light and dark), Breadcrumb, and a PageHeader-style title block with tabs.
+variants: light header with horizontal menu, dark header with dark horizontal menu, standalone horizontal menu (selected, hover, disabled, submenu), breadcrumb (home icon, icon with text, dropdown item, hover), page header (back, title, subtitle, tag, extra actions, descriptions, line tabs with ink bar)
+notes: Header 64px (antd Layout headerHeight = controlHeight*2), padding 0 24px here (admin-pro style; antd default is 0 50px), menu inside header inherits line-height 64px (.ant-layout-header .ant-menu{line-height:inherit}); standalone horizontal menu line-height 46px with 1px --color-split bottom border. Horizontal items padding-inline 16px; light selected/hover = --color-primary text plus a 2px ::after bar at bottom inset 16px (border-color 0.3s ease-in-out). Dark: items --color-menu-dark-item-color, hover white, selected bg --color-primary with white text, no bar. Breadcrumb 14/22: links --color-text-description, hover --color-text on --color-bg-text-hover, radius 4, padding 0 4, margin-inline -4 (color 0.2s); separator margin-inline 8; last item --color-text; icon + text gap 4; dropdown caret 12px. Tabs: tab padding 12px 0, 32px apart, active --color-primary with text-shadow 0 0 0.25px, hover --color-primary-hover, ink bar 2px --color-primary (left/width 0.3s ease-in-out), nav line 1px --color-split. Badge count 20px (min-width 20, radius 10, 12px text, --color-error, 0 0 0 1px white ring) at top-right translate(50%,-50%). Literal px with no token: 46px menu line-height, 10px menu icon gap, 3px badge offset. Logo mark and "Acme Admin" wordmark are invented placeholders.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nav</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .panel.flush { padding: 0; overflow: hidden; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .stack > * + * { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  a { color: var(--color-link); text-decoration: none; }
+  :focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+  .btn-icon-only { width: var(--control-height-base); padding-inline: 0; }
+
+  /* Logo (placeholder) */
+  .logo { display: flex; align-items: center; gap: var(--space-xs); margin-inline-end: var(--space-lg); white-space: nowrap; flex: none; }
+  .logo-mark { width: var(--control-height-base); height: var(--control-height-base); border-radius: var(--radius-base); background: var(--color-primary); color: var(--color-text-light-solid);
+    display: inline-flex; align-items: center; justify-content: center; font-weight: var(--font-weight-strong); font-size: var(--font-size-lg); line-height: 1; }
+  .logo-text { font-size: 18px; font-weight: var(--font-weight-strong); line-height: var(--control-height-base); color: var(--color-text-heading); }
+  .dark .logo-text { color: var(--color-text-light-solid); }
+
+  /* Layout header */
+  .header { display: flex; align-items: center; height: var(--layout-header-height); padding: 0 var(--space-lg); line-height: var(--layout-header-height); background: var(--color-bg-container); color: var(--color-text); }
+  .header.light { border-bottom: var(--border-width) solid var(--color-split); }
+  .header.dark { background: var(--color-layout-header-bg); }
+
+  /* Horizontal menu */
+  .menu { display: flex; flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--font-size-base); line-height: 46px; }
+  .menu.standalone { border-bottom: var(--border-width) solid var(--color-split); }
+  .header .menu { line-height: inherit; align-self: stretch; }
+  .menu-item { position: relative; display: inline-flex; align-items: center; padding-inline: var(--space-base); white-space: nowrap; cursor: pointer; color: var(--color-text);
+    transition: border-color var(--motion-duration-slow), background var(--motion-duration-slow), color var(--motion-duration-slow); }
+  .menu-item .anticon { font-size: var(--font-size-base); min-width: 14px; }
+  .menu-item .anticon + span { margin-inline-start: 10px; }
+  .menu-item .caret { margin-inline-start: var(--space-xxs); font-size: var(--font-size-icon); }
+  .light-menu .menu-item { top: 1px; margin-top: -1px; }
+  .light-menu .menu-item::after { content: ""; position: absolute; inset-inline: var(--space-base); bottom: 0; border-bottom: var(--border-width-bold) solid transparent;
+    transition: border-color var(--motion-duration-slow) var(--motion-ease-in-out); }
+  .light-menu .menu-item:hover, .light-menu .menu-item.is-hover, .light-menu .menu-item.is-selected { color: var(--color-primary); }
+  .light-menu .menu-item:hover::after, .light-menu .menu-item.is-hover::after, .light-menu .menu-item.is-selected::after { border-bottom-color: var(--color-primary); }
+  .light-menu .menu-item.is-disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+  .light-menu .menu-item.is-disabled::after { border-color: transparent; }
+  .dark-menu { background: var(--color-layout-header-bg); }
+  .dark-menu .menu-item { color: var(--color-menu-dark-item-color); }
+  .dark-menu .menu-item:hover, .dark-menu .menu-item.is-hover { color: var(--color-text-light-solid); }
+  .dark-menu .menu-item.is-selected { color: var(--color-text-light-solid); background: var(--color-primary); }
+
+  /* Header right actions */
+  .actions { display: flex; align-items: center; gap: var(--space-xxs); margin-inline-start: auto; flex: none; line-height: var(--line-height-base); }
+  .action { display: inline-flex; align-items: center; gap: var(--space-xs); height: var(--control-height-base); padding: 0 var(--space-xs); border-radius: var(--radius-base); cursor: pointer;
+    color: var(--color-text); font-size: var(--font-size-base); background: transparent; border: 0; font-family: inherit;
+    transition: background var(--motion-duration-mid) var(--motion-ease-in-out), color var(--motion-duration-mid) var(--motion-ease-in-out); }
+  .action > .anticon { font-size: var(--font-size-lg); }
+  .action:hover, .action.is-hover { background: var(--color-bg-text-hover); }
+  .dark .action { color: var(--color-menu-dark-item-color); }
+  .dark .action:hover, .dark .action.is-hover { color: var(--color-text-light-solid); background: transparent; }
+  .action .caret { font-size: var(--font-size-icon); color: var(--color-text-tertiary); }
+  .dark .action .caret { color: inherit; }
+
+  /* Badge (count) */
+  .badge { position: relative; display: inline-flex; line-height: 1; }
+  .badge-count { position: absolute; top: 0; inset-inline-end: 0; transform: translate(50%, -50%); transform-origin: 100% 0%;
+    display: inline-flex; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+    background: var(--color-error); color: var(--color-text-light-solid); font-size: var(--font-size-sm); line-height: 20px; font-weight: var(--font-weight-regular);
+    box-shadow: 0 0 0 var(--border-width) var(--color-bg-container); white-space: nowrap; }
+  .badge-count.sm { min-width: 14px; height: 14px; line-height: 14px; border-radius: 7px; padding: 0 4px; }
+  .dark .badge-count { box-shadow: 0 0 0 var(--border-width) var(--color-layout-header-bg); }
+
+  /* Avatar */
+  .avatar { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-base); height: var(--control-height-base); border-radius: 50%;
+    background: var(--color-text-placeholder); color: var(--color-text-light-solid); font-size: var(--font-size-base); flex: none; overflow: hidden; }
+  .avatar.sm { width: var(--control-height-sm); height: var(--control-height-sm); font-size: var(--font-size-base); }
+  .avatar.blue { background: var(--color-primary); }
+  .avatar.orange { background: var(--palette-orange-5); }
+
+  /* Breadcrumb */
+  .breadcrumb { margin: 0; padding: 0; color: var(--color-text-description); font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .breadcrumb ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+  .breadcrumb .anticon { font-size: var(--font-size-base); }
+  .breadcrumb a, .breadcrumb .overlay { display: inline-flex; align-items: center; height: var(--font-height-base); padding: 0 var(--space-xxs); margin-inline: calc(var(--space-xxs) * -1);
+    border-radius: var(--radius-sm); color: var(--color-text-description); transition: color var(--motion-duration-mid); cursor: pointer; }
+  .breadcrumb a:hover, .breadcrumb a.is-hover, .breadcrumb .overlay:hover { color: var(--color-text); background-color: var(--color-bg-text-hover); }
+  .breadcrumb .anticon + span { margin-inline-start: var(--space-xxs); }
+  .breadcrumb .overlay .anticon.caret { margin-inline-start: var(--space-xxs); font-size: var(--font-size-icon); }
+  .breadcrumb li:last-child { color: var(--color-text); }
+  .breadcrumb .sep { margin-inline: var(--space-xs); color: var(--color-text-description); }
+
+  /* Page header */
+  .page-header { background: var(--color-bg-container); padding: var(--space-base) var(--space-lg) 0; }
+  .page-header .breadcrumb { margin-bottom: var(--space-xs); }
+  .ph-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); padding-block: var(--space-xxs); }
+  .ph-left { display: flex; align-items: center; min-width: 0; }
+  .ph-back { display: inline-flex; align-items: center; justify-content: center; margin-inline-end: var(--space-base); font-size: var(--font-size-lg); color: var(--color-text); cursor: pointer;
+    background: none; border: 0; padding: 0; border-radius: var(--radius-sm); transition: color var(--motion-duration-slow); }
+  .ph-back:hover, .ph-back.is-hover { color: var(--color-primary-hover); }
+  .ph-title { margin: 0 var(--space-sm) 0 0; font-size: var(--font-size-heading4); line-height: var(--control-height-base); font-weight: var(--font-weight-strong); color: var(--color-text-heading); white-space: nowrap; }
+  .ph-sub { margin-inline-end: var(--space-sm); color: var(--color-text-description); font-size: var(--font-size-base); line-height: var(--line-height-base); white-space: nowrap; }
+  .ph-extra { display: flex; gap: var(--space-xs); flex: none; }
+  .ph-content { padding-top: var(--space-sm); }
+  .desc { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xs) var(--space-base); margin: 0; }
+  .desc div { display: flex; }
+  .desc dt { color: var(--color-text-tertiary); }
+  .desc dt::after { content: ":"; margin-inline: 2px var(--space-xs); }
+  .desc dd { margin: 0; color: var(--color-text); }
+
+  /* Tag */
+  .tag { display: inline-block; padding-inline: 7px; font-size: var(--font-size-sm); line-height: var(--font-height-sm); white-space: nowrap; border-radius: var(--radius-sm);
+    border: var(--border-width) solid var(--color-border); background: var(--color-tag-default-bg); color: var(--color-text); }
+  .tag.processing { color: var(--color-info); background: var(--color-info-bg); border-color: var(--color-info-border); }
+
+  /* Tabs (line) */
+  .tabs-nav { position: relative; display: flex; margin-top: var(--space-base); }
+  .tabs-nav::before { content: ""; position: absolute; inset-inline: 0; bottom: 0; border-bottom: var(--border-width) solid var(--color-split); }
+  .page-header .tabs-nav::before { display: none; }
+  .tab { position: relative; display: inline-flex; align-items: center; padding: var(--space-sm) 0; font-size: var(--font-size-base); color: var(--color-text); background: transparent; border: 0;
+    font-family: inherit; line-height: var(--line-height-base); cursor: pointer; outline: none; transition: color var(--motion-duration-slow); }
+  .tab + .tab { margin-inline-start: var(--space-xl); }
+  .tab .anticon { margin-inline-end: var(--space-sm); }
+  .tab:hover, .tab.is-hover { color: var(--color-primary-hover); }
+  .tab.is-active { color: var(--color-primary); text-shadow: 0 0 0.25px currentcolor; }
+  .tab:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: -3px; }
+  .tab.is-disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+  .tab .count { margin-inline-start: var(--space-xxs); color: var(--color-text-tertiary); }
+  .ink-bar { position: absolute; bottom: 0; height: var(--border-width-bold); background: var(--color-primary); pointer-events: none;
+    transition: left var(--motion-duration-slow) var(--motion-ease-in-out), width var(--motion-duration-slow) var(--motion-ease-in-out); }
+  .page-body { background: var(--color-bg-layout); padding: var(--space-lg); }
+  .page-body .panel { color: var(--color-text-secondary); }
+
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .menu-item, .menu-item::after, .action, .tab, .ink-bar, .breadcrumb a { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Light header with horizontal menu</h2>
+  <div class="panel flush">
+    <header class="header light">
+      <div class="logo"><span class="logo-mark">A</span><span class="logo-text">Acme Admin</span></div>
+      <ul class="menu light-menu" role="menubar">
+        <li class="menu-item is-selected" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 385.6a446.7 446.7 0 00-96-142.4 446.7 446.7 0 00-142.4-96C631.1 123.8 572.5 112 512 112s-119.1 11.8-174.4 35.2a446.7 446.7 0 00-142.4 96 446.7 446.7 0 00-96 142.4C75.8 440.9 64 499.5 64 560c0 132.7 58.3 257.7 159.9 343.1l1.7 1.4c5.8 4.8 13.1 7.5 20.6 7.5h531.7c7.5 0 14.8-2.7 20.6-7.5l1.7-1.4C901.7 817.7 960 692.7 960 560c0-60.5-11.9-119.1-35.2-174.4zM761.4 836H262.6A371.12 371.12 0 01140 560c0-99.4 38.7-192.8 109-263 70.3-70.3 163.7-109 263-109 99.4 0 192.8 38.7 263 109 70.3 70.3 109 163.7 109 263 0 105.6-44.5 205.5-122.6 276zM623.5 421.5a8.03 8.03 0 00-11.3 0L527.7 506c-18.7-5-39.4-.2-54.1 14.5a55.95 55.95 0 000 79.2 55.95 55.95 0 0079.2 0 55.87 55.87 0 0014.5-54.1l84.5-84.5c3.1-3.1 3.1-8.2 0-11.3l-28.3-28.3zM490 320h44c4.4 0 8-3.6 8-8v-80c0-4.4-3.6-8-8-8h-44c-4.4 0-8 3.6-8 8v80c0 4.4 3.6 8 8 8zm260 218v44c0 4.4 3.6 8 8 8h80c4.4 0 8-3.6 8-8v-44c0-4.4-3.6-8-8-8h-80c-4.4 0-8 3.6-8 8zm12.7-197.2l-31.1-31.1a8.03 8.03 0 00-11.3 0l-56.6 56.6a8.03 8.03 0 000 11.3l31.1 31.1c3.1 3.1 8.2 3.1 11.3 0l56.6-56.6c3.1-3.1 3.1-8.2 0-11.3zm-458.6-31.1a8.03 8.03 0 00-11.3 0l-31.1 31.1a8.03 8.03 0 000 11.3l56.6 56.6c3.1 3.1 8.2 3.1 11.3 0l31.1-31.1c3.1-3.1 3.1-8.2 0-11.3l-56.6-56.6zM262 530h-80c-4.4 0-8 3.6-8 8v44c0 4.4 3.6 8 8 8h80c4.4 0 8-3.6 8-8v-44c0-4.4-3.6-8-8-8z"/></svg></span><span>Dashboard</span></li>
+        <li class="menu-item" role="menuitem"><span class="anticon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M922.9 701.9H327.4l29.9-60.9 496.8-.9c16.8 0 31.2-12 34.2-28.6l68.8-385.1c1.8-10.1-.9-20.5-7.5-28.4a34.99 34.99 0 00-26.6-12.5l-632-2.1-5.4-25.4c-3.4-16.2-18-28-34.6-28H96.5a35.3 35.3 0 100 70.6h125.9L246 312.8l58.1 281.3-74.8 122.1a34.96 34.96 0 00-3 36.8c6 11.9 18.1 19.4 31.5 19.4h62.8a102.43 102.43 0 00-20.6 61.7c0 56.6 46 102.6 102.6 102.6s102.6-46 102.6-102.6c0-22.3-7.4-44-20.6-61.7h161.1a102.43 102.43 0 00-20.6 61.7c0 56.6 46 102.6 102.6 102.6s102.6-46 102.6-102.6c0-22.3-7.4-44-20.6-61.7H923c19.4 0 35.3-15.8 35.3-35.3a35.42 35.42 0 00-35.4-35.2zM305.7 253l575.8 1.9-56.4 315.8-452.3.8L305.7 253zm96.9 612.7c-17.4 0-31.6-14.2-31.6-31.6 0-17.4 14.2-31.6 31.6-31.6s31.6 14.2 31.6 31.6a31.6 31.6 0 01-31.6 31.6zm325.1 0c-17.4 0-31.6-14.2-31.6-31.6 0-17.4 14.2-31.6 31.6-31.6s31.6 14.2 31.6 31.6a31.6 31.6 0 01-31.6 31.6z"/></svg></span><span>Orders</span></li>
+        <li class="menu-item is-hover" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M824.2 699.9a301.55 301.55 0 00-86.4-60.4C783.1 602.8 812 546.8 812 484c0-110.8-92.4-201.7-203.2-200-109.1 1.7-197 90.6-197 200 0 62.8 29 118.8 74.2 155.5a300.95 300.95 0 00-86.4 60.4C345 754.6 314 826.8 312 903.8a8 8 0 008 8.2h56c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5A226.62 226.62 0 01612 684c60.9 0 118.2 23.7 161.3 66.8C814.5 792 838 846.3 840 904.3c.1 4.3 3.7 7.7 8 7.7h56a8 8 0 008-8.2c-2-77-33-149.2-87.8-203.9zM612 612c-34.2 0-66.4-13.3-90.5-37.5a126.86 126.86 0 01-37.5-91.8c.3-32.8 13.4-64.5 36.3-88 24-24.6 56.1-38.3 90.4-38.7 33.9-.3 66.8 12.9 91 36.6 24.8 24.3 38.4 56.8 38.4 91.4 0 34.2-13.3 66.3-37.5 90.5A127.3 127.3 0 01612 612zM361.5 510.4c-.9-8.7-1.4-17.5-1.4-26.4 0-15.9 1.5-31.4 4.3-46.5.7-3.6-1.2-7.3-4.5-8.8-13.6-6.1-26.1-14.5-36.9-25.1a127.54 127.54 0 01-38.7-95.4c.9-32.1 13.8-62.6 36.3-85.6 24.7-25.3 57.9-39.1 93.2-38.7 31.9.3 62.7 12.6 86 34.4 7.9 7.4 14.7 15.6 20.4 24.4 2 3.1 5.9 4.4 9.3 3.2 17.6-6.1 36.2-10.4 55.3-12.4 5.6-.6 8.8-6.6 6.3-11.6-32.5-64.3-98.9-108.7-175.7-109.9-110.9-1.7-203.3 89.2-203.3 199.9 0 62.8 28.9 118.8 74.2 155.5-31.8 14.7-61.1 35-86.5 60.4-54.8 54.7-85.8 126.9-87.8 204a8 8 0 008 8.2h56.1c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5 29.4-29.4 65.4-49.8 104.7-59.7 3.9-1 6.5-4.7 6-8.7z"/></svg></span><span>Customers</span></li>
+        <li class="menu-item" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M888 792H200V168c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v688c0 4.4 3.6 8 8 8h752c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm-600-80h56c4.4 0 8-3.6 8-8V560c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v144c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V384c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v320c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V462c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v242c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V304c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v400c0 4.4 3.6 8 8 8z"/></svg></span><span>Reports</span></li>
+        <li class="menu-item" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 009.3-35.2l-.9-2.6a443.74 443.74 0 00-79.7-137.9l-1.8-2.1a32.12 32.12 0 00-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 00-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 00-25.8 25.7l-15.8 85.4a351.86 351.86 0 00-99 57.4l-81.9-29.1a32 32 0 00-35.1 9.5l-1.8 2.1a446.02 446.02 0 00-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 00-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0035.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0025.8 25.7l2.7.5a449.4 449.4 0 00159 0l2.7-.5a32.05 32.05 0 0025.8-25.7l15.7-85a350 350 0 0099.7-57.6l81.3 28.9a32 32 0 0035.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 01-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 01-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 01512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 01400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 01624 502c0 29.9-11.7 58-32.8 79.2z"/></svg></span><span>Settings</span></li>
+      </ul>
+      <div class="actions">
+        <button class="action" aria-label="Search"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></button>
+        <button class="action" aria-label="Help"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M623.6 316.7C593.6 290.4 554 276 512 276s-81.6 14.5-111.6 40.7C369.2 344 352 380.7 352 420v7.6c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V420c0-44.1 43.1-80 96-80s96 35.9 96 80c0 31.1-22 59.6-56.1 72.7-21.2 8.1-39.2 22.3-52.1 40.9-13.1 19-19.9 41.8-19.9 64.9V620c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-22.7a48.3 48.3 0 0130.9-44.8c59-22.7 97.1-74.7 97.1-132.5.1-39.3-17.1-76-48.3-103.3zM472 732a40 40 0 1080 0 40 40 0 10-80 0z"/></svg></span></button>
+        <button class="action" aria-label="Notifications"><span class="badge"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M816 768h-24V428c0-141.1-104.3-257.7-240-277.1V112c0-22.1-17.9-40-40-40s-40 17.9-40 40v38.9c-135.7 19.4-240 136-240 277.1v340h-24c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h216c0 61.8 50.2 112 112 112s112-50.2 112-112h216c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32zM512 888c-26.5 0-48-21.5-48-48h96c0 26.5-21.5 48-48 48zM304 768V428c0-55.6 21.6-107.8 60.9-147.1S456.4 220 512 220c55.6 0 107.8 21.6 147.1 60.9S720 372.4 720 428v340H304z"/></svg></span><span class="badge-count sm">5</span></span></button>
+        <button class="action is-hover"><span class="avatar sm blue">S</span><span>Serati Ma</span><span class="anticon caret"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></button>
+      </div>
+    </header>
+  </div>
+
+  <h2>Dark header with dark horizontal menu</h2>
+  <div class="panel flush">
+    <header class="header dark">
+      <div class="logo"><span class="logo-mark">A</span><span class="logo-text">Acme Admin</span></div>
+      <ul class="menu dark-menu" role="menubar">
+        <li class="menu-item" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M946.5 505L560.1 118.8l-25.9-25.9a31.5 31.5 0 00-44.4 0L77.5 505a63.9 63.9 0 00-18.8 46c.4 35.2 29.7 63.3 64.9 63.3h42.5V940h691.8V614.3h43.4c17.1 0 33.2-6.7 45.3-18.8a63.6 63.6 0 0018.7-45.3c0-17-6.7-33.1-18.8-45.2zM568 868H456V664h112v204zm217.9-325.7V868H632V640c0-22.1-17.9-40-40-40H432c-22.1 0-40 17.9-40 40v228H238.1V542.3h-96l370-369.7 23.1 23.1L882 542.3h-96.1z"/></svg></span><span>Home</span></li>
+        <li class="menu-item is-selected" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H212V212h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H612V212h200v200zM464 544H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H212V612h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H612V612h200v200z"/></svg></span><span>Workspace</span></li>
+        <li class="menu-item is-hover" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M854.6 288.6L639.4 73.4c-6-6-14.1-9.4-22.6-9.4H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V311.3c0-8.5-3.4-16.7-9.4-22.7zM790.2 326H602V137.8L790.2 326zm1.8 562H232V136h302v216a42 42 0 0042 42h216v494z"/></svg></span><span>Documents</span></li>
+        <li class="menu-item" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 110.8V792H136V270.8l-27.6-21.5 39.3-50.5 42.8 33.3h643.1l42.8-33.3 39.3 50.5-27.7 21.5zM833.6 232L512 482 190.4 232l-42.8-33.3-39.3 50.5 27.6 21.5 341.6 265.6a55.99 55.99 0 0068.7 0L888 270.8l27.6-21.5-39.3-50.5-42.7 33.2z"/></svg></span><span>Messages</span></li>
+        <li class="menu-item" role="menuitem"><span style="margin:0">More</span><span class="anticon caret"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></li>
+      </ul>
+      <div class="actions">
+        <button class="action" aria-label="Search"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></button>
+        <button class="action" aria-label="Notifications"><span class="badge"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M816 768h-24V428c0-141.1-104.3-257.7-240-277.1V112c0-22.1-17.9-40-40-40s-40 17.9-40 40v38.9c-135.7 19.4-240 136-240 277.1v340h-24c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h216c0 61.8 50.2 112 112 112s112-50.2 112-112h216c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32zM512 888c-26.5 0-48-21.5-48-48h96c0 26.5-21.5 48-48 48zM304 768V428c0-55.6 21.6-107.8 60.9-147.1S456.4 220 512 220c55.6 0 107.8 21.6 147.1 60.9S720 372.4 720 428v340H304z"/></svg></span><span class="badge-count sm">12</span></span></button>
+        <button class="action"><span class="avatar sm orange">K</span><span>Kim Lee</span><span class="anticon caret"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></button>
+      </div>
+    </header>
+  </div>
+
+  <h2>Horizontal menu (line-height 46px)</h2>
+  <div class="panel">
+    <ul class="menu light-menu standalone" role="menubar">
+      <li class="menu-item is-selected" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 110.8V792H136V270.8l-27.6-21.5 39.3-50.5 42.8 33.3h643.1l42.8-33.3 39.3 50.5-27.7 21.5zM833.6 232L512 482 190.4 232l-42.8-33.3-39.3 50.5 27.6 21.5 341.6 265.6a55.99 55.99 0 0068.7 0L888 270.8l27.6-21.5-39.3-50.5-42.7 33.2z"/></svg></span><span>Navigation One</span></li>
+      <li class="menu-item is-hover" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H212V212h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H612V212h200v200zM464 544H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H212V612h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H612V612h200v200z"/></svg></span><span>Hover item</span></li>
+      <li class="menu-item is-disabled" role="menuitem" aria-disabled="true"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H212V212h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H612V212h200v200zM464 544H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H212V612h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H612V612h200v200z"/></svg></span><span>Disabled</span></li>
+      <li class="menu-item" role="menuitem"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 009.3-35.2l-.9-2.6a443.74 443.74 0 00-79.7-137.9l-1.8-2.1a32.12 32.12 0 00-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 00-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 00-25.8 25.7l-15.8 85.4a351.86 351.86 0 00-99 57.4l-81.9-29.1a32 32 0 00-35.1 9.5l-1.8 2.1a446.02 446.02 0 00-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 00-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0035.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0025.8 25.7l2.7.5a449.4 449.4 0 00159 0l2.7-.5a32.05 32.05 0 0025.8-25.7l15.7-85a350 350 0 0099.7-57.6l81.3 28.9a32 32 0 0035.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 01-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 01-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 01512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 01400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 01624 502c0 29.9-11.7 58-32.8 79.2z"/></svg></span><span>Submenu</span></li>
+      <li class="menu-item" role="menuitem"><a href="#" style="color:inherit">Link item</a></li>
+    </ul>
+  </div>
+
+  <h2>Breadcrumb</h2>
+  <div class="panel">
+    <div class="two">
+      <div class="stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol>
+          <li><a href="#">Home</a></li><li class="sep" aria-hidden="true">/</li>
+          <li><a href="#">Application Center</a></li><li class="sep" aria-hidden="true">/</li>
+          <li><a href="#">Application List</a></li><li class="sep" aria-hidden="true">/</li>
+          <li aria-current="page">An Application</li>
+        </ol></nav>
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol>
+          <li><a href="#" aria-label="Home"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M946.5 505L560.1 118.8l-25.9-25.9a31.5 31.5 0 00-44.4 0L77.5 505a63.9 63.9 0 00-18.8 46c.4 35.2 29.7 63.3 64.9 63.3h42.5V940h691.8V614.3h43.4c17.1 0 33.2-6.7 45.3-18.8a63.6 63.6 0 0018.7-45.3c0-17-6.7-33.1-18.8-45.2zM568 868H456V664h112v204zm217.9-325.7V868H632V640c0-22.1-17.9-40-40-40H432c-22.1 0-40 17.9-40 40v228H238.1V542.3h-96l370-369.7 23.1 23.1L882 542.3h-96.1z"/></svg></span></a></li><li class="sep" aria-hidden="true">/</li>
+          <li><a href="#"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span><span>Application List</span></a></li><li class="sep" aria-hidden="true">/</li>
+          <li aria-current="page">Application</li>
+        </ol></nav>
+      </div>
+      <div class="stack">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol>
+          <li><a href="#">Ant Design</a></li><li class="sep" aria-hidden="true">/</li>
+          <li><a href="#" class="is-hover">Component (hover)</a></li><li class="sep" aria-hidden="true">/</li>
+          <li><span class="overlay">General<span class="anticon caret"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></li><li class="sep" aria-hidden="true">/</li>
+          <li aria-current="page">Button</li>
+        </ol></nav>
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol>
+          <li><a href="#">Location</a></li><li class="sep" aria-hidden="true">:</li>
+          <li><a href="#">Application Center</a></li><li class="sep" aria-hidden="true">/</li>
+          <li aria-current="page">Application</li>
+        </ol></nav>
+      </div>
+    </div>
+  </div>
+
+  <h2>Page header with tabs</h2>
+  <div class="panel flush">
+    <div class="page-header">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol>
+        <li><a href="#">Orders</a></li><li class="sep" aria-hidden="true">/</li>
+        <li><a href="#">Order list</a></li><li class="sep" aria-hidden="true">/</li>
+        <li aria-current="page">Order detail</li>
+      </ol></nav>
+      <div class="ph-heading">
+        <div class="ph-left">
+          <button class="ph-back" aria-label="Back"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M872 474H286.9l350.2-304c5.6-4.9 2.2-14-5.2-14h-88.5c-3.9 0-7.6 1.4-10.5 3.9L155 487.8a31.96 31.96 0 000 48.3L535.1 866c1.5 1.3 3.3 2 5.2 2h91.5c7.4 0 10.8-9.2 5.2-14L286.9 550H872c4.4 0 8-3.6 8-8v-60c0-4.4-3.6-8-8-8z"/></svg></span></button>
+          <span class="ph-title">Order #10294</span>
+          <span class="ph-sub">Placed on 12 Dec 2026</span>
+          <span class="tag processing">Processing</span>
+        </div>
+        <div class="ph-extra">
+          <button class="btn btn-default">Print</button>
+          <button class="btn btn-default">Refund</button>
+          <button class="btn btn-primary">Ship order</button>
+          <button class="btn btn-default btn-icon-only" aria-label="More"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M176 511a56 56 0 10112 0 56 56 0 10-112 0zm280 0a56 56 0 10112 0 56 56 0 10-112 0zm280 0a56 56 0 10112 0 56 56 0 10-112 0z"/></svg></span></button>
+        </div>
+      </div>
+      <div class="ph-content">
+        <dl class="desc">
+          <div><dt>Customer</dt><dd>Lili Qu</dd></div>
+          <div><dt>Payment</dt><dd>Visa ending 4242</dd></div>
+          <div><dt>Total</dt><dd>$1,284.00</dd></div>
+          <div><dt>Shipping</dt><dd>Express, 2 days</dd></div>
+          <div><dt>Warehouse</dt><dd>Hangzhou West</dd></div>
+          <div><dt>Remarks</dt><dd>Leave at reception</dd></div>
+        </dl>
+      </div>
+      <div class="tabs-nav" role="tablist" data-tabs>
+        <button class="tab is-active" role="tab" aria-selected="true">Details</button>
+        <button class="tab" role="tab" aria-selected="false">Items<span class="count">(4)</span></button>
+        <button class="tab is-hover" role="tab" aria-selected="false">Shipments</button>
+        <button class="tab" role="tab" aria-selected="false">Activity log</button>
+        <button class="tab is-disabled" role="tab" aria-disabled="true">Invoices</button>
+        <span class="ink-bar"></span>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="panel">Tab content sits on the grey layout in white cards.</div>
+    </div>
+  </div>
+
+  <h2>Line tabs with icons</h2>
+  <div class="panel">
+    <div class="tabs-nav" role="tablist" data-tabs style="margin-top:0">
+      <button class="tab" role="tab" aria-selected="false"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H212V212h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H612V212h200v200zM464 544H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H212V612h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H612V612h200v200z"/></svg></span>Overview</button>
+      <button class="tab is-active" role="tab" aria-selected="true"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M888 792H200V168c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v688c0 4.4 3.6 8 8 8h752c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm-600-80h56c4.4 0 8-3.6 8-8V560c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v144c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V384c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v320c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V462c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v242c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V304c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v400c0 4.4 3.6 8 8 8z"/></svg></span>Analytics</button>
+      <button class="tab" role="tab" aria-selected="false"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 009.3-35.2l-.9-2.6a443.74 443.74 0 00-79.7-137.9l-1.8-2.1a32.12 32.12 0 00-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 00-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 00-25.8 25.7l-15.8 85.4a351.86 351.86 0 00-99 57.4l-81.9-29.1a32 32 0 00-35.1 9.5l-1.8 2.1a446.02 446.02 0 00-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 00-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0035.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0025.8 25.7l2.7.5a449.4 449.4 0 00159 0l2.7-.5a32.05 32.05 0 0025.8-25.7l15.7-85a350 350 0 0099.7-57.6l81.3 28.9a32 32 0 0035.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 01-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 01-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 01512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 01400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 01624 502c0 29.9-11.7 58-32.8 79.2z"/></svg></span>Settings</button>
+      <span class="ink-bar"></span>
+    </div>
+  </div>
+
+<script>
+  // Tabs: position the ink bar under the active tab; clicking a tab slides it (left/width 0.3s).
+  document.querySelectorAll('[data-tabs]').forEach((nav) => {
+    const bar = nav.querySelector('.ink-bar');
+    const place = () => { const a = nav.querySelector('.tab.is-active'); bar.style.left = a.offsetLeft + 'px'; bar.style.width = a.offsetWidth + 'px'; };
+    nav.addEventListener('click', (e) => {
+      const t = e.target.closest('.tab');
+      if (!t || t.classList.contains('is-disabled')) return;
+      nav.querySelectorAll('.tab').forEach((x) => { x.classList.toggle('is-active', x === t); x.setAttribute('aria-selected', x === t); });
+      place();
+    });
+    place();
+  });
+  // Horizontal menus: click to select.
+  document.querySelectorAll('.menu').forEach((m) => m.addEventListener('click', (e) => {
+    const it = e.target.closest('.menu-item');
+    if (!it || it.classList.contains('is-disabled')) return;
+    e.preventDefault();
+    m.querySelectorAll('.menu-item').forEach((x) => x.classList.toggle('is-selected', x === it));
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Ant Design multi-line text input (Input.TextArea) with character count, auto size, status and disabled states.
+variants: basic, hover, focus, show count, show count with allow clear, count out of range, auto size (min 2 / max 6 rows), status error/warning with message, filled, borderless, disabled
+notes: Same box as Input: padding 4px 11px, 1px #d9d9d9 border, radius 6, white, 14px with line-height 1.5714 (22px rows); min-height 32px, resize vertical, vertical-align bottom, transition all 0.3s. Hover border primary-hover; focus border primary + 0 0 0 2px control-outline (error-outline / warning-outline for status). Show count wraps the textarea in an affix wrapper with padding 0 and places the "n / max" count absolutely 22px below the bottom-right edge in text-description (error color when over the limit), so the field needs 22px of room underneath. Allow clear adds 24px end padding and pins the 12px filled close-circle 11px from the end and 8px from the top. Auto size grows the height with the content between minRows and maxRows (here with a small script). Filled: fill-tertiary bg, hover fill-secondary, focus white + primary border. Disabled: bg-container-disabled, text-disabled, not-allowed. The .is-hover/.is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+
+  /* Input box (outlined), shared with input.html */
+  .input {
+    position: relative; display: inline-block; width: 100%; min-width: 0; margin: 0; padding: 4px 11px;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text);
+    background: var(--color-bg-container); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-base);
+    transition: all var(--motion-duration-mid);
+  }
+  .input::placeholder { color: var(--color-text-placeholder); user-select: none; }
+  .input:hover, .input.is-hover { border-color: var(--color-primary-hover); }
+  .input:focus, .input:focus-within, .input.is-focus { border-color: var(--color-primary); box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); outline: 0; }
+
+  /* Raw textarea */
+  textarea.input {
+    display: block; max-width: 100%; height: auto; min-height: var(--control-height-base); line-height: var(--line-height-base);
+    vertical-align: bottom; resize: vertical; transition: all var(--motion-duration-slow);
+  }
+
+  /* Show count / allow clear: affix wrapper with padding 0 */
+  .textarea-affix { position: relative; display: block; padding: 0; }
+  .textarea-affix > textarea.input {
+    font-size: inherit; border: none; outline: none; background: transparent; box-shadow: none !important; border-radius: inherit;
+    min-height: calc(var(--control-height-base) - var(--border-width) * 2);
+  }
+  .textarea-show-count { margin-bottom: var(--font-height-base); }
+  .input-data-count {
+    position: absolute; bottom: calc(var(--font-height-base) * -1); inset-inline-end: 0;
+    color: var(--color-text-description); white-space: nowrap; pointer-events: none;
+  }
+  .is-out-of-range .input-data-count, .is-out-of-range textarea { color: var(--color-error); }
+  .textarea-allow-clear > textarea.input { padding-inline-end: var(--space-lg); }
+  .input-clear-icon {
+    position: absolute; inset-inline-end: 11px; inset-block-start: var(--space-xs); z-index: 1;
+    display: inline-flex; margin: 0; padding: 0; line-height: 0; font-size: var(--font-size-icon); cursor: pointer;
+    color: var(--color-text-quaternary); background: transparent; border: none; outline: none; transition: color var(--motion-duration-slow);
+  }
+  .input-clear-icon:hover { color: var(--color-text-tertiary); }
+  .input-clear-icon:active { color: var(--color-text); }
+  .input-clear-icon.is-hidden { visibility: hidden; }
+
+  /* Status */
+  .input.is-error { border-color: var(--color-error); }
+  .input.is-error:hover { border-color: var(--color-error-border-hover); }
+  .input.is-error:focus, .input.is-error:focus-within, .input.is-error.is-focus { border-color: var(--color-error); box-shadow: 0 0 0 var(--control-outline-width) var(--color-error-outline); }
+  .input.is-warning { border-color: var(--color-warning); }
+  .input.is-warning:hover { border-color: var(--color-warning-border-hover); }
+  .input.is-warning:focus, .input.is-warning:focus-within, .input.is-warning.is-focus { border-color: var(--color-warning); box-shadow: 0 0 0 var(--control-outline-width) var(--color-warning-outline); }
+  .explain { font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text-tertiary); }
+  .explain-error { color: var(--color-error); }
+  .explain-warning { color: var(--color-warning); }
+
+  /* Variants */
+  .input.input-filled { background: var(--color-fill-tertiary); border-color: transparent; }
+  .input.input-filled:hover, .input.input-filled.is-hover { background: var(--color-fill-secondary); border-color: transparent; }
+  .input.input-filled:focus, .input.input-filled.is-focus { background: var(--color-bg-container); border-color: var(--color-primary); box-shadow: none; }
+  .input.input-borderless, .input.input-borderless:hover, .input.input-borderless:focus { background: transparent; border: none; box-shadow: none; }
+
+  /* Disabled */
+  .input:disabled, .input.is-disabled, .input:disabled:hover {
+    color: var(--color-text-disabled); background-color: var(--color-bg-container-disabled); border-color: var(--color-border); box-shadow: none; cursor: not-allowed;
+  }
+
+  /* Demo layout */
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); align-items: start; }
+  .cols + .cols { margin-top: var(--space-lg); }
+  .stack { display: grid; gap: var(--space-xs); align-content: start; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+  .form { max-width: 520px; }
+  .form-label { display: block; padding-bottom: var(--space-xs); color: var(--color-text); }
+  .form-label .req { color: var(--color-error); margin-inline-end: var(--space-xxs); font-family: SimSun, sans-serif; }
+  .form-actions { display: flex; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-lg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .input, textarea.input, .btn, .input-clear-icon { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Basic and states</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack"><span class="lbl">Normal (rows 4)</span><textarea class="input" rows="4" placeholder="Enter a description"></textarea></div>
+      <div class="stack"><span class="lbl">Hover</span><textarea class="input is-hover" rows="4">Quarterly roadmap review with the platform team.</textarea></div>
+      <div class="stack"><span class="lbl">Focus</span><textarea class="input is-focus" rows="4">Quarterly roadmap review with the platform team.</textarea></div>
+    </div>
+  </div>
+
+  <h2>Show count, allow clear and auto size</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack">
+        <span class="lbl">showCount maxLength 100</span>
+        <span class="input textarea-affix textarea-show-count" data-count="100"><textarea class="input" rows="3" maxlength="100" aria-label="Summary">Migrated the billing service to the new queue.</textarea><span class="input-data-count"></span></span>
+      </div>
+      <div class="stack">
+        <span class="lbl">showCount + allowClear</span>
+        <span class="input textarea-affix textarea-show-count textarea-allow-clear" data-count="100" data-clear><textarea class="input" rows="3" maxlength="100" aria-label="Notes">Ship on Thursday.</textarea><button class="input-clear-icon" type="button" aria-label="Clear"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span></button><span class="input-data-count"></span></span>
+      </div>
+      <div class="stack">
+        <span class="lbl">Over the limit (count turns error)</span>
+        <span class="input textarea-affix textarea-show-count is-out-of-range"><textarea class="input" rows="3" aria-label="Tagline">This tagline is far too long for the card it lives on.</textarea><span class="input-data-count">54 / 40</span></span>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="stack">
+        <span class="lbl">autoSize (grows with content)</span>
+        <textarea class="input" rows="1" data-autosize placeholder="Autosize height based on content lines" aria-label="Autosize"></textarea>
+      </div>
+      <div class="stack">
+        <span class="lbl">autoSize minRows 2, maxRows 6</span>
+        <textarea class="input" rows="2" data-autosize data-min="2" data-max="6" aria-label="Autosize with limits">Line one of the release notes.
+Line two: fixed the date picker.
+Line three: faster table sorting.</textarea>
+      </div>
+    </div>
+  </div>
+
+  <h2>Status, variants and disabled</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack">
+        <span class="lbl">Error</span>
+        <textarea class="input is-error" rows="2" aria-invalid="true" aria-label="Reason">no</textarea>
+        <div class="explain explain-error">Please give at least 10 characters</div>
+      </div>
+      <div class="stack">
+        <span class="lbl">Warning</span>
+        <textarea class="input is-warning" rows="2" aria-label="Message">Contains an unverified link: http://example.test</textarea>
+        <div class="explain explain-warning">Links are reviewed before publishing</div>
+      </div>
+      <div class="stack">
+        <span class="lbl">Disabled</span>
+        <textarea class="input" rows="2" disabled aria-label="Locked">Locked after approval.</textarea>
+      </div>
+      <div class="stack">
+        <span class="lbl">Filled</span>
+        <textarea class="input input-filled" rows="2" placeholder="Filled variant"></textarea>
+      </div>
+      <div class="stack">
+        <span class="lbl">Filled focus</span>
+        <textarea class="input input-filled is-focus" rows="2">Filled variant</textarea>
+      </div>
+      <div class="stack">
+        <span class="lbl">Borderless</span>
+        <textarea class="input input-borderless" rows="2" placeholder="Borderless variant"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel form">
+    <label class="form-label" for="fb"><span class="req">*</span>Feedback</label>
+    <span class="input textarea-affix textarea-show-count" data-count="200"><textarea class="input" id="fb" rows="4" maxlength="200" placeholder="What could we improve?">The export dialog hides the CSV option behind a submenu.</textarea><span class="input-data-count"></span></span>
+    <div class="form-actions">
+      <button class="btn btn-default">Cancel</button>
+      <button class="btn btn-primary">Submit</button>
+    </div>
+  </div>
+
+<script>
+  // Count, clear and auto size, mirroring Input.TextArea behaviour.
+  document.querySelectorAll('[data-count]').forEach((w) => {
+    const ta = w.querySelector('textarea'), out = w.querySelector('.input-data-count'), max = w.dataset.count;
+    const sync = () => { out.textContent = ta.value.length + ' / ' + max; };
+    ta.addEventListener('input', sync); sync();
+  });
+  document.querySelectorAll('[data-clear]').forEach((w) => {
+    const ta = w.querySelector('textarea'), btn = w.querySelector('.input-clear-icon');
+    const sync = () => btn.classList.toggle('is-hidden', !ta.value);
+    ta.addEventListener('input', sync); sync();
+    btn.addEventListener('click', () => { ta.value = ''; ta.dispatchEvent(new Event('input')); ta.focus(); });
+  });
+  document.querySelectorAll('[data-autosize]').forEach((ta) => {
+    const row = 22, pad = 10; // 22px line + 4px padding top/bottom + 1px borders
+    const min = (+ta.dataset.min || 1) * row + pad, max = ta.dataset.max ? +ta.dataset.max * row + pad : Infinity;
+    const fit = () => {
+      ta.style.height = 'auto';
+      const h = Math.min(Math.max(ta.scrollHeight + 2, min), max);
+      ta.style.height = h + 'px';
+      ta.style.overflowY = ta.scrollHeight + 2 > max ? 'auto' : 'hidden';
+    };
+    ta.style.resize = 'none';
+    ta.addEventListener('input', fit); fit();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: Ant Design Avatar for people and entities: icon, letter and image avatars in circle or square, with badges, groups and in a user list.
+variants: sizes small/default/large/custom 64, circle, square, icon, letter, auto-scaled long text, image placeholder, custom colors, with count badge, with dot badge, avatar group with overflow count, large group, in context user list
+notes: Default 32px (small 24, large 40), radius 50%; square radius 6 (small 4, large 8). Bg --color-text-placeholder (black 0.25) with white text, 1px transparent border (box-sizing border-box). Text is 14px at every preset size; custom numeric sizes use 18px text and size/2 icons. Icons are 18px (small 14, large 24). Long strings are scaled to fit inside a 4px gap (antd measures in JS: scale = (size - 8) / textWidth when the text is wider; here the scale is precomputed inline for the system font). Image avatars have a transparent bg; the image here is a token gradient placeholder. Group: avatars overlap by -8px with a 1px --color-bg-container border; the overflow "+N" avatar uses the default bg unless styled. Colored avatars use palette tokens as custom style (antd docs use custom inline colors). No motion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-base); }
+  .cols > div { display: flex; flex-direction: column; }
+  .cols > div > .panel { flex: 1; }
+  .cols > div > h2 { margin-top: 0; }
+  .cols + .cols, .panel + .cols { margin-top: var(--space-lg); }
+  .gap-lg { gap: var(--space-base) var(--space-lg); }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+
+  /* Avatar */
+  .avatar {
+    position: relative; display: inline-flex; justify-content: center; align-items: center; flex: none; overflow: hidden;
+    width: var(--control-height-base); height: var(--control-height-base); margin: 0; padding: 0;
+    color: var(--color-text-light-solid); font-size: var(--font-size-base); line-height: var(--line-height-base); white-space: nowrap; text-align: center; vertical-align: middle;
+    background: var(--color-text-placeholder); border: var(--border-width) solid transparent; border-radius: 50%;
+  }
+  .avatar.icon { font-size: 18px; }
+  .avatar.sq { border-radius: var(--radius-base); }
+  .avatar.lg { width: var(--control-height-lg); height: var(--control-height-lg); }
+  .avatar.lg.icon { font-size: 24px; }
+  .avatar.lg.sq { border-radius: var(--radius-lg); }
+  .avatar.sm { width: var(--control-height-sm); height: var(--control-height-sm); }
+  .avatar.sm.icon { font-size: var(--font-size-base); }
+  .avatar.sm.sq { border-radius: var(--radius-sm); }
+  .avatar.xl { width: 64px; height: 64px; line-height: 64px; font-size: 18px; }
+  .avatar.xl.icon { font-size: 32px; }
+  .avatar .str { display: inline-block; transform-origin: center; }
+  .avatar.img { background: linear-gradient(135deg, var(--palette-blue-3), var(--palette-purple-4) 55%, var(--palette-magenta-4)); }
+  .avatar.img .face { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; line-height: 0; color: var(--color-white); opacity: 0.85; }
+  .avatar.img .face .anticon svg { width: 70%; height: 70%; margin-inline: auto; transform: translateY(10%); }
+  .avatar.img .face .anticon { width: 100%; height: 100%; align-items: flex-end; }
+  a { color: var(--color-link); text-decoration: none; }
+  /* Custom colors (style prop in antd docs) */
+  .avatar.c-orange { background: var(--palette-orange-2); color: var(--palette-volcano-6); }
+  .avatar.c-green { background: var(--palette-green-5); }
+  .avatar.c-blue { background: var(--color-primary); }
+  .avatar.c-purple { background: var(--palette-purple-1); color: var(--palette-purple-6); }
+  .avatar.c-cyan { background: var(--palette-cyan-6); }
+  .avatar.c-gold { background: var(--palette-gold-6); }
+
+  /* Badge on avatar */
+  .badge { position: relative; display: inline-block; width: fit-content; line-height: 1; vertical-align: middle; }
+  .badge-count { position: absolute; top: 0; inset-inline-end: 0; transform: translate(50%, -50%); display: inline-flex; justify-content: center; min-width: 20px; height: 20px;
+    color: var(--color-text-light-solid); font-size: var(--font-size-sm); line-height: 20px; background: var(--color-error); border-radius: 10px; box-shadow: 0 0 0 var(--border-width) var(--color-border-bg); }
+  .badge-dot { position: absolute; top: 0; inset-inline-end: 0; transform: translate(50%, -50%); width: 6px; height: 6px; background: var(--color-error); border-radius: 100%; box-shadow: 0 0 0 var(--border-width) var(--color-border-bg); }
+  .badge.on-circle .badge-dot { top: 4px; inset-inline-end: 4px; } /* offset={[-4,4]} style demo */
+
+  /* Group */
+  .group { display: inline-flex; }
+  .group .avatar { border-color: var(--color-bg-container); }
+  .group > *:not(:first-child) { margin-inline-start: calc(var(--space-xs) * -1); }
+
+  /* In context list */
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; align-items: center; gap: var(--space-base); padding: var(--space-sm) 0; border-bottom: var(--border-width) solid var(--color-split); }
+  .list li:last-child { border-bottom: none; }
+  .list .meta { flex: 1; min-width: 0; }
+  .list .title { color: var(--color-text); font-weight: var(--font-weight-strong); }
+  .list .title a { color: inherit; text-decoration: none; }
+  .list .desc { color: var(--color-text-description); }
+  .list .action { color: var(--color-link); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-xs); }
+  .card-title { font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>Sizes and shapes</h2>
+      <div class="panel">
+        <div class="row gap-lg">
+          <span class="avatar xl icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar lg icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar sm icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar xl"><span class="str">U</span></span>
+          <span class="avatar lg"><span class="str">U</span></span>
+          <span class="avatar"><span class="str">U</span></span>
+          <span class="avatar sm"><span class="str">U</span></span>
+        </div>
+        <div class="row gap-lg">
+          <span class="avatar xl sq icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar lg sq icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar sq icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar sm sq icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar xl sq"><span class="str">U</span></span>
+          <span class="avatar lg sq"><span class="str">U</span></span>
+          <span class="avatar sq"><span class="str">U</span></span>
+          <span class="avatar sm sq"><span class="str">U</span></span>
+        </div>
+        <div class="row" style="margin-top:var(--space-xs)"><span class="lbl">64 (custom) · 40 large · 32 default · 24 small — circle, then square</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Type</h2>
+      <div class="panel">
+        <div class="row gap-lg">
+          <span class="avatar icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar"><span class="str">U</span></span>
+          <span class="avatar"><span class="str" style="transform:scale(0.6)">USER</span></span>
+          <span class="avatar img" role="img" aria-label="Photo"><span class="face"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span></span>
+          <span class="avatar c-orange"><span class="str">U</span></span>
+          <span class="avatar c-green icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+          <span class="avatar lg"><span class="str" style="transform:scale(0.7)">Edward</span></span>
+          <span class="avatar lg c-blue"><span class="str">Lucy</span></span>
+        </div>
+        <div class="row" style="margin-top:var(--space-xs)"><span class="lbl">icon · letter · auto-scaled string · image · custom colors (style) · long strings at 40px</span></div>
+        <div class="row gap-lg" style="margin-top:var(--space-lg)">
+          <span class="badge"><span class="avatar lg sq icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span><sup class="badge-count">1</sup></span>
+          <span class="badge"><span class="avatar lg sq icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span><sup class="badge-dot"></sup></span>
+          <span class="badge on-circle"><span class="avatar lg c-purple"><span class="str">AK</span></span><sup class="badge-dot"></sup></span>
+          <span class="lbl">with Badge count / dot</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Avatar.Group</h2>
+  <div class="panel">
+    <div class="row gap-lg">
+      <span class="group">
+        <span class="avatar img" role="img" aria-label="Photo"><span class="face"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span></span>
+        <span class="avatar c-orange"><span class="str">K</span></span>
+        <span class="avatar c-green icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+        <span class="avatar c-blue icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M824.2 699.9a301.55 301.55 0 00-86.4-60.4C783.1 602.8 812 546.8 812 484c0-110.8-92.4-201.7-203.2-200-109.1 1.7-197 90.6-197 200 0 62.8 29 118.8 74.2 155.5a300.95 300.95 0 00-86.4 60.4C345 754.6 314 826.8 312 903.8a8 8 0 008 8.2h56c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5A226.62 226.62 0 01612 684c60.9 0 118.2 23.7 161.3 66.8C814.5 792 838 846.3 840 904.3c.1 4.3 3.7 7.7 8 7.7h56a8 8 0 008-8.2c-2-77-33-149.2-87.8-203.9zM612 612c-34.2 0-66.4-13.3-90.5-37.5a126.86 126.86 0 01-37.5-91.8c.3-32.8 13.4-64.5 36.3-88 24-24.6 56.1-38.3 90.4-38.7 33.9-.3 66.8 12.9 91 36.6 24.8 24.3 38.4 56.8 38.4 91.4 0 34.2-13.3 66.3-37.5 90.5A127.3 127.3 0 01612 612zM361.5 510.4c-.9-8.7-1.4-17.5-1.4-26.4 0-15.9 1.5-31.4 4.3-46.5.7-3.6-1.2-7.3-4.5-8.8-13.6-6.1-26.1-14.5-36.9-25.1a127.54 127.54 0 01-38.7-95.4c.9-32.1 13.8-62.6 36.3-85.6 24.7-25.3 57.9-39.1 93.2-38.7 31.9.3 62.7 12.6 86 34.4 7.9 7.4 14.7 15.6 20.4 24.4 2 3.1 5.9 4.4 9.3 3.2 17.6-6.1 36.2-10.4 55.3-12.4 5.6-.6 8.8-6.6 6.3-11.6-32.5-64.3-98.9-108.7-175.7-109.9-110.9-1.7-203.3 89.2-203.3 199.9 0 62.8 28.9 118.8 74.2 155.5-31.8 14.7-61.1 35-86.5 60.4-54.8 54.7-85.8 126.9-87.8 204a8 8 0 008 8.2h56.1c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5 29.4-29.4 65.4-49.8 104.7-59.7 3.9-1 6.5-4.7 6-8.7z"/></svg></span></span>
+      </span>
+      <span class="group">
+        <span class="avatar img" role="img" aria-label="Photo"><span class="face"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span></span>
+        <span class="avatar c-orange"><span class="str">K</span></span>
+        <span class="avatar"><span class="str">+2</span></span>
+      </span>
+      <span class="group">
+        <span class="avatar c-cyan"><span class="str">A</span></span>
+        <span class="avatar c-gold"><span class="str">B</span></span>
+        <span class="avatar c-orange"><span class="str">+2</span></span>
+      </span>
+      <span class="lbl">max count 2 · default overflow · styled overflow</span>
+    </div>
+    <div class="row gap-lg">
+      <span class="group">
+        <span class="avatar lg img" role="img" aria-label="Photo"><span class="face"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span></span>
+        <span class="avatar lg c-orange"><span class="str">K</span></span>
+        <span class="avatar lg c-green icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span>
+        <span class="avatar lg c-blue icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M824.2 699.9a301.55 301.55 0 00-86.4-60.4C783.1 602.8 812 546.8 812 484c0-110.8-92.4-201.7-203.2-200-109.1 1.7-197 90.6-197 200 0 62.8 29 118.8 74.2 155.5a300.95 300.95 0 00-86.4 60.4C345 754.6 314 826.8 312 903.8a8 8 0 008 8.2h56c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5A226.62 226.62 0 01612 684c60.9 0 118.2 23.7 161.3 66.8C814.5 792 838 846.3 840 904.3c.1 4.3 3.7 7.7 8 7.7h56a8 8 0 008-8.2c-2-77-33-149.2-87.8-203.9zM612 612c-34.2 0-66.4-13.3-90.5-37.5a126.86 126.86 0 01-37.5-91.8c.3-32.8 13.4-64.5 36.3-88 24-24.6 56.1-38.3 90.4-38.7 33.9-.3 66.8 12.9 91 36.6 24.8 24.3 38.4 56.8 38.4 91.4 0 34.2-13.3 66.3-37.5 90.5A127.3 127.3 0 01612 612zM361.5 510.4c-.9-8.7-1.4-17.5-1.4-26.4 0-15.9 1.5-31.4 4.3-46.5.7-3.6-1.2-7.3-4.5-8.8-13.6-6.1-26.1-14.5-36.9-25.1a127.54 127.54 0 01-38.7-95.4c.9-32.1 13.8-62.6 36.3-85.6 24.7-25.3 57.9-39.1 93.2-38.7 31.9.3 62.7 12.6 86 34.4 7.9 7.4 14.7 15.6 20.4 24.4 2 3.1 5.9 4.4 9.3 3.2 17.6-6.1 36.2-10.4 55.3-12.4 5.6-.6 8.8-6.6 6.3-11.6-32.5-64.3-98.9-108.7-175.7-109.9-110.9-1.7-203.3 89.2-203.3 199.9 0 62.8 28.9 118.8 74.2 155.5-31.8 14.7-61.1 35-86.5 60.4-54.8 54.7-85.8 126.9-87.8 204a8 8 0 008 8.2h56.1c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5 29.4-29.4 65.4-49.8 104.7-59.7 3.9-1 6.5-4.7 6-8.7z"/></svg></span></span>
+        <span class="avatar lg c-purple"><span class="str">+3</span></span>
+      </span>
+      <span class="group">
+        <span class="avatar sm c-cyan"><span class="str">A</span></span>
+        <span class="avatar sm c-gold"><span class="str">B</span></span>
+        <span class="avatar sm c-orange"><span class="str">C</span></span>
+        <span class="avatar sm"><span class="str">+5</span></span>
+      </span>
+      <span class="lbl">large · small</span>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel" style="max-width:640px">
+    <div class="card-head"><span class="card-title">Team members</span>
+      <span class="group">
+        <span class="avatar sm c-cyan"><span class="str">A</span></span>
+        <span class="avatar sm c-gold"><span class="str">L</span></span>
+        <span class="avatar sm c-orange"><span class="str">K</span></span>
+        <span class="avatar sm"><span class="str">+4</span></span>
+      </span>
+    </div>
+    <ul class="list">
+      <li><span class="avatar lg img" role="img" aria-label="Photo"><span class="face"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span></span><div class="meta"><div class="title"><a href="#">Lily Chen</a></div><div class="desc">Product designer · lily@example.com</div></div><a class="action" href="#">Edit</a></li>
+      <li><span class="badge"><span class="avatar lg c-orange"><span class="str">K</span></span><sup class="badge-dot"></sup></span><div class="meta"><div class="title"><a href="#">Kevin Park</a></div><div class="desc">Frontend engineer · kevin@example.com</div></div><a class="action" href="#">Edit</a></li>
+      <li><span class="avatar lg c-green icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span><div class="meta"><div class="title"><a href="#">Maria Gomez</a></div><div class="desc">Data analyst · maria@example.com</div></div><a class="action" href="#">Edit</a></li>
+      <li><span class="avatar lg"><span class="str">TS</span></span><div class="meta"><div class="title"><a href="#">Tom Smith</a></div><div class="desc">Invited · awaiting acceptance</div></div><a class="action" href="#">Resend</a></li>
+    </ul>
+  </div>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Ant Design global feedback: Message notices (top-center pills) and Notification cards (top-right) with icon, description, actions, close and progress.
+variants: message info, success, error, warning, loading; notification with icon (success, info, warning, error), plain without icon, with action buttons, close hover, with progress bar (showProgress); live message and notification triggers
+notes: Message: holder fixed top 8px, centered; each notice wrapper has 8px padding (16px between notices); content inline-block, bg --color-bg-elevated, padding 9px 12px ((40 - 22) / 2), radius 8, --shadow-base; filled icon 16px, margin-inline-end 8, colored info/loading --color-info, success --color-success, error --color-error, warning --color-warning; loading uses the outlined loading icon spinning 1s linear. Enters with MessageMoveIn (translateY(-100%), opacity 0 to 0, padding 0 to 8px) over 0.3s ease-in-out-circ, auto-closes after 3s. Notification: placed 24px from top and right, width 384, wrapper bg --color-bg-elevated, radius 8, --shadow-base, margin-bottom 16; notice padding 20px 24px, line-height 22px. Icon 24px (16 * 1.5) absolutely positioned; message 16/24 --color-text-heading; with icon, message and description get margin-inline-start 36 (12 + 24); description 14 --color-text with margin-top 8; closable message gets padding-inline-end 24. Close button 22x22 (0.55 * 40) at top 20 / right 24, radius 4, --color-icon, hover --color-icon-hover on --color-bg-text-hover, active --color-bg-text-active (0.2s). Actions float right with margin-top 12. Progress (antd 5.18+ showProgress) is a 2px bar at the bottom, inset 8px left/right, track rgba(0,0,0,.04) = --color-fill-tertiary, fill gradient --color-primary-border-hover to --color-primary. Enters from the right (translate3d(100%,0,0) to 0) over 0.2s ease-in-out, auto-closes after 4.5s. antd 5.10+ stacks more than 3 notifications until hovered; this shows the expanded list. Literal px with no token: 9px message padding, 384 width, 36px indent, 22px close.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+  .btn-link { color: var(--color-link); }
+  .btn-link:hover, .btn-link.is-hover { color: var(--color-link-hover); }
+  .btn-sm { height: var(--control-height-sm); padding: 0 7px; border-radius: var(--radius-sm); }
+
+  /* Demo stage: faint page */
+  .stage { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-bg-layout); border: var(--border-width) solid var(--color-border-secondary); }
+  .stage-page { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-base); padding: 72px var(--space-lg) var(--space-lg); align-content: start; }
+  .stage-page::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 48px; background: var(--color-bg-container); border-bottom: var(--border-width) solid var(--color-split); }
+  .stage-card { background: var(--color-bg-container); border-radius: var(--radius-lg); height: 120px; }
+  .stage-card.wide { grid-column: span 4; height: 260px; }
+
+  /* Message */
+  .message { position: absolute; top: var(--space-xs); left: 0; width: 100%; pointer-events: none; z-index: var(--z-index-popup-base); color: var(--color-text);
+    font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .message.fixed { position: fixed; }
+  .message-notice-wrapper { padding: var(--space-xs); text-align: center; }
+  .message-notice-content { display: inline-block; padding: 9px var(--space-sm); background: var(--color-bg-elevated); border-radius: var(--radius-lg); box-shadow: var(--shadow-base); pointer-events: all; }
+  .message-custom-content { display: flex; align-items: center; }
+  .message-custom-content > .anticon { margin-inline-end: var(--space-xs); font-size: var(--font-size-lg); }
+  .message-info > .anticon, .message-loading > .anticon { color: var(--color-info); }
+  .message-success > .anticon { color: var(--color-success); }
+  .message-error > .anticon { color: var(--color-error); }
+  .message-warning > .anticon { color: var(--color-warning); }
+  .message-loading > .anticon svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .message-notice-wrapper.is-entering { animation: msgIn var(--motion-duration-slow) var(--motion-ease-in-out-circ) both; }
+  .message-notice-wrapper.is-leaving { animation: msgOut var(--motion-duration-slow) var(--motion-ease-in-out-circ) both; overflow: hidden; }
+  @keyframes msgIn { 0% { padding: 0; transform: translateY(-100%); opacity: 0; } 100% { padding: var(--space-xs); transform: translateY(0); opacity: 1; } }
+  @keyframes msgOut { 0% { max-height: 150px; padding: var(--space-xs); opacity: 1; } 100% { max-height: 0; padding: 0; opacity: 0; } }
+
+  /* Notification */
+  .notification { position: absolute; top: var(--space-lg); right: 0; margin-right: var(--space-lg); z-index: var(--z-index-popup-base); color: var(--color-text);
+    font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .notification.fixed { position: fixed; }
+  .notification-notice-wrapper { position: relative; margin-bottom: var(--space-base); margin-inline-start: auto; background: var(--color-bg-elevated); border-radius: var(--radius-lg); box-shadow: var(--shadow-base); }
+  .notification-notice { position: relative; padding: var(--space-md) var(--space-lg); width: 384px; max-width: calc(100vw - var(--space-lg) * 2); line-height: var(--line-height-base);
+    word-wrap: break-word; border-radius: var(--radius-lg); overflow: hidden; }
+  .notification-notice-message { color: var(--color-text-heading); font-size: var(--font-size-lg); line-height: var(--line-height-lg); }
+  .notification-notice-description { font-size: var(--font-size-base); color: var(--color-text); margin-top: var(--space-xs); }
+  .notification-notice-closable .notification-notice-message { padding-inline-end: var(--space-lg); }
+  .notification-notice-with-icon .notification-notice-message,
+  .notification-notice-with-icon .notification-notice-description { margin-inline-start: calc(var(--space-sm) + var(--font-height-lg)); }
+  .notification-notice-icon { position: absolute; font-size: var(--font-height-lg); line-height: 1; }
+  .notification-notice-icon.success { color: var(--color-success); }
+  .notification-notice-icon.info { color: var(--color-info); }
+  .notification-notice-icon.warning { color: var(--color-warning); }
+  .notification-notice-icon.error { color: var(--color-error); }
+  .notification-notice-close { position: absolute; top: var(--space-md); inset-inline-end: var(--space-lg); display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; padding: 0; border: none; outline: none; border-radius: var(--radius-sm); background: none; color: var(--color-icon); font-size: var(--font-size-base); cursor: pointer;
+    transition: background-color var(--motion-duration-mid), color var(--motion-duration-mid); }
+  .notification-notice-close:hover, .notification-notice-close.is-hover { color: var(--color-icon-hover); background-color: var(--color-bg-text-hover); }
+  .notification-notice-close:active { background-color: var(--color-bg-text-active); }
+  .notification-notice-close:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; }
+  .notification-notice-actions { float: right; margin-top: var(--space-sm); display: flex; gap: var(--space-xs); }
+  .notification-notice::after { content: ""; display: table; clear: both; }
+  .notification-notice-progress { position: absolute; display: block; left: var(--radius-lg); right: var(--radius-lg); bottom: 0; height: var(--border-width-bold);
+    border-radius: var(--radius-lg); background-color: var(--color-fill-tertiary); overflow: hidden; }
+  .notification-notice-progress > span { display: block; height: 100%; border-radius: var(--radius-lg); background: linear-gradient(90deg, var(--color-primary-border-hover), var(--color-primary)); }
+  .notification-notice-wrapper.is-entering { animation: notiIn var(--motion-duration-mid) var(--motion-ease-in-out) both; }
+  .notification-notice-wrapper.is-leaving { animation: notiOut var(--motion-duration-mid) var(--motion-ease-in-out) both; overflow: hidden; }
+  @keyframes notiIn { 0% { transform: translate3d(100%, 0, 0); opacity: 0; } 100% { transform: translate3d(0, 0, 0); opacity: 1; } }
+  @keyframes notiOut { 0% { max-height: 150px; margin-bottom: var(--space-base); } 100% { max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; opacity: 0; } }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .notification-notice-close { transition: none; }
+    .message-loading > .anticon svg { animation: none; }
+    .message-notice-wrapper.is-entering, .message-notice-wrapper.is-leaving, .notification-notice-wrapper.is-entering, .notification-notice-wrapper.is-leaving { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Message (top center)</h2>
+  <div class="stage" style="height:300px">
+    <div class="stage-page" aria-hidden="true"><div class="stage-card"></div><div class="stage-card"></div><div class="stage-card"></div><div class="stage-card"></div><div class="stage-card wide"></div></div>
+    <div class="message" role="status">
+      <div class="message-notice-wrapper"><div class="message-notice-content"><div class="message-custom-content message-info"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><span>This is a normal message</span></div></div></div>
+      <div class="message-notice-wrapper"><div class="message-notice-content"><div class="message-custom-content message-success"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span><span>Order #10294 saved</span></div></div></div>
+      <div class="message-notice-wrapper"><div class="message-notice-content"><div class="message-custom-content message-error"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span><span>Could not reach the payment service</span></div></div></div>
+      <div class="message-notice-wrapper"><div class="message-notice-content"><div class="message-custom-content message-warning"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><span>Your session expires in 5 minutes</span></div></div></div>
+      <div class="message-notice-wrapper"><div class="message-notice-content"><div class="message-custom-content message-loading"><span class="anticon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M988 548c-19.9 0-36-16.1-36-36 0-59.4-11.6-117-34.6-171.3a440.45 440.45 0 00-94.3-139.9 437.71 437.71 0 00-139.9-94.3C629 83.6 571.4 72 512 72c-19.9 0-36-16.1-36-36s16.1-36 36-36c69.1 0 136.2 13.5 199.3 40.3C772.3 66 827 103 874 150c47 47 83.9 101.8 109.7 162.7 26.7 63.1 40.2 130.2 40.2 199.3.1 19.9-16 36-35.9 36z"/></svg></span><span>Action in progress..</span></div></div></div>
+    </div>
+  </div>
+
+  <h2>Notification (top right)</h2>
+  <div class="stage" style="height:604px">
+    <div class="stage-page" aria-hidden="true"><div class="stage-card"></div><div class="stage-card"></div><div class="stage-card"></div><div class="stage-card"></div><div class="stage-card wide"></div></div>
+    <div class="notification" style="left:var(--space-lg); right:auto; margin-right:0">
+      <div class="notification-notice-wrapper">
+        <div class="notification-notice notification-notice-closable" role="alert">
+          <div class="notification-notice-message">Notification Title</div>
+          <div class="notification-notice-description">This is the content of the notification. This is the content of the notification. This is the content of the notification.</div>
+          <button class="notification-notice-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+        </div>
+      </div>
+      <div class="notification-notice-wrapper">
+        <div class="notification-notice notification-notice-closable" role="alert">
+          <div class="notification-notice-message">New comment on “Q4 roadmap”</div>
+          <div class="notification-notice-description">Kim Lee: “Can we move the billing migration to week 2?”</div>
+          <div class="notification-notice-actions"><button class="btn btn-link btn-sm">Destroy All</button><button class="btn btn-primary btn-sm">Confirm</button></div>
+          <button class="notification-notice-close is-hover" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+        </div>
+      </div>
+      <div class="notification-notice-wrapper">
+        <div class="notification-notice notification-notice-closable notification-notice-with-icon" role="alert">
+          <span class="anticon notification-notice-icon info"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span>
+          <div class="notification-notice-message">Report ready</div>
+          <div class="notification-notice-description">Your November sales report is ready to download.</div>
+          <button class="notification-notice-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+          <span class="notification-notice-progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><span style="width:62%"></span></span>
+        </div>
+      </div>
+    </div>
+    <div class="notification">
+      <div class="notification-notice-wrapper">
+        <div class="notification-notice notification-notice-closable notification-notice-with-icon" role="alert">
+          <span class="anticon notification-notice-icon success"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span>
+          <div class="notification-notice-message">Deployment succeeded</div>
+          <div class="notification-notice-description">Version 2.14.0 is live in production. 0 errors in the last 5 minutes.</div>
+          <button class="notification-notice-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+        </div>
+      </div>
+      <div class="notification-notice-wrapper">
+        <div class="notification-notice notification-notice-closable notification-notice-with-icon" role="alert">
+          <span class="anticon notification-notice-icon info"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span>
+          <div class="notification-notice-message">New team member</div>
+          <div class="notification-notice-description">Lili Qu joined the Marketing workspace.</div>
+          <button class="notification-notice-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+        </div>
+      </div>
+      <div class="notification-notice-wrapper">
+        <div class="notification-notice notification-notice-closable notification-notice-with-icon" role="alert">
+          <span class="anticon notification-notice-icon warning"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span>
+          <div class="notification-notice-message">Low stock</div>
+          <div class="notification-notice-description">“Wireless Mouse M2” has 4 units left in Hangzhou West.</div>
+          <div class="notification-notice-actions"><button class="btn btn-default btn-sm">Dismiss</button><button class="btn btn-primary btn-sm">Reorder</button></div>
+          <button class="notification-notice-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+        </div>
+      </div>
+      <div class="notification-notice-wrapper">
+        <div class="notification-notice notification-notice-closable notification-notice-with-icon" role="alert">
+          <span class="anticon notification-notice-icon error"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span>
+          <div class="notification-notice-message">Sync failed</div>
+          <div class="notification-notice-description">The Shopify connector timed out. We will retry in 10 minutes.</div>
+          <button class="notification-notice-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Live</h2>
+  <div class="panel">
+    <div class="row">
+      <button class="btn btn-default" data-msg="success">Message: success</button>
+      <button class="btn btn-default" data-msg="error">Message: error</button>
+      <button class="btn btn-default" data-msg="loading">Message: loading</button>
+      <button class="btn btn-primary" data-noti>Open notification</button>
+    </div>
+  </div>
+
+  <div class="message fixed" id="msgHolder" role="status"></div>
+  <div class="notification fixed" id="notiHolder"></div>
+
+  <template id="tpl-success"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span></template>
+  <template id="tpl-error"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span></template>
+  <template id="tpl-loading"><span class="anticon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M988 548c-19.9 0-36-16.1-36-36 0-59.4-11.6-117-34.6-171.3a440.45 440.45 0 00-94.3-139.9 437.71 437.71 0 00-139.9-94.3C629 83.6 571.4 72 512 72c-19.9 0-36-16.1-36-36s16.1-36 36-36c69.1 0 136.2 13.5 199.3 40.3C772.3 66 827 103 874 150c47 47 83.9 101.8 109.7 162.7 26.7 63.1 40.2 130.2 40.2 199.3.1 19.9-16 36-35.9 36z"/></svg></span></template>
+  <template id="tpl-close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></template>
+  <template id="tpl-info"><span class="anticon notification-notice-icon info"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span></template>
+
+<script>
+  // Live message (3s) and notification (4.5s with progress) using antd's enter/leave motion.
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const leave = (el) => { el.classList.remove('is-entering'); el.classList.add('is-leaving'); setTimeout(() => el.remove(), reduce() ? 0 : 300); };
+  const texts = { success: 'This is a success message', error: 'This is an error message', loading: 'Action in progress..' };
+  document.querySelectorAll('[data-msg]').forEach((b) => b.addEventListener('click', () => {
+    const t = b.dataset.msg;
+    const w = document.createElement('div');
+    w.className = 'message-notice-wrapper is-entering';
+    w.innerHTML = '<div class="message-notice-content"><div class="message-custom-content message-' + t + '">' + document.getElementById('tpl-' + t).innerHTML + '<span>' + texts[t] + '</span></div></div>';
+    document.getElementById('msgHolder').appendChild(w);
+    setTimeout(() => leave(w), 3000);
+  }));
+  document.querySelector('[data-noti]').addEventListener('click', () => {
+    const w = document.createElement('div');
+    w.className = 'notification-notice-wrapper is-entering';
+    w.innerHTML = '<div class="notification-notice notification-notice-closable notification-notice-with-icon" role="alert">' + document.getElementById('tpl-info').innerHTML +
+      '<div class="notification-notice-message">Notification Title</div><div class="notification-notice-description">Hover to pause the progress bar.</div>' +
+      '<button class="notification-notice-close" aria-label="Close">' + document.getElementById('tpl-close').innerHTML + '</button>' +
+      '<span class="notification-notice-progress"><span style="width:100%"></span></span></div>';
+    document.getElementById('notiHolder').appendChild(w);
+    const bar = w.querySelector('.notification-notice-progress > span');
+    let left = 4500, last = performance.now(), paused = false, closed = false;
+    w.addEventListener('mouseenter', () => paused = true);
+    w.addEventListener('mouseleave', () => { paused = false; last = performance.now(); });
+    const close = () => { if (closed) return; closed = true; leave(w); };
+    w.querySelector('.notification-notice-close').addEventListener('click', close);
+    const tick = (now) => {
+      if (closed) return;
+      if (!paused) { left -= now - last; }
+      last = now;
+      bar.style.width = Math.max(0, left / 45) + '%';
+      if (left <= 0) close(); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+</script>
+</body>
+</html>

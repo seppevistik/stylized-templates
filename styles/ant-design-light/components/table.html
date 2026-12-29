@@ -1,0 +1,348 @@
+<!doctype html>
+<!--
+component: table
+purpose: Ant Design data table with row selection, sorting, filters, ellipsis, status tags and badges, an actions column and right-aligned pagination.
+variants: default size (16px cells) with selection (indeterminate header, checked rows), sorter (ascend active, sorted column tint, header hover), filter trigger (idle, active), ellipsis cell, status tags (success, processing, error, warning, default), preset tags, Badge status dots, action links with vertical divider and More dropdown trigger, row hover, selected row hover, pagination (total, prev/next, active, hover, jump ellipsis, size changer, quick jumper), middle size (12px 8px), small size (8px), in context toolbar
+notes: Wrapper radius 8 on top corners only. Header th: bg color-table-header-bg, 600 weight, padding 16px, border-bottom 1px border-secondary, transition background 0.2s; column separator ::before 1px x 1.6em border-secondary centered (hidden on last, selection and sorted columns). Cells padding 16px (middle 12px 8px, small 8px), border-bottom 1px border-secondary, transition background 0.2s. Row hover bg color-table-row-hover-bg; selected rows color-control-item-bg-active, selected+hover color-control-item-bg-active-hover. Selection column 32px wide + 8px inline padding, centered antd checkbox (16px, radius 4, checked primary with white 2px check rotated 45deg; indeterminate 8px primary square). Sorter: caret-up/caret-down 12px stacked (-0.3em overlap), 4px from title, active caret primary; sorted and hovered sortable headers use color-border-secondary as bg, sorted body cells color-table-header-bg. Filter trigger 12px, padding 0 4px, radius 6, margin -4px 4px/-8px; hover bg fill-secondary. antd's sorter/filter idle color is black at 0.29 alpha and hover 0.57 (no token): mapped to color-text-quaternary and color-text-tertiary. Tags 12px/20px, padding 0 7px, radius 4, 8px apart; status tags use color-<status>, -bg, -border; preset tags palette 1/3/7. Badge status dot 6px + 8px gap. Pagination: margin 16px 0, items 32px min-width, radius 6, 8px apart, line-height 30px, active 600 + primary border/text, hover bg color-bg-text-hover, pressed color-bg-text-active; size changer 32px select; quick jumper input 50px wide. All transitions 0.2s.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  a { color: var(--color-link); text-decoration: none; cursor: pointer; transition: color var(--motion-duration-mid); }
+  a:hover, a.is-hover { color: var(--color-link-hover); }
+  a:active { color: var(--color-link-active); }
+  a:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; border-radius: var(--radius-sm); }
+
+  /* Buttons (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+  .btn-icon-only { width: var(--control-height-base); padding-inline: 0; }
+
+  /* Table */
+  .table-wrapper { clear: both; max-width: 100%; }
+  .table { color: var(--color-text); font-size: var(--font-size-base); line-height: var(--line-height-base); background: var(--color-bg-container); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .table table { width: 100%; text-align: start; border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  .table th, .table td { position: relative; padding: var(--space-base); overflow-wrap: break-word; }
+  .table thead > tr > th {
+    color: var(--color-text-heading); font-weight: var(--font-weight-strong); text-align: start; background: var(--color-table-header-bg);
+    border-bottom: var(--border-width) solid var(--color-border-secondary); transition: background var(--motion-duration-mid) ease;
+  }
+  .table thead > tr:first-child > *:first-child { border-start-start-radius: var(--radius-lg); }
+  .table thead > tr:first-child > *:last-child { border-start-end-radius: var(--radius-lg); }
+  .table thead > tr > th:not(:last-child):not(.selection-column)::before {
+    content: ""; position: absolute; top: 50%; inset-inline-end: 0; width: 1px; height: 1.6em;
+    background-color: var(--color-border-secondary); transform: translateY(-50%); transition: background-color var(--motion-duration-mid);
+  }
+  .table tbody > tr > td { border-bottom: var(--border-width) solid var(--color-border-secondary); transition: background var(--motion-duration-mid), border-color var(--motion-duration-mid); }
+  .table tbody > tr:hover > td, .table tbody > tr.is-hover > td { background: var(--color-table-row-hover-bg); }
+  .table tbody > tr.row-selected > td { background: var(--color-control-item-bg-active); }
+  .table tbody > tr.row-selected:hover > td, .table tbody > tr.row-selected.is-hover > td { background: var(--color-control-item-bg-active-hover); }
+  .table .ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; word-break: keep-all; }
+  .table .align-right { text-align: end; }
+
+  /* Selection column */
+  .table .selection-col { width: 48px; }
+  .table .selection-column { padding-inline: var(--space-xs); text-align: center; }
+
+  /* Sorter */
+  .table th.has-sorters { cursor: pointer; outline: none; transition: all var(--motion-duration-slow), left 0s; }
+  .table th.has-sorters:hover, .table th.has-sorters.is-hover { background: var(--color-border-secondary); }
+  .table th.has-sorters:hover::before, .table th.has-sorters.is-hover::before { background-color: transparent; }
+  .table th.has-sorters:focus-visible { color: var(--color-primary); }
+  .table th.column-sort { background: var(--color-border-secondary); }
+  .table th.column-sort::before { background-color: transparent !important; }
+  .table td.column-sort { background: var(--color-table-header-bg); }
+  .column-sorters { display: flex; align-items: center; justify-content: space-between; }
+  .column-title { position: relative; z-index: 1; flex: 1; min-width: 0; }
+  .column-sorter { margin-inline-start: var(--space-xxs); color: var(--color-text-quaternary); font-size: 0; transition: color var(--motion-duration-slow); }
+  .column-sorter-inner { display: inline-flex; flex-direction: column; align-items: center; }
+  .column-sorter-up, .column-sorter-down { font-size: var(--font-size-sm); }
+  .column-sorter-up + .column-sorter-down { margin-top: -0.3em; }
+  .column-sorter .active { color: var(--color-primary); }
+  .has-sorters:hover .column-sorter, .has-sorters.is-hover .column-sorter { color: var(--color-text-tertiary); }
+
+  /* Filter */
+  .filter-column { display: flex; justify-content: space-between; align-items: center; }
+  .filter-trigger {
+    position: relative; display: flex; align-items: center; margin-block: calc(var(--space-xxs) * -1); margin-inline: var(--space-xxs) calc(var(--space-xs) * -1);
+    padding: var(--space-xxs); color: var(--color-text-quaternary); font-size: var(--font-size-sm); border-radius: var(--radius-base); cursor: pointer;
+    background: transparent; border: 0; transition: all var(--motion-duration-slow);
+  }
+  .filter-trigger:hover, .filter-trigger.is-hover { color: var(--color-text-tertiary); background: var(--color-fill-secondary); }
+  .filter-trigger.active { color: var(--color-primary); }
+  .filter-trigger:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; }
+
+  /* Checkbox (antd) */
+  .checkbox { position: relative; display: inline-block; vertical-align: middle; line-height: 1; cursor: pointer; border-radius: var(--radius-sm); }
+  .checkbox input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
+  .checkbox-inner { position: relative; display: block; width: var(--control-interactive-size); height: var(--control-interactive-size); background: var(--color-bg-container);
+    border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); transition: all var(--motion-duration-slow); }
+  .checkbox-inner::after { content: ""; position: absolute; top: 50%; inset-inline-start: 25%; display: table; width: 5.71px; height: 9.14px;
+    border: 2px solid var(--color-white); border-top: 0; border-inline-start: 0; opacity: 0; transform: rotate(45deg) scale(0) translate(-50%, -50%);
+    transition: all var(--motion-duration-fast) var(--motion-ease-in-back), opacity var(--motion-duration-fast); }
+  .checkbox:hover .checkbox-inner { border-color: var(--color-primary); }
+  .checkbox input:focus-visible + .checkbox-inner { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .checkbox input:checked + .checkbox-inner { background: var(--color-primary); border-color: var(--color-primary); }
+  .checkbox:hover input:checked + .checkbox-inner { background: var(--color-primary-hover); border-color: transparent; }
+  .checkbox input:checked + .checkbox-inner::after { opacity: 1; transform: rotate(45deg) scale(1) translate(-50%, -50%); transition: all var(--motion-duration-mid) var(--motion-ease-out-back) var(--motion-duration-fast); }
+  .checkbox.indeterminate .checkbox-inner { background: var(--color-bg-container); border-color: var(--color-border); }
+  .checkbox.indeterminate .checkbox-inner::after { top: 50%; inset-inline-start: 50%; width: 8px; height: 8px; background: var(--color-primary); border: 0; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* Tag */
+  .tag { display: inline-block; height: auto; margin-inline-end: var(--space-xs); padding-inline: 7px; font-size: var(--font-size-sm); line-height: var(--font-height-sm); white-space: nowrap;
+    color: var(--color-text); background: var(--color-tag-default-bg); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); transition: all var(--motion-duration-mid); }
+  .tag:last-child { margin-inline-end: 0; }
+  .tag-success { color: var(--color-success); background: var(--color-success-bg); border-color: var(--color-success-border); }
+  .tag-processing { color: var(--color-info); background: var(--color-info-bg); border-color: var(--color-info-border); }
+  .tag-error { color: var(--color-error); background: var(--color-error-bg); border-color: var(--color-error-border); }
+  .tag-warning { color: var(--color-warning); background: var(--color-warning-bg); border-color: var(--color-warning-border); }
+  .tag-geekblue { color: var(--palette-geekblue-7); background: var(--palette-geekblue-1); border-color: var(--palette-geekblue-3); }
+  .tag-green { color: var(--palette-green-7); background: var(--palette-green-1); border-color: var(--palette-green-3); }
+  .tag-volcano { color: var(--palette-volcano-7); background: var(--palette-volcano-1); border-color: var(--palette-volcano-3); }
+  .tag-purple { color: var(--palette-purple-7); background: var(--palette-purple-1); border-color: var(--palette-purple-3); }
+
+  /* Badge status */
+  .badge-status { display: inline-block; line-height: inherit; vertical-align: baseline; white-space: nowrap; }
+  .badge-dot { position: relative; top: -1px; display: inline-block; width: 6px; height: 6px; border-radius: 50%; vertical-align: middle; }
+  .badge-dot + span { margin-inline-start: var(--space-xs); color: var(--color-text); }
+  .dot-success { background: var(--color-success); }
+  .dot-processing { background: var(--color-primary); color: var(--color-primary); }
+  .dot-processing::after { content: ""; position: absolute; inset: 0; border: 1px solid currentColor; border-radius: 50%; animation: status-processing 1.2s ease-in-out infinite; }
+  .dot-default { background: var(--color-text-placeholder); }
+  .dot-error { background: var(--color-error); }
+  .dot-warning { background: var(--color-warning); }
+  @keyframes status-processing { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(2.4); opacity: 0; } }
+
+  /* Actions column */
+  .actions { display: inline-flex; align-items: center; white-space: nowrap; }
+  .divider-v { position: relative; top: -0.06em; display: inline-block; height: 0.9em; margin: 0 var(--space-xs); vertical-align: middle; border-inline-start: var(--border-width) solid var(--color-split); }
+  a.danger { color: var(--color-error); }
+  a.danger:hover { color: var(--color-error-hover); }
+  a.danger:active { color: var(--color-error-active); }
+  a .anticon { font-size: var(--font-size-sm); margin-inline-start: var(--space-xxs); display: inline-flex; vertical-align: -1px; }
+
+  /* Pagination */
+  .pagination { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; row-gap: var(--space-xs); margin: var(--space-base) 0 0; padding: 0; list-style: none; color: var(--color-text); }
+  .pagination > li { list-style: none; }
+  .pagination-total-text { display: inline-block; height: var(--control-height-base); margin-inline-end: var(--space-xs); line-height: 30px; }
+  .pagination-item {
+    display: inline-block; min-width: var(--control-height-base); height: var(--control-height-base); margin-inline-end: var(--space-xs); line-height: 30px; text-align: center; vertical-align: middle;
+    background: var(--color-bg-container); border: var(--border-width) solid transparent; border-radius: var(--radius-base); outline: 0; cursor: pointer; user-select: none;
+  }
+  .pagination-item a { display: block; padding: 0 6px; color: var(--color-text); }
+  .pagination-item:not(.pagination-item-active):hover, .pagination-item.is-hover { transition: all var(--motion-duration-mid); background: var(--color-bg-text-hover); }
+  .pagination-item:not(.pagination-item-active):active { background: var(--color-bg-text-active); }
+  .pagination-item-active { font-weight: var(--font-weight-strong); background: var(--color-bg-container); border-color: var(--color-primary); }
+  .pagination-item-active a { color: var(--color-primary); }
+  .pagination-item-active:hover { border-color: var(--color-primary-hover); }
+  .pagination-item-active:hover a { color: var(--color-primary-hover); }
+  .pagination-item:focus-visible, .pagination-link:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; }
+  .pagination-prev, .pagination-next, .pagination-jump {
+    display: inline-block; min-width: var(--control-height-base); height: var(--control-height-base); color: var(--color-text); line-height: var(--control-height-base);
+    text-align: center; vertical-align: middle; border-radius: var(--radius-base); cursor: pointer; transition: all var(--motion-duration-mid);
+  }
+  .pagination-prev, .pagination-jump { margin-inline-end: var(--space-xs); }
+  .pagination-link {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; font-size: var(--font-size-sm); color: var(--color-text);
+    background: transparent; border: var(--border-width) solid transparent; border-radius: var(--radius-base); outline: none; cursor: pointer; transition: all var(--motion-duration-mid);
+  }
+  .pagination-prev:hover .pagination-link, .pagination-next:hover .pagination-link { background: var(--color-bg-text-hover); }
+  .pagination-prev:active .pagination-link, .pagination-next:active .pagination-link { background: var(--color-bg-text-active); }
+  .pagination-disabled .pagination-link { color: var(--color-text-disabled); cursor: not-allowed; background: transparent !important; }
+  .pagination-jump .ellipsis { color: var(--color-text-disabled); letter-spacing: 2px; text-indent: 0.13em; }
+  .pagination-options { display: inline-flex; align-items: center; margin-inline-start: var(--space-base); }
+  .pagination-quick-jumper { display: inline-flex; align-items: center; height: var(--control-height-base); margin-inline-start: var(--space-xs); line-height: var(--control-height-base); white-space: nowrap; }
+  .pagination-quick-jumper input {
+    width: 50px; height: var(--control-height-base); margin: 0 var(--space-xs); padding: var(--space-xxs) 11px; font: inherit; color: var(--color-text);
+    background: var(--color-bg-container); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-base); transition: all var(--motion-duration-mid); outline: 0;
+  }
+  .pagination-quick-jumper input:hover { border-color: var(--color-primary-hover); }
+  .pagination-quick-jumper input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); }
+
+  /* Select (size changer) */
+  .select { position: relative; display: inline-flex; align-items: center; height: var(--control-height-base); padding: 0 calc(11px + 18px) 0 11px; color: var(--color-text);
+    background: var(--color-bg-container); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-base); cursor: pointer; white-space: nowrap;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out); }
+  .select:hover { border-color: var(--color-primary-hover); }
+  .select:focus-visible { outline: 0; border-color: var(--color-primary); box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); }
+  .select-arrow { position: absolute; top: 50%; inset-inline-end: 11px; margin-top: -6px; height: 12px; font-size: var(--font-size-sm); color: var(--color-text-quaternary); pointer-events: none; }
+
+  /* Toolbar (in context) */
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-base); }
+  .toolbar-title { font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  .selection-info { display: flex; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-base); padding: var(--space-xs) 15px; border-radius: var(--radius-lg);
+    background: var(--color-info-bg); border: var(--border-width) solid var(--color-info-border); }
+  .selection-info .anticon { color: var(--color-info); }
+  .selection-info b { color: var(--color-primary); font-weight: var(--font-weight-strong); }
+
+  /* Sizes */
+  .table-middle th, .table-middle td { padding: var(--space-sm) var(--space-xs); }
+  .table-small th, .table-small td { padding: var(--space-xs); }
+  .table-middle .filter-trigger, .table-small .filter-trigger { margin-inline-end: calc(var(--space-xxs) * -1); }
+  .cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-base); }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); margin-bottom: var(--space-xs); }
+  .muted { color: var(--color-text-description); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .table th, .table td, .checkbox-inner, .checkbox-inner::after, .filter-trigger, .pagination *, .select, .tag, a { transition: none !important; }
+    .dot-processing::after { animation: none; display: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Selection, sorting, filters, status, actions and pagination</h2>
+  <div class="panel">
+    <div class="toolbar">
+      <div class="toolbar-title">Users</div>
+      <div class="row">
+        <button class="btn btn-default btn-icon-only" aria-label="Reload"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M909.1 209.3l-56.4 44.1C775.8 155.1 656.2 92 521.9 92 290 92 102.3 279.5 102 511.5 101.7 743.7 289.8 932 521.9 932c181.3 0 335.8-115 394.6-276.1 1.5-4.2-.7-8.9-4.9-10.3l-56.7-19.5a8 8 0 00-10.1 4.8c-1.8 5-3.8 10-5.9 14.9-17.3 41-42.1 77.8-73.7 109.4A344.77 344.77 0 01655.9 829c-42.3 17.9-87.4 27-133.8 27-46.5 0-91.5-9.1-133.8-27A341.5 341.5 0 01279 755.2a342.16 342.16 0 01-73.7-109.4c-17.9-42.4-27-87.4-27-133.9s9.1-91.5 27-133.9c17.3-41 42.1-77.8 73.7-109.4 31.6-31.6 68.4-56.4 109.3-73.8 42.3-17.9 87.4-27 133.8-27 46.5 0 91.5 9.1 133.8 27a341.5 341.5 0 01109.3 73.8c9.9 9.9 19.2 20.4 27.8 31.4l-60.2 47a8 8 0 003 14.1l175.6 43c5 1.2 9.9-2.6 9.9-7.7l.8-180.9c-.1-6.6-7.8-10.3-13-6.2z"/></svg></span></button>
+        <button class="btn btn-primary"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M482 152h60q8 0 8 8v704q0 8-8 8h-60q-8 0-8-8V160q0-8 8-8z"/><path d="M192 474h672q8 0 8 8v60q0 8-8 8H160q-8 0-8-8v-60q0-8 8-8z"/></svg></span>New user</button>
+      </div>
+    </div>
+    <div class="selection-info"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><span>Selected <b>2</b> items</span><a href="#" style="margin-inline-start: var(--space-xs)">Clear</a></div>
+    <div class="table-wrapper">
+      <div class="table">
+        <table>
+          <colgroup><col class="selection-col"><col style="width: 15%"><col style="width: 8%"><col><col style="width: 13%"><col style="width: 17%"><col style="width: 190px"></colgroup>
+          <thead>
+            <tr>
+              <th class="selection-column"><label class="checkbox indeterminate"><input type="checkbox" aria-label="Select all"><span class="checkbox-inner"></span></label></th>
+              <th class="has-sorters column-sort" tabindex="0" aria-sort="ascending">
+                <div class="column-sorters"><span class="column-title">Name</span>
+                  <span class="column-sorter"><span class="column-sorter-inner"><span class="anticon column-sorter-up active"><svg aria-hidden="true" viewBox="0 0 1024 1024"><path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z"/></svg></span><span class="anticon column-sorter-down"><svg aria-hidden="true" viewBox="0 0 1024 1024"><path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z"/></svg></span></span></span></div>
+              </th>
+              <th class="has-sorters is-hover" tabindex="0">
+                <div class="column-sorters"><span class="column-title">Age</span>
+                  <span class="column-sorter"><span class="column-sorter-inner"><span class="anticon column-sorter-up"><svg aria-hidden="true" viewBox="0 0 1024 1024"><path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z"/></svg></span><span class="anticon column-sorter-down"><svg aria-hidden="true" viewBox="0 0 1024 1024"><path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z"/></svg></span></span></span></div>
+              </th>
+              <th><div class="filter-column"><span class="column-title">Address</span><button class="filter-trigger" aria-label="Filter address"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></button></div></th>
+              <th><div class="filter-column"><span class="column-title">Status</span><button class="filter-trigger active" aria-label="Filter status (active)"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M349 838c0 17.7 14.2 32 31.8 32h262.4c17.6 0 31.8-14.3 31.8-32V642H349v196zm531.1-684H143.9c-24.5 0-39.8 26.7-27.5 48l221.3 376h348.8l221.3-376c12.1-21.3-3.2-48-27.7-48z"/></svg></span></button></div></th>
+              <th>Tags</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-selected">
+              <td class="selection-column"><label class="checkbox"><input type="checkbox" checked aria-label="Select row"><span class="checkbox-inner"></span></label></td>
+              <td class="column-sort"><a href="#">Edward King</a></td><td class="num">32</td>
+              <td class="ellipsis" title="London Park Lane no. 0, Mayfair, Westminster, Greater London">London Park Lane no. 0, Mayfair, Westminster, Greater London</td>
+              <td><span class="tag tag-success">Active</span></td>
+              <td><span class="tag tag-geekblue">developer</span><span class="tag tag-green">nice</span></td>
+              <td><span class="actions"><a href="#">Edit</a><span class="divider-v"></span><a href="#" class="danger">Delete</a><span class="divider-v"></span><a href="#">More<span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></a></span></td>
+            </tr>
+            <tr class="row-selected is-hover">
+              <td class="selection-column"><label class="checkbox"><input type="checkbox" checked aria-label="Select row"><span class="checkbox-inner"></span></label></td>
+              <td class="column-sort"><a href="#">Jim Green</a></td><td class="num">42</td>
+              <td class="ellipsis">Sidney No. 1 Lake Park, Darling Harbour</td>
+              <td><span class="tag tag-processing">Syncing</span></td>
+              <td><span class="tag tag-volcano">loser</span></td>
+              <td><span class="actions"><a href="#">Edit</a><span class="divider-v"></span><a href="#" class="danger">Delete</a><span class="divider-v"></span><a href="#">More<span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></a></span></td>
+            </tr>
+            <tr class="is-hover">
+              <td class="selection-column"><label class="checkbox"><input type="checkbox" aria-label="Select row"><span class="checkbox-inner"></span></label></td>
+              <td class="column-sort"><a href="#">Joe Black</a></td><td class="num">29</td>
+              <td class="ellipsis">New York No. 1 Lake Park, Brooklyn Heights, NY 11201</td>
+              <td><span class="tag tag-warning">Pending</span></td>
+              <td><span class="tag tag-purple">cool</span><span class="tag tag-geekblue">teacher</span></td>
+              <td><span class="actions"><a href="#" class="is-hover">Edit</a><span class="divider-v"></span><a href="#" class="danger">Delete</a><span class="divider-v"></span><a href="#">More<span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></a></span></td>
+            </tr>
+            <tr>
+              <td class="selection-column"><label class="checkbox"><input type="checkbox" aria-label="Select row"><span class="checkbox-inner"></span></label></td>
+              <td class="column-sort"><a href="#">John Brown</a></td><td class="num">35</td>
+              <td class="ellipsis">Dublin No. 2 Lake Park</td>
+              <td><span class="tag tag-error">Blocked</span></td>
+              <td><span class="tag">guest</span></td>
+              <td><span class="actions"><a href="#">Edit</a><span class="divider-v"></span><a href="#" class="danger">Delete</a><span class="divider-v"></span><a href="#">More<span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></a></span></td>
+            </tr>
+            <tr>
+              <td class="selection-column"><label class="checkbox"><input type="checkbox" aria-label="Select row"><span class="checkbox-inner"></span></label></td>
+              <td class="column-sort"><a href="#">Mia Torres</a></td><td class="num">27</td>
+              <td class="ellipsis">Lisbon Rua Augusta 12, Baixa</td>
+              <td><span class="tag">Inactive</span></td>
+              <td><span class="tag tag-green">designer</span></td>
+              <td><span class="actions"><a href="#">Edit</a><span class="divider-v"></span><a href="#" class="danger">Delete</a><span class="divider-v"></span><a href="#">More<span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></a></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="pagination" aria-label="Pagination">
+        <li class="pagination-total-text">Total 85 items</li>
+        <li class="pagination-prev"><button class="pagination-link" aria-label="Previous page"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M724 218.3V141c0-6.7-7.7-10.4-12.9-6.3L260.3 486.8a31.86 31.86 0 000 50.3l450.8 352.1c5.3 4.1 12.9.4 12.9-6.3v-77.3c0-4.9-2.3-9.6-6.1-12.6l-360-281 360-281.1c3.8-3 6.1-7.7 6.1-12.6z"/></svg></span></button></li>
+        <li class="pagination-item" tabindex="0"><a>1</a></li>
+        <li class="pagination-item pagination-item-active" tabindex="0" aria-current="page"><a>2</a></li>
+        <li class="pagination-item is-hover" tabindex="0"><a>3</a></li>
+        <li class="pagination-item" tabindex="0"><a>4</a></li>
+        <li class="pagination-item" tabindex="0"><a>5</a></li>
+        <li class="pagination-jump"><span class="ellipsis">•••</span></li>
+        <li class="pagination-item" tabindex="0"><a>9</a></li>
+        <li class="pagination-next"><button class="pagination-link" aria-label="Next page"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M765.7 486.8L314.9 134.7A7.97 7.97 0 00302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 000-50.4z"/></svg></span></button></li>
+        <li class="pagination-options">
+          <span class="select" tabindex="0" role="combobox" aria-label="Page size">10 / page<span class="anticon select-arrow"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span>
+          <span class="pagination-quick-jumper">Go to<input type="text" aria-label="Page">Page</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Sizes: middle and small</h2>
+  <div class="cols-2">
+    <div class="panel">
+      <div class="lbl">size="middle" (12px 8px)</div>
+      <div class="table table-middle">
+        <table>
+          <thead><tr><th>Service</th><th>Region</th><th>Status</th><th class="align-right">Uptime</th></tr></thead>
+          <tbody>
+            <tr><td>api-gateway</td><td>eu-west-1</td><td><span class="badge-status"><span class="badge-dot dot-success"></span><span>Running</span></span></td><td class="align-right num">99.98%</td></tr>
+            <tr class="is-hover"><td>billing</td><td>us-east-1</td><td><span class="badge-status"><span class="badge-dot dot-processing"></span><span>Deploying</span></span></td><td class="align-right num">99.91%</td></tr>
+            <tr><td>search</td><td>ap-south-1</td><td><span class="badge-status"><span class="badge-dot dot-error"></span><span>Error</span></span></td><td class="align-right num">97.20%</td></tr>
+            <tr><td>mailer</td><td>eu-central-1</td><td><span class="badge-status"><span class="badge-dot dot-warning"></span><span>Degraded</span></span></td><td class="align-right num">98.75%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="lbl">size="small" (8px)</div>
+      <div class="table table-small">
+        <table>
+          <thead><tr><th>Service</th><th>Region</th><th>Status</th><th class="align-right">Uptime</th></tr></thead>
+          <tbody>
+            <tr><td>api-gateway</td><td>eu-west-1</td><td><span class="badge-status"><span class="badge-dot dot-success"></span><span>Running</span></span></td><td class="align-right num">99.98%</td></tr>
+            <tr><td>billing</td><td>us-east-1</td><td><span class="badge-status"><span class="badge-dot dot-processing"></span><span>Deploying</span></span></td><td class="align-right num">99.91%</td></tr>
+            <tr><td>search</td><td>ap-south-1</td><td><span class="badge-status"><span class="badge-dot dot-error"></span><span>Error</span></span></td><td class="align-right num">97.20%</td></tr>
+            <tr><td>mailer</td><td>eu-central-1</td><td><span class="badge-status"><span class="badge-dot dot-default"></span><span>Stopped</span></span></td><td class="align-right num">0.00%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

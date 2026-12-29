@@ -1,0 +1,273 @@
+<!doctype html>
+<!--
+component: input
+purpose: Ant Design text inputs with affixes, addons, password, search, clear, sizes, status and variants.
+variants: basic, prefix and suffix icons, allow clear, password (visibility toggle), show count, addon before/after, search (icon button, primary enter button, large), sizes small/middle/large, status error/warning with message, variants outlined/filled/borderless/underlined, hover, focus, disabled
+notes: 32px tall (padding 4px 11px + 1px border, 14px/22px); small 24px (padding 0 7px, radius 4); large 40px (padding 7px 11px, 16px/24px, radius 8). Radius 6, white bg, #d9d9d9 border. Hover border primary-hover; focus border primary + 0 0 0 2px control-outline glow (error/warning swap in error-outline/warning-outline). Filled: fill-tertiary bg, transparent border, hover fill-secondary, focus white bg + primary border with no glow. Borderless: transparent, no border (30px tall, as antd). Underlined: bottom border only, radius 0, no glow. Affix wrapper: prefix margin-inline-end 4px, suffix margin-inline-start 4px, 8px between suffix items; clear icon is the filled close-circle at 12px in text-quaternary (hover tertiary); password eye icon tertiary (hover text). Addons: 0 11px padding, fill-alter bg, #d9d9d9 border, the inner seam border removed. Search button overlaps the input by 1px. Transition all 0.2s (clear and password icons 0.3s). The .is-hover/.is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset used by search) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+  .btn-icon-only { width: var(--control-height-base); padding-inline: 0; }
+  .btn-lg { height: var(--control-height-lg); padding: 0 15px; font-size: var(--font-size-lg); line-height: var(--line-height-lg); border-radius: var(--radius-lg); }
+  .btn-lg.btn-icon-only, .btn-lg.btn-circle { width: var(--control-height-lg); min-width: var(--control-height-lg); padding-inline: 0; }
+
+  /* Input base (outlined variant) */
+  .input {
+    position: relative; display: inline-block; width: 100%; min-width: 0; margin: 0; padding: 4px 11px;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text);
+    background: var(--color-bg-container); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-base);
+    transition: all var(--motion-duration-mid);
+  }
+  .input::placeholder, .input-inner::placeholder { color: var(--color-text-placeholder); user-select: none; }
+  .input:placeholder-shown { text-overflow: ellipsis; }
+  .input:hover, .input.is-hover { border-color: var(--color-primary-hover); }
+  .input:focus, .input:focus-within, .input.is-focus { border-color: var(--color-primary); box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); outline: 0; }
+  .input-lg { padding: 7px 11px; font-size: var(--font-size-lg); line-height: var(--line-height-lg); border-radius: var(--radius-lg); }
+  .input-sm { padding: 0 7px; border-radius: var(--radius-sm); }
+
+  /* Affix wrapper: prefix / input / suffix */
+  .input-affix-wrapper { display: inline-flex; }
+  .input-affix-wrapper::before { display: inline-block; width: 0; visibility: hidden; content: "\a0"; }
+  .input-affix-wrapper:hover, .input-affix-wrapper:focus-within { z-index: 1; }
+  .input-inner {
+    flex: 1; width: 100%; min-width: 0; margin: 0; padding: 0; border: none; border-radius: 0; outline: none; background: transparent;
+    color: inherit; font: inherit; line-height: inherit;
+  }
+  .input-prefix, .input-suffix { display: flex; flex: none; align-items: center; }
+  .input-prefix { margin-inline-end: var(--space-xxs); }
+  .input-suffix { margin-inline-start: var(--space-xxs); }
+  .input-prefix > *:not(:last-child), .input-suffix > *:not(:last-child) { margin-inline-end: var(--space-xs); }
+  .input-prefix .anticon { color: var(--color-text-quaternary); }
+  .input-suffix .anticon { color: var(--color-text-tertiary); }
+  .input-show-count-suffix { color: var(--color-text-tertiary); }
+  .input-clear-icon {
+    display: inline-flex; margin: 0; padding: 0; line-height: 0; font-size: var(--font-size-icon); vertical-align: -1px; cursor: pointer;
+    color: var(--color-text-quaternary); background: transparent; border: none; outline: none; transition: color var(--motion-duration-slow);
+  }
+  .input-suffix .input-clear-icon .anticon { color: inherit; }
+  .input-clear-icon:hover { color: var(--color-text-tertiary); }
+  .input-clear-icon:active { color: var(--color-text); }
+  .input-clear-icon.is-hidden { visibility: hidden; }
+  .input-password-icon { cursor: pointer; transition: all var(--motion-duration-slow); }
+  .input-suffix .input-password-icon:hover { color: var(--color-text); }
+  .input-password-icon.is-off { display: none; }
+
+  /* Addon group */
+  .input-group { display: flex; width: 100%; }
+  .input-group > .input { flex: 1; }
+  .input-group-addon {
+    position: relative; display: flex; align-items: center; flex: none; padding: 0 11px; white-space: nowrap; text-align: center;
+    font-size: var(--font-size-base); line-height: 1; color: var(--color-text);
+    background: var(--color-fill-alter); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-base);
+    transition: all var(--motion-duration-slow);
+  }
+  .input-group-addon:first-child { border-inline-end: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
+  .input-group-addon:last-child { border-inline-start: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
+  .input-group > .input:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
+  .input-group > .input:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .input-group-lg .input-group-addon { font-size: var(--font-size-lg); border-radius: var(--radius-lg); }
+
+  /* Search: button addon overlapping the input by 1px */
+  .input-search > .input-group-addon:last-child { inset-inline-start: calc(var(--border-width) * -1); padding: 0; border: 0; background: transparent; }
+  .input-search > .input-group-addon:last-child .btn { margin-inline-end: calc(var(--border-width) * -1); border-start-start-radius: 0; border-end-start-radius: 0; box-shadow: none; }
+  .input-search > .input-group-addon:last-child .btn-default { color: var(--color-text-tertiary); }
+  .input-search > .input-group-addon:last-child .btn-default:hover { color: var(--color-primary-hover); }
+  .input-search > .input-group-addon:last-child .btn-default:active { color: var(--color-primary-active); }
+  .input-search > .input:hover + .input-group-addon .btn-default, .input-search > .input:focus-within + .input-group-addon .btn-default { border-inline-start-color: var(--color-primary-hover); }
+  .input-search .btn:hover, .input-search .btn:focus { z-index: 1; }
+
+  /* Status */
+  .input.is-error { border-color: var(--color-error); }
+  .input.is-error:hover, .input.is-error.is-hover { border-color: var(--color-error-border-hover); }
+  .input.is-error:focus, .input.is-error:focus-within, .input.is-error.is-focus { border-color: var(--color-error); box-shadow: 0 0 0 var(--control-outline-width) var(--color-error-outline); }
+  .input.is-error .input-prefix .anticon, .input.is-error .input-suffix .anticon { color: var(--color-error); }
+  .input.is-warning { border-color: var(--color-warning); }
+  .input.is-warning:hover, .input.is-warning.is-hover { border-color: var(--color-warning-border-hover); }
+  .input.is-warning:focus, .input.is-warning:focus-within, .input.is-warning.is-focus { border-color: var(--color-warning); box-shadow: 0 0 0 var(--control-outline-width) var(--color-warning-outline); }
+  .input.is-warning .input-prefix .anticon, .input.is-warning .input-suffix .anticon { color: var(--color-warning); }
+  .explain { margin-top: 0; font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text-tertiary); }
+  .explain-error { color: var(--color-error); }
+  .explain-warning { color: var(--color-warning); }
+
+  /* Variants */
+  .input.input-filled { background: var(--color-fill-tertiary); border-color: transparent; }
+  .input.input-filled:hover, .input.input-filled.is-hover { background: var(--color-fill-secondary); border-color: transparent; }
+  .input.input-filled:focus, .input.input-filled:focus-within, .input.input-filled.is-focus { background: var(--color-bg-container); border-color: var(--color-primary); box-shadow: none; }
+  .input.input-filled.is-error { background: var(--color-error-bg); border-color: transparent; color: var(--color-error); }
+  .input.input-filled.is-error:hover { background: var(--color-error-bg-hover); }
+  .input.input-filled.is-error:focus, .input.input-filled.is-error:focus-within { background: var(--color-bg-container); border-color: var(--color-error); box-shadow: none; }
+  .input.input-borderless, .input.input-borderless:hover, .input.input-borderless:focus, .input.input-borderless:focus-within, .input.input-borderless.is-hover, .input.input-borderless.is-focus { background: transparent; border: none; box-shadow: none; }
+  .input.input-underlined { background: var(--color-bg-container); border-width: var(--border-width) 0; border-style: solid none; border-color: transparent transparent var(--color-border) transparent; border-radius: 0; }
+  .input.input-underlined:hover, .input.input-underlined.is-hover { border-color: transparent transparent var(--color-primary-hover) transparent; }
+  .input.input-underlined:focus, .input.input-underlined:focus-within, .input.input-underlined.is-focus { border-color: transparent transparent var(--color-primary) transparent; box-shadow: none; }
+  .input.input-underlined.is-error { border-color: transparent transparent var(--color-error) transparent; }
+  .input.input-underlined.is-error:hover { border-color: transparent transparent var(--color-error-border-hover) transparent; }
+
+  /* Disabled (all variants share it; underlined keeps its bottom line) */
+  .input:disabled, .input.is-disabled, .input:disabled:hover, .input.is-disabled:hover,
+  .input.input-filled:disabled, .input.input-filled.is-disabled {
+    color: var(--color-text-disabled); background-color: var(--color-bg-container-disabled); border-color: var(--color-border); box-shadow: none; cursor: not-allowed;
+  }
+  .input.is-disabled .input-inner { cursor: not-allowed; }
+  .input.input-borderless:disabled, .input.input-borderless:disabled:hover { background: transparent; border: none; }
+  .input.input-underlined:disabled, .input.input-underlined:disabled:hover { background: var(--color-bg-container); border-color: transparent transparent var(--color-border) transparent; }
+
+  /* Demo layout */
+  .w { width: 240px; }
+  .w-lg { width: 320px; }
+  .grid { display: grid; grid-template-columns: 96px repeat(4, 220px); gap: var(--space-sm) var(--space-base); align-items: center; }
+  .stack { display: grid; gap: var(--space-xs); align-content: start; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); }
+  .form { max-width: 360px; }
+  .form-item { margin-bottom: var(--space-lg); }
+  .form-item:last-child { margin-bottom: 0; }
+  .form-label { display: block; padding-bottom: var(--space-xs); color: var(--color-text); }
+  .form-label .req { color: var(--color-error); margin-inline-end: var(--space-xxs); font-family: SimSun, sans-serif; }
+  .form .btn { width: 100%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .input, .btn, .input-clear-icon, .input-password-icon, .input-group-addon { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Basic and affixes</h2>
+  <div class="panel">
+    <div class="row">
+      <input class="input w" placeholder="Basic usage">
+      <span class="input input-affix-wrapper w"><span class="input-prefix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span><input class="input-inner" placeholder="Enter your username"><span class="input-suffix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M464 336a48 48 0 1096 0 48 48 0 10-96 0zm72 112h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V456c0-4.4-3.6-8-8-8z"/></svg></span></span></span>
+      <span class="input input-affix-wrapper w"><span class="input-prefix">¥</span><input class="input-inner" value="1,280.00"><span class="input-suffix">RMB</span></span>
+    </div>
+    <div class="row">
+      <span class="input input-affix-wrapper w" data-clear><input class="input-inner" value="Clear me"><span class="input-suffix"><button class="input-clear-icon" type="button" aria-label="Clear"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span></button></span></span>
+      <span class="input input-affix-wrapper w" data-password><input class="input-inner" type="password" value="hunter22" aria-label="Password"><span class="input-suffix"><span class="anticon input-password-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M942.2 486.2Q889.47 375.11 816.7 305l-50.88 50.88C807.31 395.53 843.45 447.4 874.7 512 791.5 684.2 673.4 766 512 766q-72.67 0-133.87-22.38L323 798.75Q408 838 512 838q288.3 0 430.2-300.3a60.29 60.29 0 000-51.5zm-63.57-320.64L836 122.88a8 8 0 00-11.32 0L715.31 232.2Q624.86 186 512 186q-288.3 0-430.2 300.3a60.3 60.3 0 000 51.5q56.69 119.4 136.5 191.41L112.48 835a8 8 0 000 11.31L155.17 889a8 8 0 0011.31 0l712.15-712.12a8 8 0 000-11.32zM149.3 512C232.6 339.8 350.7 258 512 258c54.54 0 104.13 9.36 149.12 28.39l-70.3 70.3a176 176 0 00-238.13 238.13l-83.42 83.42C223.1 637.49 183.3 582.28 149.3 512zm246.7 0a112.11 112.11 0 01146.2-106.69L401.31 546.2A112 112 0 01396 512z"/><path d="M508 624c-3.46 0-6.87-.16-10.25-.47l-52.82 52.82a176.09 176.09 0 00227.42-227.42l-52.82 52.82c.31 3.38.47 6.79.47 10.25a111.94 111.94 0 01-112 112z"/></svg></span><span class="anticon input-password-icon is-off"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M942.2 486.2C847.4 286.5 704.1 186 512 186c-192.2 0-335.4 100.5-430.2 300.3a60.3 60.3 0 000 51.5C176.6 737.5 319.9 838 512 838c192.2 0 335.4-100.5 430.2-300.3 7.7-16.2 7.7-35 0-51.5zM512 766c-161.3 0-279.4-81.8-362.7-254C232.6 339.8 350.7 258 512 258c161.3 0 279.4 81.8 362.7 254C791.5 684.2 673.4 766 512 766zm-4-430c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm0 288c-61.9 0-112-50.1-112-112s50.1-112 112-112 112 50.1 112 112-50.1 112-112 112z"/></svg></span></span></span>
+      <span class="input input-affix-wrapper w"><input class="input-inner" value="Show count" maxlength="20" aria-label="Title"><span class="input-suffix"><span class="input-show-count-suffix">10 / 20</span></span></span>
+    </div>
+  </div>
+
+  <h2>Addons and search</h2>
+  <div class="panel">
+    <div class="row">
+      <span class="input-group w-lg"><span class="input-group-addon">http://</span><input class="input" value="mysite" aria-label="Site"><span class="input-group-addon">.com</span></span>
+      <span class="input-group w-lg"><input class="input" value="mysite" aria-label="Site"><span class="input-group-addon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 009.3-35.2l-.9-2.6a443.74 443.74 0 00-79.7-137.9l-1.8-2.1a32.12 32.12 0 00-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 00-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 00-25.8 25.7l-15.8 85.4a351.86 351.86 0 00-99 57.4l-81.9-29.1a32 32 0 00-35.1 9.5l-1.8 2.1a446.02 446.02 0 00-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 00-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0035.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0025.8 25.7l2.7.5a449.4 449.4 0 00159 0l2.7-.5a32.05 32.05 0 0025.8-25.7l15.7-85a350 350 0 0099.7-57.6l81.3 28.9a32 32 0 0035.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 01-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 01-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 01512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 01400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 01624 502c0 29.9-11.7 58-32.8 79.2z"/></svg></span></span></span>
+    </div>
+    <div class="row">
+      <span class="input-group input-search w-lg"><input class="input" placeholder="input search text" aria-label="Search"><span class="input-group-addon"><button class="btn btn-default btn-icon-only" aria-label="Search"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></button></span></span>
+      <span class="input-group input-search w-lg"><input class="input" placeholder="input search text" aria-label="Search"><span class="input-group-addon"><button class="btn btn-primary"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span>Search</button></span></span>
+      <span class="input-group input-group-lg input-search w-lg"><input class="input input-lg" placeholder="large size" aria-label="Search"><span class="input-group-addon"><button class="btn btn-primary btn-lg btn-icon-only" aria-label="Search"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></button></span></span>
+    </div>
+  </div>
+
+  <h2>Sizes and status</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack">
+        <span class="lbl">Large / middle / small</span>
+        <span class="input input-affix-wrapper input-lg"><span class="input-prefix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span><input class="input-inner" placeholder="large size"></span>
+        <span class="input input-affix-wrapper"><span class="input-prefix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span><input class="input-inner" placeholder="default size"></span>
+        <span class="input input-affix-wrapper input-sm"><span class="input-prefix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span><input class="input-inner" placeholder="small size"></span>
+      </div>
+      <div class="stack">
+        <span class="lbl">Error</span>
+        <input class="input is-error" value="admin@" aria-invalid="true" aria-label="Email">
+        <div class="explain explain-error">Please enter a valid email address</div>
+        <span class="input input-affix-wrapper is-error"><span class="input-prefix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 110.8V792H136V270.8l-27.6-21.5 39.3-50.5 42.8 33.3h643.1l42.8-33.3 39.3 50.5-27.7 21.5zM833.6 232L512 482 190.4 232l-42.8-33.3-39.3 50.5 27.6 21.5 341.6 265.6a55.99 55.99 0 0068.7 0L888 270.8l27.6-21.5-39.3-50.5-42.7 33.2z"/></svg></span></span><input class="input-inner" placeholder="Error with prefix"></span>
+      </div>
+      <div class="stack">
+        <span class="lbl">Warning</span>
+        <input class="input is-warning" value="weak-pass" aria-label="Password">
+        <div class="explain explain-warning">This password is easy to guess</div>
+        <span class="input input-affix-wrapper is-warning"><span class="input-prefix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M832 464h-68V240c0-70.7-57.3-128-128-128H388c-70.7 0-128 57.3-128 128v224h-68c-17.7 0-32 14.3-32 32v384c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V496c0-17.7-14.3-32-32-32zM332 240c0-30.9 25.1-56 56-56h248c30.9 0 56 25.1 56 56v224H332V240zm460 600H232V536h560v304zM484 701v53c0 4.4 3.6 8 8 8h40c4.4 0 8-3.6 8-8v-53a48.01 48.01 0 10-56 0z"/></svg></span></span><input class="input-inner" placeholder="Warning with prefix"></span>
+      </div>
+    </div>
+  </div>
+
+  <h2>Variants and states</h2>
+  <div class="panel">
+    <div class="grid">
+      <span></span><span class="lbl">Outlined</span><span class="lbl">Filled</span><span class="lbl">Underlined</span><span class="lbl">Borderless</span>
+      <span class="lbl">Normal</span>
+      <input class="input" placeholder="Outlined"><input class="input input-filled" placeholder="Filled"><input class="input input-underlined" placeholder="Underlined"><input class="input input-borderless" placeholder="Borderless">
+      <span class="lbl">Hover</span>
+      <input class="input is-hover" value="Hover"><input class="input input-filled is-hover" value="Hover"><input class="input input-underlined is-hover" value="Hover"><input class="input input-borderless is-hover" value="Hover">
+      <span class="lbl">Focus</span>
+      <input class="input is-focus" value="Focused"><input class="input input-filled is-focus" value="Focused"><input class="input input-underlined is-focus" value="Focused"><input class="input input-borderless is-focus" value="Focused">
+      <span class="lbl">Error</span>
+      <input class="input is-error is-focus" value="Error"><input class="input input-filled is-error" value="Error"><input class="input input-underlined is-error" value="Error"><span></span>
+      <span class="lbl">Disabled</span>
+      <input class="input" value="Disabled" disabled><input class="input input-filled" value="Disabled" disabled><input class="input input-underlined" value="Disabled" disabled><input class="input input-borderless" value="Disabled" disabled>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel form">
+    <div class="form-item">
+      <label class="form-label" for="f-user"><span class="req">*</span>Username</label>
+      <span class="input input-affix-wrapper"><span class="input-prefix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span><input class="input-inner" id="f-user" value="serati.ma"></span>
+    </div>
+    <div class="form-item">
+      <label class="form-label" for="f-pass"><span class="req">*</span>Password</label>
+      <span class="input input-affix-wrapper" data-password><span class="input-prefix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M832 464h-68V240c0-70.7-57.3-128-128-128H388c-70.7 0-128 57.3-128 128v224h-68c-17.7 0-32 14.3-32 32v384c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V496c0-17.7-14.3-32-32-32zM332 240c0-30.9 25.1-56 56-56h248c30.9 0 56 25.1 56 56v224H332V240zm460 600H232V536h560v304zM484 701v53c0 4.4 3.6 8 8 8h40c4.4 0 8-3.6 8-8v-53a48.01 48.01 0 10-56 0z"/></svg></span></span><input class="input-inner" id="f-pass" type="password" placeholder="Password"><span class="input-suffix"><span class="anticon input-password-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M942.2 486.2Q889.47 375.11 816.7 305l-50.88 50.88C807.31 395.53 843.45 447.4 874.7 512 791.5 684.2 673.4 766 512 766q-72.67 0-133.87-22.38L323 798.75Q408 838 512 838q288.3 0 430.2-300.3a60.29 60.29 0 000-51.5zm-63.57-320.64L836 122.88a8 8 0 00-11.32 0L715.31 232.2Q624.86 186 512 186q-288.3 0-430.2 300.3a60.3 60.3 0 000 51.5q56.69 119.4 136.5 191.41L112.48 835a8 8 0 000 11.31L155.17 889a8 8 0 0011.31 0l712.15-712.12a8 8 0 000-11.32zM149.3 512C232.6 339.8 350.7 258 512 258c54.54 0 104.13 9.36 149.12 28.39l-70.3 70.3a176 176 0 00-238.13 238.13l-83.42 83.42C223.1 637.49 183.3 582.28 149.3 512zm246.7 0a112.11 112.11 0 01146.2-106.69L401.31 546.2A112 112 0 01396 512z"/><path d="M508 624c-3.46 0-6.87-.16-10.25-.47l-52.82 52.82a176.09 176.09 0 00227.42-227.42l-52.82 52.82c.31 3.38.47 6.79.47 10.25a111.94 111.94 0 01-112 112z"/></svg></span><span class="anticon input-password-icon is-off"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M942.2 486.2C847.4 286.5 704.1 186 512 186c-192.2 0-335.4 100.5-430.2 300.3a60.3 60.3 0 000 51.5C176.6 737.5 319.9 838 512 838c192.2 0 335.4-100.5 430.2-300.3 7.7-16.2 7.7-35 0-51.5zM512 766c-161.3 0-279.4-81.8-362.7-254C232.6 339.8 350.7 258 512 258c161.3 0 279.4 81.8 362.7 254C791.5 684.2 673.4 766 512 766zm-4-430c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm0 288c-61.9 0-112-50.1-112-112s50.1-112 112-112 112 50.1 112 112-50.1 112-112 112z"/></svg></span></span></span>
+    </div>
+    <div class="form-item">
+      <label class="form-label" for="f-mail">Recovery email</label>
+      <span class="input input-affix-wrapper is-error"><span class="input-prefix"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 110.8V792H136V270.8l-27.6-21.5 39.3-50.5 42.8 33.3h643.1l42.8-33.3 39.3 50.5-27.7 21.5zM833.6 232L512 482 190.4 232l-42.8-33.3-39.3 50.5 27.6 21.5 341.6 265.6a55.99 55.99 0 0068.7 0L888 270.8l27.6-21.5-39.3-50.5-42.7 33.2z"/></svg></span></span><input class="input-inner" id="f-mail" value="serati@" aria-invalid="true"></span>
+      <div class="explain explain-error">The input is not a valid email</div>
+    </div>
+    <div class="form-item"><button class="btn btn-primary">Log in</button></div>
+  </div>
+
+<script>
+  // Allow clear: hide the icon when empty, clear on click. Password: toggle visibility.
+  document.querySelectorAll('[data-clear]').forEach((w) => {
+    const input = w.querySelector('input'), btn = w.querySelector('.input-clear-icon');
+    const sync = () => btn.classList.toggle('is-hidden', !input.value);
+    input.addEventListener('input', sync);
+    btn.addEventListener('click', () => { input.value = ''; sync(); input.focus(); });
+  });
+  document.querySelectorAll('[data-password]').forEach((w) => {
+    const input = w.querySelector('input'), icons = w.querySelectorAll('.input-password-icon');
+    icons.forEach((icon) => icon.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      input.type = input.type === 'password' ? 'text' : 'password';
+      icons.forEach((i) => i.classList.toggle('is-off'));
+    }));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<!--
+component: alert
+purpose: Ant Design inline Alert for page-level status messages in four types, with icon, description, close button, action slot and banner mode.
+variants: success, info, warning, error, show icon, with description, with description and no icon, closable, close text, with action buttons, banner (warning default with icon), banner error, close hover
+notes: Radius 8, padding 8px 12px, 1px border, 14/22 --color-text, flex with centered items. Type triples: success --color-success-bg/--color-success-border/--color-success icon; info --color-info-bg/--color-info-border/--color-info; warning --color-warning-bg/--color-warning-border/--color-warning; error --color-error-bg/--color-error-border/--color-error. Icon is the filled status icon at 14px (inherits font size), margin-inline-end 8, line-height 0. With description: align flex-start, padding 20px 24px, icon 24px with margin-inline-end 12, message 16px with margin-bottom 8px (antd 5.29 CSS; some docs say 4px), description 14/22. Close button 12px icon, margin-inline-start 8, --color-icon, hover --color-icon-hover (color 0.2s). Action slot margin-inline-start 8, small buttons (24px, radius 4, padding 0 7). Banner: radius 0, no border, margin-bottom 0; defaults to warning with icon. Closing collapses max-height, padding and opacity over 0.3s ease-in-out-circ.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alert</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .panel.flush { padding: 0; overflow: hidden; }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-base) var(--space-lg); align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-base); }
+  .stack > .lbl { margin-bottom: calc(var(--space-xs) - var(--space-base)); }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); margin-bottom: var(--space-xs); }
+  a { color: var(--color-link); text-decoration: none; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+  .btn-text { color: var(--color-text); }
+  .btn-text:hover, .btn-text.is-hover { background: var(--color-fill-tertiary); }
+  .btn-text:active, .btn-text.is-active { background: var(--color-bg-text-active); }
+  .btn-link { color: var(--color-link); }
+  .btn-link:hover, .btn-link.is-hover { color: var(--color-link-hover); }
+  .btn-danger.btn-default { color: var(--color-error); border-color: var(--color-error); box-shadow: var(--shadow-button-danger); }
+  .btn-danger.btn-default:hover { color: var(--color-error-hover); border-color: var(--color-error-border-hover); }
+  .btn-sm { height: var(--control-height-sm); padding: 0 7px; border-radius: var(--radius-sm); }
+
+  /* Alert */
+  .alert { position: relative; display: flex; align-items: center; margin: 0; padding: var(--space-xs) var(--space-sm); color: var(--color-text); font-size: var(--font-size-base);
+    line-height: var(--line-height-base); word-wrap: break-word; border-radius: var(--radius-lg); border: var(--border-width) solid transparent; }
+  .alert-icon { margin-inline-end: var(--space-xs); line-height: 0; }
+  .alert-content { flex: 1; min-width: 0; }
+  .alert-message { color: var(--color-text); }
+  .alert-description { display: none; font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .alert-success { background: var(--color-success-bg); border-color: var(--color-success-border); }
+  .alert-success .alert-icon { color: var(--color-success); }
+  .alert-info { background: var(--color-info-bg); border-color: var(--color-info-border); }
+  .alert-info .alert-icon { color: var(--color-info); }
+  .alert-warning { background: var(--color-warning-bg); border-color: var(--color-warning-border); }
+  .alert-warning .alert-icon { color: var(--color-warning); }
+  .alert-error { background: var(--color-error-bg); border-color: var(--color-error-border); }
+  .alert-error .alert-icon { color: var(--color-error); }
+  .alert-action { margin-inline-start: var(--space-xs); display: flex; gap: var(--space-xs); }
+  .alert-action.vertical { flex-direction: column; }
+  .alert-close { margin-inline-start: var(--space-xs); padding: 0; overflow: hidden; font-size: var(--font-size-icon); line-height: var(--font-size-icon); background-color: transparent; border: none; outline: none; cursor: pointer;
+    color: var(--color-icon); transition: color var(--motion-duration-mid); }
+  .alert-close:hover, .alert-close.is-hover { color: var(--color-icon-hover); }
+  .alert-close:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; }
+  .alert-close-text { font-size: var(--font-size-base); line-height: var(--line-height-base); font-family: inherit; }
+  /* With description */
+  .alert-with-description { align-items: flex-start; padding: var(--space-md) var(--space-lg); }
+  .alert-with-description .alert-icon { margin-inline-end: var(--space-sm); font-size: var(--font-size-heading3); line-height: 0; }
+  .alert-with-description .alert-message { display: block; margin-bottom: var(--space-xs); color: var(--color-text); font-size: var(--font-size-lg); }
+  .alert-with-description .alert-description { display: block; color: var(--color-text); }
+  /* Banner */
+  .alert-banner { margin-bottom: 0; border: 0; border-radius: 0; }
+  /* Close motion */
+  .alert.is-leaving { overflow: hidden; max-height: 0 !important; padding-top: 0; padding-bottom: 0; opacity: 0; margin-bottom: 0 !important;
+    transition: max-height var(--motion-duration-slow) var(--motion-ease-in-out-circ), opacity var(--motion-duration-slow) var(--motion-ease-in-out-circ),
+      padding-top var(--motion-duration-slow) var(--motion-ease-in-out-circ), padding-bottom var(--motion-duration-slow) var(--motion-ease-in-out-circ), margin-bottom var(--motion-duration-slow) var(--motion-ease-in-out-circ); }
+
+  .banner-demo { padding: 0; }
+  .banner-demo .alert + .alert { margin-top: var(--space-base); }
+  .banner-page { padding: var(--space-lg); color: var(--color-text-secondary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .alert-close, .alert.is-leaving { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Types</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack">
+        <div class="lbl">Message only</div>
+        <div class="alert alert-success" role="alert"><div class="alert-content"><div class="alert-message">Success Text</div></div></div>
+        <div class="alert alert-info" role="alert"><div class="alert-content"><div class="alert-message">Info Text</div></div></div>
+        <div class="alert alert-warning" role="alert"><div class="alert-content"><div class="alert-message">Warning Text</div></div></div>
+        <div class="alert alert-error" role="alert"><div class="alert-content"><div class="alert-message">Error Text</div></div></div>
+      </div>
+      <div class="stack">
+        <div class="lbl">showIcon</div>
+        <div class="alert alert-success" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span><div class="alert-content"><div class="alert-message">Your changes have been saved.</div></div></div>
+        <div class="alert alert-info" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><div class="alert-content"><div class="alert-message">A new version of the dashboard is available.</div></div></div>
+        <div class="alert alert-warning" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><div class="alert-content"><div class="alert-message">Your trial ends in 3 days.</div></div></div>
+        <div class="alert alert-error" role="alert"><span class="anticon alert-icon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span><div class="alert-content"><div class="alert-message">Payment method declined.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>With description</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="alert alert-success alert-with-description" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span><div class="alert-content"><div class="alert-message">Import completed</div><div class="alert-description">1,204 customers were imported from customers.csv. 3 duplicate rows were skipped.</div></div></div>
+      <div class="alert alert-info alert-with-description" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><div class="alert-content"><div class="alert-message">Scheduled maintenance</div><div class="alert-description">The reporting service will be read-only on Sunday from 02:00 to 04:00 UTC.</div></div></div>
+      <div class="alert alert-warning alert-with-description" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><div class="alert-content"><div class="alert-message">Storage almost full</div><div class="alert-description">You have used 92% of your 50 GB plan. Upgrade or remove old exports.</div></div></div>
+      <div class="alert alert-error alert-with-description" role="alert"><span class="anticon alert-icon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span><div class="alert-content"><div class="alert-message">Webhook delivery failed</div><div class="alert-description">The endpoint https://hooks.acme.io/orders returned 503 for the last 5 attempts.</div></div></div>
+      <div class="alert alert-info alert-with-description" role="alert"><div class="alert-content"><div class="alert-message">Without icon</div><div class="alert-description">Description alerts keep 20px 24px padding even when the icon is hidden.</div></div></div>
+      <div class="alert alert-warning alert-with-description" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><div class="alert-content"><div class="alert-message">Closable with description</div><div class="alert-description">The close button stays at the top right of the alert.</div></div><button class="alert-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></div>
+    </div>
+  </div>
+
+  <h2>Closable and actions</h2>
+  <div class="panel">
+    <div class="cols">
+      <div class="stack">
+        <div class="alert alert-warning" role="alert"><div class="alert-content"><div class="alert-message">Warning text, click the close icon</div></div><button class="alert-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></div>
+        <div class="alert alert-error" role="alert"><span class="anticon alert-icon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span><div class="alert-content"><div class="alert-message">Error text with icon, close hover state</div></div><button class="alert-close is-hover" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></div>
+        <div class="alert alert-info" role="alert"><div class="alert-content"><div class="alert-message">Info text with close text</div></div><button class="alert-close alert-close-text">Close Now</button></div>
+      </div>
+      <div class="stack">
+        <div class="alert alert-success" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span><div class="alert-content"><div class="alert-message">Order #10294 was archived.</div></div><div class="alert-action"><button class="btn btn-text btn-sm">UNDO</button></div><button class="alert-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></div>
+        <div class="alert alert-error" role="alert"><span class="anticon alert-icon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span><div class="alert-content"><div class="alert-message">Export failed for 2 reports.</div></div><div class="alert-action"><button class="btn btn-default btn-danger btn-sm">Detail</button></div></div>
+        <div class="alert alert-info alert-with-description" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><div class="alert-content"><div class="alert-message">Lili Qu requested access</div><div class="alert-description">Grant editor access to the Q4 Sales workspace?</div></div><div class="alert-action vertical"><button class="btn btn-primary btn-sm">Accept</button><button class="btn btn-default btn-sm">Decline</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Banner</h2>
+  <div class="panel flush">
+    <div class="alert alert-warning alert-banner" role="alert"><span class="anticon alert-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><div class="alert-content"><div class="alert-message">Warning banner: the API key for “Production” expires in 7 days.</div></div><div class="alert-action"><button class="btn btn-link btn-sm">Rotate key</button></div><button class="alert-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></div>
+    <div class="banner-page">Banners sit flush at the top of a page or card: no border, no radius, warning type and icon by default.</div>
+    <div class="alert alert-error alert-banner" role="alert"><span class="anticon alert-icon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span><div class="alert-content"><div class="alert-message">Error banner: 3 integrations are disconnected.</div></div></div>
+  </div>
+
+<script>
+  // Close: collapse height, padding and opacity over 0.3s, then remove.
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('.alert-close');
+    if (!c) return;
+    const a = c.closest('.alert');
+    a.style.maxHeight = a.offsetHeight + 'px';
+    requestAnimationFrame(() => requestAnimationFrame(() => a.classList.add('is-leaving')));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => a.remove(), reduce ? 0 : 300);
+  });
+</script>
+</body>
+</html>

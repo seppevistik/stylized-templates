@@ -1,0 +1,373 @@
+<!doctype html>
+<!--
+component: steps
+purpose: Ant Design steps showing progress through a multi-step task: horizontal, vertical, small and dot styles with finish, process, wait and error states.
+variants: horizontal (finish, process, wait) with description and subtitle, error status, clickable steps with hover, small size, vertical with descriptions, vertical small, dot style horizontal and vertical, in context wizard with Previous/Next
+notes: Icon 32px circle (small 24px), 1px transparent border, 14px number (small 12px), 8px before the title; transition background-color and border-color 0.3s. Finish: bg color-control-item-bg-active, primary check icon, primary tail. Process: bg color-primary, white number, title and description color-text. Wait: bg color-fill-content, number color-text-label, title and description color-text-description. Error: bg color-error, white close icon, title and description color-error. Title 16px / 32px line (small 14px / 24px), padding-inline-end 16px (small 12px); its ::after is the 1px connector (color-split, finish color-primary) at half the line height. Subtitle 14px color-text-description, 8px gap. Description 14px, max-width 140px. Items after the first get padding-inline-start 16px (small 12px). Vertical: icon floats with 16px gap, content min-height 48px, description padding-bottom 12px, tail 1px at left 15px (small 11px) with 38px/6px (small 30px/6px) padding. Dot style: 8px dots (process 10px), 140px centred content 12px below, 3px tail line inset 12px each side; vertical dot tail 1px. Clickable: hover turns title, subtitle, description and the icon border/number color-primary (color 0.3s). Focus-visible on a clickable step outlines the icon (3px primary-border, offset 1px).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>steps</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-base); align-items: start; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); margin-bottom: var(--space-base); }
+  .panel.stack > * + * { margin-top: var(--space-xl); }
+
+  /* Buttons (verbatim subset from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover { background: var(--color-primary-hover); }
+  .btn-primary:active { background: var(--color-primary-active); }
+  .btn:disabled { cursor: not-allowed; color: var(--color-text-disabled); background: var(--color-bg-container-disabled); border-color: var(--color-border); box-shadow: none; }
+
+  /* Steps */
+  .steps { display: flex; width: 100%; margin: 0; padding: 0; list-style: none; font-size: 0; line-height: var(--line-height-base); color: var(--color-text); text-align: initial; }
+  .steps-item { position: relative; display: inline-block; flex: 1; overflow: hidden; vertical-align: top; }
+  .steps-item:last-child { flex: none; }
+  .steps-item:last-child > .steps-item-container > .steps-item-tail,
+  .steps-item:last-child > .steps-item-container > .steps-item-content > .steps-item-title::after { display: none; }
+  .steps-item-container { outline: none; }
+  .steps-item-container:focus-visible .steps-item-icon { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .steps-item-icon, .steps-item-content { display: inline-block; vertical-align: top; }
+  .steps-item-icon {
+    width: var(--control-height-base); height: var(--control-height-base); margin: 0 var(--space-xs) 0 0; font-size: var(--font-size-base); font-family: var(--font-family);
+    line-height: var(--control-height-base); text-align: center; border-radius: var(--control-height-base); border: var(--border-width) solid transparent;
+    transition: background-color var(--motion-duration-slow), border-color var(--motion-duration-slow);
+  }
+  .steps-icon { position: relative; top: -0.5px; display: inline-flex; vertical-align: middle; color: var(--color-primary); line-height: 1; }
+  .steps-item-icon > .steps-icon { display: inline; vertical-align: baseline; }
+  .steps-icon .anticon { display: inline-flex; vertical-align: -0.125em; }
+  .steps-item-tail { position: absolute; top: 16px; inset-inline-start: 0; width: 100%; }
+  .steps-item-tail::after { content: ""; display: inline-block; width: 100%; height: var(--border-width); background: var(--color-split); border-radius: var(--border-width); transition: background var(--motion-duration-slow); }
+  .steps-item-title { position: relative; display: inline-block; padding-inline-end: var(--space-base); color: var(--color-text); font-size: var(--font-size-lg); line-height: var(--control-height-base); }
+  .steps-item-title::after { content: ""; position: absolute; top: 16px; inset-inline-start: 100%; display: block; width: 9999px; height: var(--border-width); background: var(--color-split); }
+  .steps-item-subtitle { display: inline; margin-inline-start: var(--space-xs); color: var(--color-text-description); font-weight: var(--font-weight-regular); font-size: var(--font-size-base); }
+  .steps-item-description { color: var(--color-text-description); font-size: var(--font-size-base); }
+
+  /* Status */
+  .steps-item-wait .steps-item-icon { background-color: var(--color-fill-content); border-color: transparent; }
+  .steps-item-wait .steps-item-icon > .steps-icon { color: var(--color-text-label); }
+  .steps-item-wait .steps-icon-dot { background: var(--color-text-disabled); }
+  .steps-item-wait .steps-item-title { color: var(--color-text-description); }
+  .steps-item-wait .steps-item-description { color: var(--color-text-description); }
+  .steps-item-process .steps-item-icon { background-color: var(--color-primary); border-color: var(--color-primary); }
+  .steps-item-process .steps-item-icon > .steps-icon { color: var(--color-text-light-solid); }
+  .steps-item-process .steps-icon-dot { background: var(--color-primary); }
+  .steps-item-process .steps-item-title { color: var(--color-text); }
+  .steps-item-process .steps-item-description { color: var(--color-text); }
+  .steps-item-finish .steps-item-icon { background-color: var(--color-control-item-bg-active); border-color: var(--color-control-item-bg-active); }
+  .steps-item-finish .steps-item-icon > .steps-icon { color: var(--color-primary); }
+  .steps-item-finish .steps-icon-dot { background: var(--color-primary); }
+  .steps-item-finish .steps-item-title { color: var(--color-text); }
+  .steps-item-finish .steps-item-title::after, .steps-item-finish > .steps-item-container > .steps-item-tail::after { background-color: var(--color-primary); }
+  .steps-item-finish .steps-item-description { color: var(--color-text-description); }
+  .steps-item-error .steps-item-icon { background-color: var(--color-error); border-color: var(--color-error); }
+  .steps-item-error .steps-item-icon > .steps-icon { color: var(--color-text-light-solid); }
+  .steps-item-error .steps-icon-dot { background: var(--color-error); }
+  .steps-item-error .steps-item-title, .steps-item-error .steps-item-description { color: var(--color-error); }
+
+  /* Clickable */
+  .steps-item:not(.steps-item-active) > .steps-item-container[role="button"] { cursor: pointer; }
+  .steps-item-container[role="button"] .steps-item-title, .steps-item-container[role="button"] .steps-item-subtitle,
+  .steps-item-container[role="button"] .steps-item-description, .steps-item-container[role="button"] .steps-icon { transition: color var(--motion-duration-slow); }
+  .steps-item:not(.steps-item-active) > .steps-item-container[role="button"]:hover :is(.steps-item-title, .steps-item-subtitle, .steps-item-description),
+  .steps-item:not(.steps-item-active) > .steps-item-container[role="button"].is-hover :is(.steps-item-title, .steps-item-subtitle, .steps-item-description) { color: var(--color-primary); }
+  .steps-item:not(.steps-item-active):not(.steps-item-process) > .steps-item-container[role="button"]:hover .steps-item-icon,
+  .steps-item:not(.steps-item-active):not(.steps-item-process) > .steps-item-container[role="button"].is-hover .steps-item-icon { border-color: var(--color-primary); }
+  .steps-item:not(.steps-item-active):not(.steps-item-process) > .steps-item-container[role="button"]:hover .steps-item-icon > .steps-icon,
+  .steps-item:not(.steps-item-active):not(.steps-item-process) > .steps-item-container[role="button"].is-hover .steps-item-icon > .steps-icon { color: var(--color-primary); }
+
+  /* Horizontal (label horizontal) */
+  .steps-horizontal:not(.steps-label-vertical) .steps-item { padding-inline-start: var(--space-base); white-space: nowrap; }
+  .steps-horizontal:not(.steps-label-vertical) .steps-item:first-child { padding-inline-start: 0; }
+  .steps-horizontal:not(.steps-label-vertical) .steps-item:last-child .steps-item-title { padding-inline-end: 0; }
+  .steps-horizontal:not(.steps-label-vertical) .steps-item-tail { display: none; }
+  .steps-horizontal:not(.steps-label-vertical) .steps-item-description { max-width: 140px; white-space: normal; }
+
+  /* Small */
+  .steps-small.steps-horizontal:not(.steps-label-vertical) .steps-item { padding-inline-start: var(--space-sm); }
+  .steps-small.steps-horizontal:not(.steps-label-vertical) .steps-item:first-child { padding-inline-start: 0; }
+  .steps-small .steps-item-icon { width: var(--control-height-sm); height: var(--control-height-sm); margin: 0 var(--space-xs) 0 0; font-size: var(--font-size-sm); line-height: var(--control-height-sm); border-radius: var(--control-height-sm); }
+  .steps-small .steps-item-title { padding-inline-end: var(--space-sm); font-size: var(--font-size-base); line-height: var(--control-height-sm); }
+  .steps-small .steps-item-title::after { top: 12px; }
+  .steps-small .steps-item-tail { top: 8px; }
+
+  /* Vertical */
+  .steps-vertical { flex-direction: column; }
+  .steps-vertical > .steps-item { display: block; flex: 1 0 auto; padding-inline-start: 0; overflow: visible; }
+  .steps-vertical > .steps-item .steps-item-icon { float: left; margin-inline-end: var(--space-base); }
+  .steps-vertical > .steps-item .steps-item-content { display: block; min-height: 48px; overflow: hidden; }
+  .steps-vertical > .steps-item .steps-item-title { line-height: var(--control-height-base); }
+  .steps-vertical > .steps-item .steps-item-description { padding-bottom: var(--space-sm); }
+  .steps-vertical > .steps-item > .steps-item-container > .steps-item-tail { position: absolute; top: 0; inset-inline-start: 15px; width: 1px; height: 100%; padding: 38px 0 6px; }
+  .steps-vertical > .steps-item > .steps-item-container > .steps-item-tail::after { width: 1px; height: 100%; }
+  .steps-vertical > .steps-item:not(:last-child) > .steps-item-container > .steps-item-tail { display: block; }
+  .steps-vertical > .steps-item > .steps-item-container > .steps-item-content > .steps-item-title::after { display: none; }
+  .steps-vertical.steps-small .steps-item-container .steps-item-tail { inset-inline-start: 11px; padding: 30px 0 6px; }
+  .steps-vertical.steps-small .steps-item-container .steps-item-title { line-height: var(--control-height-sm); }
+
+  /* Dot style (horizontal dots use label-vertical placement) */
+  .steps-label-vertical .steps-item { overflow: visible; }
+  .steps-label-vertical .steps-item-content { display: block; width: 140px; margin-top: var(--space-sm); text-align: center; }
+  .steps-label-vertical .steps-item-title { padding-inline: 0; }
+  .steps-label-vertical .steps-item-title::after { display: none; }
+  .steps-dot .steps-item-title { line-height: var(--line-height-base); }
+  .steps-dot .steps-item-tail { top: 2.5px; width: 100%; margin: 0 0 0 70px; padding: 0; }
+  .steps-dot .steps-item-tail::after { width: calc(100% - 24px); height: 3px; margin-inline-start: var(--space-sm); }
+  .steps-dot .steps-item-icon { width: 8px; height: 8px; margin-inline-start: 66px; padding-inline-end: 0; line-height: 8px; background: transparent !important; border: 0; }
+  .steps-dot .steps-icon { display: block; top: 0; width: 100%; height: 100%; }
+  .steps-icon-dot { position: relative; float: left; width: 100%; height: 100%; border-radius: var(--radius-full); transition: all var(--motion-duration-slow); }
+  .steps-dot .steps-item-process .steps-item-icon { position: relative; top: -1px; width: 10px; height: 10px; line-height: 10px; margin-inline-start: 65px; }
+  .steps-vertical.steps-dot .steps-item-icon { margin-top: 12px; margin-inline-start: 0; }
+  .steps-vertical.steps-dot .steps-item-process .steps-item-icon { margin-top: 11px; top: 0; inset-inline-start: -1px; margin-inline-start: 0; }
+  .steps-vertical.steps-dot .steps-item > .steps-item-container > .steps-item-tail { top: 12px; inset-inline-start: 0; margin: 0; padding: 16px 0 8px; }
+  .steps-vertical.steps-dot .steps-item > .steps-item-container > .steps-item-tail::after { width: 1px; height: 100%; margin-inline-start: 3.5px; }
+  .steps-vertical.steps-dot .steps-item-content { width: inherit; }
+  .steps-vertical.steps-dot .steps-item-title { line-height: var(--control-height-base); }
+
+  /* In context */
+  .steps-content { margin-top: var(--space-base); line-height: 160px; text-align: center; color: var(--color-text-tertiary); background-color: var(--color-fill-alter);
+    border-radius: var(--radius-lg); border: var(--border-width) dashed var(--color-border); }
+  .steps-action { margin-top: var(--space-lg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .steps-item-icon, .steps-item-tail::after, .steps-icon-dot, .steps-item-container[role="button"] * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <h2>Horizontal</h2>
+  <div class="panel stack">
+    <ol class="steps steps-horizontal">
+      <li class="steps-item steps-item-finish"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Finished</div><div class="steps-item-description">This is a description.</div></div>
+      </div></li>
+      <li class="steps-item steps-item-process steps-item-active" aria-current="step"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon">2</span></div>
+        <div class="steps-item-content"><div class="steps-item-title">In Progress<span class="steps-item-subtitle">Left 00:00:08</span></div><div class="steps-item-description">This is a description.</div></div>
+      </div></li>
+      <li class="steps-item steps-item-wait"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon">3</span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Waiting</div><div class="steps-item-description">This is a description.</div></div>
+      </div></li>
+    </ol>
+    <ol class="steps steps-horizontal">
+      <li class="steps-item steps-item-finish"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Finished</div><div class="steps-item-description">This is a description.</div></div>
+      </div></li>
+      <li class="steps-item steps-item-error steps-item-active" aria-current="step"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon"><span class="anticon"><svg aria-hidden="true" fill-rule="evenodd" viewBox="64 64 896 896"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Error</div><div class="steps-item-description">Payment was declined.</div></div>
+      </div></li>
+      <li class="steps-item steps-item-wait"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon">3</span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Waiting</div><div class="steps-item-description">This is a description.</div></div>
+      </div></li>
+    </ol>
+    <div>
+      <div class="lbl">Clickable (step 1 forced hover, step 3 keyboard focus)</div>
+      <ol class="steps steps-horizontal">
+        <li class="steps-item steps-item-finish"><div class="steps-item-container is-hover" role="button" tabindex="0">
+          <div class="steps-item-icon"><span class="steps-icon"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Account</div><div class="steps-item-description">Basic details</div></div>
+        </div></li>
+        <li class="steps-item steps-item-process steps-item-active" aria-current="step"><div class="steps-item-container" role="button" tabindex="0">
+          <div class="steps-item-icon"><span class="steps-icon">2</span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Company</div><div class="steps-item-description">Legal entity</div></div>
+        </div></li>
+        <li class="steps-item steps-item-wait"><div class="steps-item-container" role="button" tabindex="0" style="outline:none">
+          <div class="steps-item-icon" style="outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px"><span class="steps-icon">3</span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Billing</div><div class="steps-item-description">Payment method</div></div>
+        </div></li>
+        <li class="steps-item steps-item-wait"><div class="steps-item-container" role="button" tabindex="0">
+          <div class="steps-item-icon"><span class="steps-icon">4</span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Review</div><div class="steps-item-description">Confirm and submit</div></div>
+        </div></li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>Small size and dot style</h2>
+  <div class="panel stack">
+    <ol class="steps steps-horizontal steps-small">
+      <li class="steps-item steps-item-finish"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Finished</div></div>
+      </div></li>
+      <li class="steps-item steps-item-process steps-item-active"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon">2</span></div>
+        <div class="steps-item-content"><div class="steps-item-title">In Progress</div></div>
+      </div></li>
+      <li class="steps-item steps-item-wait"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon">3</span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Waiting</div></div>
+      </div></li>
+    </ol>
+    <ol class="steps steps-horizontal steps-label-vertical steps-dot">
+      <li class="steps-item steps-item-finish"><div class="steps-item-container">
+        <div class="steps-item-tail"></div>
+        <div class="steps-item-icon"><span class="steps-icon"><span class="steps-icon-dot"></span></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Finished</div><div class="steps-item-description">This is a description.</div></div>
+      </div></li>
+      <li class="steps-item steps-item-process steps-item-active"><div class="steps-item-container">
+        <div class="steps-item-tail"></div>
+        <div class="steps-item-icon"><span class="steps-icon"><span class="steps-icon-dot"></span></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">In Progress</div><div class="steps-item-description">This is a description.</div></div>
+      </div></li>
+      <li class="steps-item steps-item-wait"><div class="steps-item-container">
+        <div class="steps-item-tail"></div>
+        <div class="steps-item-icon"><span class="steps-icon"><span class="steps-icon-dot"></span></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Waiting</div><div class="steps-item-description">This is a description.</div></div>
+      </div></li>
+      <li class="steps-item steps-item-wait"><div class="steps-item-container">
+        <div class="steps-item-tail"></div>
+        <div class="steps-item-icon"><span class="steps-icon"><span class="steps-icon-dot"></span></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Waiting</div><div class="steps-item-description">This is a description.</div></div>
+      </div></li>
+    </ol>
+  </div>
+
+  <h2>Vertical</h2>
+  <div class="panel cols-3">
+    <div>
+      <div class="lbl">Default with descriptions</div>
+      <ol class="steps steps-vertical">
+        <li class="steps-item steps-item-finish"><div class="steps-item-container">
+          <div class="steps-item-tail"></div>
+          <div class="steps-item-icon"><span class="steps-icon"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Order placed</div><div class="steps-item-description">2024-05-02 09:14</div></div>
+        </div></li>
+        <li class="steps-item steps-item-process steps-item-active"><div class="steps-item-container">
+          <div class="steps-item-tail"></div>
+          <div class="steps-item-icon"><span class="steps-icon">2</span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Packing</div><div class="steps-item-description">The warehouse is preparing your parcel.</div></div>
+        </div></li>
+        <li class="steps-item steps-item-wait"><div class="steps-item-container">
+          <div class="steps-item-tail"></div>
+          <div class="steps-item-icon"><span class="steps-icon">3</span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Shipped</div><div class="steps-item-description">Handed to the carrier.</div></div>
+        </div></li>
+      </ol>
+    </div>
+    <div>
+      <div class="lbl">Small</div>
+      <ol class="steps steps-vertical steps-small">
+        <li class="steps-item steps-item-finish"><div class="steps-item-container">
+          <div class="steps-item-tail"></div>
+          <div class="steps-item-icon"><span class="steps-icon"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Finished</div><div class="steps-item-description">This is a description.</div></div>
+        </div></li>
+        <li class="steps-item steps-item-error steps-item-active"><div class="steps-item-container">
+          <div class="steps-item-tail"></div>
+          <div class="steps-item-icon"><span class="steps-icon"><span class="anticon"><svg aria-hidden="true" fill-rule="evenodd" viewBox="64 64 896 896"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Verification failed</div><div class="steps-item-description">Document is unreadable.</div></div>
+        </div></li>
+        <li class="steps-item steps-item-wait"><div class="steps-item-container">
+          <div class="steps-item-tail"></div>
+          <div class="steps-item-icon"><span class="steps-icon">3</span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Waiting</div><div class="steps-item-description">This is a description.</div></div>
+        </div></li>
+      </ol>
+    </div>
+    <div>
+      <div class="lbl">Dot</div>
+      <ol class="steps steps-vertical steps-dot">
+        <li class="steps-item steps-item-finish"><div class="steps-item-container">
+          <div class="steps-item-tail"></div>
+          <div class="steps-item-icon"><span class="steps-icon"><span class="steps-icon-dot"></span></span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Finished</div><div class="steps-item-description">This is a description.</div></div>
+        </div></li>
+        <li class="steps-item steps-item-process steps-item-active"><div class="steps-item-container">
+          <div class="steps-item-tail"></div>
+          <div class="steps-item-icon"><span class="steps-icon"><span class="steps-icon-dot"></span></span></div>
+          <div class="steps-item-content"><div class="steps-item-title">In Progress</div><div class="steps-item-description">This is a description.</div></div>
+        </div></li>
+        <li class="steps-item steps-item-wait"><div class="steps-item-container">
+          <div class="steps-item-tail"></div>
+          <div class="steps-item-icon"><span class="steps-icon"><span class="steps-icon-dot"></span></span></div>
+          <div class="steps-item-content"><div class="steps-item-title">Waiting</div><div class="steps-item-description">This is a description.</div></div>
+        </div></li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel" id="wizard">
+    <ol class="steps steps-horizontal">
+      <li class="steps-item"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon"></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">First</div></div>
+      </div></li>
+      <li class="steps-item"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon"></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Second</div></div>
+      </div></li>
+      <li class="steps-item"><div class="steps-item-container">
+        <div class="steps-item-icon"><span class="steps-icon"></span></div>
+        <div class="steps-item-content"><div class="steps-item-title">Last</div></div>
+      </div></li>
+    </ol>
+    <div class="steps-content" aria-live="polite">First-content</div>
+    <div class="steps-action row">
+      <button class="btn btn-primary" data-next>Next</button>
+      <button class="btn btn-default" data-prev>Previous</button>
+    </div>
+  </div>
+
+<template id="check-icon"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></template>
+<script>
+  // Wizard: finish / process / wait states follow the current step.
+  (() => {
+    const root = document.getElementById('wizard');
+    const items = [...root.querySelectorAll('.steps-item')];
+    const content = root.querySelector('.steps-content');
+    const next = root.querySelector('[data-next]');
+    const prev = root.querySelector('[data-prev]');
+    const names = ['First', 'Second', 'Last'];
+    const check = document.getElementById('check-icon').innerHTML;
+    let current = 0;
+    function render() {
+      items.forEach((it, i) => {
+        const status = i < current ? 'finish' : i === current ? 'process' : 'wait';
+        it.className = 'steps-item steps-item-' + status + (i === current ? ' steps-item-active' : '');
+        if (i === current) it.setAttribute('aria-current', 'step'); else it.removeAttribute('aria-current');
+        it.querySelector('.steps-icon').innerHTML = status === 'finish' ? check : String(i + 1);
+      });
+      content.textContent = names[current] + '-content';
+      next.textContent = current === items.length - 1 ? 'Done' : 'Next';
+      prev.hidden = current === 0;
+    }
+    next.addEventListener('click', () => { if (current < items.length - 1) { current++; render(); } });
+    prev.addEventListener('click', () => { if (current > 0) { current--; render(); } });
+    current = 1; render();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!doctype html>
+<!--
+component: form
+purpose: Ant Design forms: vertical and horizontal layouts with labels, required marks, tooltips, help, extra and validation feedback, plus an inline search form for list filters.
+variants: vertical layout, horizontal layout (8/16 label/control grid with colons), required mark, optional mark, label tooltip, help text, extra text, error status with explain, warning status, success and validating feedback icons, input with prefix, select (placeholder and value), radio group, checkbox agreement, switch, textarea, submit row (primary Submit + default Reset), inline search form inside a card
+notes: Form item margin-bottom 24px. Vertical: label 14/22 color-text with padding 0 0 8px, no colon. Horizontal: label column right-aligned, 32px high, colon ':' with margin 0 8px 0 2px; control min-height 32px. Required mark '*' color-error, 14px, line-height 1, font-family SimSun, sans-serif (antd literal), 4px before the label text; optional '(optional)' color-text-tertiary 4px after. Tooltip icon question-circle color-text-tertiary, 4px gap, cursor help. Explain/help 14/22 color-text-tertiary (error color-error, warning color-warning); extra color-text-tertiary, min-height 24px. Inputs: padding 4px 11px, 1px color-border, radius 6, hover color-primary-hover, focus color-primary + 2px color-control-outline; error border color-error (hover color-error-border-hover) and color-error-outline focus glow; warning color-warning / color-warning-outline. Feedback icons 14px in the suffix 4px after the text: success color-success (check-circle filled), error color-error (close-circle filled), warning color-warning (exclamation-circle filled), validating color-primary (loading, spins 1s linear). Checkbox 16px radius 4; radio 16px with primary fill and a white 6px dot (scale 0.375); switch 44x22 (handle 18) off color-text-quaternary, on color-primary. Inline form: items flex none with margin-inline-end 16px and no bottom margin. Raw px: select arrow area 18px, switch 44x22 and 18px handle, 200px demo filter widths. Feedback icons zoom in over 0.2s ease-out-back.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>form</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-base); align-items: start; }
+  a { color: var(--color-link); text-decoration: none; }
+  a:hover { color: var(--color-link-hover); }
+
+  /* Buttons (verbatim subset from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover { background: var(--color-primary-hover); }
+  .btn-primary:active { background: var(--color-primary-active); }
+  .btn-link { color: var(--color-link); padding: 0 var(--space-xxs); }
+  .btn-link:hover { color: var(--color-link-hover); }
+
+  /* Form item */
+  .form { color: var(--color-text); font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .form-item { margin-bottom: var(--space-lg); }
+  .form-item-row { display: flex; flex-wrap: wrap; }
+  .form-item-label { flex-grow: 0; overflow: hidden; white-space: nowrap; text-align: end; vertical-align: middle; }
+  .form-item-label > label { position: relative; display: inline-flex; align-items: center; max-width: 100%; height: var(--control-height-base); color: var(--color-text); font-size: var(--font-size-base); }
+  .form-item-label > label.required::before {
+    display: inline-block; margin-inline-end: var(--space-xxs); color: var(--color-error); font-size: var(--font-size-base);
+    font-family: SimSun, sans-serif; line-height: 1; content: "*";
+  }
+  .form-item-label > label::after { content: ":"; position: relative; margin-block: 0; margin-inline-start: 2px; margin-inline-end: var(--space-xs); }
+  .form-item-label > label.no-colon::after { content: "\a0"; }
+  .form-item-optional { display: inline-block; margin-inline-start: var(--space-xxs); color: var(--color-text-tertiary); }
+  .form-item-tooltip { margin-inline-start: var(--space-xxs); color: var(--color-text-tertiary); cursor: help; }
+  .form-item-control { display: flex; flex-direction: column; flex-grow: 1; min-width: 0; }
+  .form-item-control-input { position: relative; display: flex; align-items: center; min-height: var(--control-height-base); }
+  .form-item-control-input-content { flex: auto; max-width: 100%; }
+  .form-item-explain, .form-item-extra { clear: both; color: var(--color-text-tertiary); font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .form-item-extra { min-height: var(--space-lg); transition: color var(--motion-duration-mid) var(--motion-ease-out); }
+  .form-item-explain-error { color: var(--color-error); }
+  .form-item-explain-warning { color: var(--color-warning); }
+
+  /* Vertical layout */
+  .form-vertical .form-item-row { flex-direction: column; }
+  .form-vertical .form-item-label { padding: 0 0 var(--space-xs); margin: 0; white-space: initial; text-align: start; }
+  .form-vertical .form-item-label > label { height: auto; margin: 0; }
+  .form-vertical .form-item-label > label::after { visibility: hidden; content: ""; margin: 0; }
+  .form-vertical .form-item-control { width: 100%; }
+
+  /* Horizontal layout (labelCol span 8, wrapperCol span 16) */
+  .form-horizontal .form-item-label { flex: 0 0 33.3333%; max-width: 33.3333%; }
+  .form-horizontal .form-item-control { flex: 0 0 66.6667%; max-width: 66.6667%; }
+  .form-horizontal .offset { margin-inline-start: 33.3333%; }
+
+  /* Inline layout */
+  .form-inline { display: flex; flex-wrap: wrap; row-gap: var(--space-base); }
+  .form-inline .form-item { flex: none; margin-inline-end: var(--space-base); margin-bottom: 0; }
+  .form-inline .form-item-row { flex-wrap: nowrap; }
+  .form-inline .form-item-control { flex: none; }
+
+  /* Input (antd) */
+  .input, .affix {
+    display: inline-flex; align-items: center; width: 100%; min-width: 0; padding: var(--space-xxs) 11px; color: var(--color-text);
+    font-family: inherit; font-size: var(--font-size-base); line-height: var(--line-height-base); border-radius: var(--radius-base);
+    background: var(--color-bg-container); border: var(--border-width) solid var(--color-border); transition: all var(--motion-duration-mid);
+  }
+  .affix input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; font: inherit; color: inherit; }
+  input.input { display: inline-block; }
+  .input::placeholder, .affix input::placeholder, textarea::placeholder { color: var(--color-text-placeholder); }
+  .input:hover, .affix:hover, .affix.is-hover { border-color: var(--color-primary-hover); }
+  .input:focus, .affix:focus-within, .affix.is-focus { border-color: var(--color-primary); box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); outline: 0; }
+  .input-prefix, .input-suffix { display: flex; flex: none; align-items: center; }
+  .input-prefix { margin-inline-end: var(--space-xxs); color: var(--color-text-placeholder); }
+  .input-suffix { margin-inline-start: var(--space-xxs); }
+  .status-error { border-color: var(--color-error); }
+  .status-error:hover { border-color: var(--color-error-border-hover); }
+  .status-error:focus-within, .status-error.is-focus { border-color: var(--color-error); box-shadow: 0 0 0 var(--control-outline-width) var(--color-error-outline); }
+  .status-warning { border-color: var(--color-warning); }
+  .status-warning:hover { border-color: var(--color-warning-border-hover); }
+  .status-warning:focus-within { border-color: var(--color-warning); box-shadow: 0 0 0 var(--control-outline-width) var(--color-warning-outline); }
+  .feedback-icon { font-size: var(--font-size-base); animation: zoom-in var(--motion-duration-mid) var(--motion-ease-out-back); }
+  .feedback-success { color: var(--color-success); }
+  .feedback-error { color: var(--color-error); }
+  .feedback-warning { color: var(--color-warning); }
+  .feedback-validating { color: var(--color-primary); }
+  .feedback-validating svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes zoom-in { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  textarea.input { display: block; min-height: 54px; resize: vertical; }
+
+  /* Select (antd single) */
+  .select {
+    position: relative; display: flex; align-items: center; width: 100%; height: var(--control-height-base); padding: 0 calc(11px + 18px) 0 11px;
+    color: var(--color-text); background: var(--color-bg-container); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-base);
+    cursor: pointer; white-space: nowrap; transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .select:hover { border-color: var(--color-primary-hover); }
+  .select:focus-visible { outline: 0; border-color: var(--color-primary); box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); }
+  .select-placeholder { color: var(--color-text-placeholder); }
+  .select-arrow { position: absolute; top: 50%; inset-inline-end: 11px; margin-top: -6px; height: 12px; font-size: var(--font-size-sm); color: var(--color-text-quaternary); pointer-events: none; }
+
+  /* Radio */
+  .radio-group { display: inline-flex; flex-wrap: wrap; align-items: center; }
+  .radio-wrapper { display: inline-flex; align-items: baseline; margin-inline-end: var(--space-xs); cursor: pointer; }
+  .radio { position: relative; align-self: center; }
+  .radio input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
+  .radio-inner { position: relative; display: block; width: var(--control-interactive-size); height: var(--control-interactive-size); background: var(--color-bg-container);
+    border: var(--border-width) solid var(--color-border); border-radius: 50%; transition: all var(--motion-duration-mid); }
+  .radio-inner::after { content: ""; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; width: 16px; height: 16px; margin-block-start: -8px; margin-inline-start: -8px;
+    background: var(--color-white); border-radius: 16px; transform: scale(0); opacity: 0; transition: all var(--motion-duration-slow) var(--motion-ease-in-out-circ); }
+  .radio-wrapper:hover .radio-inner { border-color: var(--color-primary); }
+  .radio input:checked + .radio-inner { border-color: var(--color-primary); background: var(--color-primary); }
+  .radio input:checked + .radio-inner::after { transform: scale(0.375); opacity: 1; }
+  .radio input:focus-visible + .radio-inner { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; }
+  .radio + span, .checkbox + span { padding-inline: var(--space-xs); }
+
+  /* Checkbox */
+  .checkbox-wrapper { display: inline-flex; align-items: baseline; cursor: pointer; }
+  .checkbox { position: relative; align-self: center; border-radius: var(--radius-sm); }
+  .checkbox input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
+  .checkbox-inner { position: relative; display: block; width: var(--control-interactive-size); height: var(--control-interactive-size); background: var(--color-bg-container);
+    border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); transition: all var(--motion-duration-slow); }
+  .checkbox-inner::after { content: ""; position: absolute; top: 50%; inset-inline-start: 25%; display: table; width: 5.71px; height: 9.14px;
+    border: 2px solid var(--color-white); border-top: 0; border-inline-start: 0; opacity: 0; transform: rotate(45deg) scale(0) translate(-50%, -50%);
+    transition: all var(--motion-duration-fast) var(--motion-ease-in-back), opacity var(--motion-duration-fast); }
+  .checkbox-wrapper:hover .checkbox-inner { border-color: var(--color-primary); }
+  .checkbox input:checked + .checkbox-inner { background: var(--color-primary); border-color: var(--color-primary); }
+  .checkbox-wrapper:hover input:checked + .checkbox-inner { background: var(--color-primary-hover); border-color: transparent; }
+  .checkbox input:checked + .checkbox-inner::after { opacity: 1; transform: rotate(45deg) scale(1) translate(-50%, -50%); transition: all var(--motion-duration-mid) var(--motion-ease-out-back) var(--motion-duration-fast); }
+  .checkbox input:focus-visible + .checkbox-inner { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; }
+
+  /* Switch */
+  .switch { position: relative; display: inline-block; min-width: 44px; height: 22px; margin: 0; padding: 0; vertical-align: middle; border: 0; border-radius: var(--radius-full);
+    background: var(--color-text-quaternary); cursor: pointer; transition: all var(--motion-duration-mid); }
+  .switch:hover { background: var(--color-text-tertiary); }
+  .switch[aria-checked="true"] { background: var(--color-primary); }
+  .switch[aria-checked="true"]:hover { background: var(--color-primary-hover); }
+  .switch:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; }
+  .switch-handle { position: absolute; top: 2px; inset-inline-start: 2px; width: 18px; height: 18px; transition: all var(--motion-duration-mid) ease-in-out; }
+  .switch-handle::before { content: ""; position: absolute; inset: 0; background: var(--color-white); border-radius: 9px; box-shadow: var(--shadow-switch-handle); }
+  .switch[aria-checked="true"] .switch-handle { inset-inline-start: calc(100% - 20px); }
+
+  /* Demo helpers */
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); margin-bottom: var(--space-base); }
+  .form-item:last-child { margin-bottom: 0; }
+  .card-head { display: flex; align-items: center; min-height: 56px; margin: calc(var(--space-lg) * -1) calc(var(--space-lg) * -1) var(--space-lg); padding: 0 var(--space-lg);
+    font-size: var(--font-size-lg); font-weight: var(--font-weight-strong); border-bottom: var(--border-width) solid var(--color-border-secondary); }
+  .w-200 { width: 200px; }
+  .search-actions { display: flex; gap: var(--space-xs); margin-inline-start: auto; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .input, .affix, .select, .radio-inner, .radio-inner::after, .checkbox-inner, .checkbox-inner::after, .switch, .switch-handle, .form-item-extra { transition: none !important; }
+    .feedback-icon, .feedback-validating svg { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="cols-2">
+    <div>
+      <h2>Vertical layout</h2>
+      <div class="panel">
+        <form class="form form-vertical" onsubmit="return false">
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label class="required" for="v-user">Username<span class="anticon form-item-tooltip" title="Your public display name"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M623.6 316.7C593.6 290.4 554 276 512 276s-81.6 14.5-111.6 40.7C369.2 344 352 380.7 352 420v7.6c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V420c0-44.1 43.1-80 96-80s96 35.9 96 80c0 31.1-22 59.6-56.1 72.7-21.2 8.1-39.2 22.3-52.1 40.9-13.1 19-19.9 41.8-19.9 64.9V620c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-22.7a48.3 48.3 0 0130.9-44.8c59-22.7 97.1-74.7 97.1-132.5.1-39.3-17.1-76-48.3-103.3zM472 732a40 40 0 1080 0 40 40 0 10-80 0z"/></svg></span></label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <span class="affix"><span class="input-prefix anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span><input id="v-user" value="jane.cooper"><span class="input-suffix"><span class="anticon feedback-icon feedback-success"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span></span></span>
+            </div></div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label class="required" for="v-mail">Email</label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <span class="affix status-error is-focus"><input id="v-mail" value="jane@example" aria-invalid="true" aria-describedby="v-mail-err"><span class="input-suffix"><span class="anticon feedback-icon feedback-error"><svg aria-hidden="true" fill-rule="evenodd" viewBox="64 64 896 896"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span></span></span>
+            </div></div>
+            <div class="form-item-explain form-item-explain-error" id="v-mail-err">The input is not a valid email!</div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label class="required" for="v-pw">Password</label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <span class="affix"><span class="input-prefix anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M832 464h-68V240c0-70.7-57.3-128-128-128H388c-70.7 0-128 57.3-128 128v224h-68c-17.7 0-32 14.3-32 32v384c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V496c0-17.7-14.3-32-32-32zM332 240c0-30.9 25.1-56 56-56h248c30.9 0 56 25.1 56 56v224H332V240zm460 600H232V536h560v304zM484 701v53c0 4.4 3.6 8 8 8h40c4.4 0 8-3.6 8-8v-53a48.01 48.01 0 10-56 0z"/></svg></span><input id="v-pw" type="password" value="hunter22" aria-describedby="v-pw-extra"><span class="input-suffix"><span class="anticon feedback-icon feedback-validating"><svg aria-hidden="true" viewBox="0 0 1024 1024"><path d="M988 548c-19.9 0-36-16.1-36-36 0-59.4-11.6-117-34.6-171.3a440.45 440.45 0 00-94.3-139.9 437.71 437.71 0 00-139.9-94.3C629 83.6 571.4 72 512 72c-19.9 0-36-16.1-36-36s16.1-36 36-36c69.1 0 136.2 13.5 199.3 40.3C772.3 66 827 103 874 150c47 47 83.9 101.8 109.7 162.7 26.7 63.1 40.2 130.2 40.2 199.3.1 19.9-16 36-35.9 36z"/></svg></span></span></span>
+            </div></div>
+            <div class="form-item-extra" id="v-pw-extra">At least 8 characters, with a number and a symbol.</div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label>Role<span class="form-item-optional">(optional)</span></label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <span class="select" tabindex="0" role="combobox" aria-label="Role"><span class="select-placeholder">Select a role</span><span class="anticon select-arrow"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span>
+            </div></div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label>Plan</label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <div class="radio-group" role="radiogroup">
+                <label class="radio-wrapper"><span class="radio"><input type="radio" name="plan"><span class="radio-inner"></span></span><span>Free</span></label>
+                <label class="radio-wrapper"><span class="radio"><input type="radio" name="plan" checked><span class="radio-inner"></span></span><span>Pro</span></label>
+                <label class="radio-wrapper"><span class="radio"><input type="radio" name="plan"><span class="radio-inner"></span></span><span>Enterprise</span></label>
+              </div>
+            </div></div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label>Email notifications</label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Email notifications"><span class="switch-handle"></span></button>
+            </div></div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row"><div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+            <label class="checkbox-wrapper"><span class="checkbox"><input type="checkbox" checked><span class="checkbox-inner"></span></span><span>I have read the <a href="#">agreement</a></span></label>
+          </div></div></div></div></div>
+          <div class="form-item"><div class="form-item-row"><div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+            <div class="row"><button class="btn btn-primary" type="submit">Submit</button><button class="btn btn-default" type="reset">Reset</button></div>
+          </div></div></div></div></div>
+        </form>
+      </div>
+    </div>
+
+    <div>
+      <h2>Horizontal layout</h2>
+      <div class="panel">
+        <form class="form form-horizontal" onsubmit="return false">
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label class="required" for="h-name">Name</label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content"><input class="input" id="h-name" placeholder="Please input your name"></div></div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label class="required" for="h-phone">Phone</label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <span class="affix status-warning"><input id="h-phone" value="+1 555 0100" aria-describedby="h-phone-warn"><span class="input-suffix"><span class="anticon feedback-icon feedback-warning"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span></span></span>
+            </div></div>
+            <div class="form-item-explain form-item-explain-warning" id="h-phone-warn">This number is not verified yet</div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label class="required">Region</label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <span class="select" tabindex="0" role="combobox" aria-label="Region">Europe (Frankfurt)<span class="anticon select-arrow"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span>
+            </div></div>
+            <div class="form-item-explain">Data is stored in the selected region.</div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label>Delivery<span class="anticon form-item-tooltip" title="How fast should we ship?"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M623.6 316.7C593.6 290.4 554 276 512 276s-81.6 14.5-111.6 40.7C369.2 344 352 380.7 352 420v7.6c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V420c0-44.1 43.1-80 96-80s96 35.9 96 80c0 31.1-22 59.6-56.1 72.7-21.2 8.1-39.2 22.3-52.1 40.9-13.1 19-19.9 41.8-19.9 64.9V620c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-22.7a48.3 48.3 0 0130.9-44.8c59-22.7 97.1-74.7 97.1-132.5.1-39.3-17.1-76-48.3-103.3zM472 732a40 40 0 1080 0 40 40 0 10-80 0z"/></svg></span></label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <div class="radio-group" role="radiogroup">
+                <label class="radio-wrapper"><span class="radio"><input type="radio" name="del" checked><span class="radio-inner"></span></span><span>Standard</span></label>
+                <label class="radio-wrapper"><span class="radio"><input type="radio" name="del"><span class="radio-inner"></span></span><span>Express</span></label>
+              </div>
+            </div></div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label>Instant delivery</label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content">
+              <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Instant delivery"><span class="switch-handle"></span></button>
+            </div></div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row">
+            <div class="form-item-label"><label for="h-remark">Remark</label></div>
+            <div class="form-item-control"><div class="form-item-control-input"><div class="form-item-control-input-content"><textarea class="input" id="h-remark" rows="3" placeholder="Anything we should know?"></textarea></div></div></div>
+          </div></div>
+          <div class="form-item"><div class="form-item-row"><div class="form-item-control offset"><div class="form-item-control-input"><div class="form-item-control-input-content">
+            <label class="checkbox-wrapper"><span class="checkbox"><input type="checkbox"><span class="checkbox-inner"></span></span><span>Remember me</span></label>
+          </div></div></div></div></div>
+          <div class="form-item"><div class="form-item-row"><div class="form-item-control offset"><div class="form-item-control-input"><div class="form-item-control-input-content">
+            <div class="row"><button class="btn btn-primary" type="submit">Submit</button><button class="btn btn-default" type="reset">Reset</button></div>
+          </div></div></div></div></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <h2>Inline search form (list filter)</h2>
+  <div class="panel">
+    <div class="card-head">Orders</div>
+    <form class="form form-horizontal form-inline" onsubmit="return false" style="align-items:center">
+      <div class="form-item"><div class="form-item-row">
+        <div class="form-item-label" style="flex:none;max-width:none"><label for="s-no">Order no.</label></div>
+        <div class="form-item-control" style="flex:none;max-width:none"><input class="input w-200" id="s-no" placeholder="Please enter"></div>
+      </div></div>
+      <div class="form-item"><div class="form-item-row">
+        <div class="form-item-label" style="flex:none;max-width:none"><label>Status</label></div>
+        <div class="form-item-control" style="flex:none;max-width:none"><span class="select w-200" tabindex="0" role="combobox" aria-label="Status"><span class="select-placeholder">Please select</span><span class="anticon select-arrow"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      </div></div>
+      <div class="form-item"><div class="form-item-row">
+        <div class="form-item-label" style="flex:none;max-width:none"><label for="s-cust">Customer</label></div>
+        <div class="form-item-control" style="flex:none;max-width:none"><span class="affix w-200"><input id="s-cust" placeholder="Name or email"><span class="input-suffix anticon" style="color: var(--color-text-placeholder)"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></span></div>
+      </div></div>
+      <div class="search-actions">
+        <button class="btn btn-default" type="reset">Reset</button>
+        <button class="btn btn-primary" type="submit"><span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span>Search</button>
+        <button class="btn btn-link" type="button">Expand<span class="anticon"><svg aria-hidden="true" viewBox="64 64 896 896"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></button>
+      </div>
+    </form>
+  </div>
+
+<script>
+  // Switch toggle (antd Switch: handle slides 0.2s ease-in-out).
+  document.querySelectorAll('.switch').forEach((s) => s.addEventListener('click', () => s.setAttribute('aria-checked', s.getAttribute('aria-checked') !== 'true')));
+</script>
+</body>
+</html>

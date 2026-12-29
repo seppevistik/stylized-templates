@@ -1,0 +1,251 @@
+<!doctype html>
+<!--
+component: badge
+purpose: Ant Design Badge for unread counts, dots and status indicators, plus Badge.Ribbon for card corner labels.
+variants: count on avatar, overflow count (99+, 10+), show zero, dot, custom icon count, small size, standalone count, custom color count, preset color dots, status (success, processing, default, error, warning), ribbon (start/end, preset colors), in context
+notes: Count is 20px tall, min-width 20, 12px/20px, no padding for a single digit and 0 8px for two or more characters (.ant-badge-multiple-words), radius 10, bg --color-error, white text, 1px --color-border-bg ring, pinned top-right with translate(50%,-50%). Small count 14px tall (lh 14, radius 7, fs 12). Dot 6px. Status dot 6px at top -1px with 8px text gap; processing adds a 1px currentColor ring scaling 0.8 to 2.4 while fading 0.5 to 0 over 1.2s ease-in-out. Counts zoom in (scale 0 to 1) over 0.3s ease-out-back. Ribbon: top 8px, offset -8px, padding 0 8px, line-height 22px, radius 4 (outer corner square), corner fold is an 8px border triangle with scaleY(0.75) and filter brightness(75%). Preset colors use palette step 6. Raw px are antd literal sizes. Reduced motion removes the zoom-in and the processing ripple.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-base); }
+  .cols > div { display: flex; flex-direction: column; }
+  .cols > div > .panel { flex: 1; }
+  .cols > div > h2 { margin-top: 0; }
+  .cols + .cols { margin-top: var(--space-lg); }
+  .gap-lg { gap: var(--space-lg) var(--space-xl); }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+
+  /* Square large avatar used as the badge target (Avatar shape="square" size="large") */
+  .av { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-lg); height: var(--control-height-lg);
+    border-radius: var(--radius-lg); background: var(--color-text-placeholder); color: var(--color-text-light-solid); font-size: 24px; vertical-align: middle; }
+  .av-circle { width: var(--control-height-base); height: var(--control-height-base); border-radius: 50%; font-size: 18px; }
+
+  /* Badge wrapper */
+  .badge { position: relative; display: inline-block; width: fit-content; line-height: 1; color: var(--color-text); font-size: var(--font-size-base); }
+  .badge-count, .badge-dot, .badge-custom {
+    position: absolute; top: 0; inset-inline-end: 0; transform: translate(50%, -50%); transform-origin: 100% 0%;
+    animation: zoomBadgeIn var(--motion-duration-slow) var(--motion-ease-out-back) both;
+  }
+  .badge-count {
+    display: inline-flex; justify-content: center; z-index: auto; min-width: 20px; height: 20px; padding: 0;
+    color: var(--color-text-light-solid); font-weight: normal; font-size: var(--font-size-sm); line-height: 20px; white-space: nowrap; text-align: center;
+    background: var(--color-error); border-radius: 10px; box-shadow: 0 0 0 var(--border-width) var(--color-border-bg); transition: background var(--motion-duration-mid);
+  }
+  .badge-count.multi { padding: 0 var(--space-xs); }
+  .badge-count.sm { min-width: 14px; height: 14px; line-height: 14px; border-radius: 7px; font-size: var(--font-size-sm); }
+  .badge-count.sm.multi { padding: 0 var(--space-xxs); }
+  .badge-dot { width: 6px; min-width: 6px; height: 6px; background: var(--color-error); border-radius: 100%; box-shadow: 0 0 0 var(--border-width) var(--color-border-bg); }
+  .badge-custom { font-size: var(--font-size-base); line-height: 0; color: var(--palette-red-6); }
+  /* Standalone (not a wrapper) */
+  .badge.standalone { vertical-align: middle; }
+  .badge.standalone .badge-count, .badge.standalone .badge-custom { position: relative; top: auto; display: inline-flex; transform: none; transform-origin: 50% 50%; animation-name: zoomIn; }
+  @keyframes zoomBadgeIn { 0% { transform: scale(0) translate(50%, -50%); opacity: 0; } 100% { transform: scale(1) translate(50%, -50%); } }
+  @keyframes zoomIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); } }
+
+  /* Status badge */
+  .status { display: inline-flex; align-items: baseline; line-height: inherit; }
+  .status-dot { position: relative; top: -1px; display: inline-block; width: 6px; height: 6px; vertical-align: middle; border-radius: 50%; align-self: center; }
+  .status-text { margin-inline-start: var(--space-xs); color: var(--color-text); font-size: var(--font-size-base); }
+  .st-success { background: var(--color-success); }
+  .st-error { background: var(--color-error); }
+  .st-default { background: var(--color-text-placeholder); }
+  .st-warning { background: var(--color-warning); }
+  .st-processing { overflow: visible; color: var(--color-info); background: var(--color-info); border-color: currentcolor; }
+  .st-processing::after { position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 100%; border: var(--border-width) solid; border-color: inherit;
+    border-radius: 50%; content: ""; animation: statusProcessing 1.2s var(--motion-ease-in-out) infinite; }
+  @keyframes statusProcessing { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(2.4); opacity: 0; } }
+
+  /* Preset colors (palette step 6) */
+  .c-magenta { --c: var(--palette-magenta-6); } .c-red { --c: var(--palette-red-6); } .c-volcano { --c: var(--palette-volcano-6); }
+  .c-orange { --c: var(--palette-orange-6); } .c-gold { --c: var(--palette-gold-6); } .c-lime { --c: var(--palette-lime-6); }
+  .c-green { --c: var(--palette-green-6); } .c-cyan { --c: var(--palette-cyan-6); } .c-blue { --c: var(--palette-blue-6); }
+  .c-geekblue { --c: var(--palette-geekblue-6); } .c-purple { --c: var(--palette-purple-6); }
+  .status-dot[class*="c-"], .badge-count[class*="c-"] { background: var(--c); }
+  .badge-count.bg-success { background: var(--color-success); }
+  .badge-count.bg-muted { background: var(--color-bg-container); color: var(--color-text-tertiary); box-shadow: 0 0 0 var(--border-width) var(--color-border) inset; }
+
+  /* Ribbon */
+  .ribbon-wrapper { position: relative; }
+  .ribbon {
+    position: absolute; top: var(--space-xs); padding: 0 var(--space-xs); color: var(--color-primary); font-size: var(--font-size-base);
+    line-height: var(--font-height-base); white-space: nowrap; background-color: var(--color-primary); border-radius: var(--radius-sm);
+  }
+  .ribbon[class*="c-"] { background: var(--c); color: var(--c); }
+  .ribbon-text { color: var(--color-text-light-solid); }
+  .ribbon-corner { position: absolute; top: 100%; width: var(--space-xs); height: var(--space-xs); color: currentcolor; border: var(--space-xxs) solid;
+    transform: scaleY(0.75); transform-origin: top; filter: brightness(75%); }
+  .ribbon.end { inset-inline-end: calc(var(--space-xs) * -1); border-end-end-radius: 0; }
+  .ribbon.end .ribbon-corner { inset-inline-end: 0; border-inline-end-color: transparent; border-block-end-color: transparent; }
+  .ribbon.start { inset-inline-start: calc(var(--space-xs) * -1); border-end-start-radius: 0; }
+  .ribbon.start .ribbon-corner { inset-inline-start: 0; border-block-end-color: transparent; border-inline-start-color: transparent; }
+  .card { border: var(--border-width) solid var(--color-border-secondary); border-radius: var(--radius-lg); background: var(--color-bg-container); }
+  .card-head { min-height: 38px; padding: 0 var(--space-sm); display: flex; align-items: center; border-bottom: var(--border-width) solid var(--color-border-secondary); font-weight: var(--font-weight-strong); }
+  .card-body { padding: var(--space-sm); color: var(--color-text-secondary); }
+  .ribbons { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); padding-inline: var(--space-xs); }
+
+  /* In context: header bar */
+  .bar { display: flex; align-items: center; gap: var(--space-lg); height: var(--layout-header-height); padding: 0 var(--space-lg); background: var(--color-bg-container);
+    border-radius: var(--radius-lg); }
+  .bar .brand { font-weight: var(--font-weight-strong); font-size: var(--font-size-lg); margin-inline-end: auto; }
+  .bar .icon-btn { font-size: 18px; color: var(--color-text-secondary); display: inline-flex; }
+  .menu-list { list-style: none; margin: 0; padding: 0; width: 240px; }
+  .menu-list li { display: flex; justify-content: space-between; align-items: center; padding: 5px var(--space-sm); border-radius: var(--radius-sm); }
+  .menu-list li:hover { background: var(--color-control-item-bg-hover); }
+  a { color: var(--color-link); text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .badge-count, .badge-dot, .badge-custom { animation: none !important; }
+    .st-processing::after { animation: none; display: none; }
+    .badge-count { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>Count</h2>
+      <div class="panel">
+        <div class="row gap-lg">
+          <span class="badge"><span class="av"></span><sup class="badge-count">5</sup></span>
+          <span class="badge"><span class="av"></span><sup class="badge-count">0</sup></span>
+          <span class="badge"><span class="av"></span><sup class="badge-custom"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M686.7 638.6L544.1 535.5V288c0-4.4-3.6-8-8-8H488c-4.4 0-8 3.6-8 8v275.4c0 2.6 1.2 5 3.3 6.5l165.4 120.6c3.6 2.6 8.6 1.8 11.2-1.7l28.6-39c2.6-3.7 1.8-8.7-1.8-11.2z"/></svg></span></sup></span>
+          <span class="badge"><span class="av"></span><sup class="badge-count multi">99+</sup></span>
+          <span class="badge"><span class="av"></span><sup class="badge-count multi">10+</sup></span>
+          <span class="badge"><span class="av"></span><sup class="badge-dot"></sup></span>
+        </div>
+        <div class="row" style="margin-top:var(--space-xs)"><span class="lbl">count 5 · showZero · custom icon · overflowCount 99 · overflowCount 10 · dot</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Size, color and standalone</h2>
+      <div class="panel">
+        <div class="row gap-lg">
+          <span class="badge"><span class="av"></span><sup class="badge-count">5</sup></span>
+          <span class="badge"><span class="av"></span><sup class="badge-count sm">5</sup></span>
+          <span class="badge"><span class="av"></span><sup class="badge-count c-blue">5</sup></span>
+          <span class="badge"><span class="av"></span><sup class="badge-count c-purple multi">12</sup></span>
+        </div>
+        <div class="row" style="margin-top:var(--space-lg)">
+          <span class="badge standalone"><sup class="badge-count multi">11</sup></span>
+          <span class="badge standalone"><sup class="badge-count multi bg-muted">25</sup></span>
+          <span class="badge standalone"><sup class="badge-custom"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M686.7 638.6L544.1 535.5V288c0-4.4-3.6-8-8-8H488c-4.4 0-8 3.6-8 8v275.4c0 2.6 1.2 5 3.3 6.5l165.4 120.6c3.6 2.6 8.6 1.8 11.2-1.7l28.6-39c2.6-3.7 1.8-8.7-1.8-11.2z"/></svg></span></sup></span>
+          <span class="badge standalone"><sup class="badge-count multi bg-success">109</sup></span>
+          <span class="badge standalone"><sup class="badge-count sm multi">7+</sup></span>
+          <span class="lbl" style="margin-inline-start:var(--space-xs)">default · small · color blue/purple · standalone</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>Status</h2>
+      <div class="panel">
+        <div class="row gap-lg">
+          <span class="status"><span class="status-dot st-success"></span><span class="status-text">Success</span></span>
+          <span class="status"><span class="status-dot st-processing"></span><span class="status-text">Processing</span></span>
+          <span class="status"><span class="status-dot st-default"></span><span class="status-text">Default</span></span>
+          <span class="status"><span class="status-dot st-error"></span><span class="status-text">Error</span></span>
+          <span class="status"><span class="status-dot st-warning"></span><span class="status-text">Warning</span></span>
+        </div>
+        <div class="row" style="margin-top:var(--space-base)">
+          <span class="status"><span class="status-dot st-success"></span></span>
+          <span class="status"><span class="status-dot st-processing"></span></span>
+          <span class="status"><span class="status-dot st-default"></span></span>
+          <span class="status"><span class="status-dot st-error"></span></span>
+          <span class="status"><span class="status-dot st-warning"></span></span>
+          <span class="lbl" style="margin-inline-start:var(--space-xs)">dot only</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Preset colors</h2>
+      <div class="panel">
+        <div class="row" style="gap:var(--space-xs) var(--space-base)">
+          <span class="status"><span class="status-dot c-magenta"></span><span class="status-text">magenta</span></span>
+          <span class="status"><span class="status-dot c-red"></span><span class="status-text">red</span></span>
+          <span class="status"><span class="status-dot c-volcano"></span><span class="status-text">volcano</span></span>
+          <span class="status"><span class="status-dot c-orange"></span><span class="status-text">orange</span></span>
+          <span class="status"><span class="status-dot c-gold"></span><span class="status-text">gold</span></span>
+          <span class="status"><span class="status-dot c-lime"></span><span class="status-text">lime</span></span>
+          <span class="status"><span class="status-dot c-green"></span><span class="status-text">green</span></span>
+          <span class="status"><span class="status-dot c-cyan"></span><span class="status-text">cyan</span></span>
+          <span class="status"><span class="status-dot c-blue"></span><span class="status-text">blue</span></span>
+          <span class="status"><span class="status-dot c-geekblue"></span><span class="status-text">geekblue</span></span>
+          <span class="status"><span class="status-dot c-purple"></span><span class="status-text">purple</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Ribbon</h2>
+  <div class="panel">
+    <div class="ribbons">
+      <div class="ribbon-wrapper">
+        <div class="card"><div class="card-head">Pushes open the window</div><div class="card-body">and raises the spyglass.</div></div>
+        <div class="ribbon end"><span class="ribbon-text">Hippies</span><div class="ribbon-corner"></div></div>
+      </div>
+      <div class="ribbon-wrapper">
+        <div class="card"><div class="card-head" style="justify-content:flex-end">Pushes open the window</div><div class="card-body" style="text-align:end">placement="start", color="volcano"</div></div>
+        <div class="ribbon start c-volcano"><span class="ribbon-text">Hippies</span><div class="ribbon-corner"></div></div>
+      </div>
+      <div class="ribbon-wrapper">
+        <div class="card"><div class="card-head">Pro plan</div><div class="card-body">color="green"</div></div>
+        <div class="ribbon end c-green"><span class="ribbon-text">Recommended</span><div class="ribbon-corner"></div></div>
+      </div>
+      <div class="ribbon-wrapper">
+        <div class="card"><div class="card-head">Team plan</div><div class="card-body">color="magenta"</div></div>
+        <div class="ribbon end c-magenta"><span class="ribbon-text">Popular</span><div class="ribbon-corner"></div></div>
+      </div>
+      <div class="ribbon-wrapper">
+        <div class="card"><div class="card-head">Starter</div><div class="card-body">color="cyan"</div></div>
+        <div class="ribbon end c-cyan"><span class="ribbon-text">New</span><div class="ribbon-corner"></div></div>
+      </div>
+      <div class="ribbon-wrapper">
+        <div class="card"><div class="card-head">Enterprise</div><div class="card-body">color="purple"</div></div>
+        <div class="ribbon end c-purple"><span class="ribbon-text">Custom</span><div class="ribbon-corner"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="bar">
+    <span class="brand">Console</span>
+    <a href="#">Docs</a>
+    <span class="badge"><span class="icon-btn"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M816 768h-24V428c0-141.1-104.3-257.7-240-277.1V112c0-22.1-17.9-40-40-40s-40 17.9-40 40v38.9c-135.7 19.4-240 136-240 277.1v340h-24c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h216c0 61.8 50.2 112 112 112s112-50.2 112-112h216c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32zM512 888c-26.5 0-48-21.5-48-48h96c0 26.5-21.5 48-48 48zM304 768V428c0-55.6 21.6-107.8 60.9-147.1S456.4 220 512 220c55.6 0 107.8 21.6 147.1 60.9S720 372.4 720 428v340H304z"/></svg></span></span><sup class="badge-count sm">3</sup></span>
+    <span class="badge"><span class="icon-btn"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 110.8V792H136V270.8l-27.6-21.5 39.3-50.5 42.8 33.3h643.1l42.8-33.3 39.3 50.5-27.7 21.5zM833.6 232L512 482 190.4 232l-42.8-33.3-39.3 50.5 27.6 21.5 341.6 265.6a55.99 55.99 0 0068.7 0L888 270.8l27.6-21.5-39.3-50.5-42.7 33.2z"/></svg></span></span><sup class="badge-dot"></sup></span>
+    <span class="badge"><span class="av av-circle"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span></span><sup class="badge-dot"></sup></span>
+  </div>
+  <div class="panel" style="margin-top:var(--space-base); display:flex; gap:var(--space-xxl); align-items:flex-start">
+    <ul class="menu-list">
+      <li>Inbox <span class="badge standalone"><sup class="badge-count multi">12</sup></span></li>
+      <li>Mentions <span class="badge standalone"><sup class="badge-count">3</sup></span></li>
+      <li>Archived <span class="badge standalone"><sup class="badge-count multi bg-muted">99+</sup></span></li>
+    </ul>
+    <div style="display:grid; gap:var(--space-xs)">
+      <span class="status"><span class="status-dot st-processing"></span><span class="status-text">Deploying build #482</span></span>
+      <span class="status"><span class="status-dot st-success"></span><span class="status-text">api-gateway healthy</span></span>
+      <span class="status"><span class="status-dot st-warning"></span><span class="status-text">worker-3 high memory</span></span>
+      <span class="status"><span class="status-dot st-error"></span><span class="status-text">billing-sync failed</span></span>
+      <span class="status"><span class="status-dot st-default"></span><span class="status-text">legacy-cron stopped</span></span>
+    </div>
+  </div>
+</body>
+</html>

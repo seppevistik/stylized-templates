@@ -1,0 +1,311 @@
+<!doctype html>
+<!--
+component: select
+purpose: Ant Design Select: single and multiple (tags) selectors with the open dropdown panel and its option states.
+variants: single (placeholder, value), open dropdown with selected, active and disabled options, option group, multiple with tags and remove icons, multiple open with check marks, show search with typed text, allow clear, sizes small/middle/large, hover, focused, error, warning, disabled (single and multiple)
+notes: Selector 32px (small 24, large 40), padding 0 11px (small 0 7px), 1px #d9d9d9 border, radius 6 (small 4, large 8), white; value and placeholder sit on a 30px line with 18px end padding for the arrow. Arrow is the 12px "down" icon in text-quaternary, 11px from the end; open + showSearch swaps it for the "search" icon and dims the current value to text-quaternary. Hover border primary-hover; focused border primary + 0 0 0 2px control-outline. Multiple: selector padding 1px 24px 1px 3px; tags 24px tall (line-height 22px, 1px transparent border), padding 0 4px 0 8px, radius 4 (small 16px tall with radius 2, large 32px with radius 6), fill-secondary bg, 4px apart, 10px bold close icon in text-tertiary (hover text). Dropdown: bg-elevated, radius 8, padding 4px, shadow-secondary, 4px below the selector; options min-height 32px, padding 5px 12px, radius 4, background transition 0.3s ease; active bg control-item-bg-hover; selected bg control-item-bg-active with weight 600 and, in multiple mode, a primary check icon; consecutive selected options merge their corners; disabled options text-disabled; group titles 12px text-tertiary. Dropdown enters with slide-up (scaleY 0.8 to 1, opacity 0 to 1) over 0.2s ease-out-quint. Clear icon (filled close-circle, 12px, quaternary) fades in on hover over 0.3s. The .is-hover/.is-focused/.is-open classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+
+  /* Select root and selector (outlined) */
+  .select {
+    position: relative; display: inline-flex; height: var(--control-height-base); cursor: pointer; vertical-align: top;
+    font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text);
+  }
+  .select-selector {
+    position: relative; display: flex; align-items: center; width: 100%; height: 100%; padding: 0 11px;
+    background: var(--color-bg-container); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-base);
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .select:hover .select-selector, .select.is-hover .select-selector { border-color: var(--color-primary-hover); }
+  .select.is-focused .select-selector { border-color: var(--color-primary); box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); outline: 0; }
+  .select:focus-visible { outline: none; }
+  .select:focus-visible .select-selector { border-color: var(--color-primary); box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); }
+
+  .select-selection-item, .select-selection-placeholder {
+    display: block; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    line-height: calc(var(--control-height-base) - var(--border-width) * 2); padding-inline-end: 18px; user-select: none;
+    transition: all var(--motion-duration-slow), visibility 0s;
+  }
+  .select-selection-placeholder { color: var(--color-text-placeholder); pointer-events: none; transition: none; }
+  .select.is-open .select-selection-item { color: var(--color-text-quaternary); }
+  .select-selection-search { position: absolute; inset: 0 11px; display: flex; }
+  .select-selection-search-input {
+    width: 100%; height: 100%; margin: 0; padding: 0 18px 0 0; background: transparent; border: none; outline: none; appearance: none;
+    font: inherit; color: inherit; cursor: auto;
+  }
+  .select-arrow, .select-clear {
+    position: absolute; top: 50%; inset-inline-end: 11px; height: 12px; margin-top: -6px;
+    font-size: var(--font-size-icon); line-height: 1; color: var(--color-text-quaternary);
+  }
+  .select-arrow { display: flex; align-items: center; pointer-events: none; transition: opacity var(--motion-duration-slow) ease; }
+  .select-clear {
+    z-index: 1; display: inline-flex; width: 12px; padding: 0; border: none; cursor: pointer; opacity: 0;
+    background: var(--color-bg-container); border-radius: 50%; transition: color var(--motion-duration-mid) ease, opacity var(--motion-duration-slow) ease;
+  }
+  .select:hover .select-clear, .select.is-hover .select-clear { opacity: 1; }
+  .select-clear:hover { color: var(--color-text-tertiary); }
+
+  /* Sizes */
+  .select-lg { height: var(--control-height-lg); font-size: var(--font-size-lg); }
+  .select-lg .select-selector { border-radius: var(--radius-lg); }
+  .select-lg .select-selection-item, .select-lg .select-selection-placeholder { line-height: calc(var(--control-height-lg) - var(--border-width) * 2); }
+  .select-sm { height: var(--control-height-sm); }
+  .select-sm .select-selector { padding: 0 7px; border-radius: var(--radius-sm); }
+  .select-sm .select-selection-item, .select-sm .select-selection-placeholder { line-height: calc(var(--control-height-sm) - var(--border-width) * 2); padding-inline-end: 21px; }
+
+  /* Multiple */
+  .select-multiple { height: auto; }
+  .select-multiple .select-selector { align-items: center; padding: 1px 24px 1px 3px; }
+  .select-selection-overflow { position: relative; display: flex; flex: auto; flex-wrap: wrap; max-width: 100%; }
+  .select-selection-overflow::after { display: inline-block; width: 0; margin-block: 2px; line-height: 24px; visibility: hidden; content: "\a0"; }
+  .select-multiple .select-selection-item {
+    display: flex; align-self: center; flex: none; max-width: 100%; height: 24px; margin-block: 2px; margin-inline-end: var(--space-xxs);
+    padding: 0 4px 0 8px; line-height: 22px; background: var(--color-fill-secondary); border: var(--border-width) solid transparent;
+    border-radius: var(--radius-sm); cursor: default; user-select: none; transition: font-size 0.3s, line-height 0.3s, height 0.3s;
+  }
+  .select-multiple.is-open .select-selection-item { color: var(--color-text); }
+  .select-selection-item-content { display: inline-block; margin-inline-end: var(--space-xxs); overflow: hidden; white-space: pre; text-overflow: ellipsis; }
+  .select-selection-item-remove {
+    display: inline-flex; align-items: center; padding: 0; border: none; background: transparent; cursor: pointer;
+    color: var(--color-text-tertiary); font-size: 10px; font-weight: bold;
+  }
+  .select-selection-item-remove:hover { color: var(--color-text); }
+  .select-multiple .select-selection-search { position: relative; inset: auto; display: inline-flex; align-self: center; margin-inline-start: 8px; }
+  .select-multiple .select-selection-item + .select-selection-search { margin-inline-start: 0; }
+  .select-multiple .select-selection-search-input { width: 4.1em; min-width: 4.1px; height: 24px; line-height: 24px; padding: 0; }
+  .select-multiple .select-selection-placeholder { position: absolute; top: 50%; inset-inline-start: 8px; inset-inline-end: 11px; transform: translateY(-50%); padding: 0; line-height: var(--line-height-base); }
+  .select-multiple.select-sm .select-selector { border-radius: var(--radius-sm); }
+  .select-multiple.select-sm .select-selection-overflow::after { line-height: 16px; }
+  .select-multiple.select-sm .select-selection-item { height: 16px; line-height: 14px; border-radius: var(--radius-xs); }
+  .select-multiple.select-lg .select-selector { border-radius: var(--radius-lg); }
+  .select-multiple.select-lg .select-selection-overflow::after { line-height: 32px; }
+  .select-multiple.select-lg .select-selection-item { height: 32px; line-height: 30px; border-radius: var(--radius-base); }
+
+  /* Status */
+  .select.is-error .select-selector { border-color: var(--color-error); }
+  .select.is-error:hover .select-selector { border-color: var(--color-error-hover); }
+  .select.is-error.is-focused .select-selector { border-color: var(--color-error); box-shadow: 0 0 0 var(--control-outline-width) var(--color-error-outline); }
+  .select.is-warning .select-selector { border-color: var(--color-warning); }
+  .select.is-warning:hover .select-selector { border-color: var(--color-warning-hover); }
+
+  /* Disabled */
+  .select.is-disabled { cursor: not-allowed; }
+  .select.is-disabled .select-selector, .select.is-disabled:hover .select-selector {
+    color: var(--color-text-disabled); background: var(--color-bg-container-disabled); border-color: var(--color-border); box-shadow: none; cursor: not-allowed;
+  }
+  .select.is-disabled .select-selection-item { color: var(--color-text-disabled); cursor: not-allowed; }
+  .select.is-disabled .select-clear { display: none; }
+
+  /* Dropdown panel */
+  .select-dropdown {
+    margin-top: var(--space-xxs); padding: var(--space-xxs); overflow: hidden;
+    font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text);
+    background: var(--color-bg-elevated); border-radius: var(--radius-lg); box-shadow: var(--shadow-secondary);
+    transform-origin: 0 0; animation: slide-up-in var(--motion-duration-mid) var(--motion-ease-out-quint);
+  }
+  @keyframes slide-up-in { from { transform: scaleY(0.8); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+  .select-item {
+    position: relative; display: flex; min-height: var(--control-height-base); padding: 5px 12px;
+    color: var(--color-text); font-weight: var(--font-weight-regular); font-size: var(--font-size-base); line-height: var(--line-height-base);
+    border-radius: var(--radius-sm); cursor: pointer; transition: background var(--motion-duration-slow) ease;
+  }
+  .select-item-group { color: var(--color-text-tertiary); font-size: var(--font-size-sm); cursor: default; }
+  .select-item-option-grouped { padding-inline-start: var(--space-lg); }
+  .select-item-option-content { flex: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .select-item-option-state { flex: none; display: flex; align-items: center; }
+  .select-item-option:hover:not(.is-disabled), .select-item-option.is-active:not(.is-disabled) { background-color: var(--color-control-item-bg-hover); }
+  .select-item-option.is-selected:not(.is-disabled) { color: var(--color-text); font-weight: var(--font-weight-strong); background-color: var(--color-control-item-bg-active); }
+  .select-item-option.is-selected:not(.is-disabled) .select-item-option-state { color: var(--color-primary); }
+  .select-item-option.is-selected:has(+ .is-selected) { border-end-start-radius: 0; border-end-end-radius: 0; }
+  .select-item-option.is-selected + .is-selected { border-start-start-radius: 0; border-start-end-radius: 0; }
+  .select-item-option.is-disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+  .select-item-empty { padding: 5px 12px; color: var(--color-text-quaternary); }
+
+  /* Demo layout */
+  .w { width: 200px; }
+  .w-md { width: 240px; }
+  .w-lg { width: 320px; }
+  .demo { display: inline-flex; flex-direction: column; vertical-align: top; }
+  .open-row { display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: flex-start; }
+  .grid { display: grid; grid-template-columns: 120px max-content 120px max-content; gap: var(--space-sm) var(--space-lg); align-items: center; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+  .demo .lbl { margin-bottom: var(--space-xs); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-base) var(--space-lg); align-items: center; }
+  .filter { display: flex; align-items: center; gap: var(--space-xs); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .select-selector, .select-arrow, .select-clear, .select-item, .select-selection-item, .btn { transition: none; }
+    .select-dropdown { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Open dropdown</h2>
+  <div class="panel">
+    <div class="open-row">
+      <div class="demo w">
+        <span class="lbl">Single, focused and open</span>
+        <div class="select is-focused is-open" tabindex="0" role="combobox" aria-expanded="true">
+          <span class="select-selector"><span class="select-selection-item">Lucy</span></span>
+          <span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span>
+        </div>
+        <div class="select-dropdown" role="listbox">
+          <div class="select-item select-item-option" role="option"><span class="select-item-option-content">Jack</span></div>
+          <div class="select-item select-item-option is-selected" role="option" aria-selected="true"><span class="select-item-option-content">Lucy</span></div>
+          <div class="select-item select-item-option is-active" role="option"><span class="select-item-option-content">Yiminghe</span></div>
+          <div class="select-item select-item-option is-disabled" role="option" aria-disabled="true"><span class="select-item-option-content">Disabled</span></div>
+        </div>
+      </div>
+      <div class="demo w">
+        <span class="lbl">Search with typed text</span>
+        <div class="select is-focused is-open" role="combobox" aria-expanded="true">
+          <span class="select-selector"><span class="select-selection-search"><input class="select-selection-search-input" value="ja" aria-label="Search people"></span></span>
+          <span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></span>
+        </div>
+        <div class="select-dropdown" role="listbox">
+          <div class="select-item select-item-option is-active" role="option"><span class="select-item-option-content">Jack</span></div>
+          <div class="select-item select-item-option" role="option"><span class="select-item-option-content">Jasmine</span></div>
+          <div class="select-item select-item-option" role="option"><span class="select-item-option-content">Jayden</span></div>
+        </div>
+      </div>
+      <div class="demo w">
+        <span class="lbl">Option groups</span>
+        <div class="select is-focused is-open" role="combobox" aria-expanded="true">
+          <span class="select-selector"><span class="select-selection-item">Lucy</span></span>
+          <span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span>
+        </div>
+        <div class="select-dropdown" role="listbox">
+          <div class="select-item select-item-group">Manager</div>
+          <div class="select-item select-item-option select-item-option-grouped" role="option"><span class="select-item-option-content">Jack</span></div>
+          <div class="select-item select-item-option select-item-option-grouped is-selected" role="option" aria-selected="true"><span class="select-item-option-content">Lucy</span></div>
+          <div class="select-item select-item-group">Engineer</div>
+          <div class="select-item select-item-option select-item-option-grouped" role="option"><span class="select-item-option-content">Chloe</span></div>
+        </div>
+      </div>
+      <div class="demo w-lg">
+        <span class="lbl">Multiple, open with check marks</span>
+        <div class="select select-multiple is-focused is-open" role="combobox" aria-expanded="true">
+          <span class="select-selector"><span class="select-selection-overflow">
+            <span class="select-selection-item"><span class="select-selection-item-content">a10</span><button class="select-selection-item-remove" aria-label="Remove a10"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+            <span class="select-selection-item"><span class="select-selection-item-content">c12</span><button class="select-selection-item-remove" aria-label="Remove c12"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+            <span class="select-selection-item"><span class="select-selection-item-content">b11</span><button class="select-selection-item-remove" aria-label="Remove b11"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+            <span class="select-selection-search"><input class="select-selection-search-input" aria-label="Search tags"></span>
+          </span></span>
+          <span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></span>
+        </div>
+        <div class="select-dropdown" role="listbox">
+          <div class="select-item select-item-option is-selected" role="option" aria-selected="true"><span class="select-item-option-content">a10</span><span class="select-item-option-state"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div>
+          <div class="select-item select-item-option is-selected" role="option" aria-selected="true"><span class="select-item-option-content">b11</span><span class="select-item-option-state"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div>
+          <div class="select-item select-item-option is-selected is-active" role="option" aria-selected="true"><span class="select-item-option-content">c12</span><span class="select-item-option-state"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/></svg></span></span></div>
+          <div class="select-item select-item-option" role="option"><span class="select-item-option-content">d13</span></div>
+          <div class="select-item select-item-option" role="option"><span class="select-item-option-content">e14</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Sizes and multiple</h2>
+  <div class="panel">
+    <div class="row">
+      <div class="select select-lg w"><span class="select-selector"><span class="select-selection-item">Large</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <div class="select w"><span class="select-selector"><span class="select-selection-item">Middle</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <div class="select select-sm w"><span class="select-selector"><span class="select-selection-item">Small</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <div class="select w"><span class="select-selector"><span class="select-selection-placeholder">Select a person</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+    </div>
+    <div class="row">
+      <div class="select select-multiple select-lg w-lg"><span class="select-selector"><span class="select-selection-overflow">
+        <span class="select-selection-item"><span class="select-selection-item-content">Design</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+        <span class="select-selection-item"><span class="select-selection-item-content">Research</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+      </span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <div class="select select-multiple w-lg"><span class="select-selector"><span class="select-selection-overflow">
+        <span class="select-selection-item"><span class="select-selection-item-content">Design</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+        <span class="select-selection-item"><span class="select-selection-item-content">Research</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+        <span class="select-selection-item"><span class="select-selection-item-content">Engineering</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+        <span class="select-selection-item"><span class="select-selection-item-content">Marketing</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+      </span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <div class="select select-multiple select-sm w-lg"><span class="select-selector"><span class="select-selection-overflow">
+        <span class="select-selection-item"><span class="select-selection-item-content">Design</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+        <span class="select-selection-item"><span class="select-selection-item-content">Research</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+      </span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+    </div>
+    <div class="row">
+      <div class="select select-multiple w-lg"><span class="select-selector"><span class="select-selection-overflow"><span class="select-selection-placeholder">Please select tags</span></span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <div class="select select-multiple is-disabled w-lg" aria-disabled="true"><span class="select-selector"><span class="select-selection-overflow">
+        <span class="select-selection-item"><span class="select-selection-item-content">Design</span></span>
+        <span class="select-selection-item"><span class="select-selection-item-content">Research</span></span>
+      </span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="panel">
+    <div class="grid">
+      <span class="lbl">Normal</span>
+      <div class="select w"><span class="select-selector"><span class="select-selection-item">Lucy</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <span class="lbl">Hover (allow clear)</span>
+      <div class="select w is-hover"><span class="select-selector"><span class="select-selection-item">Lucy</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span><button class="select-clear" aria-label="Clear"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span></button></div>
+      <span class="lbl">Focused</span>
+      <div class="select w is-focused"><span class="select-selector"><span class="select-selection-item">Lucy</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <span class="lbl">Error</span>
+      <div class="select w is-error"><span class="select-selector"><span class="select-selection-placeholder">Required</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <span class="lbl">Error focused</span>
+      <div class="select w is-error is-focused"><span class="select-selector"><span class="select-selection-placeholder">Required</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <span class="lbl">Warning</span>
+      <div class="select w is-warning"><span class="select-selector"><span class="select-selection-item">Legacy plan</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+      <span class="lbl">Disabled</span>
+      <div class="select w is-disabled" aria-disabled="true"><span class="select-selector"><span class="select-selection-item">Lucy</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="filters">
+      <label class="filter"><span>Status:</span>
+        <div class="select w"><span class="select-selector"><span class="select-selection-item">In progress</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div></label>
+      <label class="filter"><span>Owner:</span>
+        <div class="select select-multiple w-lg"><span class="select-selector"><span class="select-selection-overflow">
+          <span class="select-selection-item"><span class="select-selection-item-content">Lily Chen</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+          <span class="select-selection-item"><span class="select-selection-item-content">Tom Baker</span><button class="select-selection-item-remove" aria-label="Remove"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button></span>
+        </span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div></label>
+      <label class="filter"><span>Region:</span>
+        <div class="select w"><span class="select-selector"><span class="select-selection-placeholder">All regions</span></span><span class="select-arrow"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></span></div></label>
+      <span class="row"><button class="btn btn-default">Reset</button><button class="btn btn-primary"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span>Search</button></span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Ant Design loading states: Spin (dot spinner, tip, nested over content, custom icon, fullscreen) and Skeleton placeholders.
+variants: spin sizes small/default/large, spin with tip, nested spin over content (sizes), custom indicator (loading icon), fullscreen spin (contained demo), skeleton basic (title + 3 lines), skeleton with avatar, round skeleton, active (shimmer) skeleton, skeleton elements (button sizes and shapes, avatar, input, image), in context list and card
+notes: Spin color --color-primary. Dot box 20px (small 14, large 32) holding four dots 9px (small 6, large 14) at the corners, each scale(0.75), opacity 0.3 pulsing to 1 over 1s linear alternate, staggered 0/0.4/0.8/1.2s; the box starts at rotate(45deg) and turns to 405deg over 1.2s linear infinite. Tip 14px, 5px above (small 2, large 11). Nested: overlay spinner centred (max-height 400px), tip text gets a 0 1px 2px --color-bg-container text-shadow; the content goes to opacity 0.5 under a white layer at 0.4. Fullscreen: --color-bg-mask with white dots and text. Custom indicator: 24px loading icon spinning 1s linear. Skeleton blocks use --color-fill-secondary, radius 4, 16px tall; title 38% wide (50% with avatar), paragraph 24px below (28px with avatar, title then 12px from top), lines 16px apart, last line 61%; avatar 32 circle with 16px gap; button 64x32 (sm 48x24, lg 80x40); input 160x32; image 96x96 with a 48px icon. Active: linear-gradient(90deg, fill-secondary 25%, fill 37%, fill-secondary 63%) at 400% width sweeping 1.4s ease infinite. Skeleton image icon fill is #bfbfbf in antd; --color-text-quaternary (0.25) is used. Reduced motion stops the rotation, the dot pulse (dots shown at stepped opacity) and the shimmer.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-base); }
+  .cols.three { grid-template-columns: repeat(3, 1fr); }
+  .cols > div { display: flex; flex-direction: column; }
+  .cols > div > .panel { flex: 1; }
+  .cols > div > h2 { margin-top: 0; }
+  .cols + .cols, .panel + .cols { margin-top: var(--space-lg); }
+  .gap-xl { gap: var(--space-base) var(--space-xl); }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+
+  /* Spin */
+  .spin { position: relative; display: inline-block; color: var(--color-primary); font-size: 0; line-height: var(--line-height-base); text-align: center; vertical-align: middle; }
+  .dot-holder { display: inline-block; width: 1em; height: 1em; font-size: 20px; line-height: 1; color: var(--color-primary); transform-origin: 50% 50%; }
+  .dot { position: relative; display: inline-block; width: 1em; height: 1em; font-size: 20px;
+    transform: rotate(45deg); animation: antRotate 1.2s linear infinite; }
+  .dot i { position: absolute; display: block; width: 9px; height: 9px; background: currentColor; border-radius: 100%;
+    transform: scale(0.75); transform-origin: 50% 50%; opacity: 0.3; animation: antSpinMove 1s linear infinite alternate; }
+  .dot i:nth-child(1) { top: 0; inset-inline-start: 0; animation-delay: 0s; }
+  .dot i:nth-child(2) { top: 0; inset-inline-end: 0; animation-delay: 0.4s; }
+  .dot i:nth-child(3) { inset-inline-end: 0; bottom: 0; animation-delay: 0.8s; }
+  .dot i:nth-child(4) { bottom: 0; inset-inline-start: 0; animation-delay: 1.2s; }
+  .spin.sm .dot, .spin.sm .dot-holder { font-size: 14px; }
+  .spin.sm .dot i { width: 6px; height: 6px; }
+  .spin.lg .dot, .spin.lg .dot-holder { font-size: 32px; }
+  .spin.lg .dot i { width: 14px; height: 14px; }
+  .spin-text { display: block; font-size: var(--font-size-base); padding-top: 5px; }
+  .spin.sm .spin-text { padding-top: 2px; }
+  .spin.lg .spin-text { padding-top: 11px; }
+  @keyframes antRotate { to { transform: rotate(405deg); } }
+  @keyframes antSpinMove { to { opacity: 1; } }
+  .custom-ind { font-size: 24px; color: var(--color-primary); line-height: 0; }
+  .custom-ind svg { animation: spin 1s linear infinite; }
+  .custom-ind.lg { font-size: 48px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Nested loading */
+  .nested { position: relative; }
+  .nested > .spin { position: absolute; top: 0; inset-inline-start: 0; z-index: 4; display: block; width: 100%; height: 100%; max-height: 400px; }
+  .nested > .spin .dot-holder { position: absolute; top: 50%; inset-inline-start: 50%; margin: -10px; }
+  .nested > .spin.sm .dot-holder { margin: -7px; }
+  .nested > .spin.lg .dot-holder { margin: -16px; }
+  .nested > .spin.show-text .dot-holder { margin-top: -20px; }
+  .nested > .spin .spin-text { position: absolute; top: 50%; width: 100%; text-shadow: 0 1px 2px var(--color-bg-container); }
+  .nested .container { position: relative; transition: opacity var(--motion-duration-slow); }
+  .nested .container::after { position: absolute; inset: 0; z-index: 10; background: var(--color-bg-container); opacity: 0; transition: all var(--motion-duration-slow); content: ""; pointer-events: none; }
+  .nested .container.blur { clear: both; opacity: 0.5; user-select: none; pointer-events: none; }
+  .nested .container.blur::after { opacity: 0.4; pointer-events: auto; }
+  .alert { padding: var(--space-md) var(--space-lg); border: var(--border-width) solid var(--color-info-border); background: var(--color-info-bg); border-radius: var(--radius-lg); }
+  .alert-title { font-size: var(--font-size-lg); line-height: var(--line-height-lg); margin-bottom: var(--space-xxs); }
+  .alert-desc { color: var(--color-text); }
+
+  /* Fullscreen (contained for the demo; real one is position fixed, 100vw x 100vh, z-index 1000) */
+  .fullscreen { position: relative; height: 168px; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-bg-container); }
+  .fullscreen .page { padding: var(--space-base); }
+  .fullscreen .mask { position: absolute; inset: 0; background-color: var(--color-bg-mask); display: flex; align-items: center; flex-direction: column; justify-content: center; }
+  .fullscreen .mask .spin, .fullscreen .mask .dot-holder { color: var(--color-text-light-solid); }
+
+  /* Skeleton */
+  .sk { display: table; width: 100%; }
+  .sk-header { display: table-cell; padding-inline-end: var(--space-base); vertical-align: top; }
+  .sk-avatar { display: inline-block; vertical-align: top; background: var(--color-fill-secondary); width: var(--control-height-base); height: var(--control-height-base); }
+  .sk-avatar.circle { border-radius: 50%; }
+  .sk-avatar.square { border-radius: var(--radius-sm); }
+  .sk-avatar.lg { width: var(--control-height-lg); height: var(--control-height-lg); }
+  .sk-avatar.sm { width: var(--control-height-sm); height: var(--control-height-sm); }
+  .sk-content { display: table-cell; width: 100%; vertical-align: top; }
+  .sk-title { width: 38%; height: 16px; margin: 0; background: var(--color-fill-secondary); border-radius: var(--radius-sm); }
+  .sk-title + .sk-para { margin-block-start: var(--space-lg); }
+  .sk-para { padding: 0; margin: 0; }
+  .sk-para > li { width: 100%; height: 16px; list-style: none; background: var(--color-fill-secondary); border-radius: var(--radius-sm); }
+  .sk-para > li + li { margin-block-start: var(--space-base); }
+  .sk-para > li:last-child:not(:first-child):not(:nth-child(2)) { width: 61%; }
+  .sk.with-avatar .sk-title { width: 50%; margin-block-start: var(--space-sm); }
+  .sk.with-avatar .sk-title + .sk-para { margin-block-start: 28px; }
+  .sk.round .sk-title, .sk.round .sk-para > li { border-radius: var(--radius-full); }
+  .sk-el { display: inline-block; vertical-align: top; background: var(--color-fill-secondary); border-radius: var(--radius-sm); }
+  .sk-btn { width: 64px; min-width: 64px; height: var(--control-height-base); }
+  .sk-btn.sm { width: 48px; min-width: 48px; height: var(--control-height-sm); }
+  .sk-btn.lg { width: 80px; min-width: 80px; height: var(--control-height-lg); }
+  .sk-btn.circle { width: var(--control-height-base); min-width: var(--control-height-base); border-radius: 50%; }
+  .sk-btn.round { border-radius: var(--control-height-base); }
+  .sk-btn.block { width: 100%; }
+  .sk-input { width: 160px; min-width: 160px; height: var(--control-height-base); }
+  .sk-input.sm { width: 120px; min-width: 120px; height: var(--control-height-sm); }
+  .sk-input.lg { width: 200px; min-width: 200px; height: var(--control-height-lg); }
+  .sk-image { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 96px; height: 96px; }
+  .sk-image svg { width: 48px; height: 48px; max-width: 192px; max-height: 192px; }
+  .sk-image path { fill: var(--color-text-quaternary); }
+  .active .sk-title, .active .sk-para > li, .active .sk-avatar, .active .sk-el:not(.sk-image), .active.sk-el:not(.sk-image), .active .sk-image {
+    background: linear-gradient(90deg, var(--color-fill-secondary) 25%, var(--color-fill) 37%, var(--color-fill-secondary) 63%);
+    background-size: 400% 100%; animation: skLoading 1.4s ease infinite; }
+  @keyframes skLoading { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+  /* In context */
+  .list-item { display: flex; gap: var(--space-base); padding: var(--space-sm) 0; border-bottom: var(--border-width) solid var(--color-split); }
+  .list-item:last-child { border-bottom: none; }
+  .list-item .actions { display: flex; gap: var(--space-xs); align-self: center; }
+  .card { border: var(--border-width) solid var(--color-border-secondary); border-radius: var(--radius-lg); background: var(--color-bg-container); overflow: hidden; }
+  .card-head { min-height: 56px; padding: 0 var(--space-lg); display: flex; align-items: center; justify-content: space-between; border-bottom: var(--border-width) solid var(--color-border-secondary); font-size: var(--font-size-lg); font-weight: var(--font-weight-strong); }
+  .card-body { padding: var(--space-lg); }
+  .card-head .muted { font-size: var(--font-size-base); font-weight: normal; color: var(--color-text-description); display: inline-flex; align-items: center; gap: var(--space-xs); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; }
+    .dot i { animation: none; }
+    .dot i:nth-child(1) { opacity: 1; } .dot i:nth-child(2) { opacity: 0.75; } .dot i:nth-child(3) { opacity: 0.5; } .dot i:nth-child(4) { opacity: 0.3; }
+    .custom-ind svg { animation: none; }
+    .active .sk-title, .active .sk-para > li, .active .sk-avatar, .active .sk-el, .active.sk-el { animation: none; background-position: 50% 50%; }
+    .nested .container, .nested .container::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="cols three">
+    <div>
+      <h2>Spin sizes</h2>
+      <div class="panel">
+        <div class="row gap-xl">
+          <span class="spin sm" role="status" aria-label="Loading"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span></span>
+          <span class="spin" role="status" aria-label="Loading"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span></span>
+          <span class="spin lg" role="status" aria-label="Loading"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span></span>
+        </div>
+        <div class="row" style="margin-top:var(--space-xs)"><span class="lbl">small 14 · default 20 · large 32</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>With tip</h2>
+      <div class="panel">
+        <div class="row gap-xl">
+          <span class="spin sm" role="status"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span><span class="spin-text">Loading</span></span>
+          <span class="spin" role="status"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span><span class="spin-text">Loading</span></span>
+          <span class="spin lg" role="status"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span><span class="spin-text">Loading</span></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Custom indicator</h2>
+      <div class="panel">
+        <div class="row gap-xl">
+          <span class="spin" role="status" aria-label="Loading"><span class="custom-ind"><span class="anticon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M988 548c-19.9 0-36-16.1-36-36 0-59.4-11.6-117-34.6-171.3a440.45 440.45 0 00-94.3-139.9 437.71 437.71 0 00-139.9-94.3C629 83.6 571.4 72 512 72c-19.9 0-36-16.1-36-36s16.1-36 36-36c69.1 0 136.2 13.5 199.3 40.3C772.3 66 827 103 874 150c47 47 83.9 101.8 109.7 162.7 26.7 63.1 40.2 130.2 40.2 199.3.1 19.9-16 36-35.9 36z"/></svg></span></span></span>
+          <span class="spin" role="status" aria-label="Loading"><span class="custom-ind lg"><span class="anticon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M988 548c-19.9 0-36-16.1-36-36 0-59.4-11.6-117-34.6-171.3a440.45 440.45 0 00-94.3-139.9 437.71 437.71 0 00-139.9-94.3C629 83.6 571.4 72 512 72c-19.9 0-36-16.1-36-36s16.1-36 36-36c69.1 0 136.2 13.5 199.3 40.3C772.3 66 827 103 874 150c47 47 83.9 101.8 109.7 162.7 26.7 63.1 40.2 130.2 40.2 199.3.1 19.9-16 36-35.9 36z"/></svg></span></span></span>
+        </div>
+        <div class="row" style="margin-top:var(--space-xs)"><span class="lbl">LoadingOutlined spin, 24px and 48px</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>Spin over content</h2>
+      <div class="panel">
+        <div class="nested">
+          <div class="spin show-text" role="status"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span><span class="spin-text">Loading...</span></div>
+          <div class="container blur" aria-busy="true">
+            <div class="alert"><div class="alert-title">Alert message title</div><div class="alert-desc">Further details about the context of this alert. The content is dimmed and blocked while it loads.</div></div>
+          </div>
+        </div>
+        <div class="nested" style="margin-top:var(--space-base)">
+          <div class="spin sm" role="status" aria-label="Loading"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span></div>
+          <div class="container blur" aria-busy="true">
+            <div class="alert"><div class="alert-title">Small spinner, no tip</div><div class="alert-desc">Content at opacity 0.5 under a 0.4 white layer.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Fullscreen</h2>
+      <div class="panel">
+        <div class="fullscreen">
+          <div class="page"><div class="sk active"><div class="sk-content"><h3 class="sk-title"></h3><ul class="sk-para"><li></li><li></li><li></li></ul></div></div></div>
+          <div class="mask"><span class="spin lg" role="status"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span><span class="spin-text">Loading</span></span></div>
+        </div>
+        <div class="row" style="margin-top:var(--space-xs)"><span class="lbl">Spin fullscreen, shown inside a box (real one is fixed to the viewport)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>Skeleton</h2>
+      <div class="panel">
+        <div class="sk"><div class="sk-content"><h3 class="sk-title"></h3><ul class="sk-para"><li></li><li></li><li></li></ul></div></div>
+        <div class="sk with-avatar active" style="margin-top:var(--space-lg)">
+          <div class="sk-header"><span class="sk-avatar circle"></span></div>
+          <div class="sk-content"><h3 class="sk-title"></h3><ul class="sk-para"><li></li><li></li></ul></div>
+        </div>
+        <div class="sk round" style="margin-top:var(--space-lg)"><div class="sk-content"><h3 class="sk-title"></h3><ul class="sk-para"><li></li><li></li><li></li></ul></div></div>
+        <div class="row" style="margin-top:var(--space-sm)"><span class="lbl">basic · with avatar, active · round</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Skeleton elements</h2>
+      <div class="panel">
+        <div class="row">
+          <span class="sk-el sk-btn sm"></span><span class="sk-el sk-btn"></span><span class="sk-el sk-btn lg"></span>
+          <span class="sk-el sk-btn round"></span><span class="sk-el sk-btn circle"></span>
+          <span class="sk-avatar circle sm"></span><span class="sk-avatar circle"></span><span class="sk-avatar circle lg"></span><span class="sk-avatar square"></span>
+        </div>
+        <div class="row">
+          <span class="sk-el sk-input sm"></span><span class="sk-el sk-input"></span><span class="sk-el sk-input lg"></span>
+        </div>
+        <div class="row active">
+          <span class="sk-el sk-btn"></span><span class="sk-avatar circle"></span><span class="sk-el sk-input"></span><span class="lbl">active</span>
+        </div>
+        <div class="row">
+          <span class="sk-el sk-image"><svg viewBox="0 0 1098 1024" aria-hidden="true"><path d="M365.714286 329.142857q0 45.714286-32.036571 77.677714t-77.677714 32.036571-77.677714-32.036571-32.036571-77.677714 32.036571-77.677714 77.677714-32.036571 77.677714 32.036571 32.036571 77.677714zM950.857143 548.571429l0 256-804.571429 0 0-109.714286 182.857143-182.857143 91.428571 91.428571 292.571429-292.571429zM1005.714286 146.285714l-914.285714 0q-7.460571 0-12.873143 5.412571t-5.412571 12.873143l0 694.857143q0 7.460571 5.412571 12.873143t12.873143 5.412571l914.285714 0q7.460571 0 12.873143-5.412571t5.412571-12.873143l0-694.857143q0-7.460571-5.412571-12.873143t-12.873143-5.412571zM1097.142857 164.571429l0 694.857143q0 37.741714-26.843429 64.585143t-64.585143 26.843429l-914.285714 0q-37.741714 0-64.585143-26.843429t-26.843429-64.585143l0-694.857143q0-37.741714 26.843429-64.585143t64.585143-26.843429l914.285714 0q37.741714 0 64.585143 26.843429t26.843429 64.585143z"/></svg></span>
+          <span class="sk-el sk-btn block" style="width:auto; flex:1"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="cols">
+    <div class="card">
+      <div class="card-head">Recent activity <span class="muted"><span class="spin sm" role="status" aria-label="Loading"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span></span>Refreshing</span></div>
+      <div class="card-body" style="padding-block:var(--space-xs)">
+        <div class="list-item active"><div class="sk with-avatar"><div class="sk-header"><span class="sk-avatar circle"></span></div><div class="sk-content"><h3 class="sk-title" style="margin-block-start:var(--space-xxs);width:40%"></h3><ul class="sk-para" style="margin-block-start:var(--space-sm)"><li style="width:85%"></li></ul></div></div></div>
+        <div class="list-item active"><div class="sk with-avatar"><div class="sk-header"><span class="sk-avatar circle"></span></div><div class="sk-content"><h3 class="sk-title" style="margin-block-start:var(--space-xxs);width:30%"></h3><ul class="sk-para" style="margin-block-start:var(--space-sm)"><li style="width:70%"></li></ul></div></div></div>
+        <div class="list-item active"><div class="sk with-avatar"><div class="sk-header"><span class="sk-avatar circle"></span></div><div class="sk-content"><h3 class="sk-title" style="margin-block-start:var(--space-xxs);width:45%"></h3><ul class="sk-para" style="margin-block-start:var(--space-sm)"><li style="width:80%"></li></ul></div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Revenue</div>
+      <div class="card-body">
+        <div class="nested">
+          <div class="spin show-text" role="status"><span class="dot-holder"><span class="dot"><i></i><i></i><i></i><i></i></span></span><span class="spin-text">Updating chart</span></div>
+          <div class="container blur" aria-busy="true">
+            <div style="display:flex; align-items:flex-end; gap:var(--space-sm); height:150px; padding-top:var(--space-base)">
+              <div style="flex:1; height:40%; background:var(--palette-blue-3); border-radius:var(--radius-xs)"></div>
+              <div style="flex:1; height:65%; background:var(--palette-blue-4); border-radius:var(--radius-xs)"></div>
+              <div style="flex:1; height:50%; background:var(--palette-blue-3); border-radius:var(--radius-xs)"></div>
+              <div style="flex:1; height:85%; background:var(--palette-blue-5); border-radius:var(--radius-xs)"></div>
+              <div style="flex:1; height:70%; background:var(--palette-blue-4); border-radius:var(--radius-xs)"></div>
+              <div style="flex:1; height:95%; background:var(--color-primary); border-radius:var(--radius-xs)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<!--
+component: radio
+purpose: Ant Design radios and Radio.Button groups (outline and solid) with hover, focus, disabled and size variants.
+variants: radio unchecked, checked, hover, focus-visible, disabled, disabled checked, horizontal group, vertical group, radio button outline, radio button solid, button hover, button focus-visible, button disabled, button disabled checked, button sizes small/middle/large
+notes: Radio: 16px circle, 1px #d9d9d9 border, white, transition all 0.2s; hover turns the border primary. Checked fills border and bg primary and scales a white 16px ::after disc to 0.375, a 6px dot (all 0.3s ease-in-out-circ); disabled: bg-container-disabled circle, text-disabled dot at scale 0.5 (8px) and label. Label padding 0 8px, 8px between wrappers. Radio.Button: 32px tall (small 24 with padding 0 7px, large 40 at 16px), padding 0 15px, line-height 30px, 1px #d9d9d9 borders that overlap by 1px (margin-inline-end -1px), only the first and last corners rounded (6px; small 4, large 8); transition color, background and box-shadow 0.2s. Unchecked hover text primary. Outline checked: primary text and border on white, raised with z-index 1; hover primary-hover, active primary-active. Solid checked: primary bg, white text; hover primary-hover bg, active primary-active. Disabled: text-disabled on bg-container-disabled; disabled checked uses the color-fill (0.15) bg. Focus-visible: 3px primary-border outline offset 1px. The .is-hover/.is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+
+  /* Radio */
+  .radio-group { display: inline-block; font-size: 0; line-height: var(--line-height-base); }
+  .radio-group-vertical { display: flex; flex-direction: column; align-items: flex-start; row-gap: var(--space-xs); }
+  .radio-wrapper {
+    display: inline-flex; align-items: baseline; margin: 0 var(--space-xs) 0 0; cursor: pointer;
+    font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text);
+  }
+  .radio-wrapper:last-child { margin-inline-end: 0; }
+  .radio-wrapper::after { display: inline-block; width: 0; overflow: hidden; content: "\a0"; }
+  .radio { position: relative; display: inline-block; align-self: center; border-radius: 50%; outline: none; cursor: pointer; }
+  .radio-input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
+  .radio-inner {
+    position: relative; display: block; width: var(--control-interactive-size); height: var(--control-interactive-size);
+    background-color: var(--color-bg-container); border: var(--border-width) solid var(--color-border); border-radius: 50%;
+    transition: all var(--motion-duration-mid);
+  }
+  .radio-inner::after {
+    position: absolute; inset-block-start: 50%; inset-inline-start: 50%; display: block;
+    width: var(--control-interactive-size); height: var(--control-interactive-size);
+    margin-block-start: calc(var(--control-interactive-size) / -2); margin-inline-start: calc(var(--control-interactive-size) / -2);
+    background-color: var(--color-white); border-radius: var(--control-interactive-size); transform: scale(0); opacity: 0; content: "";
+    transition: all var(--motion-duration-slow) var(--motion-ease-in-out-circ);
+  }
+  .radio + span { padding-inline: var(--space-xs); }
+  .radio-wrapper:hover .radio-inner, .radio-wrapper.is-hover .radio-inner { border-color: var(--color-primary); }
+  .radio-input:focus-visible + .radio-inner, .radio-wrapper.is-focus .radio-inner {
+    outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s;
+  }
+  .radio-input:checked + .radio-inner { border-color: var(--color-primary); background-color: var(--color-primary); }
+  .radio-input:checked + .radio-inner::after { transform: scale(0.375); opacity: 1; }
+  .radio-wrapper.is-disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+  .radio-wrapper.is-disabled .radio, .radio-wrapper.is-disabled .radio-input { cursor: not-allowed; }
+  .radio-input:disabled + .radio-inner, .radio-wrapper.is-disabled:hover .radio-inner { background-color: var(--color-bg-container-disabled); border-color: var(--color-border); cursor: not-allowed; }
+  .radio-input:disabled + .radio-inner::after { background-color: var(--color-text-disabled); }
+  .radio-input:disabled:checked + .radio-inner::after { transform: scale(0.5); }
+
+  /* Radio.Button */
+  .radio-button-wrapper {
+    position: relative; display: inline-block; height: var(--control-height-base); margin: 0; padding: 0 15px; cursor: pointer;
+    font-size: var(--font-size-base); line-height: calc(var(--control-height-base) - var(--border-width) * 2); color: var(--color-text);
+    background: var(--color-bg-container); border: var(--border-width) solid var(--color-border);
+    transition: color var(--motion-duration-mid), background var(--motion-duration-mid), box-shadow var(--motion-duration-mid);
+  }
+  .radio-button-wrapper:not(:last-child) { margin-inline-end: calc(var(--border-width) * -1); }
+  .radio-button-wrapper:first-child { border-start-start-radius: var(--radius-base); border-end-start-radius: var(--radius-base); }
+  .radio-button-wrapper:last-child { border-start-end-radius: var(--radius-base); border-end-end-radius: var(--radius-base); }
+  .radio-button-wrapper input { position: absolute; inset: 0; width: 0; height: 0; margin: 0; opacity: 0; pointer-events: none; }
+  .radio-button-wrapper:hover, .radio-button-wrapper.is-hover { color: var(--color-primary); }
+  .radio-button-wrapper:has(:focus-visible), .radio-button-wrapper.is-focus {
+    outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s;
+  }
+  /* outline (default) checked */
+  .radio-button-wrapper:has(:checked:not(:disabled)) { z-index: 1; color: var(--color-primary); background: var(--color-bg-container); border-color: var(--color-primary); }
+  .radio-button-wrapper:has(:checked:not(:disabled)):hover, .radio-button-wrapper:has(:checked:not(:disabled)).is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .radio-button-wrapper:has(:checked:not(:disabled)):active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  /* solid checked */
+  .radio-group-solid .radio-button-wrapper:has(:checked:not(:disabled)) { color: var(--color-text-light-solid); background: var(--color-primary); border-color: var(--color-primary); }
+  .radio-group-solid .radio-button-wrapper:has(:checked:not(:disabled)):hover, .radio-group-solid .radio-button-wrapper:has(:checked:not(:disabled)).is-hover { color: var(--color-text-light-solid); background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .radio-group-solid .radio-button-wrapper:has(:checked:not(:disabled)):active { color: var(--color-text-light-solid); background: var(--color-primary-active); border-color: var(--color-primary-active); }
+  /* disabled */
+  .radio-button-wrapper:has(:disabled), .radio-button-wrapper:has(:disabled):hover { color: var(--color-text-disabled); background-color: var(--color-bg-container-disabled); border-color: var(--color-border); cursor: not-allowed; }
+  .radio-button-wrapper:has(:disabled:checked) { color: var(--color-text-disabled); background-color: var(--color-fill); border-color: var(--color-border); box-shadow: none; }
+  /* sizes */
+  .radio-group-large .radio-button-wrapper { height: var(--control-height-lg); font-size: var(--font-size-lg); line-height: calc(var(--control-height-lg) - var(--border-width) * 2); }
+  .radio-group-large .radio-button-wrapper:first-child { border-start-start-radius: var(--radius-lg); border-end-start-radius: var(--radius-lg); }
+  .radio-group-large .radio-button-wrapper:last-child { border-start-end-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg); }
+  .radio-group-small .radio-button-wrapper { height: var(--control-height-sm); padding: 0 7px; line-height: calc(var(--control-height-sm) - var(--border-width) * 2); }
+  .radio-group-small .radio-button-wrapper:first-child { border-start-start-radius: var(--radius-sm); border-end-start-radius: var(--radius-sm); }
+  .radio-group-small .radio-button-wrapper:last-child { border-start-end-radius: var(--radius-sm); border-end-end-radius: var(--radius-sm); }
+
+  /* Wave (antd _util/wave) */
+  .wave { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; color: var(--color-primary);
+    box-shadow: 0 0 0 0 currentcolor; opacity: 0.2; }
+  .wave.is-active { box-shadow: 0 0 0 6px currentcolor; opacity: 0; transition: box-shadow 0.4s var(--motion-ease-out-circ), opacity 2s var(--motion-ease-out-circ); }
+
+  /* Demo layout */
+  .grid { display: grid; grid-template-columns: 96px repeat(2, 140px) max-content; gap: var(--space-sm) var(--space-base); align-items: center; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+  .stack { display: grid; gap: var(--space-base); justify-items: start; }
+  .stack > div { display: flex; align-items: center; gap: var(--space-base); }
+  .stack .lbl { width: 140px; }
+  .card-demo { max-width: 560px; }
+  .form-item { margin-bottom: var(--space-lg); }
+  .form-item:last-child { margin-bottom: 0; }
+  .form-label { display: block; padding-bottom: var(--space-xs); color: var(--color-text); }
+  .hint { color: var(--color-text-tertiary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .radio-inner, .radio-inner::after, .radio-button-wrapper { transition: none; }
+    .wave { display: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Radio</h2>
+  <div class="panel">
+    <div class="grid">
+      <span></span><span class="lbl">Unchecked</span><span class="lbl">Checked</span><span class="lbl">Group</span>
+      <span class="lbl">Normal</span>
+      <label class="radio-wrapper"><span class="radio"><input class="radio-input" type="radio" name="s1"><span class="radio-inner"></span></span><span>Radio</span></label>
+      <label class="radio-wrapper"><span class="radio"><input class="radio-input" type="radio" name="s2" checked><span class="radio-inner"></span></span><span>Radio</span></label>
+      <div class="radio-group" role="radiogroup">
+        <label class="radio-wrapper"><span class="radio"><input class="radio-input" type="radio" name="g1" checked><span class="radio-inner"></span></span><span>A</span></label>
+        <label class="radio-wrapper"><span class="radio"><input class="radio-input" type="radio" name="g1"><span class="radio-inner"></span></span><span>B</span></label>
+        <label class="radio-wrapper"><span class="radio"><input class="radio-input" type="radio" name="g1"><span class="radio-inner"></span></span><span>C</span></label>
+        <label class="radio-wrapper is-disabled"><span class="radio"><input class="radio-input" type="radio" name="g1" disabled><span class="radio-inner"></span></span><span>D</span></label>
+      </div>
+      <span class="lbl">Hover</span>
+      <label class="radio-wrapper is-hover"><span class="radio"><input class="radio-input" type="radio" name="s3"><span class="radio-inner"></span></span><span>Radio</span></label>
+      <label class="radio-wrapper is-hover"><span class="radio"><input class="radio-input" type="radio" name="s4" checked><span class="radio-inner"></span></span><span>Radio</span></label>
+      <span></span>
+      <span class="lbl">Focus-visible</span>
+      <label class="radio-wrapper is-focus"><span class="radio"><input class="radio-input" type="radio" name="s5"><span class="radio-inner"></span></span><span>Radio</span></label>
+      <label class="radio-wrapper is-focus"><span class="radio"><input class="radio-input" type="radio" name="s6" checked><span class="radio-inner"></span></span><span>Radio</span></label>
+      <span></span>
+      <span class="lbl">Disabled</span>
+      <label class="radio-wrapper is-disabled"><span class="radio"><input class="radio-input" type="radio" name="s7" disabled><span class="radio-inner"></span></span><span>Disabled</span></label>
+      <label class="radio-wrapper is-disabled"><span class="radio"><input class="radio-input" type="radio" name="s8" checked disabled><span class="radio-inner"></span></span><span>Disabled</span></label>
+      <span></span>
+    </div>
+  </div>
+
+  <h2>Radio.Button</h2>
+  <div class="panel">
+    <div class="stack">
+      <div><span class="lbl">Outline (default)</span>
+        <div class="radio-group" role="radiogroup">
+          <label class="radio-button-wrapper"><input type="radio" name="b1">Hangzhou</label><label class="radio-button-wrapper"><input type="radio" name="b1" checked>Shanghai</label><label class="radio-button-wrapper"><input type="radio" name="b1">Beijing</label><label class="radio-button-wrapper"><input type="radio" name="b1">Chengdu</label>
+        </div>
+      </div>
+      <div><span class="lbl">Solid</span>
+        <div class="radio-group radio-group-solid" role="radiogroup">
+          <label class="radio-button-wrapper"><input type="radio" name="b2" checked>Hangzhou</label><label class="radio-button-wrapper"><input type="radio" name="b2">Shanghai</label><label class="radio-button-wrapper"><input type="radio" name="b2">Beijing</label><label class="radio-button-wrapper"><input type="radio" name="b2">Chengdu</label>
+        </div>
+      </div>
+      <div><span class="lbl">Hover / focus-visible</span>
+        <div class="radio-group" role="radiogroup">
+          <label class="radio-button-wrapper is-hover"><input type="radio" name="b3">Hover</label><label class="radio-button-wrapper is-hover"><input type="radio" name="b3" checked>Checked hover</label><label class="radio-button-wrapper is-focus"><input type="radio" name="b3">Focus</label>
+        </div>
+        <div class="radio-group radio-group-solid" role="radiogroup">
+          <label class="radio-button-wrapper"><input type="radio" name="b4">Solid</label><label class="radio-button-wrapper is-hover"><input type="radio" name="b4" checked>Checked hover</label>
+        </div>
+      </div>
+      <div><span class="lbl">Disabled</span>
+        <div class="radio-group" role="radiogroup">
+          <label class="radio-button-wrapper"><input type="radio" name="b5" disabled>Hangzhou</label><label class="radio-button-wrapper"><input type="radio" name="b5" disabled checked>Shanghai</label><label class="radio-button-wrapper"><input type="radio" name="b5" disabled>Beijing</label>
+        </div>
+        <div class="radio-group" role="radiogroup">
+          <label class="radio-button-wrapper"><input type="radio" name="b6" checked>Hangzhou</label><label class="radio-button-wrapper"><input type="radio" name="b6" disabled>Shanghai</label><label class="radio-button-wrapper"><input type="radio" name="b6">Beijing</label>
+        </div>
+      </div>
+      <div><span class="lbl">Large / middle / small</span>
+        <div class="radio-group radio-group-large" role="radiogroup">
+          <label class="radio-button-wrapper"><input type="radio" name="b7" checked>Large</label><label class="radio-button-wrapper"><input type="radio" name="b7">Size</label>
+        </div>
+        <div class="radio-group" role="radiogroup">
+          <label class="radio-button-wrapper"><input type="radio" name="b8" checked>Middle</label><label class="radio-button-wrapper"><input type="radio" name="b8">Size</label>
+        </div>
+        <div class="radio-group radio-group-small" role="radiogroup">
+          <label class="radio-button-wrapper"><input type="radio" name="b9" checked>Small</label><label class="radio-button-wrapper"><input type="radio" name="b9">Size</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel card-demo">
+    <div class="form-item">
+      <span class="form-label">Billing cycle</span>
+      <div class="radio-group radio-group-solid" role="radiogroup" aria-label="Billing cycle">
+        <label class="radio-button-wrapper"><input type="radio" name="cycle" checked>Monthly</label><label class="radio-button-wrapper"><input type="radio" name="cycle">Quarterly</label><label class="radio-button-wrapper"><input type="radio" name="cycle">Yearly</label>
+      </div>
+    </div>
+    <div class="form-item">
+      <span class="form-label">Payment method</span>
+      <div class="radio-group radio-group-vertical" role="radiogroup" aria-label="Payment method">
+        <label class="radio-wrapper"><span class="radio"><input class="radio-input" type="radio" name="pay" checked><span class="radio-inner"></span></span><span>Credit card <span class="hint">ending 4242</span></span></label>
+        <label class="radio-wrapper"><span class="radio"><input class="radio-input" type="radio" name="pay"><span class="radio-inner"></span></span><span>Bank transfer</span></label>
+        <label class="radio-wrapper is-disabled"><span class="radio"><input class="radio-input" type="radio" name="pay" disabled><span class="radio-inner"></span></span><span>Invoice (Enterprise plan only)</span></label>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Wave click feedback on the radio circle.
+  document.addEventListener('change', (e) => {
+    const box = e.target.closest('.radio');
+    if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const w = document.createElement('span');
+    w.className = 'wave';
+    box.appendChild(w);
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('is-active')));
+    setTimeout(() => w.remove(), 2000);
+  });
+</script>
+</body>
+</html>

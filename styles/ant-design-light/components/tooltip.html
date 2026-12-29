@@ -1,0 +1,235 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Ant Design Tooltip, Popover and Popconfirm floating layers with rounded arrows, shown open statically plus a CSS hover demo.
+variants: tooltip placements (top, bottom, left, right, topLeft, bottomRight), popover topRight, multi-line tooltip, preset color tooltips (magenta, red, orange, green, cyan, blue, purple), popover with title and content, popover without title, popconfirm (warning icon, title, description, small Cancel/OK), popconfirm with custom danger icon, hover reveal, in context
+notes: Tooltip inner: --color-bg-spotlight bg, white 14/22 text, min 28x32, padding 6px 8px, radius 6, --shadow-base, max-width 250px. Arrow is 16x8 (sizePopupArrow 16) drawn with antd's rounded clip-path in the popup bg, plus a 9px rotated square carrying --shadow-popover-arrow. Popups sit 12px from the target (half arrow 8 + offset 4); corner placements put the arrow 12px from the edge. Color tooltips use palette step 6. Popover: --color-bg-elevated, radius 8, padding 12, --shadow-secondary; title 600 --color-text-heading, min-width 177, 8px below; content --color-text. Popconfirm: message row with 14px filled --color-warning icon 8px before the 600 title, description 4px below in --color-text, message 8px above the buttons; small (24px) buttons right-aligned, 8px apart. Enter motion: zoom-big-fast, scale 0.8 to 1 plus opacity over 0.1s ease-out-circ (popover uses 0.2s). Reduced motion shows the hover tooltips without the zoom.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+
+  /* Button (verbatim from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+  .btn-link { color: var(--color-link); }
+  .btn-link:hover, .btn-link.is-hover { color: var(--color-link-hover); }
+  .btn-danger.btn-primary { background: var(--color-error); box-shadow: var(--shadow-button-danger); }
+  .btn-danger.btn-primary:hover, .btn-danger.btn-primary.is-hover { background: var(--color-error-hover); }
+  .btn-danger.btn-default { color: var(--color-error); border-color: var(--color-error); box-shadow: var(--shadow-button-danger); }
+  .btn-danger.btn-default:hover, .btn-danger.btn-default.is-hover { color: var(--color-error-hover); border-color: var(--color-error-border-hover); }
+  .btn-sm { height: var(--control-height-sm); padding: 0 7px; border-radius: var(--radius-sm); }
+
+  /* Anchoring for static demos */
+  .anchor { position: relative; display: inline-flex; }
+  .pop { position: absolute; z-index: var(--z-index-popup-base); width: max-content; text-align: start; font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .pop.top { bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); }
+  .pop.topLeft { bottom: calc(100% + 12px); left: 0; }
+  .pop.topRight { bottom: calc(100% + 12px); right: 0; }
+  .pop.bottom { top: calc(100% + 12px); left: 50%; transform: translateX(-50%); }
+  .pop.bottomRight { top: calc(100% + 12px); right: 0; }
+  .pop.left { right: calc(100% + 12px); top: 50%; transform: translateY(-50%); }
+  .pop.right { left: calc(100% + 12px); top: 50%; transform: translateY(-50%); }
+
+  /* Rounded arrow (antd style/roundedArrow) */
+  .arrow { position: absolute; z-index: 1; display: block; pointer-events: none; width: 16px; height: 16px; overflow: hidden; }
+  .arrow::before { position: absolute; bottom: 0; inset-inline-start: 0; width: 16px; height: 8px; background: var(--arrow-bg); content: "";
+    clip-path: polygon(1.657px 100%, 50% 1.657px, 14.343px 100%, 1.657px 100%);
+    clip-path: path('M 0 8 A 4 4 0 0 0 2.82842712474619 6.82842712474619 L 6.585786437626905 3.0710678118654755 A 2 2 0 0 1 9.414213562373096 3.0710678118654755 L 13.17157287525381 6.82842712474619 A 4 4 0 0 0 16 8 Z'); }
+  .arrow::after { content: ""; position: absolute; width: 8.97px; height: 8.97px; bottom: 0; inset-inline: 0; margin: auto; border-radius: 0 0 2px 0;
+    transform: translateY(50%) rotate(-135deg); box-shadow: var(--shadow-popover-arrow); z-index: 0; background: transparent; }
+  .top > .arrow { bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%) rotate(180deg); }
+  .topLeft > .arrow { bottom: 0; left: 12px; transform: translateY(100%) rotate(180deg); }
+  .topRight > .arrow { bottom: 0; right: 12px; transform: translateY(100%) rotate(180deg); }
+  .bottom > .arrow { top: 0; left: 50%; transform: translateX(-50%) translateY(-100%); }
+  .bottomRight > .arrow { top: 0; right: 12px; transform: translateY(-100%); }
+  .left > .arrow { right: 0; top: 50%; transform: translateY(-50%) translateX(100%) rotate(90deg); }
+  .right > .arrow { left: 0; top: 50%; transform: translateY(-50%) translateX(-100%) rotate(-90deg); }
+
+  /* Tooltip */
+  .tooltip { --arrow-bg: var(--color-bg-spotlight); max-width: 250px; }
+  .tooltip-inner { min-width: 28px; min-height: 32px; padding: 6px var(--space-xs); color: var(--color-text-light-solid); text-align: start; word-wrap: break-word;
+    background-color: var(--arrow-bg); border-radius: var(--radius-base); box-shadow: var(--shadow-base); }
+  .tooltip[data-c="magenta"] { --arrow-bg: var(--palette-magenta-6); }
+  .tooltip[data-c="red"] { --arrow-bg: var(--palette-red-6); }
+  .tooltip[data-c="orange"] { --arrow-bg: var(--palette-orange-6); }
+  .tooltip[data-c="green"] { --arrow-bg: var(--palette-green-6); }
+  .tooltip[data-c="cyan"] { --arrow-bg: var(--palette-cyan-6); }
+  .tooltip[data-c="blue"] { --arrow-bg: var(--palette-blue-6); }
+  .tooltip[data-c="purple"] { --arrow-bg: var(--palette-purple-6); }
+
+  /* Popover */
+  .popover { --arrow-bg: var(--color-bg-elevated); color: var(--color-text); cursor: auto; }
+  .popover-inner { background-color: var(--color-bg-elevated); background-clip: padding-box; border-radius: var(--radius-lg); box-shadow: var(--shadow-secondary); padding: var(--space-sm); }
+  .popover-title { min-width: 177px; margin-bottom: var(--space-xs); color: var(--color-text-heading); font-weight: var(--font-weight-strong); }
+  .popover-content { color: var(--color-text); }
+  .popover-content p { margin: 0; }
+
+  /* Popconfirm */
+  .pc-message { margin-bottom: var(--space-xs); display: flex; flex-wrap: nowrap; align-items: start; }
+  .pc-icon { display: inline-flex; align-items: center; height: var(--font-height-base); color: var(--color-warning); font-size: var(--font-size-base); margin-inline-end: var(--space-xs); }
+  .pc-icon.danger { color: var(--color-error); }
+  .pc-title { font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  .pc-title:only-child { font-weight: normal; }
+  .pc-desc { margin-top: var(--space-xxs); color: var(--color-text); }
+  .pc-buttons { text-align: end; white-space: nowrap; }
+  .pc-buttons .btn { margin-inline-start: var(--space-xs); }
+
+  /* Layout of demo cells */
+  .board { display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; justify-items: center; }
+  .cell-v { padding: 64px 0; }
+  .cell-h { padding: 24px 0; }
+  .colors { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-base); padding-top: 52px; justify-items: center; }
+  .pop-board { display: grid; grid-template-columns: 1.15fr 1fr 1.15fr; gap: var(--space-lg); align-items: end; justify-items: center; padding-top: 128px; }
+
+  /* Hover reveal demo (CSS only) */
+  .hover-demo .pop { visibility: hidden; opacity: 0; pointer-events: none; }
+  .hover-demo .anchor:hover .pop, .hover-demo .anchor:focus-within .pop { visibility: visible; opacity: 1; animation: zoomBigIn var(--motion-duration-fast) var(--motion-ease-out-circ); }
+  .hover-demo .anchor:hover .pop.popover, .hover-demo .anchor:focus-within .pop.popover { animation-duration: var(--motion-duration-mid); }
+  .pop.top, .pop.bottom { --tx: -50%; --ty: 0; } .pop.left, .pop.right { --tx: 0; --ty: -50%; } .pop.topLeft, .pop.topRight, .pop.bottomRight { --tx: 0; --ty: 0; }
+  .pop.top, .pop.topLeft, .pop.topRight { transform-origin: 50% 100%; } .pop.bottom, .pop.bottomRight { transform-origin: 50% 0; }
+  @keyframes zoomBigIn { 0% { transform: translate(var(--tx), var(--ty)) scale(0.8); opacity: 0; } 100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 1; } }
+
+  /* In context */
+  .ctx { display: flex; align-items: center; gap: var(--space-base); padding-top: 120px; }
+  .field-label { color: var(--color-text); }
+  .field-label .anticon { color: var(--color-text-description); margin-inline-start: var(--space-xxs); cursor: help; }
+  .user-card { display: flex; gap: var(--space-sm); align-items: center; }
+  .avatar { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-lg); height: var(--control-height-lg); border-radius: 50%;
+    background: var(--palette-orange-2); color: var(--palette-volcano-6); flex: none; }
+  .muted { color: var(--color-text-description); }
+  a { color: var(--color-link); text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .hover-demo .anchor:hover .pop, .hover-demo .anchor:focus-within .pop { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Tooltip placements</h2>
+  <div class="panel">
+    <div class="board">
+      <div class="cell-v"><span class="anchor"><button class="btn btn-default">Top</button>
+        <div class="pop tooltip top" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">prompt text</div></div></span></div>
+      <div class="cell-v"><span class="anchor"><button class="btn btn-default">TL</button>
+        <div class="pop tooltip topLeft" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">topLeft text</div></div></span></div>
+      <div class="cell-v"><span class="anchor"><button class="btn btn-default">Bottom</button>
+        <div class="pop tooltip bottom" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">prompt text</div></div></span></div>
+      <div class="cell-v"><span class="anchor"><button class="btn btn-default">BR</button>
+        <div class="pop tooltip bottomRight" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">bottomRight</div></div></span></div>
+      <div class="cell-h"><span class="anchor"><button class="btn btn-default">Left</button>
+        <div class="pop tooltip left" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">prompt</div></div></span></div>
+      <div class="cell-h"><span class="anchor"><button class="btn btn-default">Right</button>
+        <div class="pop tooltip right" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">prompt</div></div></span></div>
+    </div>
+    <div class="row" style="justify-content:center; padding-block:var(--space-base) var(--space-lg)">
+      <span class="anchor"><span class="lbl">Multi-line tooltips wrap at the 250px max width</span>
+        <div class="pop tooltip right" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">Tooltip content wraps once it reaches the maximum width of two hundred and fifty pixels.</div></div></span>
+    </div>
+  </div>
+
+  <h2>Color tooltips</h2>
+  <div class="panel">
+    <div class="colors">
+      <span class="anchor"><button class="btn btn-default">magenta</button><div class="pop tooltip top" data-c="magenta"><div class="arrow"></div><div class="tooltip-inner">magenta</div></div></span>
+      <span class="anchor"><button class="btn btn-default">red</button><div class="pop tooltip top" data-c="red"><div class="arrow"></div><div class="tooltip-inner">red</div></div></span>
+      <span class="anchor"><button class="btn btn-default">orange</button><div class="pop tooltip top" data-c="orange"><div class="arrow"></div><div class="tooltip-inner">orange</div></div></span>
+      <span class="anchor"><button class="btn btn-default">green</button><div class="pop tooltip top" data-c="green"><div class="arrow"></div><div class="tooltip-inner">green</div></div></span>
+      <span class="anchor"><button class="btn btn-default">cyan</button><div class="pop tooltip top" data-c="cyan"><div class="arrow"></div><div class="tooltip-inner">cyan</div></div></span>
+      <span class="anchor"><button class="btn btn-default">blue</button><div class="pop tooltip top" data-c="blue"><div class="arrow"></div><div class="tooltip-inner">blue</div></div></span>
+      <span class="anchor"><button class="btn btn-default">purple</button><div class="pop tooltip top" data-c="purple"><div class="arrow"></div><div class="tooltip-inner">purple</div></div></span>
+    </div>
+  </div>
+
+  <h2>Popover and Popconfirm</h2>
+  <div class="panel">
+    <div class="pop-board">
+      <span class="anchor"><button class="btn btn-primary">Hover me</button>
+        <div class="pop popover top" role="dialog"><div class="arrow"></div><div class="popover-inner">
+          <div class="popover-title">Title</div>
+          <div class="popover-content"><p>Content</p><p>Content</p></div>
+        </div></div></span>
+      <span class="anchor"><button class="btn btn-danger btn-default">Delete</button>
+        <div class="pop popover top" role="alertdialog"><div class="arrow"></div><div class="popover-inner">
+          <div class="pc-message"><span class="pc-icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span></span>
+            <div><div class="pc-title">Delete the task</div><div class="pc-desc">Are you sure to delete this task?</div></div></div>
+          <div class="pc-buttons"><button class="btn btn-default btn-sm">No</button><button class="btn btn-primary btn-sm">Yes</button></div>
+        </div></div></span>
+      <span class="anchor"><button class="btn btn-default">Revoke key</button>
+        <div class="pop popover topRight" role="alertdialog"><div class="arrow"></div><div class="popover-inner">
+          <div class="pc-message"><span class="pc-icon danger"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M623.6 316.7C593.6 290.4 554 276 512 276s-81.6 14.5-111.6 40.7C369.2 344 352 380.7 352 420v7.6c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V420c0-44.1 43.1-80 96-80s96 35.9 96 80c0 31.1-22 59.6-56.1 72.7-21.2 8.1-39.2 22.3-52.1 40.9-13.1 19-19.9 41.8-19.9 64.9V620c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-22.7a48.3 48.3 0 0130.9-44.8c59-22.7 97.1-74.7 97.1-132.5.1-39.3-17.1-76-48.3-103.3zM472 732a40 40 0 1080 0 40 40 0 10-80 0z"/></svg></span></span>
+            <div><div class="pc-title">Revoke this API key?</div><div class="pc-desc">Apps using it stop working immediately.</div></div></div>
+          <div class="pc-buttons"><button class="btn btn-default btn-sm">Cancel</button><button class="btn btn-primary btn-danger btn-sm">Revoke</button></div>
+        </div></div></span>
+    </div>
+    <div class="row" style="justify-content:center; gap:var(--space-xxl); padding-bottom:var(--space-base); margin-top:var(--space-lg)">
+      <span class="anchor"><button class="btn btn-default">Click me</button>
+        <div class="pop popover right" role="dialog"><div class="arrow"></div><div class="popover-inner">
+          <div class="popover-content">Popover without a title</div>
+        </div></div></span>
+      <span style="width:200px"></span>
+      <span class="lbl">Popover: title + content (top) · Popconfirm (top, topRight) · content only (right)</span>
+    </div>
+  </div>
+
+  <h2>Hover reveal (CSS only)</h2>
+  <div class="panel hover-demo">
+    <div class="row" style="gap:var(--space-base); padding-top:var(--space-xxl)">
+      <span class="anchor"><button class="btn btn-default">Tooltip</button><div class="pop tooltip top" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">prompt text</div></div></span>
+      <span class="anchor"><button class="btn btn-default">Blue tooltip</button><div class="pop tooltip top" data-c="blue" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">Info in brand blue</div></div></span>
+      <span class="anchor"><button class="btn btn-default">Right</button><div class="pop tooltip right" role="tooltip"><div class="arrow"></div><div class="tooltip-inner">Opens to the right</div></div></span>
+      <span class="lbl" style="margin-inline-start:var(--space-xxl)">Hover or focus a button: zoom-big-fast, scale 0.8 to 1 over 0.1s</span>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="ctx">
+      <span class="anchor"><span class="field-label">Retention period<span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M623.6 316.7C593.6 290.4 554 276 512 276s-81.6 14.5-111.6 40.7C369.2 344 352 380.7 352 420v7.6c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V420c0-44.1 43.1-80 96-80s96 35.9 96 80c0 31.1-22 59.6-56.1 72.7-21.2 8.1-39.2 22.3-52.1 40.9-13.1 19-19.9 41.8-19.9 64.9V620c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-22.7a48.3 48.3 0 0130.9-44.8c59-22.7 97.1-74.7 97.1-132.5.1-39.3-17.1-76-48.3-103.3zM472 732a40 40 0 1080 0 40 40 0 10-80 0z"/></svg></span></span>
+        <div class="pop tooltip topLeft" role="tooltip" style="left:96px"><div class="arrow"></div><div class="tooltip-inner">Logs older than this are deleted automatically.</div></div></span>
+      <span style="flex:1"></span>
+      <span class="anchor"><a href="#">Kevin Park</a>
+        <div class="pop popover top" role="dialog"><div class="arrow"></div><div class="popover-inner">
+          <div class="user-card"><span class="avatar">K</span><div><div class="pc-title">Kevin Park</div><div class="muted">Frontend engineer · Online</div></div></div>
+        </div></div></span>
+      <span style="flex:1"></span>
+      <span class="anchor"><button class="btn btn-default btn-sm">Archive</button>
+        <div class="pop popover topRight" role="alertdialog"><div class="arrow"></div><div class="popover-inner">
+          <div class="pc-message"><span class="pc-icon"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span></span><div><div class="pc-title">Archive 3 projects?</div></div></div>
+          <div class="pc-buttons"><button class="btn btn-default btn-sm">Cancel</button><button class="btn btn-primary btn-sm">OK</button></div>
+        </div></div></span>
+    </div>
+  </div>
+</body>
+</html>

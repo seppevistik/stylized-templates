@@ -1,0 +1,303 @@
+<!doctype html>
+<!--
+component: sidebar
+purpose: Ant Design admin Layout with a Sider holding an inline Menu: dark and light themes, open submenu, selected item, collapse trigger and the collapsed 80px state.
+variants: dark sider (200px) with inline dark menu, open submenu on --color-menu-dark-sub-bg, selected item, hover item, collapse trigger; light sider with item groups, selected and hover items, open submenu on fill-alter; collapsed 80px sider with icon-only items and a tooltip label; live collapse toggle
+notes: Sider 200px (collapsed 80px), dark bg --color-layout-sider-bg, transition all 0.2s. Logo slot 32px high with 16px margin. Inline menu items 40px high, line-height 40px, margin 4px, width calc(100% - 8px), radius 8, padding-inline 16 with padding-left 24px at level 1 and 48px at level 2 (inlineIndent 24); submenu titles padding-inline-end 34px for the 10px chevron at inset-inline-end 16px (two 6x1.5px bars, rotate 0.3s ease-in-out; open state flips the chevron up). Icons 14px, 10px gap to label. Dark: text --color-menu-dark-item-color, hover white, selected bg --color-primary + white, open sub list bg --color-menu-dark-sub-bg, selected submenu title white. Light: text --color-text, hover bg --color-bg-text-hover, press/selected bg --color-control-item-bg-active, selected text --color-primary, sub list bg --color-fill-alter, group titles 14/22 --color-text-description padding 8px 16px (32px inside a submenu), root border-inline-end 1px --color-split. Collapse trigger 48px (controlHeightLG + 2*marginXXS), bg --color-layout-trigger-bg, white icon. Collapsed items: padding-inline calc(50% - 12px), icon 16px, label hidden; tooltip --color-bg-spotlight, radius 6, padding 6px 8px, min-height 32px. Header 64px white with an 18px fold trigger (padding 0 24, hover --color-primary). Submenu expand animates 0.3s. Literal px with no token: 10px icon gap, 34px submenu end padding, 10px/6px/1.5px chevron, 12px collapsed inset.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sidebar</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  a { color: var(--color-link); text-decoration: none; }
+  :focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+
+  /* Layout frame */
+  .layout { display: flex; background: var(--color-bg-layout); border-radius: var(--radius-lg); overflow: hidden; border: var(--border-width) solid var(--color-border-secondary); }
+  .layout.h640 { height: 640px; }
+  .layout.h560 { height: 560px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  /* Sider */
+  .sider { position: relative; flex: 0 0 var(--layout-sider-width); width: var(--layout-sider-width); min-width: 0; background: var(--color-layout-sider-bg); padding-bottom: 48px;
+    transition: all var(--motion-duration-mid), background 0s; overflow: hidden; }
+  .sider.no-trigger { padding-bottom: 0; }
+  .sider.light { background: var(--color-bg-container); }
+  .sider.is-collapsed { flex-basis: var(--layout-sider-collapsed-width); width: var(--layout-sider-collapsed-width); }
+  .sider-children { height: 100%; overflow-y: auto; overflow-x: hidden; }
+  .sider-logo { display: flex; align-items: center; gap: var(--space-sm); height: var(--control-height-base); margin: var(--space-base); overflow: hidden; white-space: nowrap; }
+  .logo-mark { flex: none; width: var(--control-height-base); height: var(--control-height-base); border-radius: var(--radius-base); background: var(--color-primary); color: var(--color-text-light-solid);
+    display: inline-flex; align-items: center; justify-content: center; font-weight: var(--font-weight-strong); font-size: var(--font-size-lg); line-height: 1; }
+  .logo-text { font-size: var(--font-size-lg); font-weight: var(--font-weight-strong); color: var(--color-text-light-solid); transition: opacity var(--motion-duration-mid); }
+  .sider.light .logo-text { color: var(--color-text-heading); }
+  .sider.is-collapsed .sider-logo { margin-inline: calc((var(--layout-sider-collapsed-width) - var(--control-height-base)) / 2); }
+  .sider.is-collapsed .logo-text { opacity: 0; }
+  .trigger { position: absolute; bottom: 0; left: 0; right: 0; z-index: 1; height: 48px; line-height: 48px; display: flex; align-items: center; justify-content: center;
+    color: var(--color-text-light-solid); background: var(--color-layout-trigger-bg); cursor: pointer; border: 0; font-size: var(--font-size-base); width: 100%;
+    transition: all var(--motion-duration-mid); }
+  .sider.light .trigger { color: var(--color-text); background: var(--color-bg-container); }
+  .trigger .anticon { transition: transform var(--motion-duration-mid); }
+  .sider.is-collapsed .trigger .anticon { transform: rotate(180deg); }
+
+  /* Inline menu */
+  .imenu, .imenu ul { margin: 0; padding: 0; list-style: none; }
+  .imenu { font-size: var(--font-size-base); color: var(--color-text); background: var(--color-bg-container); }
+  .imenu.dark { color: var(--color-menu-dark-item-color); background: var(--color-layout-sider-bg); }
+  .imenu.light { border-inline-end: var(--border-width) solid var(--color-split); min-height: 100%; }
+  .mi { position: relative; display: flex; align-items: center; height: 40px; line-height: 40px; margin: var(--space-xxs); width: calc(100% - var(--space-xs));
+    padding-inline: var(--space-base); padding-left: 24px; border-radius: var(--radius-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+    color: inherit; transition: border-color var(--motion-duration-slow), background var(--motion-duration-slow), padding var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-slow); }
+  .mi.l2 { padding-left: 48px; }
+  .mi.sub-title { padding-inline-end: 34px; }
+  .mi > .anticon { flex: none; min-width: 14px; font-size: var(--font-size-base);
+    transition: font-size var(--motion-duration-mid) var(--motion-ease-out), margin var(--motion-duration-slow) var(--motion-ease-in-out), color var(--motion-duration-slow); }
+  .mi > .anticon + .txt { margin-inline-start: 10px; }
+  .mi .txt { flex: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; transition: opacity var(--motion-duration-slow) var(--motion-ease-in-out), margin var(--motion-duration-slow), color var(--motion-duration-slow); }
+  .mi .extra { margin-inline-start: auto; padding-inline-start: var(--space-base); flex: none; line-height: 1; }
+
+  /* Submenu chevron: two 6x1.5px bars */
+  .arrow { position: absolute; top: 50%; inset-inline-end: var(--space-base); width: 10px; color: currentcolor; transform: translateY(-50%);
+    transition: transform var(--motion-duration-slow) var(--motion-ease-in-out), opacity var(--motion-duration-slow); }
+  .arrow::before, .arrow::after { content: ""; position: absolute; width: 6px; height: 1.5px; background-color: currentcolor; border-radius: 6px;
+    transition: background var(--motion-duration-slow) var(--motion-ease-in-out), transform var(--motion-duration-slow) var(--motion-ease-in-out), top var(--motion-duration-slow) var(--motion-ease-in-out), color var(--motion-duration-slow) var(--motion-ease-in-out); }
+  .arrow::before { transform: rotate(-45deg) translateX(2.5px); }
+  .arrow::after { transform: rotate(45deg) translateX(-2.5px); }
+  .sub.is-open > .mi > .arrow { transform: translateY(-2px); }
+  .sub.is-open > .mi > .arrow::before { transform: rotate(45deg) translateX(2.5px); }
+  .sub.is-open > .mi > .arrow::after { transform: rotate(-45deg) translateX(-2.5px); }
+  /* Collapsible sub list (height 0.3s) */
+  .sub-list { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-duration-slow) var(--motion-ease-in-out), background var(--motion-duration-slow) var(--motion-ease-in-out); }
+  .sub-list > div { overflow: hidden; }
+  .sub.is-open > .sub-list { grid-template-rows: 1fr; }
+
+  /* Dark theme states */
+  .imenu.dark .sub-list { background: var(--color-menu-dark-sub-bg); }
+  .imenu.dark .mi:not(.is-selected):hover, .imenu.dark .mi.is-hover { color: var(--color-text-light-solid); }
+  .imenu.dark .mi.is-selected { color: var(--color-text-light-solid); background: var(--color-primary); }
+  .imenu.dark .sub.is-child-selected > .mi { color: var(--color-text-light-solid); }
+  /* Light theme states */
+  .imenu.light .sub-list { background: var(--color-fill-alter); }
+  .imenu.light .mi:not(.is-selected):hover, .imenu.light .mi.is-hover { background: var(--color-bg-text-hover); }
+  .imenu.light .mi:not(.is-selected):active { background: var(--color-control-item-bg-active); }
+  .imenu.light .mi.is-selected { color: var(--color-primary); background: var(--color-control-item-bg-active); }
+  .imenu.light .sub.is-child-selected > .mi { color: var(--color-primary); }
+  .imenu.light .mi.is-disabled { color: var(--color-text-disabled); cursor: not-allowed; background: none; }
+  .group-title { padding: var(--space-xs) var(--space-base); font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text-description); transition: all var(--motion-duration-slow); }
+  .imenu.dark .group-title { color: var(--color-menu-dark-item-color); }
+  .sub-list .group-title { padding-inline-start: 32px; }
+  .divider { margin-block: 1px; border-top: var(--border-width) solid var(--color-split); }
+  .mi:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; }
+
+  /* Collapsed (80px) */
+  .sider.is-collapsed .mi { padding-inline: calc(50% - 8px - 4px); text-overflow: clip; }
+  .sider.is-collapsed .mi > .anticon { font-size: var(--font-size-lg); line-height: 40px; margin: 0; }
+  .sider.is-collapsed .mi .txt { display: inline-block; opacity: 0; }
+  .sider.is-collapsed .arrow, .sider.is-collapsed .sub-list, .sider.is-collapsed .group-title, .sider.is-collapsed .extra { display: none; }
+  .collapsed-demo { position: relative; }
+  .tooltip { position: absolute; z-index: 2; display: flex; align-items: center; pointer-events: none; }
+  .tooltip-arrow { width: 0; height: 0; border: 6px solid transparent; border-right-color: var(--color-bg-spotlight); border-left-width: 0; }
+  .tooltip-inner { min-width: 28px; min-height: var(--control-height-base); padding: 6px var(--space-xs); color: var(--color-text-light-solid); background: var(--color-bg-spotlight);
+    border-radius: var(--radius-base); box-shadow: var(--shadow-secondary); white-space: nowrap; }
+
+  /* Header */
+  .header { display: flex; align-items: center; height: var(--layout-header-height); padding: 0; padding-inline-end: var(--space-lg); background: var(--color-bg-container); flex: none; }
+  .fold { display: inline-flex; align-items: center; height: var(--layout-header-height); padding: 0 var(--space-lg); font-size: 18px; color: var(--color-text); background: none; border: 0; cursor: pointer;
+    transition: color var(--motion-duration-slow); }
+  .fold:hover { color: var(--color-primary); }
+  .header-right { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-xs); }
+  .avatar { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: 50%;
+    background: var(--color-primary); color: var(--color-text-light-solid); font-size: var(--font-size-base); }
+
+  /* Breadcrumb */
+  .breadcrumb { margin: 0; padding: 0; color: var(--color-text-description); font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .breadcrumb ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+  .breadcrumb a { display: inline-block; height: var(--font-height-base); padding: 0 var(--space-xxs); margin-inline: calc(var(--space-xxs) * -1); border-radius: var(--radius-sm); color: var(--color-text-description); transition: color var(--motion-duration-mid); }
+  .breadcrumb a:hover { color: var(--color-text); background-color: var(--color-bg-text-hover); }
+  .breadcrumb li:last-child { color: var(--color-text); }
+  .breadcrumb .sep { margin-inline: var(--space-xs); }
+
+  /* Content */
+  .content { flex: auto; margin: var(--space-lg); padding: var(--space-lg); background: var(--color-bg-container); border-radius: var(--radius-lg); min-height: 0; overflow: hidden; }
+  .content h4 { margin: 0 0 var(--space-xs); font-size: var(--font-size-heading4); line-height: var(--line-height-heading4); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  .content p { margin: 0 0 var(--space-lg); color: var(--color-text-secondary); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); margin-bottom: var(--space-lg); }
+  .stat-title { margin-bottom: var(--space-xxs); color: var(--color-text-description); }
+  .stat-value { font-size: var(--font-size-heading3); color: var(--color-text); }
+  .ph { height: var(--space-base); border-radius: var(--radius-sm); background: var(--color-fill-tertiary); margin-bottom: var(--space-sm); }
+  .footer { padding: 0 var(--layout-header-padding-inline) var(--space-lg); text-align: center; color: var(--color-text-tertiary); flex: none; }
+
+  .grid2 { margin-top: var(--space-lg); display: grid; grid-template-columns: 1fr 360px; gap: var(--space-lg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sider, .mi, .mi > .anticon, .mi .txt, .arrow, .arrow::before, .arrow::after, .sub-list, .trigger, .trigger .anticon, .logo-text, .fold { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Dark sider with inline menu (click the trigger to collapse)</h2>
+  <div class="layout h640">
+    <aside class="sider" id="sider1">
+      <div class="sider-children">
+        <div class="sider-logo"><span class="logo-mark">A</span><span class="logo-text">Acme Admin</span></div>
+        <ul class="imenu dark" role="menu">
+          <li><div class="mi" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 385.6a446.7 446.7 0 00-96-142.4 446.7 446.7 0 00-142.4-96C631.1 123.8 572.5 112 512 112s-119.1 11.8-174.4 35.2a446.7 446.7 0 00-142.4 96 446.7 446.7 0 00-96 142.4C75.8 440.9 64 499.5 64 560c0 132.7 58.3 257.7 159.9 343.1l1.7 1.4c5.8 4.8 13.1 7.5 20.6 7.5h531.7c7.5 0 14.8-2.7 20.6-7.5l1.7-1.4C901.7 817.7 960 692.7 960 560c0-60.5-11.9-119.1-35.2-174.4zM761.4 836H262.6A371.12 371.12 0 01140 560c0-99.4 38.7-192.8 109-263 70.3-70.3 163.7-109 263-109 99.4 0 192.8 38.7 263 109 70.3 70.3 109 163.7 109 263 0 105.6-44.5 205.5-122.6 276zM623.5 421.5a8.03 8.03 0 00-11.3 0L527.7 506c-18.7-5-39.4-.2-54.1 14.5a55.95 55.95 0 000 79.2 55.95 55.95 0 0079.2 0 55.87 55.87 0 0014.5-54.1l84.5-84.5c3.1-3.1 3.1-8.2 0-11.3l-28.3-28.3zM490 320h44c4.4 0 8-3.6 8-8v-80c0-4.4-3.6-8-8-8h-44c-4.4 0-8 3.6-8 8v80c0 4.4 3.6 8 8 8zm260 218v44c0 4.4 3.6 8 8 8h80c4.4 0 8-3.6 8-8v-44c0-4.4-3.6-8-8-8h-80c-4.4 0-8 3.6-8 8zm12.7-197.2l-31.1-31.1a8.03 8.03 0 00-11.3 0l-56.6 56.6a8.03 8.03 0 000 11.3l31.1 31.1c3.1 3.1 8.2 3.1 11.3 0l56.6-56.6c3.1-3.1 3.1-8.2 0-11.3zm-458.6-31.1a8.03 8.03 0 00-11.3 0l-31.1 31.1a8.03 8.03 0 000 11.3l56.6 56.6c3.1 3.1 8.2 3.1 11.3 0l31.1-31.1c3.1-3.1 3.1-8.2 0-11.3l-56.6-56.6zM262 530h-80c-4.4 0-8 3.6-8 8v44c0 4.4 3.6 8 8 8h80c4.4 0 8-3.6 8-8v-44c0-4.4-3.6-8-8-8z"/></svg></span><span class="txt">Dashboard</span></div></li>
+          <li class="sub is-open is-child-selected">
+            <div class="mi sub-title" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M922.9 701.9H327.4l29.9-60.9 496.8-.9c16.8 0 31.2-12 34.2-28.6l68.8-385.1c1.8-10.1-.9-20.5-7.5-28.4a34.99 34.99 0 00-26.6-12.5l-632-2.1-5.4-25.4c-3.4-16.2-18-28-34.6-28H96.5a35.3 35.3 0 100 70.6h125.9L246 312.8l58.1 281.3-74.8 122.1a34.96 34.96 0 00-3 36.8c6 11.9 18.1 19.4 31.5 19.4h62.8a102.43 102.43 0 00-20.6 61.7c0 56.6 46 102.6 102.6 102.6s102.6-46 102.6-102.6c0-22.3-7.4-44-20.6-61.7h161.1a102.43 102.43 0 00-20.6 61.7c0 56.6 46 102.6 102.6 102.6s102.6-46 102.6-102.6c0-22.3-7.4-44-20.6-61.7H923c19.4 0 35.3-15.8 35.3-35.3a35.42 35.42 0 00-35.4-35.2zM305.7 253l575.8 1.9-56.4 315.8-452.3.8L305.7 253zm96.9 612.7c-17.4 0-31.6-14.2-31.6-31.6 0-17.4 14.2-31.6 31.6-31.6s31.6 14.2 31.6 31.6a31.6 31.6 0 01-31.6 31.6zm325.1 0c-17.4 0-31.6-14.2-31.6-31.6 0-17.4 14.2-31.6 31.6-31.6s31.6 14.2 31.6 31.6a31.6 31.6 0 01-31.6 31.6z"/></svg></span><span class="txt">Orders</span><i class="arrow"></i></div>
+            <div class="sub-list"><div><ul>
+              <li><div class="mi l2 is-selected" role="menuitem" tabindex="0"><span class="txt">All orders</span></div></li>
+              <li><div class="mi l2" role="menuitem" tabindex="0"><span class="txt">Returns</span></div></li>
+              <li><div class="mi l2 is-hover" role="menuitem" tabindex="0"><span class="txt">Abandoned carts</span></div></li>
+            </ul></div></div>
+          </li>
+          <li class="sub">
+            <div class="mi sub-title" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M824.2 699.9a301.55 301.55 0 00-86.4-60.4C783.1 602.8 812 546.8 812 484c0-110.8-92.4-201.7-203.2-200-109.1 1.7-197 90.6-197 200 0 62.8 29 118.8 74.2 155.5a300.95 300.95 0 00-86.4 60.4C345 754.6 314 826.8 312 903.8a8 8 0 008 8.2h56c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5A226.62 226.62 0 01612 684c60.9 0 118.2 23.7 161.3 66.8C814.5 792 838 846.3 840 904.3c.1 4.3 3.7 7.7 8 7.7h56a8 8 0 008-8.2c-2-77-33-149.2-87.8-203.9zM612 612c-34.2 0-66.4-13.3-90.5-37.5a126.86 126.86 0 01-37.5-91.8c.3-32.8 13.4-64.5 36.3-88 24-24.6 56.1-38.3 90.4-38.7 33.9-.3 66.8 12.9 91 36.6 24.8 24.3 38.4 56.8 38.4 91.4 0 34.2-13.3 66.3-37.5 90.5A127.3 127.3 0 01612 612zM361.5 510.4c-.9-8.7-1.4-17.5-1.4-26.4 0-15.9 1.5-31.4 4.3-46.5.7-3.6-1.2-7.3-4.5-8.8-13.6-6.1-26.1-14.5-36.9-25.1a127.54 127.54 0 01-38.7-95.4c.9-32.1 13.8-62.6 36.3-85.6 24.7-25.3 57.9-39.1 93.2-38.7 31.9.3 62.7 12.6 86 34.4 7.9 7.4 14.7 15.6 20.4 24.4 2 3.1 5.9 4.4 9.3 3.2 17.6-6.1 36.2-10.4 55.3-12.4 5.6-.6 8.8-6.6 6.3-11.6-32.5-64.3-98.9-108.7-175.7-109.9-110.9-1.7-203.3 89.2-203.3 199.9 0 62.8 28.9 118.8 74.2 155.5-31.8 14.7-61.1 35-86.5 60.4-54.8 54.7-85.8 126.9-87.8 204a8 8 0 008 8.2h56.1c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5 29.4-29.4 65.4-49.8 104.7-59.7 3.9-1 6.5-4.7 6-8.7z"/></svg></span><span class="txt">Customers</span><i class="arrow"></i></div>
+            <div class="sub-list"><div><ul>
+              <li><div class="mi l2" role="menuitem" tabindex="0"><span class="txt">Segments</span></div></li>
+              <li><div class="mi l2" role="menuitem" tabindex="0"><span class="txt">Reviews</span></div></li>
+            </ul></div></div>
+          </li>
+          <li><div class="mi" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M888 792H200V168c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v688c0 4.4 3.6 8 8 8h752c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm-600-80h56c4.4 0 8-3.6 8-8V560c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v144c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V384c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v320c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V462c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v242c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V304c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v400c0 4.4 3.6 8 8 8z"/></svg></span><span class="txt">Reports</span></div></li>
+          <li><div class="mi" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M854.6 288.6L639.4 73.4c-6-6-14.1-9.4-22.6-9.4H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V311.3c0-8.5-3.4-16.7-9.4-22.7zM790.2 326H602V137.8L790.2 326zm1.8 562H232V136h302v216a42 42 0 0042 42h216v494z"/></svg></span><span class="txt">Documents</span></div></li>
+          <li><div class="mi" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 009.3-35.2l-.9-2.6a443.74 443.74 0 00-79.7-137.9l-1.8-2.1a32.12 32.12 0 00-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 00-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 00-25.8 25.7l-15.8 85.4a351.86 351.86 0 00-99 57.4l-81.9-29.1a32 32 0 00-35.1 9.5l-1.8 2.1a446.02 446.02 0 00-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 00-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0035.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0025.8 25.7l2.7.5a449.4 449.4 0 00159 0l2.7-.5a32.05 32.05 0 0025.8-25.7l15.7-85a350 350 0 0099.7-57.6l81.3 28.9a32 32 0 0035.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 01-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 01-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 01512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 01400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 01624 502c0 29.9-11.7 58-32.8 79.2z"/></svg></span><span class="txt">Settings</span></div></li>
+        </ul>
+      </div>
+      <button class="trigger" aria-label="Collapse sider" data-collapse="sider1"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M724 218.3V141c0-6.7-7.7-10.4-12.9-6.3L260.3 486.8a31.86 31.86 0 000 50.3l450.8 352.1c5.3 4.1 12.9.4 12.9-6.3v-77.3c0-4.9-2.3-9.6-6.1-12.6l-360-281 360-281.1c3.8-3 6.1-7.7 6.1-12.6z"/></svg></span></button>
+    </aside>
+    <div class="main">
+      <header class="header">
+        <button class="fold" aria-label="Toggle menu" data-collapse="sider1"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 000 13.8z"/></svg></span></button>
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol>
+          <li><a href="#">Home</a></li><li class="sep" aria-hidden="true">/</li>
+          <li><a href="#">Orders</a></li><li class="sep" aria-hidden="true">/</li>
+          <li aria-current="page">All orders</li>
+        </ol></nav>
+        <div class="header-right"><span class="avatar">S</span><span>Serati Ma</span></div>
+      </header>
+      <main class="content">
+        <h4>All orders</h4>
+        <p>Content sits in a white 8px-radius card with 24px padding, 24px from the header and sider.</p>
+        <div class="stats">
+          <div><div class="stat-title">Open orders</div><div class="stat-value">1,128</div></div>
+          <div><div class="stat-title">Awaiting shipment</div><div class="stat-value">93</div></div>
+          <div><div class="stat-title">Returns this week</div><div class="stat-value">12</div></div>
+        </div>
+        <div class="ph" style="width:100%"></div>
+        <div class="ph" style="width:92%"></div>
+        <div class="ph" style="width:96%"></div>
+        <div class="ph" style="width:60%"></div>
+      </main>
+      <footer class="footer">Acme Admin ©2026</footer>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h2>Light sider with groups</h2>
+      <div class="layout h560">
+        <aside class="sider light no-trigger">
+          <div class="sider-children">
+            <ul class="imenu light" role="menu">
+              <li class="sub is-open is-child-selected">
+                <div class="mi sub-title" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 110.8V792H136V270.8l-27.6-21.5 39.3-50.5 42.8 33.3h643.1l42.8-33.3 39.3 50.5-27.7 21.5zM833.6 232L512 482 190.4 232l-42.8-33.3-39.3 50.5 27.6 21.5 341.6 265.6a55.99 55.99 0 0068.7 0L888 270.8l27.6-21.5-39.3-50.5-42.7 33.2z"/></svg></span><span class="txt">Navigation One</span><i class="arrow"></i></div>
+                <div class="sub-list"><div><ul>
+                  <li class="group-title">Item 1</li>
+                  <li><div class="mi l2 is-selected" role="menuitem" tabindex="0"><span class="txt">Option 1</span></div></li>
+                  <li><div class="mi l2 is-hover" role="menuitem" tabindex="0"><span class="txt">Option 2 (hover)</span></div></li>
+                  <li class="group-title">Item 2</li>
+                  <li><div class="mi l2" role="menuitem" tabindex="0"><span class="txt">Option 3</span></div></li>
+                  <li><div class="mi l2" role="menuitem" tabindex="0"><span class="txt">Option 4</span></div></li>
+                </ul></div></div>
+              </li>
+              <li class="sub">
+                <div class="mi sub-title" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H212V212h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H612V212h200v200zM464 544H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H212V612h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H612V612h200v200z"/></svg></span><span class="txt">Navigation Two</span><i class="arrow"></i></div>
+                <div class="sub-list"><div><ul>
+                  <li><div class="mi l2" role="menuitem" tabindex="0"><span class="txt">Option 5</span></div></li>
+                  <li><div class="mi l2" role="menuitem" tabindex="0"><span class="txt">Option 6</span></div></li>
+                </ul></div></div>
+              </li>
+              <li class="divider" role="separator"></li>
+              <li class="sub">
+                <div class="mi sub-title" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 009.3-35.2l-.9-2.6a443.74 443.74 0 00-79.7-137.9l-1.8-2.1a32.12 32.12 0 00-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 00-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 00-25.8 25.7l-15.8 85.4a351.86 351.86 0 00-99 57.4l-81.9-29.1a32 32 0 00-35.1 9.5l-1.8 2.1a446.02 446.02 0 00-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 00-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0035.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0025.8 25.7l2.7.5a449.4 449.4 0 00159 0l2.7-.5a32.05 32.05 0 0025.8-25.7l15.7-85a350 350 0 0099.7-57.6l81.3 28.9a32 32 0 0035.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 01-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 01-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 01512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 01400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 01624 502c0 29.9-11.7 58-32.8 79.2z"/></svg></span><span class="txt">Navigation Three</span><i class="arrow"></i></div>
+                <div class="sub-list"><div><ul>
+                  <li><div class="mi l2" role="menuitem" tabindex="0"><span class="txt">Option 9</span></div></li>
+                </ul></div></div>
+              </li>
+              <li class="group-title">Group</li>
+              <li><div class="mi" role="menuitem" tabindex="0"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span><span class="txt">Profile</span></div></li>
+              <li><div class="mi is-disabled" role="menuitem" aria-disabled="true"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M868 732h-70.3c-4.8 0-9.3 2.1-12.3 5.8-7 8.5-14.5 16.7-22.4 24.5a353.84 353.84 0 01-112.7 75.9A352.8 352.8 0 01512.4 866c-47.9 0-94.3-9.4-137.9-27.8a353.84 353.84 0 01-112.7-75.9 353.28 353.28 0 01-76-112.5C167.3 606.2 158 559.9 158 512s9.4-94.2 27.8-137.8c17.8-42.1 43.4-80 76-112.5s70.5-58.1 112.7-75.9c43.6-18.4 90-27.8 137.9-27.8 47.9 0 94.3 9.3 137.9 27.8 42.2 17.8 80.1 43.4 112.7 75.9 7.9 7.9 15.3 16.1 22.4 24.5 3 3.7 7.6 5.8 12.3 5.8H868c6.3 0 10.2-7 6.7-12.3C798 160.5 663.8 81.6 511.3 82 271.7 82.6 79.6 277.1 82 516.4 84.4 751.9 276.2 942 512.4 942c152.1 0 285.7-78.8 362.3-197.7 3.4-5.3-.4-12.3-6.7-12.3zm88.9-226.3L815 393.7c-5.3-4.2-13-.4-13 6.3v76H488c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h314v76c0 6.7 7.8 10.5 13 6.3l141.9-112a8 8 0 000-12.6z"/></svg></span><span class="txt">Disabled</span></div></li>
+            </ul>
+          </div>
+        </aside>
+        <div class="main">
+          <header class="header" style="border-bottom: var(--border-width) solid var(--color-split)">
+            <button class="fold" aria-label="Toggle menu"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM142.4 642.1L298.7 519a8.84 8.84 0 000-13.9L142.4 381.9c-5.8-4.6-14.4-.5-14.4 6.9v246.3a8.9 8.9 0 0014.4 7z"/></svg></span></button>
+            <nav class="breadcrumb" aria-label="Breadcrumb"><ol>
+              <li><a href="#">Navigation One</a></li><li class="sep" aria-hidden="true">/</li>
+              <li aria-current="page">Option 1</li>
+            </ol></nav>
+          </header>
+          <main class="content">
+            <h4>Option 1</h4>
+            <p>Light sider: white bg, 1px split line on the right, selected item on the primary-bg tint.</p>
+            <div class="ph" style="width:100%"></div>
+            <div class="ph" style="width:85%"></div>
+            <div class="ph" style="width:70%"></div>
+          </main>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Collapsed sider (80px)</h2>
+      <div class="layout h560 collapsed-demo">
+        <aside class="sider is-collapsed" id="sider3">
+          <div class="sider-children">
+            <div class="sider-logo"><span class="logo-mark">A</span><span class="logo-text">Acme Admin</span></div>
+            <ul class="imenu dark" role="menu">
+              <li><div class="mi" role="menuitem" tabindex="0" aria-label="Dashboard"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 385.6a446.7 446.7 0 00-96-142.4 446.7 446.7 0 00-142.4-96C631.1 123.8 572.5 112 512 112s-119.1 11.8-174.4 35.2a446.7 446.7 0 00-142.4 96 446.7 446.7 0 00-96 142.4C75.8 440.9 64 499.5 64 560c0 132.7 58.3 257.7 159.9 343.1l1.7 1.4c5.8 4.8 13.1 7.5 20.6 7.5h531.7c7.5 0 14.8-2.7 20.6-7.5l1.7-1.4C901.7 817.7 960 692.7 960 560c0-60.5-11.9-119.1-35.2-174.4zM761.4 836H262.6A371.12 371.12 0 01140 560c0-99.4 38.7-192.8 109-263 70.3-70.3 163.7-109 263-109 99.4 0 192.8 38.7 263 109 70.3 70.3 109 163.7 109 263 0 105.6-44.5 205.5-122.6 276zM623.5 421.5a8.03 8.03 0 00-11.3 0L527.7 506c-18.7-5-39.4-.2-54.1 14.5a55.95 55.95 0 000 79.2 55.95 55.95 0 0079.2 0 55.87 55.87 0 0014.5-54.1l84.5-84.5c3.1-3.1 3.1-8.2 0-11.3l-28.3-28.3zM490 320h44c4.4 0 8-3.6 8-8v-80c0-4.4-3.6-8-8-8h-44c-4.4 0-8 3.6-8 8v80c0 4.4 3.6 8 8 8zm260 218v44c0 4.4 3.6 8 8 8h80c4.4 0 8-3.6 8-8v-44c0-4.4-3.6-8-8-8h-80c-4.4 0-8 3.6-8 8zm12.7-197.2l-31.1-31.1a8.03 8.03 0 00-11.3 0l-56.6 56.6a8.03 8.03 0 000 11.3l31.1 31.1c3.1 3.1 8.2 3.1 11.3 0l56.6-56.6c3.1-3.1 3.1-8.2 0-11.3zm-458.6-31.1a8.03 8.03 0 00-11.3 0l-31.1 31.1a8.03 8.03 0 000 11.3l56.6 56.6c3.1 3.1 8.2 3.1 11.3 0l31.1-31.1c3.1-3.1 3.1-8.2 0-11.3l-56.6-56.6zM262 530h-80c-4.4 0-8 3.6-8 8v44c0 4.4 3.6 8 8 8h80c4.4 0 8-3.6 8-8v-44c0-4.4-3.6-8-8-8z"/></svg></span><span class="txt">Dashboard</span></div></li>
+              <li><div class="mi is-selected" role="menuitem" tabindex="0" aria-label="Orders"><span class="anticon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M922.9 701.9H327.4l29.9-60.9 496.8-.9c16.8 0 31.2-12 34.2-28.6l68.8-385.1c1.8-10.1-.9-20.5-7.5-28.4a34.99 34.99 0 00-26.6-12.5l-632-2.1-5.4-25.4c-3.4-16.2-18-28-34.6-28H96.5a35.3 35.3 0 100 70.6h125.9L246 312.8l58.1 281.3-74.8 122.1a34.96 34.96 0 00-3 36.8c6 11.9 18.1 19.4 31.5 19.4h62.8a102.43 102.43 0 00-20.6 61.7c0 56.6 46 102.6 102.6 102.6s102.6-46 102.6-102.6c0-22.3-7.4-44-20.6-61.7h161.1a102.43 102.43 0 00-20.6 61.7c0 56.6 46 102.6 102.6 102.6s102.6-46 102.6-102.6c0-22.3-7.4-44-20.6-61.7H923c19.4 0 35.3-15.8 35.3-35.3a35.42 35.42 0 00-35.4-35.2zM305.7 253l575.8 1.9-56.4 315.8-452.3.8L305.7 253zm96.9 612.7c-17.4 0-31.6-14.2-31.6-31.6 0-17.4 14.2-31.6 31.6-31.6s31.6 14.2 31.6 31.6a31.6 31.6 0 01-31.6 31.6zm325.1 0c-17.4 0-31.6-14.2-31.6-31.6 0-17.4 14.2-31.6 31.6-31.6s31.6 14.2 31.6 31.6a31.6 31.6 0 01-31.6 31.6z"/></svg></span><span class="txt">Orders</span></div></li>
+              <li><div class="mi is-hover" role="menuitem" tabindex="0" aria-label="Customers" id="hov"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M824.2 699.9a301.55 301.55 0 00-86.4-60.4C783.1 602.8 812 546.8 812 484c0-110.8-92.4-201.7-203.2-200-109.1 1.7-197 90.6-197 200 0 62.8 29 118.8 74.2 155.5a300.95 300.95 0 00-86.4 60.4C345 754.6 314 826.8 312 903.8a8 8 0 008 8.2h56c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5A226.62 226.62 0 01612 684c60.9 0 118.2 23.7 161.3 66.8C814.5 792 838 846.3 840 904.3c.1 4.3 3.7 7.7 8 7.7h56a8 8 0 008-8.2c-2-77-33-149.2-87.8-203.9zM612 612c-34.2 0-66.4-13.3-90.5-37.5a126.86 126.86 0 01-37.5-91.8c.3-32.8 13.4-64.5 36.3-88 24-24.6 56.1-38.3 90.4-38.7 33.9-.3 66.8 12.9 91 36.6 24.8 24.3 38.4 56.8 38.4 91.4 0 34.2-13.3 66.3-37.5 90.5A127.3 127.3 0 01612 612zM361.5 510.4c-.9-8.7-1.4-17.5-1.4-26.4 0-15.9 1.5-31.4 4.3-46.5.7-3.6-1.2-7.3-4.5-8.8-13.6-6.1-26.1-14.5-36.9-25.1a127.54 127.54 0 01-38.7-95.4c.9-32.1 13.8-62.6 36.3-85.6 24.7-25.3 57.9-39.1 93.2-38.7 31.9.3 62.7 12.6 86 34.4 7.9 7.4 14.7 15.6 20.4 24.4 2 3.1 5.9 4.4 9.3 3.2 17.6-6.1 36.2-10.4 55.3-12.4 5.6-.6 8.8-6.6 6.3-11.6-32.5-64.3-98.9-108.7-175.7-109.9-110.9-1.7-203.3 89.2-203.3 199.9 0 62.8 28.9 118.8 74.2 155.5-31.8 14.7-61.1 35-86.5 60.4-54.8 54.7-85.8 126.9-87.8 204a8 8 0 008 8.2h56.1c4.3 0 7.9-3.4 8-7.7 1.9-58 25.4-112.3 66.7-153.5 29.4-29.4 65.4-49.8 104.7-59.7 3.9-1 6.5-4.7 6-8.7z"/></svg></span><span class="txt">Customers</span></div></li>
+              <li><div class="mi" role="menuitem" tabindex="0" aria-label="Reports"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M888 792H200V168c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v688c0 4.4 3.6 8 8 8h752c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm-600-80h56c4.4 0 8-3.6 8-8V560c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v144c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V384c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v320c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V462c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v242c0 4.4 3.6 8 8 8zm152 0h56c4.4 0 8-3.6 8-8V304c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v400c0 4.4 3.6 8 8 8z"/></svg></span><span class="txt">Reports</span></div></li>
+              <li><div class="mi" role="menuitem" tabindex="0" aria-label="Settings"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 009.3-35.2l-.9-2.6a443.74 443.74 0 00-79.7-137.9l-1.8-2.1a32.12 32.12 0 00-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 00-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 00-25.8 25.7l-15.8 85.4a351.86 351.86 0 00-99 57.4l-81.9-29.1a32 32 0 00-35.1 9.5l-1.8 2.1a446.02 446.02 0 00-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 00-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0035.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0025.8 25.7l2.7.5a449.4 449.4 0 00159 0l2.7-.5a32.05 32.05 0 0025.8-25.7l15.7-85a350 350 0 0099.7-57.6l81.3 28.9a32 32 0 0035.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 01-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 01-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 01512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 01400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 01624 502c0 29.9-11.7 58-32.8 79.2z"/></svg></span><span class="txt">Settings</span></div></li>
+            </ul>
+          </div>
+          <button class="trigger" aria-label="Expand sider" data-collapse="sider3"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M724 218.3V141c0-6.7-7.7-10.4-12.9-6.3L260.3 486.8a31.86 31.86 0 000 50.3l450.8 352.1c5.3 4.1 12.9.4 12.9-6.3v-77.3c0-4.9-2.3-9.6-6.1-12.6l-360-281 360-281.1c3.8-3 6.1-7.7 6.1-12.6z"/></svg></span></button>
+        </aside>
+        <div class="tooltip" style="left:84px; top:156px;"><span class="tooltip-arrow"></span><span class="tooltip-inner">Customers</span></div>
+        <div class="main">
+          <header class="header"><button class="fold" aria-label="Toggle menu"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM142.4 642.1L298.7 519a8.84 8.84 0 000-13.9L142.4 381.9c-5.8-4.6-14.4-.5-14.4 6.9v246.3a8.9 8.9 0 0014.4 7z"/></svg></span></button></header>
+          <main class="content"><div class="ph" style="width:100%"></div><div class="ph" style="width:80%"></div></main>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Submenu open/close (height animates via grid rows, chevron flips), item selection, sider collapse.
+  document.querySelectorAll('.imenu').forEach((menu) => menu.addEventListener('click', (e) => {
+    const mi = e.target.closest('.mi');
+    if (!mi || mi.classList.contains('is-disabled')) return;
+    if (mi.classList.contains('sub-title')) { mi.parentElement.classList.toggle('is-open'); return; }
+    menu.querySelectorAll('.mi').forEach((x) => x.classList.toggle('is-selected', x === mi));
+    menu.querySelectorAll('.sub').forEach((s) => s.classList.toggle('is-child-selected', s.contains(mi)));
+  }));
+  document.querySelectorAll('[data-collapse]').forEach((b) => b.addEventListener('click', () => {
+    const s = document.getElementById(b.dataset.collapse);
+    s.classList.toggle('is-collapsed');
+    if (s.id === 'sider3') { const t = document.querySelector('.collapsed-demo .tooltip'); t.style.display = s.classList.contains('is-collapsed') ? '' : 'none'; }
+  }));
+</script>
+</body>
+</html>

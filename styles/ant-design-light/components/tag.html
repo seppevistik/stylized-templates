@@ -1,0 +1,228 @@
+<!doctype html>
+<!--
+component: tag
+purpose: Ant Design Tag for categories, statuses and filters, including closable, preset color, status, checkable and "new tag" patterns.
+variants: default, link tag, closable, preset colors (magenta, red, volcano, orange, gold, lime, green, cyan, blue, geekblue, purple), inverse (solid) presets, custom color, status (success, processing, error, warning, default) with and without icons, borderless, checkable (unchecked, hover, checked, checked hover, active), with icon, add new tag (dashed) and inline edit input, in context
+notes: 12px/20px text, padding-inline 7px, 1px --color-border, radius 4, bg --color-tag-default-bg (#fafafa), --color-text, margin-inline-end 8px, transition all 0.2s. Icon to text gap 7px. Close icon 10px --color-icon, 3px from text, hover --color-icon-hover. Presets: palette step 1 bg, step 3 border, step 7 text; inverse uses step 6 for bg and border with white text. Status tags use --color-<status>-bg / -border / --color-<status> (processing = info). Custom color tags (has-color) drop the border and use white text; the brand examples (Facebook, Twitter, Youtube, LinkedIn, Hot, Release, Beta) use the nearest palette token as a stand-in for the custom hex colors in the antd demo. Borderless: transparent border. Checkable: transparent bg and border; hover --color-primary text on --color-fill-secondary; checked --color-primary bg with white text (hover --color-primary-hover, active --color-primary-active). The processing sync icon spins 1s linear. Reduced motion stops the spin and transitions.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tag</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) 0; }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-base); }
+  .cols > div { display: flex; flex-direction: column; }
+  .cols > div > .panel { flex: 1; }
+  .cols > div > h2 { margin-top: 0; }
+  .cols + .cols, .panel + .cols { margin-top: var(--space-lg); }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); margin-inline-end: var(--space-sm); min-width: 72px; }
+
+  /* Tag base */
+  .tag {
+    display: inline-flex; align-items: center; height: auto; margin: 0; margin-inline-end: var(--space-xs); padding-inline: 7px;
+    font-size: var(--font-size-sm); line-height: var(--font-height-sm); white-space: nowrap; color: var(--color-text);
+    background: var(--color-tag-default-bg); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm);
+    opacity: 1; transition: all var(--motion-duration-mid); text-align: start; position: relative;
+  }
+  .tag a, .tag a:hover { color: inherit; text-decoration: none; }
+  .tag > .anticon + span, .tag > span + .anticon:not(.close) { margin-inline-start: 7px; }
+  .tag .close { margin-inline-start: 3px; font-size: 10px; color: var(--color-icon); cursor: pointer; transition: all var(--motion-duration-mid); }
+  .tag .close:hover, .tag .close.is-hover { color: var(--color-icon-hover); }
+  .tag .spin svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Preset colors: palette 1 bg, 3 border, 7 text; inverse: 6 bg/border, white */
+  .tag[data-c] { color: var(--t); background: var(--l); border-color: var(--b); }
+  .tag[data-c].inverse { color: var(--color-text-light-solid); background: var(--d); border-color: var(--d); }
+  [data-c="magenta"]  { --l: var(--palette-magenta-1);  --b: var(--palette-magenta-3);  --d: var(--palette-magenta-6);  --t: var(--palette-magenta-7); }
+  [data-c="red"]      { --l: var(--palette-red-1);      --b: var(--palette-red-3);      --d: var(--palette-red-6);      --t: var(--palette-red-7); }
+  [data-c="volcano"]  { --l: var(--palette-volcano-1);  --b: var(--palette-volcano-3);  --d: var(--palette-volcano-6);  --t: var(--palette-volcano-7); }
+  [data-c="orange"]   { --l: var(--palette-orange-1);   --b: var(--palette-orange-3);   --d: var(--palette-orange-6);   --t: var(--palette-orange-7); }
+  [data-c="gold"]     { --l: var(--palette-gold-1);     --b: var(--palette-gold-3);     --d: var(--palette-gold-6);     --t: var(--palette-gold-7); }
+  [data-c="lime"]     { --l: var(--palette-lime-1);     --b: var(--palette-lime-3);     --d: var(--palette-lime-6);     --t: var(--palette-lime-7); }
+  [data-c="green"]    { --l: var(--palette-green-1);    --b: var(--palette-green-3);    --d: var(--palette-green-6);    --t: var(--palette-green-7); }
+  [data-c="cyan"]     { --l: var(--palette-cyan-1);     --b: var(--palette-cyan-3);     --d: var(--palette-cyan-6);     --t: var(--palette-cyan-7); }
+  [data-c="blue"]     { --l: var(--palette-blue-1);     --b: var(--palette-blue-3);     --d: var(--palette-blue-6);     --t: var(--palette-blue-7); }
+  [data-c="geekblue"] { --l: var(--palette-geekblue-1); --b: var(--palette-geekblue-3); --d: var(--palette-geekblue-6); --t: var(--palette-geekblue-7); }
+  [data-c="purple"]   { --l: var(--palette-purple-1);   --b: var(--palette-purple-3);   --d: var(--palette-purple-6);   --t: var(--palette-purple-7); }
+  /* Status colors */
+  [data-c="success"]    { --l: var(--color-success-bg); --b: var(--color-success-border); --t: var(--color-success); }
+  [data-c="processing"] { --l: var(--color-info-bg);    --b: var(--color-info-border);    --t: var(--color-info); }
+  [data-c="error"]      { --l: var(--color-error-bg);   --b: var(--color-error-border);   --t: var(--color-error); }
+  [data-c="warning"]    { --l: var(--color-warning-bg); --b: var(--color-warning-border); --t: var(--color-warning); }
+
+  /* Custom color (has-color): border transparent, white text */
+  .tag.has-color { border-color: transparent; color: var(--color-text-light-solid); background: var(--hc); }
+  .tag.has-color .close { color: var(--color-text-light-solid); }
+
+  /* Borderless */
+  .tag.borderless { border-color: transparent; }
+  .tag.borderless:not([data-c]) { background: var(--color-tag-default-bg); }
+
+  /* Checkable */
+  .tag.checkable { background-color: transparent; border-color: transparent; cursor: pointer; user-select: none; }
+  .tag.checkable:not(.checked):hover, .tag.checkable.is-hover { color: var(--color-primary); background-color: var(--color-fill-secondary); }
+  .tag.checkable.checked { color: var(--color-text-light-solid); background-color: var(--color-primary); }
+  .tag.checkable.checked:hover, .tag.checkable.checked.is-hover { background-color: var(--color-primary-hover); }
+  .tag.checkable:active, .tag.checkable.is-active { color: var(--color-text-light-solid); background-color: var(--color-primary-active); }
+  .tag.checkable:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+
+  /* Add new tag + inline input */
+  .tag.new { background: var(--color-bg-container); border-style: dashed; cursor: pointer; }
+  .tag.new:hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .tag-input { width: 64px; height: 22px; margin-inline-end: var(--space-xs); padding: 0 7px; vertical-align: top;
+    font: inherit; font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text);
+    border: var(--border-width) solid var(--color-primary); border-radius: var(--radius-sm); outline: none;
+    box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); background: var(--color-bg-container); }
+
+  /* In context table */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: start; background: var(--color-table-header-bg); font-weight: var(--font-weight-strong); padding: var(--space-sm) var(--space-xs); border-bottom: var(--border-width) solid var(--color-border-secondary); }
+  td { padding: var(--space-sm) var(--space-xs); border-bottom: var(--border-width) solid var(--color-border-secondary); }
+  th:first-child { border-start-start-radius: var(--radius-lg); } th:last-child { border-start-end-radius: var(--radius-lg); }
+  .filters { display: flex; align-items: center; margin-bottom: var(--space-base); }
+  .filters .title { margin-inline-end: var(--space-xs); color: var(--color-text-secondary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tag, .tag .close { transition: none; }
+    .tag .spin svg { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>Basic and closable</h2>
+      <div class="panel">
+        <div class="row">
+          <span class="tag">Tag 1</span>
+          <span class="tag"><a href="#">Link</a></span>
+          <span class="tag"><span>Closable</span><span class="anticon close" role="button" aria-label="Close"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span>
+          <span class="tag"><span>Hover close</span><span class="anticon close is-hover" role="button" aria-label="Close"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span>
+          <span class="tag" data-c="blue"><span>Prevent default</span><span class="anticon close" role="button" aria-label="Close"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span>
+        </div>
+        <div class="row">
+          <span class="tag borderless">Borderless</span>
+          <span class="tag borderless" data-c="green">green</span>
+          <span class="tag borderless" data-c="processing">processing</span>
+          <span class="tag borderless" data-c="error">error</span>
+          <span class="tag borderless" data-c="purple"><span>closable</span><span class="anticon close"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Status</h2>
+      <div class="panel">
+        <div class="row">
+          <span class="tag" data-c="success">success</span>
+          <span class="tag" data-c="processing">processing</span>
+          <span class="tag" data-c="error">error</span>
+          <span class="tag" data-c="warning">warning</span>
+          <span class="tag">default</span>
+        </div>
+        <div class="row">
+          <span class="tag" data-c="success"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M699 353h-46.9c-10.2 0-19.9 4.9-25.9 13.3L469 584.3l-71.2-98.8c-6-8.3-15.6-13.3-25.9-13.3H325c-6.5 0-10.3 7.4-6.5 12.7l124.6 172.8a31.8 31.8 0 0051.7 0l210.6-292c3.9-5.3.1-12.7-6.4-12.7z"/><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/></svg></span><span>success</span></span>
+          <span class="tag" data-c="processing"><span class="anticon spin"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M168 504.2c1-43.7 10-86.1 26.9-126 17.3-41 42.1-77.7 73.7-109.4S337 212.3 378 195c42.4-17.9 87.4-27 133.9-27s91.5 9.1 133.8 27A341.5 341.5 0 01755 268.8c9.9 9.9 19.2 20.4 27.8 31.4l-60.2 47a8 8 0 003 14.1l175.7 43c5 1.2 9.9-2.6 9.9-7.7l.8-180.9c0-6.7-7.7-10.5-12.9-6.3l-56.4 44.1C765.8 155.1 646.2 92 511.8 92 282.7 92 96.3 275.6 92 503.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8zm756 7.8h-60c-4.4 0-7.9 3.5-8 7.8-1 43.7-10 86.1-26.9 126-17.3 41-42.1 77.8-73.7 109.4A342.45 342.45 0 01512.1 856a342.24 342.24 0 01-243.2-100.8c-9.9-9.9-19.2-20.4-27.8-31.4l60.2-47a8 8 0 00-3-14.1l-175.7-43c-5-1.2-9.9 2.6-9.9 7.7l-.7 181c0 6.7 7.7 10.5 12.9 6.3l56.4-44.1C258.2 868.9 377.8 932 512.2 932c229.2 0 415.5-183.7 419.8-411.8a8 8 0 00-8-8.2z"/></svg></span><span>processing</span></span>
+          <span class="tag" data-c="error"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm0 76c-205.4 0-372 166.6-372 372s166.6 372 372 372 372-166.6 372-372-166.6-372-372-372zm128.01 198.83c.03 0 .05.01.09.06l45.02 45.01a.2.2 0 01.05.09.12.12 0 010 .07c0 .02-.01.04-.05.08L557.25 512l127.87 127.86a.27.27 0 01.05.06v.02a.12.12 0 010 .07c0 .03-.01.05-.05.09l-45.02 45.02a.2.2 0 01-.09.05.12.12 0 01-.07 0c-.02 0-.04-.01-.08-.05L512 557.25 384.14 685.12c-.04.04-.06.05-.08.05a.12.12 0 01-.07 0c-.03 0-.05-.01-.09-.05l-45.02-45.02a.2.2 0 01-.05-.09.12.12 0 010-.07c0-.02.01-.04.06-.08L466.75 512 338.88 384.14a.27.27 0 01-.05-.06l-.01-.02a.12.12 0 010-.07c0-.03.01-.05.05-.09l45.02-45.02a.2.2 0 01.09-.05.12.12 0 01.07 0c.02 0 .04.01.08.06L512 466.75l127.86-127.86c.04-.05.06-.06.08-.06a.12.12 0 01.07 0z"/></svg></span><span>error</span></span>
+          <span class="tag" data-c="warning"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M464 688a48 48 0 1096 0 48 48 0 10-96 0zm24-112h48c4.4 0 8-3.6 8-8V296c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8z"/></svg></span><span>warning</span></span>
+          <span class="tag"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M686.7 638.6L544.1 535.5V288c0-4.4-3.6-8-8-8H488c-4.4 0-8 3.6-8 8v275.4c0 2.6 1.2 5 3.3 6.5l165.4 120.6c3.6 2.6 8.6 1.8 11.2-1.7l28.6-39c2.6-3.7 1.8-8.7-1.8-11.2z"/></svg></span><span>waiting</span></span>
+          <span class="tag"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M696 480H328c-4.4 0-8 3.6-8 8v48c0 4.4 3.6 8 8 8h368c4.4 0 8-3.6 8-8v-48c0-4.4-3.6-8-8-8z"/><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/></svg></span><span>stop</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Preset colors</h2>
+  <div class="panel">
+    <div class="row">
+      <span class="lbl">Light</span>
+      <span class="tag" data-c="magenta">magenta</span><span class="tag" data-c="red">red</span><span class="tag" data-c="volcano">volcano</span><span class="tag" data-c="orange">orange</span><span class="tag" data-c="gold">gold</span><span class="tag" data-c="lime">lime</span><span class="tag" data-c="green">green</span><span class="tag" data-c="cyan">cyan</span><span class="tag" data-c="blue">blue</span><span class="tag" data-c="geekblue">geekblue</span><span class="tag" data-c="purple">purple</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Inverse</span>
+      <span class="tag inverse" data-c="magenta">magenta</span><span class="tag inverse" data-c="red">red</span><span class="tag inverse" data-c="volcano">volcano</span><span class="tag inverse" data-c="orange">orange</span><span class="tag inverse" data-c="gold">gold</span><span class="tag inverse" data-c="lime">lime</span><span class="tag inverse" data-c="green">green</span><span class="tag inverse" data-c="cyan">cyan</span><span class="tag inverse" data-c="blue">blue</span><span class="tag inverse" data-c="geekblue">geekblue</span><span class="tag inverse" data-c="purple">purple</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Custom</span>
+      <span class="tag has-color" style="--hc: var(--palette-volcano-5)">Hot</span>
+      <span class="tag has-color" style="--hc: var(--palette-cyan-5)">Release</span>
+      <span class="tag has-color" style="--hc: var(--palette-green-5)">Beta</span>
+      <span class="tag has-color" style="--hc: var(--palette-geekblue-8)"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-32 736H663.9V602.2h104l15.6-120.7H663.9v-77.1c0-35 9.7-58.8 59.8-58.8h63.9v-108c-11.1-1.5-49-4.8-93.2-4.8-92.2 0-155.3 56.3-155.3 159.6v89H434.9v120.7h104.3V848H176V176h672v672z"/></svg></span><span>Facebook</span></span>
+      <span class="tag has-color" style="--hc: var(--palette-blue-5)"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M928 254.3c-30.6 13.2-63.9 22.7-98.2 26.4a170.1 170.1 0 0075-94 336.64 336.64 0 01-108.2 41.2A170.1 170.1 0 00672 174c-94.5 0-170.5 76.6-170.5 170.6 0 13.2 1.6 26.4 4.2 39.1-141.5-7.4-267.7-75-351.6-178.5a169.32 169.32 0 00-23.2 86.1c0 59.2 30.1 111.4 76 142.1a172 172 0 01-77.1-21.7v2.1c0 82.9 58.6 151.6 136.7 167.4a180.6 180.6 0 01-44.9 5.8c-11.1 0-21.6-1.1-32.2-2.6C211 652 273.9 701.1 348.8 702.7c-58.6 45.9-132 72.9-211.7 72.9-14.3 0-27.5-.5-41.2-2.1C171.5 822 261.2 850 357.8 850 671.4 850 843 590.2 843 364.7c0-7.4 0-14.8-.5-22.2 33.2-24.3 62.3-54.4 85.5-88.2z"/></svg></span><span>Twitter</span></span>
+      <span class="tag has-color" style="--hc: var(--palette-red-7)"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M960 509.2c0-2.2 0-4.7-.1-7.6-.1-8.1-.3-17.2-.5-26.9-.8-27.9-2.2-55.7-4.4-81.9-3-36.1-7.4-66.2-13.4-88.8a139.52 139.52 0 00-98.3-98.5c-28.3-7.6-83.7-12.3-161.7-15.2-37.1-1.4-76.8-2.3-116.5-2.8-13.9-.2-26.8-.3-38.4-.4h-29.4c-11.6.1-24.5.2-38.4.4-39.7.5-79.4 1.4-116.5 2.8-78 3-133.5 7.7-161.7 15.2A139.35 139.35 0 0082.4 304C76.3 326.6 72 356.7 69 392.8c-2.2 26.2-3.6 54-4.4 81.9-.3 9.7-.4 18.8-.5 26.9 0 2.9-.1 5.4-.1 7.6v5.6c0 2.2 0 4.7.1 7.6.1 8.1.3 17.2.5 26.9.8 27.9 2.2 55.7 4.4 81.9 3 36.1 7.4 66.2 13.4 88.8 12.8 47.9 50.4 85.7 98.3 98.5 28.2 7.6 83.7 12.3 161.7 15.2 37.1 1.4 76.8 2.3 116.5 2.8 13.9.2 26.8.3 38.4.4h29.4c11.6-.1 24.5-.2 38.4-.4 39.7-.5 79.4-1.4 116.5-2.8 78-3 133.5-7.7 161.7-15.2 47.9-12.8 85.5-50.5 98.3-98.5 6.1-22.6 10.4-52.7 13.4-88.8 2.2-26.2 3.6-54 4.4-81.9.3-9.7.4-18.8.5-26.9 0-2.9.1-5.4.1-7.6v-5.6zm-72 5.2c0 2.1 0 4.4-.1 7.1-.1 7.8-.3 16.4-.5 25.7-.7 26.6-2.1 53.2-4.2 77.9-2.7 32.2-6.5 58.6-11.2 76.3-6.2 23.1-24.4 41.4-47.4 47.5-21 5.6-73.9 10.1-145.8 12.8-36.4 1.4-75.6 2.3-114.7 2.8-13.7.2-26.4.3-37.8.3h-28.6l-37.8-.3c-39.1-.5-78.2-1.4-114.7-2.8-71.9-2.8-124.9-7.2-145.8-12.8-23-6.2-41.2-24.4-47.4-47.5-4.7-17.7-8.5-44.1-11.2-76.3-2.1-24.7-3.4-51.3-4.2-77.9-.3-9.3-.4-18-.5-25.7 0-2.7-.1-5.1-.1-7.1v-4.8c0-2.1 0-4.4.1-7.1.1-7.8.3-16.4.5-25.7.7-26.6 2.1-53.2 4.2-77.9 2.7-32.2 6.5-58.6 11.2-76.3 6.2-23.1 24.4-41.4 47.4-47.5 21-5.6 73.9-10.1 145.8-12.8 36.4-1.4 75.6-2.3 114.7-2.8 13.7-.2 26.4-.3 37.8-.3h28.6l37.8.3c39.1.5 78.2 1.4 114.7 2.8 71.9 2.8 124.9 7.2 145.8 12.8 23 6.2 41.2 24.4 47.4 47.5 4.7 17.7 8.5 44.1 11.2 76.3 2.1 24.7 3.4 51.3 4.2 77.9.3 9.3.4 18 .5 25.7 0 2.7.1 5.1.1 7.1v4.8zM423 646l232-135-232-133z"/></svg></span><span>Youtube</span></span>
+      <span class="tag has-color" style="--hc: var(--palette-blue-7)"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M847.7 112H176.3c-35.5 0-64.3 28.8-64.3 64.3v671.4c0 35.5 28.8 64.3 64.3 64.3h671.4c35.5 0 64.3-28.8 64.3-64.3V176.3c0-35.5-28.8-64.3-64.3-64.3zm0 736c-447.8-.1-671.7-.2-671.7-.3.1-447.8.2-671.7.3-671.7 447.8.1 671.7.2 671.7.3-.1 447.8-.2 671.7-.3 671.7zM230.6 411.9h118.7v381.8H230.6zm59.4-52.2c37.9 0 68.8-30.8 68.8-68.8a68.8 68.8 0 10-137.6 0c-.1 38 30.7 68.8 68.8 68.8zm252.3 245.1c0-49.8 9.5-98 71.2-98 60.8 0 61.7 56.9 61.7 101.2v185.7h118.6V584.3c0-102.8-22.2-181.9-142.3-181.9-57.7 0-96.4 31.7-112.3 61.7h-1.6v-52.2H423.7v381.8h118.6V604.8z"/></svg></span><span>LinkedIn</span></span>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>Checkable</h2>
+      <div class="panel">
+        <div class="row">
+          <span class="tag checkable" tabindex="0" role="checkbox" aria-checked="false">Movies</span>
+          <span class="tag checkable is-hover" tabindex="0" role="checkbox" aria-checked="false">Hover</span>
+          <span class="tag checkable checked" tabindex="0" role="checkbox" aria-checked="true">Checked</span>
+          <span class="tag checkable checked is-hover" tabindex="0" role="checkbox" aria-checked="true">Checked hover</span>
+          <span class="tag checkable is-active" tabindex="0" role="checkbox" aria-checked="false">Active</span>
+        </div>
+        <div class="row">
+          <span class="lbl" style="min-width:0">Categories:</span>
+          <span class="tag checkable checked" tabindex="0" role="checkbox" aria-checked="true">Books</span>
+          <span class="tag checkable" tabindex="0" role="checkbox" aria-checked="false">Music</span>
+          <span class="tag checkable checked" tabindex="0" role="checkbox" aria-checked="true">Sports</span>
+          <span class="tag checkable" tabindex="0" role="checkbox" aria-checked="false">Travel</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Add and edit</h2>
+      <div class="panel">
+        <div class="row">
+          <span class="tag"><span>Unremovable</span></span>
+          <span class="tag"><span>Tag 2</span><span class="anticon close"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span>
+          <span class="tag"><span>Tag 3</span><span class="anticon close"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span>
+          <span class="tag new"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M482 152h60q8 0 8 8v704q0 8-8 8h-60q-8 0-8-8V160q0-8 8-8z"/><path d="M192 474h672q8 0 8 8v60q0 8-8 8H160q-8 0-8-8v-60q0-8 8-8z"/></svg></span><span>New Tag</span></span>
+        </div>
+        <div class="row">
+          <span class="tag"><span>Unremovable</span></span>
+          <span class="tag"><span>Tag 2</span><span class="anticon close"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></span>
+          <input class="tag-input" value="Tag 4" aria-label="New tag">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel">
+    <div class="filters">
+      <span class="title">Status:</span>
+      <span class="tag checkable checked" tabindex="0">All</span>
+      <span class="tag checkable" tabindex="0">Active</span>
+      <span class="tag checkable" tabindex="0">Pending</span>
+      <span class="tag checkable" tabindex="0">Closed</span>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Status</th><th>Tags</th></tr></thead>
+      <tbody>
+        <tr><td>John Brown</td><td><span class="tag" data-c="success"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M699 353h-46.9c-10.2 0-19.9 4.9-25.9 13.3L469 584.3l-71.2-98.8c-6-8.3-15.6-13.3-25.9-13.3H325c-6.5 0-10.3 7.4-6.5 12.7l124.6 172.8a31.8 31.8 0 0051.7 0l210.6-292c3.9-5.3.1-12.7-6.4-12.7z"/><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/></svg></span><span>Active</span></span></td><td><span class="tag" data-c="green">nice</span><span class="tag" data-c="geekblue">developer</span></td></tr>
+        <tr><td>Jim Green</td><td><span class="tag" data-c="processing"><span class="anticon spin"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M168 504.2c1-43.7 10-86.1 26.9-126 17.3-41 42.1-77.7 73.7-109.4S337 212.3 378 195c42.4-17.9 87.4-27 133.9-27s91.5 9.1 133.8 27A341.5 341.5 0 01755 268.8c9.9 9.9 19.2 20.4 27.8 31.4l-60.2 47a8 8 0 003 14.1l175.7 43c5 1.2 9.9-2.6 9.9-7.7l.8-180.9c0-6.7-7.7-10.5-12.9-6.3l-56.4 44.1C765.8 155.1 646.2 92 511.8 92 282.7 92 96.3 275.6 92 503.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8zm756 7.8h-60c-4.4 0-7.9 3.5-8 7.8-1 43.7-10 86.1-26.9 126-17.3 41-42.1 77.8-73.7 109.4A342.45 342.45 0 01512.1 856a342.24 342.24 0 01-243.2-100.8c-9.9-9.9-19.2-20.4-27.8-31.4l60.2-47a8 8 0 00-3-14.1l-175.7-43c-5-1.2-9.9 2.6-9.9 7.7l-.7 181c0 6.7 7.7 10.5 12.9 6.3l56.4-44.1C258.2 868.9 377.8 932 512.2 932c229.2 0 415.5-183.7 419.8-411.8a8 8 0 00-8-8.2z"/></svg></span><span>Syncing</span></span></td><td><span class="tag" data-c="volcano">loser</span></td></tr>
+        <tr><td>Joe Black</td><td><span class="tag" data-c="error"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm0 76c-205.4 0-372 166.6-372 372s166.6 372 372 372 372-166.6 372-372-166.6-372-372-372zm128.01 198.83c.03 0 .05.01.09.06l45.02 45.01a.2.2 0 01.05.09.12.12 0 010 .07c0 .02-.01.04-.05.08L557.25 512l127.87 127.86a.27.27 0 01.05.06v.02a.12.12 0 010 .07c0 .03-.01.05-.05.09l-45.02 45.02a.2.2 0 01-.09.05.12.12 0 01-.07 0c-.02 0-.04-.01-.08-.05L512 557.25 384.14 685.12c-.04.04-.06.05-.08.05a.12.12 0 01-.07 0c-.03 0-.05-.01-.09-.05l-45.02-45.02a.2.2 0 01-.05-.09.12.12 0 010-.07c0-.02.01-.04.06-.08L466.75 512 338.88 384.14a.27.27 0 01-.05-.06l-.01-.02a.12.12 0 010-.07c0-.03.01-.05.05-.09l45.02-45.02a.2.2 0 01.09-.05.12.12 0 01.07 0c.02 0 .04.01.08.06L512 466.75l127.86-127.86c.04-.05.06-.06.08-.06a.12.12 0 01.07 0z"/></svg></span><span>Suspended</span></span></td><td><span class="tag" data-c="geekblue">cool</span><span class="tag" data-c="cyan">teacher</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

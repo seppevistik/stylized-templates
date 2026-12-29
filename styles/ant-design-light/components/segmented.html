@@ -1,0 +1,172 @@
+<!doctype html>
+<!--
+component: segmented
+purpose: Ant Design Segmented control for switching between a few views or filters, with icons, sizes, block and disabled options.
+variants: default, hover, pressed, focus-visible, with icons and labels, icon only, sizes small/middle/large, block (full width), disabled item, fully disabled
+notes: Track bg-layout (#f5f5f5), padding 2px, radius 6 (large 8, small 4), text-secondary, transition all 0.2s. Items radius 4 (large 6, small 2), label line-height 28px / min-height 28px, padding 0 11px (small 0 7px), ellipsis; large is 36px at 16px; small is 20px and keeps 14px text (antd sets no smaller font). Selected item: bg-elevated, shadow-tertiary, text color-text. Unselected hover: text color-text and a fill-secondary layer (pressed: color-fill), faded in over 0.2s on an ::after behind the label. Icon to label gap 6px. Disabled items and controls are text-disabled with a not-allowed cursor. Focus-visible: 3px primary-border outline offset 1px. In antd a white thumb slides to the new item over 0.3s ease-in-out (transform and width); this reference swaps the selected background directly. Block stretches items equally (flex 1, min-width 0). The .is-hover/.is-active/.is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>segmented</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+
+  /* Segmented */
+  .segmented {
+    display: inline-block; margin: 0; padding: 2px; color: var(--color-text-secondary);
+    font-size: var(--font-size-base); line-height: var(--line-height-base);
+    background: var(--color-bg-layout); border-radius: var(--radius-base); transition: all var(--motion-duration-mid);
+  }
+  .segmented-group { position: relative; display: flex; align-items: stretch; width: 100%; }
+  .segmented-item {
+    position: relative; text-align: center; cursor: pointer; border-radius: var(--radius-sm); transform: translateZ(0);
+    transition: color var(--motion-duration-mid);
+  }
+  .segmented-item::after {
+    position: absolute; top: 0; inset-inline-start: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; opacity: 0;
+    pointer-events: none; content: ""; transition: opacity var(--motion-duration-mid), background-color var(--motion-duration-mid);
+  }
+  .segmented-item-input { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 0; height: 0; margin: 0; opacity: 0; pointer-events: none; }
+  .segmented-item-label { min-height: 28px; line-height: 28px; padding: 0 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .segmented-item-icon { display: inline-flex; vertical-align: -0.125em; }
+  .segmented-item-icon + * { margin-inline-start: 6px; }
+  .segmented-item:has(:checked) { background: var(--color-bg-elevated); box-shadow: var(--shadow-tertiary); color: var(--color-text); }
+  .segmented-item:not(:has(:checked)):not(.is-disabled):hover, .segmented-item.is-hover,
+  .segmented-item:not(:has(:checked)):not(.is-disabled):active, .segmented-item.is-active { color: var(--color-text); }
+  .segmented-item:not(:has(:checked)):not(.is-disabled):hover::after, .segmented-item.is-hover::after { opacity: 1; background-color: var(--color-fill-secondary); }
+  .segmented-item:not(:has(:checked)):not(.is-disabled):active::after, .segmented-item.is-active::after { opacity: 1; background-color: var(--color-fill); }
+  .segmented-item:has(:focus-visible), .segmented-item.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+
+  /* Sizes */
+  .segmented-lg { border-radius: var(--radius-lg); }
+  .segmented-lg .segmented-item { border-radius: var(--radius-base); }
+  .segmented-lg .segmented-item-label { min-height: 36px; line-height: 36px; padding: 0 11px; font-size: var(--font-size-lg); }
+  .segmented-sm { border-radius: var(--radius-sm); }
+  .segmented-sm .segmented-item { border-radius: var(--radius-xs); }
+  .segmented-sm .segmented-item-label { min-height: 20px; line-height: 20px; padding: 0 7px; }
+
+  /* Block */
+  .segmented-block { display: flex; }
+  .segmented-block .segmented-item { flex: 1; min-width: 0; }
+
+  /* Disabled */
+  .segmented-item.is-disabled, .segmented-disabled .segmented-item { color: var(--color-text-disabled); cursor: not-allowed; }
+
+  /* Demo layout */
+  .grid { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-base) var(--space-base); align-items: center; }
+  .grid > .segmented { justify-self: start; }
+  .grid > .segmented-block { justify-self: stretch; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+  .card-demo { max-width: 640px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-base); margin-bottom: var(--space-base); }
+  .card-title { margin: 0; color: var(--color-text-heading); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); }
+  .chart { height: 120px; border-radius: var(--radius-base); background: var(--color-fill-quaternary); border: var(--border-width) dashed var(--color-border); display: flex; align-items: center; justify-content: center; color: var(--color-text-tertiary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .segmented, .segmented-item, .segmented-item::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Basic and states</h2>
+  <div class="panel">
+    <div class="grid">
+      <span class="lbl">Default</span>
+      <div class="segmented" role="radiogroup" aria-label="Period"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p1" checked><div class="segmented-item-label">Daily</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p1"><div class="segmented-item-label">Weekly</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p1"><div class="segmented-item-label">Monthly</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p1"><div class="segmented-item-label">Quarterly</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p1"><div class="segmented-item-label">Yearly</div></label>
+      </div></div>
+      <span class="lbl">Hover / pressed / focus</span>
+      <div class="segmented" role="radiogroup" aria-label="States"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p2" checked><div class="segmented-item-label">Selected</div></label>
+        <label class="segmented-item is-hover"><input class="segmented-item-input" type="radio" name="p2"><div class="segmented-item-label">Hover</div></label>
+        <label class="segmented-item is-active"><input class="segmented-item-input" type="radio" name="p2"><div class="segmented-item-label">Pressed</div></label>
+        <label class="segmented-item is-focus"><input class="segmented-item-input" type="radio" name="p2"><div class="segmented-item-label">Focus</div></label>
+      </div></div>
+      <span class="lbl">Disabled item</span>
+      <div class="segmented" role="radiogroup" aria-label="Plan"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p3"><div class="segmented-item-label">Map</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p3" checked><div class="segmented-item-label">Transit</div></label>
+        <label class="segmented-item is-disabled"><input class="segmented-item-input" type="radio" name="p3" disabled><div class="segmented-item-label">Satellite</div></label>
+      </div></div>
+      <span class="lbl">Disabled</span>
+      <div class="segmented segmented-disabled" role="radiogroup" aria-label="Disabled" aria-disabled="true"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p4" checked disabled><div class="segmented-item-label">Map</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p4" disabled><div class="segmented-item-label">Transit</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="p4" disabled><div class="segmented-item-label">Satellite</div></label>
+      </div></div>
+    </div>
+  </div>
+
+  <h2>Icons, sizes and block</h2>
+  <div class="panel">
+    <div class="grid">
+      <span class="lbl">Icon with label</span>
+      <div class="segmented" role="radiogroup" aria-label="View"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="i1" checked><div class="segmented-item-label"><span class="anticon segmented-item-icon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M912 192H328c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h584c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 284H328c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h584c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 284H328c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h584c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM104 228a56 56 0 10112 0 56 56 0 10-112 0zm0 284a56 56 0 10112 0 56 56 0 10-112 0zm0 284a56 56 0 10112 0 56 56 0 10-112 0z"/></svg></span><span>List</span></div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="i1"><div class="segmented-item-label"><span class="anticon segmented-item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H212V212h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H612V212h200v200zM464 544H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H212V612h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H612V612h200v200z"/></svg></span><span>Kanban</span></div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="i1"><div class="segmented-item-label"><span class="anticon segmented-item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M880 184H712v-64c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v64H384v-64c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v64H144c-17.7 0-32 14.3-32 32v664c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V216c0-17.7-14.3-32-32-32zm-40 656H184V460h656v380zM184 392V256h128v48c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-48h256v48c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8v-48h128v136H184z"/></svg></span><span>Calendar</span></div></label>
+      </div></div>
+      <span class="lbl">Icon only</span>
+      <div class="segmented" role="radiogroup" aria-label="Layout"><div class="segmented-group">
+        <label class="segmented-item" aria-label="List"><input class="segmented-item-input" type="radio" name="i2" checked><div class="segmented-item-label"><span class="anticon segmented-item-icon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M912 192H328c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h584c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 284H328c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h584c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 284H328c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h584c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM104 228a56 56 0 10112 0 56 56 0 10-112 0zm0 284a56 56 0 10112 0 56 56 0 10-112 0zm0 284a56 56 0 10112 0 56 56 0 10-112 0z"/></svg></span></div></label>
+        <label class="segmented-item" aria-label="Grid"><input class="segmented-item-input" type="radio" name="i2"><div class="segmented-item-label"><span class="anticon segmented-item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H212V212h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H612V212h200v200zM464 544H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H212V612h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H612V612h200v200z"/></svg></span></div></label>
+      </div></div>
+      <span class="lbl">Large</span>
+      <div class="segmented segmented-lg" role="radiogroup" aria-label="Large"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="s1" checked><div class="segmented-item-label">Daily</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="s1"><div class="segmented-item-label">Weekly</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="s1"><div class="segmented-item-label">Monthly</div></label>
+      </div></div>
+      <span class="lbl">Middle</span>
+      <div class="segmented" role="radiogroup" aria-label="Middle"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="s2" checked><div class="segmented-item-label">Daily</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="s2"><div class="segmented-item-label">Weekly</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="s2"><div class="segmented-item-label">Monthly</div></label>
+      </div></div>
+      <span class="lbl">Small</span>
+      <div class="segmented segmented-sm" role="radiogroup" aria-label="Small"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="s3" checked><div class="segmented-item-label">Daily</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="s3"><div class="segmented-item-label">Weekly</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="s3"><div class="segmented-item-label">Monthly</div></label>
+      </div></div>
+      <span class="lbl">Block</span>
+      <div class="segmented segmented-block" role="radiogroup" aria-label="Block"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="b1"><div class="segmented-item-label">123</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="b1" checked><div class="segmented-item-label">456</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="b1"><div class="segmented-item-label">longtext-longtext-longtext-longtext</div></label>
+      </div></div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel card-demo">
+    <div class="card-head">
+      <p class="card-title">Revenue</p>
+      <div class="segmented" role="radiogroup" aria-label="Range"><div class="segmented-group">
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="r" checked><div class="segmented-item-label">7 days</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="r"><div class="segmented-item-label">30 days</div></label>
+        <label class="segmented-item"><input class="segmented-item-input" type="radio" name="r"><div class="segmented-item-label">12 months</div></label>
+      </div></div>
+    </div>
+    <div class="chart">Chart area</div>
+  </div>
+</body>
+</html>

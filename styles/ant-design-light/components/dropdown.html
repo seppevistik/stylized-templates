@@ -1,0 +1,265 @@
+<!doctype html>
+<!--
+component: dropdown
+purpose: Ant Design Dropdown menus and their triggers (link, button, Dropdown.Button split button, context menu), shown open statically.
+variants: link trigger, button trigger, Dropdown.Button (split with ellipsis), context menu area, menu with icons, shortcut extras, divider, item group, danger item (rest and hover), disabled item, hover/active item, selected item (selectable), submenu with open popup, with arrow, in context row actions
+notes: Menu panel --color-bg-elevated, padding 4, radius 8, --shadow-secondary, 4px below the trigger. Items padding 5px 12px, 14/22 --color-text, radius 4, transition all 0.2s; hover --color-control-item-bg-hover; selected --color-control-item-bg-active with --color-primary text (hover --color-control-item-bg-active-hover). Item icon 12px, min-width 14, 8px before the label. Extra (shortcut) 12px --color-text-description with 16px inline-start padding. Divider 1px --color-split, margin 4px 0. Group title 5px 12px --color-text-description; group list inset 0 8px. Danger --color-error, hover white on --color-error. Disabled --color-text-disabled, no hover. Submenu title padding-inline-end 24px with a 12px --color-text-description right arrow at 8px from the end; the submenu popup opens 4px to the right. Trigger down icons are 12px in buttons. Dropdown.Button is a Space.Compact pair (-1px overlap, inner radii 0). Enter motion: slide-up, scaleY 0.8 to 1 and opacity 0 to 1 over 0.2s ease-out-quint, origin top; reduced motion removes it. Raw px are antd literal sizes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dropdown</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+
+  /* Button (verbatim from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+  .btn-text { color: var(--color-text); }
+  .btn-text:hover, .btn-text.is-hover { background: var(--color-fill-tertiary); }
+  .btn-icon-only { width: var(--control-height-base); padding-inline: 0; }
+  .btn-sm { height: var(--control-height-sm); padding: 0 7px; border-radius: var(--radius-sm); }
+  .btn-sm.btn-icon-only { width: var(--control-height-sm); padding-inline: 0; }
+  .group { display: inline-flex; }
+  .group .btn { border-radius: 0; }
+  .group .btn + .btn { margin-inline-start: calc(var(--border-width) * -1); }
+  .group .btn:first-child { border-start-start-radius: var(--radius-base); border-end-start-radius: var(--radius-base); }
+  .group .btn:last-child { border-start-end-radius: var(--radius-base); border-end-end-radius: var(--radius-base); }
+  .group .btn-sm:first-child { border-start-start-radius: var(--radius-sm); border-end-start-radius: var(--radius-sm); }
+  .group .btn-sm:last-child { border-start-end-radius: var(--radius-sm); border-end-end-radius: var(--radius-sm); }
+  .group .btn:hover, .group .btn.is-hover { z-index: 1; }
+  .group .btn-primary + .btn-primary { border-inline-start-color: var(--color-primary-hover); }
+  .btn .down { font-size: var(--font-size-icon); }
+
+  /* Trigger + popup */
+  .dd { position: relative; display: inline-block; vertical-align: top; }
+  .trigger-link { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--color-link); text-decoration: none; }
+  .trigger-link:hover { color: var(--color-link-hover); }
+  .dropdown { position: absolute; top: calc(100% + var(--space-xxs)); left: 0; z-index: 1050; transform-origin: 0 0;
+    animation: slideUpIn var(--motion-duration-mid) var(--motion-ease-out-quint) both; }
+  .dropdown.right { left: auto; right: 0; }
+  .dropdown.static { position: relative; top: auto; display: inline-block; }
+  @keyframes slideUpIn { 0% { transform: scaleY(0.8); opacity: 0; } 100% { transform: scaleY(1); opacity: 1; } }
+
+  /* Menu */
+  .menu { position: relative; margin: 0; padding: var(--space-xxs); list-style: none; min-width: 120px; width: max-content;
+    background-color: var(--color-bg-elevated); background-clip: padding-box; border-radius: var(--radius-lg); outline: none; box-shadow: var(--shadow-secondary); }
+  .menu ul { list-style: none; margin: 0; padding: 0; }
+  .item, .sub-title {
+    position: relative; display: flex; align-items: center; margin: 0; padding: 5px var(--space-sm);
+    color: var(--color-text); font-weight: normal; font-size: var(--font-size-base); line-height: var(--line-height-base);
+    cursor: pointer; transition: all var(--motion-duration-mid); border-radius: var(--radius-sm); white-space: nowrap;
+  }
+  .item:hover, .item.is-hover, .sub-title:hover, .sub-title.is-hover { background-color: var(--color-control-item-bg-hover); }
+  .item:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .item-icon { min-width: 14px; margin-inline-end: var(--space-xs); font-size: var(--font-size-icon); }
+  .title-content { flex: auto; display: inline-flex; align-items: center; }
+  .extra { padding-inline-start: var(--space-base); margin-inline-start: auto; font-size: var(--font-size-sm); color: var(--color-text-description); }
+  .item.selected { color: var(--color-primary); background-color: var(--color-control-item-bg-active); }
+  .item.selected:hover, .item.selected.is-hover { background-color: var(--color-control-item-bg-active-hover); }
+  .item.disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+  .item.disabled:hover { color: var(--color-text-disabled); background-color: var(--color-bg-elevated); }
+  .item.danger { color: var(--color-error); }
+  .item.danger:hover, .item.danger.is-hover { color: var(--color-text-light-solid); background-color: var(--color-error); }
+  .divider { height: 1px; margin: var(--space-xxs) 0; overflow: hidden; line-height: 0; background-color: var(--color-split); }
+  .group-title { padding: 5px var(--space-sm); color: var(--color-text-description); transition: all var(--motion-duration-mid); }
+  .group-list { margin: 0 var(--space-xs) !important; }
+  .submenu { position: relative; }
+  .sub-title { padding-inline-end: var(--space-lg); }
+  .sub-arrow { position: absolute; inset-inline-end: var(--space-xs); color: var(--color-text-description); font-size: var(--font-size-icon); }
+  .submenu.selected > .sub-title { color: var(--color-primary); }
+  .submenu.disabled > .sub-title { color: var(--color-text-disabled); cursor: not-allowed; }
+  .submenu.disabled .sub-arrow { color: var(--color-text-disabled); }
+  .sub-popup { position: absolute; top: calc(var(--space-xxs) * -1); left: calc(100% + var(--space-xs)); z-index: 1050; transform-origin: 0 0;
+    animation: slideUpIn var(--motion-duration-mid) var(--motion-ease-out-quint) both; }
+
+  /* Arrow variant (rounded arrow, bg elevated) */
+  .arrow { position: absolute; z-index: 1; display: block; pointer-events: none; width: 16px; height: 16px; overflow: hidden; top: 0; left: 12px; transform: translateY(-100%); }
+  .arrow::before { position: absolute; bottom: 0; inset-inline-start: 0; width: 16px; height: 8px; background: var(--color-bg-elevated); content: "";
+    clip-path: path('M 0 8 A 4 4 0 0 0 2.82842712474619 6.82842712474619 L 6.585786437626905 3.0710678118654755 A 2 2 0 0 1 9.414213562373096 3.0710678118654755 L 13.17157287525381 6.82842712474619 A 4 4 0 0 0 16 8 Z'); }
+  .arrow::after { content: ""; position: absolute; width: 8.97px; height: 8.97px; bottom: 0; inset-inline: 0; margin: auto; border-radius: 0 0 2px 0;
+    transform: translateY(50%) rotate(-135deg); box-shadow: var(--shadow-popover-arrow); z-index: 0; background: transparent; }
+  .dropdown.with-arrow { top: calc(100% + 12px); }
+
+  /* Demo layout */
+  .stage { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-lg); min-height: 236px; }
+  .stage > div { display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-start; }
+  .ctx-area { position: relative; height: 240px; display: flex; align-items: center; justify-content: flex-start; padding-inline-start: var(--space-xxl); color: var(--color-text-tertiary);
+    background: var(--color-bg-layout); border: var(--border-width) dashed var(--color-border); border-radius: var(--radius-lg); }
+  .ctx-area .dropdown { top: 40px; left: 52%; }
+  .cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-base); }
+  .cols > div { display: flex; flex-direction: column; }
+  .cols > div > .panel { flex: 1; }
+  .cols > div > h2 { margin-top: 0; }
+  .panel + .cols { margin-top: var(--space-lg); }
+  .menus { display: flex; gap: var(--space-lg); align-items: flex-start; flex-wrap: wrap; }
+
+  /* In context table */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: start; background: var(--color-table-header-bg); font-weight: var(--font-weight-strong); padding: var(--space-sm) var(--space-xs); border-bottom: var(--border-width) solid var(--color-border-secondary); }
+  td { padding: var(--space-sm) var(--space-xs); border-bottom: var(--border-width) solid var(--color-border-secondary); }
+  th:first-child { border-start-start-radius: var(--radius-lg); } th:last-child { border-start-end-radius: var(--radius-lg); }
+  td.actions { text-align: end; width: 160px; }
+  a { color: var(--color-link); text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .item, .sub-title { transition: none; }
+    .dropdown, .sub-popup { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Triggers (menus open)</h2>
+  <div class="panel">
+    <div class="stage">
+      <div>
+        <span class="lbl">Link trigger, hover</span>
+        <div class="dd">
+          <a class="trigger-link" href="#">Hover me<span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></a>
+          <div class="dropdown"><ul class="menu" role="menu">
+            <li class="item" role="menuitem"><span class="title-content">1st menu item</span></li>
+            <li class="item is-hover" role="menuitem"><span class="title-content">2nd menu item (hover)</span></li>
+            <li class="item disabled" role="menuitem" aria-disabled="true"><span class="title-content">3rd menu item (disabled)</span></li>
+            <li class="item danger" role="menuitem"><span class="title-content">a danger item</span></li>
+          </ul></div>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Button trigger with icons</span>
+        <div class="dd">
+          <button class="btn btn-default is-hover">Settings<span class="anticon down"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></button>
+          <div class="dropdown"><ul class="menu" role="menu">
+            <li class="item" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span><span class="title-content">Profile</span></li>
+            <li class="item" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 009.3-35.2l-.9-2.6a443.74 443.74 0 00-79.7-137.9l-1.8-2.1a32.12 32.12 0 00-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 00-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 00-25.8 25.7l-15.8 85.4a351.86 351.86 0 00-99 57.4l-81.9-29.1a32 32 0 00-35.1 9.5l-1.8 2.1a446.02 446.02 0 00-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 00-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0035.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0025.8 25.7l2.7.5a449.4 449.4 0 00159 0l2.7-.5a32.05 32.05 0 0025.8-25.7l15.7-85a350 350 0 0099.7-57.6l81.3 28.9a32 32 0 0035.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 01-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 01-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 01512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 01400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 01624 502c0 29.9-11.7 58-32.8 79.2z"/></svg></span><span class="title-content">Settings<span class="extra">⌘S</span></span></li>
+            <li class="item" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M816 768h-24V428c0-141.1-104.3-257.7-240-277.1V112c0-22.1-17.9-40-40-40s-40 17.9-40 40v38.9c-135.7 19.4-240 136-240 277.1v340h-24c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h216c0 61.8 50.2 112 112 112s112-50.2 112-112h216c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32zM512 888c-26.5 0-48-21.5-48-48h96c0 26.5-21.5 48-48 48zM304 768V428c0-55.6 21.6-107.8 60.9-147.1S456.4 220 512 220c55.6 0 107.8 21.6 147.1 60.9S720 372.4 720 428v340H304z"/></svg></span><span class="title-content">Notifications<span class="extra">⌘N</span></span></li>
+            <li class="divider" role="separator"></li>
+            <li class="item danger is-hover" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M868 732h-70.3c-4.8 0-9.3 2.1-12.3 5.8-7 8.5-14.5 16.7-22.4 24.5a353.84 353.84 0 01-112.7 75.9A352.8 352.8 0 01512.4 866c-47.9 0-94.3-9.4-137.9-27.8a353.84 353.84 0 01-112.7-75.9 353.28 353.28 0 01-76-112.5C167.3 606.2 158 559.9 158 512s9.4-94.2 27.8-137.8c17.8-42.1 43.4-80 76-112.5s70.5-58.1 112.7-75.9c43.6-18.4 90-27.8 137.9-27.8 47.9 0 94.3 9.3 137.9 27.8 42.2 17.8 80.1 43.4 112.7 75.9 7.9 7.9 15.3 16.1 22.4 24.5 3 3.7 7.6 5.8 12.3 5.8H868c6.3 0 10.2-7 6.7-12.3C798 160.5 663.8 81.6 511.3 82 271.7 82.6 79.6 277.1 82 516.4 84.4 751.9 276.2 942 512.4 942c152.1 0 285.7-78.8 362.3-197.7 3.4-5.3-.4-12.3-6.7-12.3zm88.9-226.3L815 393.7c-5.3-4.2-13-.4-13 6.3v76H488c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h314v76c0 6.7 7.8 10.5 13 6.3l141.9-112a8 8 0 000-12.6z"/></svg></span><span class="title-content">Log out (hover)</span></li>
+          </ul></div>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">Dropdown.Button</span>
+        <div class="dd">
+          <span class="group"><button class="btn btn-default">Actions</button><button class="btn btn-default btn-icon-only is-hover" aria-label="More actions"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M176 511a56 56 0 10112 0 56 56 0 10-112 0zm280 0a56 56 0 10112 0 56 56 0 10-112 0zm280 0a56 56 0 10112 0 56 56 0 10-112 0z"/></svg></span></button></span>
+          <div class="dropdown right"><ul class="menu" role="menu">
+            <li class="item" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M257.7 752c2 0 4-.2 6-.5L431.9 722c2-.4 3.9-1.3 5.3-2.8l423.9-423.9a9.96 9.96 0 000-14.1L694.9 114.9c-1.9-1.9-4.4-2.9-7.1-2.9s-5.2 1-7.1 2.9L256.8 538.8c-1.5 1.5-2.4 3.3-2.8 5.3l-29.5 168.2a33.5 33.5 0 009.4 29.8c6.6 6.4 14.9 9.9 23.8 9.9zm67.4-174.4L687.8 215l73.3 73.3-362.7 362.6-88.9 15.7 15.6-89zM880 836H144c-17.7 0-32 14.3-32 32v36c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-36c0-17.7-14.3-32-32-32z"/></svg></span><span class="title-content">Edit</span></li>
+            <li class="item" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M832 64H296c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h496v688c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8V96c0-17.7-14.3-32-32-32zM704 192H192c-17.7 0-32 14.3-32 32v530.7c0 8.5 3.4 16.6 9.4 22.6l173.3 173.3c2.2 2.2 4.7 4 7.4 5.5v1.9h4.2c3.5 1.3 7.2 2 11 2H704c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32zM350 856.2L263.9 770H350v86.2zM664 888H414V746c0-22.1-17.9-40-40-40H232V264h432v624z"/></svg></span><span class="title-content">Duplicate</span></li>
+            <li class="item" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M752 664c-28.5 0-54.8 10-75.4 26.7L469.4 540.8a160.68 160.68 0 000-57.6l207.2-149.9C697.2 350 723.5 360 752 360c66.2 0 120-53.8 120-120s-53.8-120-120-120-120 53.8-120 120c0 11.6 1.6 22.7 4.7 33.3L439.9 415.8C410.7 377.1 364.3 352 312 352c-88.4 0-160 71.6-160 160s71.6 160 160 160c52.3 0 98.7-25.1 127.9-63.8l196.8 142.5c-3.1 10.6-4.7 21.8-4.7 33.3 0 66.2 53.8 120 120 120s120-53.8 120-120-53.8-120-120-120zm0-476c28.7 0 52 23.3 52 52s-23.3 52-52 52-52-23.3-52-52 23.3-52 52-52zM312 600c-48.5 0-88-39.5-88-88s39.5-88 88-88 88 39.5 88 88-39.5 88-88 88zm440 236c-28.7 0-52-23.3-52-52s23.3-52 52-52 52 23.3 52 52-23.3 52-52 52z"/></svg></span><span class="title-content">Share</span></li>
+            <li class="divider" role="separator"></li>
+            <li class="item danger" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M360 184h-8c4.4 0 8-3.6 8-8v8h304v-8c0 4.4 3.6 8 8 8h-8v72h72v-80c0-35.3-28.7-64-64-64H352c-35.3 0-64 28.7-64 64v80h72v-72zm504 72H160c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h60.4l24.7 523c1.6 34.1 29.8 61 63.9 61h454c34.2 0 62.3-26.8 63.9-61l24.7-523H888c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32zM731.3 840H292.7l-24.2-512h487l-24.2 512z"/></svg></span><span class="title-content">Delete</span></li>
+          </ul></div>
+        </div>
+      </div>
+      <div>
+        <span class="lbl">With arrow, selectable</span>
+        <div class="dd">
+          <button class="btn btn-default">Sort by<span class="anticon down"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></button>
+          <div class="dropdown with-arrow"><div class="arrow"></div><ul class="menu" role="menu">
+            <li class="item" role="menuitemradio" aria-checked="false"><span class="title-content">Newest</span></li>
+            <li class="item selected" role="menuitemradio" aria-checked="true"><span class="title-content">Most popular</span></li>
+            <li class="item" role="menuitemradio" aria-checked="false"><span class="title-content">Price: low to high</span></li>
+            <li class="item" role="menuitemradio" aria-checked="false"><span class="title-content">Price: high to low</span></li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <span class="group"><button class="btn btn-primary">Submit</button><button class="btn btn-primary btn-icon-only" aria-label="More"><span class="anticon down"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></button></span>
+      <span class="group"><button class="btn btn-default btn-sm">Small</button><button class="btn btn-default btn-sm btn-icon-only" aria-label="More"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M176 511a56 56 0 10112 0 56 56 0 10-112 0zm280 0a56 56 0 10112 0 56 56 0 10-112 0zm280 0a56 56 0 10112 0 56 56 0 10-112 0z"/></svg></span></button></span>
+      <span class="lbl">Dropdown.Button: primary and small (closed)</span>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-top:var(--space-lg)">
+    <div>
+      <h2>Group, submenu</h2>
+      <div class="panel">
+        <div class="row" style="margin-bottom:var(--space-sm)"><span class="lbl">Group title and inset list · submenu open on hover · disabled submenu</span></div>
+        <div class="menus">
+          <ul class="menu" role="menu">
+            <li><div class="group-title">Group title</div>
+              <ul class="group-list">
+                <li class="item" role="menuitem"><span class="title-content">1st menu item</span></li>
+                <li class="item" role="menuitem"><span class="title-content">2nd menu item</span></li>
+              </ul></li>
+            <li class="submenu" role="none">
+              <div class="sub-title is-hover" role="menuitem" aria-haspopup="true" aria-expanded="true"><span class="title-content">sub menu</span><span class="anticon sub-arrow"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M765.7 486.8L314.9 134.7A7.97 7.97 0 00302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 000-50.4z"/></svg></span></div>
+              <div class="sub-popup"><ul class="menu" role="menu">
+                <li class="item" role="menuitem"><span class="title-content">3rd menu item</span></li>
+                <li class="item" role="menuitem"><span class="title-content">4th menu item</span></li>
+                <li class="item is-hover" role="menuitem"><span class="title-content">5th menu item</span></li>
+              </ul></div>
+            </li>
+            <li class="submenu disabled" role="none">
+              <div class="sub-title" role="menuitem" aria-disabled="true"><span class="title-content">disabled sub menu</span><span class="anticon sub-arrow"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M765.7 486.8L314.9 134.7A7.97 7.97 0 00302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 000-50.4z"/></svg></span></div>
+            </li>
+          </ul>
+          <span style="width:150px"></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>Context menu</h2>
+      <div class="panel">
+        <div class="ctx-area">Right click on here
+          <div class="dropdown"><ul class="menu" role="menu">
+            <li class="item" role="menuitem"><span class="title-content">Copy<span class="extra">⌘C</span></span></li>
+            <li class="item is-hover" role="menuitem"><span class="title-content">Paste<span class="extra">⌘V</span></span></li>
+            <li class="item disabled" role="menuitem"><span class="title-content">Undo<span class="extra">⌘Z</span></span></li>
+            <li class="divider" role="separator"></li>
+            <li class="item" role="menuitem"><span class="title-content">Rename…</span></li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel" style="padding-bottom:112px">
+    <table>
+      <thead><tr><th>Project</th><th>Owner</th><th>Updated</th><th style="text-align:end">Action</th></tr></thead>
+      <tbody>
+        <tr><td>Q3 Launch</td><td>Lily Chen</td><td>2 hours ago</td>
+          <td class="actions"><a href="#">Edit</a>
+            <div class="dd" style="margin-inline-start:var(--space-base)"><a class="trigger-link" href="#">More<span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></a>
+              <div class="dropdown right"><ul class="menu" role="menu" style="text-align:start">
+                <li class="item" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M832 64H296c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h496v688c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8V96c0-17.7-14.3-32-32-32zM704 192H192c-17.7 0-32 14.3-32 32v530.7c0 8.5 3.4 16.6 9.4 22.6l173.3 173.3c2.2 2.2 4.7 4 7.4 5.5v1.9h4.2c3.5 1.3 7.2 2 11 2H704c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32zM350 856.2L263.9 770H350v86.2zM664 888H414V746c0-22.1-17.9-40-40-40H232V264h432v624z"/></svg></span><span class="title-content">Duplicate</span></li>
+                <li class="item is-hover" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M752 664c-28.5 0-54.8 10-75.4 26.7L469.4 540.8a160.68 160.68 0 000-57.6l207.2-149.9C697.2 350 723.5 360 752 360c66.2 0 120-53.8 120-120s-53.8-120-120-120-120 53.8-120 120c0 11.6 1.6 22.7 4.7 33.3L439.9 415.8C410.7 377.1 364.3 352 312 352c-88.4 0-160 71.6-160 160s71.6 160 160 160c52.3 0 98.7-25.1 127.9-63.8l196.8 142.5c-3.1 10.6-4.7 21.8-4.7 33.3 0 66.2 53.8 120 120 120s120-53.8 120-120-53.8-120-120-120zm0-476c28.7 0 52 23.3 52 52s-23.3 52-52 52-52-23.3-52-52 23.3-52 52-52zM312 600c-48.5 0-88-39.5-88-88s39.5-88 88-88 88 39.5 88 88-39.5 88-88 88zm440 236c-28.7 0-52-23.3-52-52s23.3-52 52-52 52 23.3 52 52-23.3 52-52 52z"/></svg></span><span class="title-content">Share</span></li>
+                <li class="item" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 009.3-35.2l-.9-2.6a443.74 443.74 0 00-79.7-137.9l-1.8-2.1a32.12 32.12 0 00-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 00-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 00-25.8 25.7l-15.8 85.4a351.86 351.86 0 00-99 57.4l-81.9-29.1a32 32 0 00-35.1 9.5l-1.8 2.1a446.02 446.02 0 00-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 00-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0035.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0025.8 25.7l2.7.5a449.4 449.4 0 00159 0l2.7-.5a32.05 32.05 0 0025.8-25.7l15.7-85a350 350 0 0099.7-57.6l81.3 28.9a32 32 0 0035.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 01-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 01-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 01512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 01400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 01624 502c0 29.9-11.7 58-32.8 79.2z"/></svg></span><span class="title-content">Settings</span></li>
+                <li class="divider" role="separator"></li>
+                <li class="item danger" role="menuitem"><span class="anticon item-icon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M360 184h-8c4.4 0 8-3.6 8-8v8h304v-8c0 4.4 3.6 8 8 8h-8v72h72v-80c0-35.3-28.7-64-64-64H352c-35.3 0-64 28.7-64 64v80h72v-72zm504 72H160c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h60.4l24.7 523c1.6 34.1 29.8 61 63.9 61h454c34.2 0 62.3-26.8 63.9-61l24.7-523H888c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32zM731.3 840H292.7l-24.2-512h487l-24.2 512z"/></svg></span><span class="title-content">Delete</span></li>
+              </ul></div>
+            </div></td></tr>
+        <tr><td>Billing revamp</td><td>Kevin Park</td><td>Yesterday</td><td class="actions"><a href="#">Edit</a><span class="dd" style="margin-inline-start:var(--space-base)"><a class="trigger-link" href="#">More<span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"/></svg></span></a></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

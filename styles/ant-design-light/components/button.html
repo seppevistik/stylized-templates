@@ -1,0 +1,215 @@
+<!doctype html>
+<!--
+component: button
+purpose: Ant Design buttons for primary, secondary, dashed, text, link and danger actions.
+variants: primary, default, dashed, text, link, danger (solid, outlined, text, link), icon with label, icon-only square and circle, round, sizes small/middle/large, loading, disabled, block, hover, active, focus, wave
+notes: 32px tall (small 24 / large 40), padding 0 15px (small 0 7px), 1px border, radius 6 (small 4, large 8), 14px regular (large 16px), 8px icon gap. Default hovers to primary-hover border and text; primary hovers one step lighter (#4096ff) and presses one step darker (#0958d9). Default, primary and danger carry a 2px drop shadow. Transition all 0.2s ease-in-out. Focus-visible draws a 3px primary-border outline 1px outside. Loading sets opacity 0.65. Clicking plays the wave: a 0 to 6px currentColor ring fading out (box-shadow 0.4s, opacity 2s ease-out-circ). The .is-hover/.is-active/.is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>button</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+
+  /* Button base */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+
+  /* Default (outlined, default color) */
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  /* Primary (solid) */
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+  /* Dashed */
+  .btn-dashed { background: var(--color-bg-container); border-color: var(--color-border); border-style: dashed; box-shadow: var(--shadow-button-default); }
+  .btn-dashed:hover, .btn-dashed.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-dashed:active, .btn-dashed.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  /* Text */
+  .btn-text { color: var(--color-text); }
+  .btn-text:hover, .btn-text.is-hover { background: var(--color-fill-tertiary); }
+  .btn-text:active, .btn-text.is-active { background: var(--color-bg-text-active); }
+  /* Link */
+  .btn-link { color: var(--color-link); }
+  .btn-link:hover, .btn-link.is-hover { color: var(--color-link-hover); }
+  .btn-link:active, .btn-link.is-active { color: var(--color-link-active); }
+
+  /* Danger */
+  .btn-danger.btn-primary { background: var(--color-error); box-shadow: var(--shadow-button-danger); }
+  .btn-danger.btn-primary:hover, .btn-danger.btn-primary.is-hover { background: var(--color-error-hover); }
+  .btn-danger.btn-primary:active, .btn-danger.btn-primary.is-active { background: var(--color-error-active); }
+  .btn-danger.btn-default { color: var(--color-error); border-color: var(--color-error); box-shadow: var(--shadow-button-danger); }
+  .btn-danger.btn-default:hover, .btn-danger.btn-default.is-hover { color: var(--color-error-hover); border-color: var(--color-error-border-hover); }
+  .btn-danger.btn-default:active, .btn-danger.btn-default.is-active { color: var(--color-error-active); border-color: var(--color-error-active); }
+  .btn-danger.btn-text { color: var(--color-error); }
+  .btn-danger.btn-text:hover, .btn-danger.btn-text.is-hover { color: var(--color-error-hover); background: var(--color-error-bg); }
+  .btn-danger.btn-text:active, .btn-danger.btn-text.is-active { color: var(--color-error-hover); background: var(--color-error-bg-active); }
+  .btn-danger.btn-link { color: var(--color-error); }
+  .btn-danger.btn-link:hover, .btn-danger.btn-link.is-hover { color: var(--color-error-hover); }
+
+  /* Shapes and sizes */
+  .btn-icon-only { width: var(--control-height-base); padding-inline: 0; }
+  .btn-circle { min-width: var(--control-height-base); padding-inline: 0; border-radius: 50%; }
+  .btn-round { border-radius: var(--control-height-base); }
+  .btn-sm { height: var(--control-height-sm); padding: 0 7px; border-radius: var(--radius-sm); }
+  .btn-sm.btn-icon-only, .btn-sm.btn-circle { width: var(--control-height-sm); min-width: var(--control-height-sm); padding-inline: 0; }
+  .btn-lg { height: var(--control-height-lg); padding: 0 15px; font-size: var(--font-size-lg); line-height: var(--line-height-lg); border-radius: var(--radius-lg); }
+  .btn-lg.btn-icon-only, .btn-lg.btn-circle { width: var(--control-height-lg); min-width: var(--control-height-lg); padding-inline: 0; }
+  .btn-lg.btn-round { border-radius: var(--control-height-lg); }
+  .btn-block { width: 100%; }
+
+  /* Loading and disabled */
+  .btn.is-loading { opacity: var(--opacity-loading); cursor: default; }
+  .btn.is-loading .anticon svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn:disabled, .btn.is-disabled { cursor: not-allowed; color: var(--color-text-disabled); box-shadow: none; }
+  .btn-default:disabled, .btn-primary:disabled, .btn-dashed:disabled { background: var(--color-bg-container-disabled); border-color: var(--color-border); }
+  .btn-text:disabled, .btn-link:disabled { background: transparent; }
+
+  /* Button group (Space.Compact) */
+  .group { display: inline-flex; }
+  .group .btn { border-radius: 0; }
+  .group .btn + .btn { margin-inline-start: calc(var(--border-width) * -1); }
+  .group .btn:first-child { border-start-start-radius: var(--radius-base); border-end-start-radius: var(--radius-base); }
+  .group .btn:last-child { border-start-end-radius: var(--radius-base); border-end-end-radius: var(--radius-base); }
+  .group .btn:hover { z-index: 1; }
+  .group .btn-primary + .btn-primary { border-inline-start-color: var(--color-primary-hover); }
+
+  /* Wave click feedback (antd _util/wave) */
+  .wave { position: absolute; inset: calc(var(--border-width) * -1); border-radius: inherit; pointer-events: none; color: var(--color-primary);
+    box-shadow: 0 0 0 0 currentcolor; opacity: 0.2; }
+  .wave.is-active { box-shadow: 0 0 0 6px currentcolor; opacity: 0; transition: box-shadow 0.4s var(--motion-ease-out-circ), opacity 2s var(--motion-ease-out-circ); }
+  .btn-danger .wave { color: var(--color-error); }
+  .wave-demo { position: relative; display: inline-flex; }
+  .wave-demo .frozen { position: absolute; inset: calc(var(--border-width) * -1); border-radius: var(--radius-base); box-shadow: 0 0 0 3px var(--color-primary); opacity: 0.12; pointer-events: none; }
+
+  .grid { display: grid; grid-template-columns: 96px repeat(5, max-content); gap: var(--space-sm) var(--space-base); align-items: center; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+  .card-demo { max-width: 520px; }
+  .card-demo p.title { color: var(--color-text-heading); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); margin: 0 0 var(--space-xs); }
+  .card-demo p { margin: 0 0 var(--space-lg); color: var(--color-text-secondary); }
+  .card-demo .footer { display: flex; justify-content: flex-end; gap: var(--space-xs); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .btn.is-loading .anticon svg { animation: none; }
+    .wave { display: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Types</h2>
+  <div class="panel">
+    <div class="row">
+      <button class="btn btn-primary">Primary Button</button>
+      <button class="btn btn-default">Default Button</button>
+      <button class="btn btn-dashed">Dashed Button</button>
+      <button class="btn btn-text">Text Button</button>
+      <button class="btn btn-link">Link Button</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-danger">Danger Primary</button>
+      <button class="btn btn-default btn-danger">Danger Default</button>
+      <button class="btn btn-text btn-danger">Danger Text</button>
+      <button class="btn btn-link btn-danger">Danger Link</button>
+    </div>
+  </div>
+
+  <h2>Icon, shape and size</h2>
+  <div class="panel">
+    <div class="row">
+      <button class="btn btn-primary btn-circle" aria-label="Search"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></button>
+      <button class="btn btn-default btn-circle" aria-label="Search"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span></button>
+      <button class="btn btn-primary"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg></span>Search</button>
+      <button class="btn btn-default btn-icon-only" aria-label="Delete"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M360 184h-8c4.4 0 8-3.6 8-8v8h304v-8c0 4.4 3.6 8 8 8h-8v72h72v-80c0-35.3-28.7-64-64-64H352c-35.3 0-64 28.7-64 64v80h72v-72zm504 72H160c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h60.4l24.7 523c1.6 34.1 29.8 61 63.9 61h454c34.2 0 62.3-26.8 63.9-61l24.7-523H888c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32zM731.3 840H292.7l-24.2-512h487l-24.2 512z"/></svg></span></button>
+      <button class="btn btn-dashed"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M482 152h60q8 0 8 8v704q0 8-8 8h-60q-8 0-8-8V160q0-8 8-8z"/><path d="M192 474h672q8 0 8 8v60q0 8-8 8H160q-8 0-8-8v-60q0-8 8-8z"/></svg></span>Add item</button>
+      <button class="btn btn-primary btn-round"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M505.7 661a8 8 0 0012.6 0l112-141.7c4.1-5.2.4-12.9-6.3-12.9h-74.1V168c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v338.3H400c-6.7 0-10.4 7.7-6.3 12.9l112 141.8zM878 626h-60c-4.4 0-8 3.6-8 8v154H214V634c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v198c0 17.7 14.3 32 32 32h684c17.7 0 32-14.3 32-32V634c0-4.4-3.6-8-8-8z"/></svg></span>Download</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-lg">Large</button>
+      <button class="btn btn-primary">Middle</button>
+      <button class="btn btn-primary btn-sm">Small</button>
+      <button class="btn btn-default btn-lg">Large</button>
+      <button class="btn btn-default">Middle</button>
+      <button class="btn btn-default btn-sm">Small</button>
+      <div class="group">
+        <button class="btn btn-default">Day</button><button class="btn btn-default">Week</button><button class="btn btn-default">Month</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary is-loading"><span class="anticon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M988 548c-19.9 0-36-16.1-36-36 0-59.4-11.6-117-34.6-171.3a440.45 440.45 0 00-94.3-139.9 437.71 437.71 0 00-139.9-94.3C629 83.6 571.4 72 512 72c-19.9 0-36-16.1-36-36s16.1-36 36-36c69.1 0 136.2 13.5 199.3 40.3C772.3 66 827 103 874 150c47 47 83.9 101.8 109.7 162.7 26.7 63.1 40.2 130.2 40.2 199.3.1 19.9-16 36-35.9 36z"/></svg></span>Loading</button>
+      <button class="btn btn-default is-loading"><span class="anticon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M988 548c-19.9 0-36-16.1-36-36 0-59.4-11.6-117-34.6-171.3a440.45 440.45 0 00-94.3-139.9 437.71 437.71 0 00-139.9-94.3C629 83.6 571.4 72 512 72c-19.9 0-36-16.1-36-36s16.1-36 36-36c69.1 0 136.2 13.5 199.3 40.3C772.3 66 827 103 874 150c47 47 83.9 101.8 109.7 162.7 26.7 63.1 40.2 130.2 40.2 199.3.1 19.9-16 36-35.9 36z"/></svg></span>Loading</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-block">Block Button</button>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="panel">
+    <div class="grid">
+      <span></span><span class="lbl">Primary</span><span class="lbl">Default</span><span class="lbl">Dashed</span><span class="lbl">Text</span><span class="lbl">Link</span>
+      <span class="lbl">Normal</span>
+      <button class="btn btn-primary">Button</button><button class="btn btn-default">Button</button><button class="btn btn-dashed">Button</button><button class="btn btn-text">Button</button><button class="btn btn-link">Button</button>
+      <span class="lbl">Hover</span>
+      <button class="btn btn-primary is-hover">Button</button><button class="btn btn-default is-hover">Button</button><button class="btn btn-dashed is-hover">Button</button><button class="btn btn-text is-hover">Button</button><button class="btn btn-link is-hover">Button</button>
+      <span class="lbl">Active</span>
+      <button class="btn btn-primary is-active">Button</button><button class="btn btn-default is-active">Button</button><button class="btn btn-dashed is-active">Button</button><button class="btn btn-text is-active">Button</button><button class="btn btn-link is-active">Button</button>
+      <span class="lbl">Focus</span>
+      <button class="btn btn-primary is-focus">Button</button><button class="btn btn-default is-focus">Button</button><button class="btn btn-dashed is-focus">Button</button><button class="btn btn-text is-focus">Button</button><button class="btn btn-link is-focus">Button</button>
+      <span class="lbl">Disabled</span>
+      <button class="btn btn-primary" disabled>Button</button><button class="btn btn-default" disabled>Button</button><button class="btn btn-dashed" disabled>Button</button><button class="btn btn-text" disabled>Button</button><button class="btn btn-link" disabled>Button</button>
+      <span class="lbl">Wave (frozen)</span>
+      <span class="wave-demo"><button class="btn btn-primary">Button</button><span class="frozen" aria-hidden="true"></span></span>
+      <span class="wave-demo"><button class="btn btn-default">Button</button><span class="frozen" aria-hidden="true"></span></span>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel card-demo">
+    <p class="title">Delete this project?</p>
+    <p>All tasks, files and comments in “Q3 Launch” will be removed. This cannot be undone.</p>
+    <div class="footer">
+      <button class="btn btn-default">Cancel</button>
+      <button class="btn btn-primary btn-danger">Delete</button>
+    </div>
+  </div>
+
+<script>
+  // Wave click feedback, as antd's _util/wave: clone ring from 0 to 6px while fading out.
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn');
+    if (!btn || btn.disabled || btn.classList.contains('btn-text') || btn.classList.contains('btn-link') || btn.classList.contains('is-loading')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const w = document.createElement('span');
+    w.className = 'wave';
+    btn.appendChild(w);
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('is-active')));
+    setTimeout(() => w.remove(), 2000);
+  });
+</script>
+</body>
+</html>

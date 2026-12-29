@@ -1,0 +1,214 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Ant Design checkbox with checked, indeterminate and disabled states, groups and a check-all pattern.
+variants: unchecked, checked, indeterminate, disabled (unchecked, checked, indeterminate), hover, focus-visible, horizontal group, group with disabled option, vertical group, check all with indeterminate
+notes: 16px box (control-interactive-size), radius 4, 1px #d9d9d9 border, white, transition all 0.3s. Hover (wrapper or box) turns the border primary; checked fills bg and border primary, and checked hover goes primary-hover with a transparent border. The check mark is the box's ::after: a 5.714 x 9.143px rect with a 2px white border on the bottom and inline-end only, positioned top 50% / inset-inline-start 25%, transform rotate(45deg) scale(1) translate(-50%,-50%); it scales in over 0.2s ease-out-back after a 0.1s delay and out over 0.1s ease-in-back. Indeterminate keeps the white box and draws an 8px primary square centered. Disabled: bg-container-disabled box, #d9d9d9 border, mark and label text-disabled, not-allowed cursor. Label padding 0 8px; groups use an 8px column gap. Focus-visible draws a 3px primary-border outline 1px outside the box. Clicking plays the wave ring. The literal 5.714/9.143px mark size and 8px square come from antd's CSS (no token). The .is-hover/.is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .row + .row { margin-top: var(--space-base); }
+
+  /* Wrapper and box */
+  .checkbox-wrapper {
+    display: inline-flex; align-items: baseline; margin: 0; padding: 0; cursor: pointer;
+    font-size: var(--font-size-base); line-height: var(--line-height-base); color: var(--color-text);
+  }
+  .checkbox-wrapper::after { display: inline-block; width: 0; overflow: hidden; content: "\a0"; }
+  .checkbox { position: relative; align-self: center; line-height: 1; white-space: nowrap; border-radius: var(--radius-sm); cursor: pointer; }
+  .checkbox-input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
+  .checkbox-inner {
+    display: block; width: var(--control-interactive-size); height: var(--control-interactive-size); direction: ltr;
+    background-color: var(--color-bg-container); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm);
+    border-collapse: separate; transition: all var(--motion-duration-slow);
+  }
+  .checkbox-inner::after {
+    position: absolute; top: 50%; inset-inline-start: 25%; display: table; width: 5.7142857px; height: 9.1428571px;
+    border: var(--border-width-bold) solid var(--color-white); border-top: 0; border-inline-start: 0;
+    transform: rotate(45deg) scale(0) translate(-50%, -50%); opacity: 0; content: "";
+    transition: all var(--motion-duration-fast) var(--motion-ease-in-back), opacity var(--motion-duration-fast);
+  }
+  .checkbox + span { padding-inline: var(--space-xs); }
+  .checkbox-input:focus-visible + .checkbox-inner, .checkbox-wrapper.is-focus .checkbox-inner {
+    outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s;
+  }
+
+  /* Hover */
+  .checkbox-wrapper:not(.is-disabled):hover .checkbox-inner, .checkbox-wrapper.is-hover .checkbox-inner { border-color: var(--color-primary); }
+
+  /* Checked */
+  .checkbox-input:checked + .checkbox-inner { background-color: var(--color-primary); border-color: var(--color-primary); }
+  .checkbox-input:checked + .checkbox-inner::after {
+    opacity: 1; transform: rotate(45deg) scale(1) translate(-50%, -50%);
+    transition: all var(--motion-duration-mid) var(--motion-ease-out-back) var(--motion-duration-fast);
+  }
+  .checkbox-wrapper:not(.is-disabled):hover .checkbox-input:checked + .checkbox-inner,
+  .checkbox-wrapper.is-hover .checkbox-input:checked + .checkbox-inner { background-color: var(--color-primary-hover); border-color: transparent; }
+
+  /* Indeterminate */
+  .checkbox.is-indeterminate .checkbox-inner { background-color: var(--color-bg-container); border-color: var(--color-border); }
+  .checkbox.is-indeterminate .checkbox-inner::after {
+    top: 50%; inset-inline-start: 50%; width: 8px; height: 8px; background-color: var(--color-primary); border: 0;
+    transform: translate(-50%, -50%) scale(1); opacity: 1;
+  }
+  .checkbox-wrapper:not(.is-disabled):hover .checkbox.is-indeterminate .checkbox-inner,
+  .checkbox-wrapper.is-hover .checkbox.is-indeterminate .checkbox-inner { background-color: var(--color-bg-container); border-color: var(--color-primary); }
+
+  /* Disabled */
+  .checkbox-wrapper.is-disabled, .checkbox-wrapper.is-disabled .checkbox, .checkbox-wrapper.is-disabled .checkbox-input { cursor: not-allowed; }
+  .checkbox-input:disabled + .checkbox-inner { background: var(--color-bg-container-disabled); border-color: var(--color-border); }
+  .checkbox-input:disabled + .checkbox-inner::after { border-color: var(--color-text-disabled); }
+  .checkbox.is-indeterminate .checkbox-input:disabled + .checkbox-inner::after { background: var(--color-text-disabled); }
+  .checkbox-wrapper.is-disabled .checkbox + span { color: var(--color-text-disabled); }
+
+  /* Group */
+  .checkbox-group { display: inline-flex; flex-wrap: wrap; column-gap: var(--space-xs); }
+  .checkbox-group-vertical { display: flex; flex-direction: column; row-gap: var(--space-xs); }
+  .divider { height: 0; margin: var(--space-base) 0; border-top: var(--border-width) solid var(--color-split); }
+
+  /* Wave (antd _util/wave) */
+  .wave { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; color: var(--color-primary);
+    box-shadow: 0 0 0 0 currentcolor; opacity: 0.2; }
+  .wave.is-active { box-shadow: 0 0 0 6px currentcolor; opacity: 0; transition: box-shadow 0.4s var(--motion-ease-out-circ), opacity 2s var(--motion-ease-out-circ); }
+
+  /* Demo layout */
+  .grid { display: grid; grid-template-columns: 96px repeat(3, 160px); gap: var(--space-sm) var(--space-base); align-items: center; }
+  .lbl { color: var(--color-text-tertiary); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); }
+  .card-demo { max-width: 520px; }
+  p.lbl { margin: 0 0 var(--space-xs); }
+  .card-title { margin: 0 0 var(--space-xs); color: var(--color-text-heading); font-weight: var(--font-weight-strong); }
+  .desc { margin: 0 0 var(--space-sm); color: var(--color-text-tertiary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checkbox-inner, .checkbox-inner::after, .checkbox-input:checked + .checkbox-inner::after { transition: none; }
+    .wave { display: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Basic</h2>
+  <div class="panel">
+    <div class="row">
+      <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Unchecked</span></label>
+      <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Checked</span></label>
+      <label class="checkbox-wrapper"><span class="checkbox is-indeterminate"><input class="checkbox-input" type="checkbox" aria-checked="mixed"><span class="checkbox-inner"></span></span><span>Indeterminate</span></label>
+      <label class="checkbox-wrapper is-disabled"><span class="checkbox"><input class="checkbox-input" type="checkbox" disabled><span class="checkbox-inner"></span></span><span>Disabled</span></label>
+      <label class="checkbox-wrapper is-disabled"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked disabled><span class="checkbox-inner"></span></span><span>Disabled checked</span></label>
+      <label class="checkbox-wrapper is-disabled"><span class="checkbox is-indeterminate"><input class="checkbox-input" type="checkbox" disabled aria-checked="mixed"><span class="checkbox-inner"></span></span><span>Disabled indeterminate</span></label>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="panel">
+    <div class="grid">
+      <span></span><span class="lbl">Unchecked</span><span class="lbl">Checked</span><span class="lbl">Indeterminate</span>
+      <span class="lbl">Normal</span>
+      <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <label class="checkbox-wrapper"><span class="checkbox is-indeterminate"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <span class="lbl">Hover</span>
+      <label class="checkbox-wrapper is-hover"><span class="checkbox"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <label class="checkbox-wrapper is-hover"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <label class="checkbox-wrapper is-hover"><span class="checkbox is-indeterminate"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <span class="lbl">Focus-visible</span>
+      <label class="checkbox-wrapper is-focus"><span class="checkbox"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <label class="checkbox-wrapper is-focus"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <label class="checkbox-wrapper is-focus"><span class="checkbox is-indeterminate"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <span class="lbl">Disabled</span>
+      <label class="checkbox-wrapper is-disabled"><span class="checkbox"><input class="checkbox-input" type="checkbox" disabled><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <label class="checkbox-wrapper is-disabled"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked disabled><span class="checkbox-inner"></span></span><span>Option</span></label>
+      <label class="checkbox-wrapper is-disabled"><span class="checkbox is-indeterminate"><input class="checkbox-input" type="checkbox" disabled><span class="checkbox-inner"></span></span><span>Option</span></label>
+    </div>
+  </div>
+
+  <h2>Groups and check all</h2>
+  <div class="panel">
+    <div class="cols">
+      <div>
+        <p class="lbl">Check all (try it)</p>
+        <label class="checkbox-wrapper" id="check-all"><span class="checkbox is-indeterminate"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Check all</span></label>
+        <div class="divider"></div>
+        <div class="checkbox-group" id="fruit">
+          <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Apple</span></label>
+          <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Pear</span></label>
+          <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Orange</span></label>
+        </div>
+      </div>
+      <div>
+        <p class="lbl">Group with a disabled option</p>
+        <div class="checkbox-group">
+          <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Read</span></label>
+          <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Write</span></label>
+          <label class="checkbox-wrapper is-disabled"><span class="checkbox"><input class="checkbox-input" type="checkbox" disabled><span class="checkbox-inner"></span></span><span>Admin</span></label>
+        </div>
+      </div>
+      <div>
+        <p class="lbl">Vertical group</p>
+        <div class="checkbox-group checkbox-group-vertical">
+          <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Email me about new comments</span></label>
+          <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox"><span class="checkbox-inner"></span></span><span>Weekly digest</span></label>
+          <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Security alerts</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="panel card-demo">
+    <p class="card-title">Export columns</p>
+    <p class="desc">Choose which fields appear in the CSV.</p>
+    <label class="checkbox-wrapper" id="cols-all"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>All columns</span></label>
+    <div class="divider"></div>
+    <div class="checkbox-group" id="cols">
+      <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Name</span></label>
+      <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Email</span></label>
+      <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Role</span></label>
+      <label class="checkbox-wrapper"><span class="checkbox"><input class="checkbox-input" type="checkbox" checked><span class="checkbox-inner"></span></span><span>Last login</span></label>
+    </div>
+  </div>
+
+<script>
+  // Check all: the master box is checked, unchecked or indeterminate from its group.
+  function bindCheckAll(masterId, groupId) {
+    const master = document.getElementById(masterId), box = master.querySelector('.checkbox'), mInput = master.querySelector('input');
+    const items = [...document.getElementById(groupId).querySelectorAll('input')];
+    const sync = () => {
+      const n = items.filter((i) => i.checked).length;
+      mInput.checked = n === items.length;
+      box.classList.toggle('is-indeterminate', n > 0 && n < items.length);
+      mInput.setAttribute('aria-checked', n > 0 && n < items.length ? 'mixed' : String(n === items.length));
+    };
+    mInput.addEventListener('change', () => { items.forEach((i) => { i.checked = mInput.checked; }); sync(); });
+    items.forEach((i) => i.addEventListener('change', sync));
+    sync();
+  }
+  bindCheckAll('check-all', 'fruit');
+  bindCheckAll('cols-all', 'cols');
+  // Wave click feedback on the box.
+  document.addEventListener('change', (e) => {
+    const box = e.target.closest('.checkbox');
+    if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const w = document.createElement('span');
+    w.className = 'wave';
+    box.appendChild(w);
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('is-active')));
+    setTimeout(() => w.remove(), 2000);
+  });
+</script>
+</body>
+</html>

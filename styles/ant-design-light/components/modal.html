@@ -1,0 +1,266 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Ant Design Modal dialog over a mask, Modal.confirm variants (info, success, error, warning) and a right-placed Drawer.
+variants: basic modal with title, close button and Cancel/OK footer over mask, confirm info, confirm success, confirm error, confirm warning (with Cancel), drawer right with header close, extra actions, body and footer, live modal with zoom animation
+notes: Modal content bg --color-bg-elevated, radius 8, padding 20px 24px, --shadow-base, width 520 (confirm 416), top 100px in a real page. Header margin-bottom 8, title 16/24 600. Close button (antd 5.29 CSS) top 12px / right 12px, 32x32, radius 4, 16px icon --color-icon, hover --color-icon-hover on --color-bg-text-hover, active --color-bg-text-active (color/bg 0.2s); older 5.x used 22x22 at 17px, which lands the icon in the same place. Body 14/22. Footer margin-top 12, text-align end, buttons 8px apart. Mask --color-bg-mask. Confirm: header hidden, 22px filled icon (fontHeight) with margin-inline-end 12 and margin-top 1px ((24-22)/2), title 16/24 600 --color-text-heading, content 14/22 --color-text with 8px row gap, buttons margin-top 12. Icon colors: info --color-info, success --color-success, error --color-error, warning/confirm --color-warning. Drawer right 378px, bg --color-bg-elevated, --shadow-drawer-right; header padding 16px 24px with 1px --color-split bottom, 24x24 close (16px icon, radius 4) 8px before the 16/24 600 title; body padding 24; footer padding 8px 16px with 1px --color-split top. Motion: modal zooms from scale(0.2), opacity 0 over 0.3s ease-out-circ from the click point; mask fades in 0.2s linear (antd CSS ant-fade 0.2s); drawer slides in over 0.3s. Literal px with no token: 520/416/378 widths, 22px icon, 34px content indent.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-lg); background: var(--color-bg-layout); color: var(--color-text);
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: var(--font-size-lg); line-height: var(--line-height-lg); font-weight: var(--font-weight-strong); color: var(--color-text-heading); }
+  h2:first-child { margin-top: 0; }
+  .panel { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .anticon { display: inline-flex; align-items: center; line-height: 0; }
+  .anticon svg { width: 1em; height: 1em; fill: currentColor; }
+  p { margin: 0; }
+  p + p { margin-top: var(--space-xs); }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    height: var(--control-height-base); padding: 0 15px; margin: 0; white-space: nowrap; outline: none; cursor: pointer; user-select: none;
+    font-family: var(--font-family); font-size: var(--font-size-base); line-height: var(--line-height-base); font-weight: var(--font-weight-regular);
+    border: var(--border-width) solid transparent; border-radius: var(--radius-base);
+    background: transparent; color: var(--color-text); text-decoration: none; touch-action: manipulation;
+    transition: all var(--motion-duration-mid) var(--motion-ease-in-out);
+  }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; transition: outline-offset 0s, outline 0s; }
+  .btn-default { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); box-shadow: var(--shadow-button-default); }
+  .btn-default:hover, .btn-default.is-hover { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+  .btn-default:active, .btn-default.is-active { color: var(--color-primary-active); border-color: var(--color-primary-active); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-light-solid); box-shadow: var(--shadow-button-primary); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+  .btn-primary:active, .btn-primary.is-active { background: var(--color-primary-active); }
+  .btn-danger.btn-primary { background: var(--color-error); box-shadow: var(--shadow-button-danger); }
+  .btn-danger.btn-primary:hover { background: var(--color-error-hover); }
+  .btn-danger.btn-primary:active { background: var(--color-error-active); }
+
+  /* Faint mock page behind the mask */
+  .stage { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-bg-layout); }
+  .mock { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .mock-header { height: 48px; flex: none; background: var(--color-bg-container); border-bottom: var(--border-width) solid var(--color-split); display: flex; align-items: center; gap: var(--space-lg); padding: 0 var(--space-lg); }
+  .mock-body { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-base); padding: var(--space-lg); align-content: start; }
+  .mock-card { background: var(--color-bg-container); border-radius: var(--radius-lg); padding: var(--space-lg); height: 140px; }
+  .mock-card.wide { grid-column: span 3; height: 220px; }
+  .bar { height: 12px; border-radius: var(--radius-sm); background: var(--color-fill-secondary); margin-bottom: var(--space-sm); }
+  .mask { position: absolute; inset: 0; background: var(--color-bg-mask); }
+
+  /* Modal */
+  .modal { position: relative; width: 520px; max-width: calc(100% - 32px); margin: 0 auto; color: var(--color-text); font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .stage .modal { top: 56px; }
+  .modal-content { position: relative; background: var(--color-bg-elevated); background-clip: padding-box; border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-base); padding: var(--space-md) var(--space-lg); }
+  .modal-close { position: absolute; top: var(--space-sm); inset-inline-end: var(--space-sm); z-index: 1; display: flex; align-items: center; justify-content: center; width: var(--control-height-base); height: var(--control-height-base);
+    padding: 0; border: 0; outline: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-icon); font-size: var(--font-size-lg); line-height: 1; cursor: pointer;
+    transition: color var(--motion-duration-mid), background-color var(--motion-duration-mid); }
+  .modal-close:hover, .modal-close.is-hover { color: var(--color-icon-hover); background-color: var(--color-bg-text-hover); }
+  .modal-close:active { background-color: var(--color-bg-text-active); }
+  .modal-close:focus-visible { outline: var(--border-width-focus) solid var(--color-primary-border); outline-offset: 1px; }
+  .modal-header { margin-bottom: var(--space-xs); padding: 0; background: var(--color-bg-elevated); }
+  .modal-title { margin: 0; color: var(--color-text-heading); font-weight: var(--font-weight-strong); font-size: var(--font-size-lg); line-height: var(--line-height-lg); word-wrap: break-word; }
+  .modal-body { font-size: var(--font-size-base); line-height: var(--line-height-base); word-wrap: break-word; color: var(--color-text); }
+  .modal-footer { margin-top: var(--space-sm); text-align: end; }
+  .modal-footer .btn + .btn { margin-inline-start: var(--space-xs); }
+
+  /* Confirm */
+  .modal.confirm { width: 416px; }
+  .confirm-body { display: flex; flex-wrap: nowrap; align-items: start; }
+  .confirm-body > .anticon { flex: none; font-size: var(--font-height-base); margin-inline-end: var(--space-sm); margin-top: calc((var(--font-height-lg) - var(--font-height-base)) / 2); }
+  .confirm-paragraph { display: flex; flex-direction: column; flex: auto; row-gap: var(--space-xs); max-width: calc(100% - var(--font-height-base) - var(--space-sm)); }
+  .confirm-title { color: var(--color-text-heading); font-weight: var(--font-weight-strong); font-size: var(--font-size-lg); line-height: var(--line-height-lg); }
+  .confirm-content { color: var(--color-text); font-size: var(--font-size-base); line-height: var(--line-height-base); }
+  .confirm-btns { margin-top: var(--space-sm); text-align: end; }
+  .confirm-btns .btn + .btn { margin-inline-start: var(--space-xs); }
+  .confirm-info .confirm-body > .anticon { color: var(--color-info); }
+  .confirm-success .confirm-body > .anticon { color: var(--color-success); }
+  .confirm-error .confirm-body > .anticon { color: var(--color-error); }
+  .confirm-warning .confirm-body > .anticon { color: var(--color-warning); }
+  .confirm-grid { position: relative; display: grid; grid-template-columns: repeat(2, 416px); justify-content: center; gap: var(--space-lg) var(--space-xl); padding: var(--space-xl); }
+  .confirm-grid .modal { top: 0; width: 416px; max-width: none; margin: 0; }
+
+  /* Drawer */
+  .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 378px; max-width: 100%; display: flex; flex-direction: column; background: var(--color-bg-elevated); box-shadow: var(--shadow-drawer-right); }
+  .drawer-header { display: flex; align-items: center; padding: var(--space-base) var(--space-lg); font-size: var(--font-size-lg); line-height: var(--line-height-lg); border-bottom: var(--border-width) solid var(--color-split); }
+  .drawer-header-title { display: flex; flex: 1; align-items: center; min-width: 0; }
+  .drawer-close { display: inline-flex; width: var(--control-height-sm); height: var(--control-height-sm); border-radius: var(--radius-sm); justify-content: center; align-items: center; margin-inline-end: var(--space-xs);
+    color: var(--color-icon); font-size: var(--font-size-lg); line-height: 1; background: transparent; border: 0; cursor: pointer; padding: 0; transition: all var(--motion-duration-mid); }
+  .drawer-close:hover { color: var(--color-icon-hover); background-color: var(--color-bg-text-hover); }
+  .drawer-close:active { background-color: var(--color-bg-text-active); }
+  .drawer-title { flex: 1; margin: 0; font-weight: var(--font-weight-strong); font-size: var(--font-size-lg); line-height: var(--line-height-lg); color: var(--color-text-heading); }
+  .drawer-extra { flex: none; display: flex; gap: var(--space-xs); }
+  .drawer-body { flex: 1; min-height: 0; padding: var(--space-lg); overflow: auto; }
+  .drawer-footer { flex-shrink: 0; padding: var(--space-xs) var(--space-base); border-top: var(--border-width) solid var(--color-split); display: flex; justify-content: flex-end; gap: var(--space-xs); }
+  .field + .field { margin-top: var(--space-lg); }
+  .field label { display: block; padding-bottom: var(--space-xs); color: var(--color-text); }
+  .field label .req { color: var(--color-error); margin-inline-end: var(--space-xxs); }
+  .input { width: 100%; height: var(--control-height-base); padding: 4px 11px; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-base); background: var(--color-bg-container);
+    color: var(--color-text); font: inherit; transition: all var(--motion-duration-mid); }
+  .input::placeholder { color: var(--color-text-placeholder); }
+  .input:hover { border-color: var(--color-primary-hover); }
+  .input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 var(--control-outline-width) var(--color-control-outline); outline: 0; }
+  textarea.input { height: 76px; resize: none; }
+
+  /* Live demo: zoom in from click point */
+  .live-root { position: fixed; inset: 0; z-index: var(--z-index-popup-base); display: none; }
+  .live-root.is-open { display: block; }
+  .live-root .mask { position: fixed; animation: fadeIn var(--motion-duration-mid) linear both; }
+  .live-wrap { position: fixed; inset: 0; overflow: auto; }
+  .live-root .modal { top: 100px; padding-bottom: var(--space-lg); animation: zoomIn var(--motion-duration-slow) var(--motion-ease-out-circ) both; }
+  .live-root.is-closing .mask { animation: fadeOut var(--motion-duration-mid) linear both; }
+  .live-root.is-closing .modal { animation: zoomOut var(--motion-duration-slow) var(--motion-ease-in-out-circ) both; }
+  @keyframes zoomIn { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes zoomOut { 0% { transform: scale(1); } 100% { transform: scale(0.2); opacity: 0; } }
+  @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes fadeOut { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .modal-close, .drawer-close, .input { transition: none; }
+    .live-root .mask, .live-root .modal { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Basic modal (over mask)</h2>
+  <div class="stage" style="height:380px">
+    <div class="mock" aria-hidden="true">
+      <div class="mock-header"><div class="bar" style="width:120px;margin:0"></div><div class="bar" style="width:64px;margin:0"></div><div class="bar" style="width:64px;margin:0"></div></div>
+      <div class="mock-body">
+        <div class="mock-card"><div class="bar" style="width:40%"></div><div class="bar" style="width:70%"></div></div>
+        <div class="mock-card"><div class="bar" style="width:40%"></div><div class="bar" style="width:60%"></div></div>
+        <div class="mock-card"><div class="bar" style="width:40%"></div><div class="bar" style="width:80%"></div></div>
+        <div class="mock-card wide"><div class="bar" style="width:20%"></div><div class="bar"></div><div class="bar"></div><div class="bar" style="width:70%"></div></div>
+      </div>
+    </div>
+    <div class="mask"></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m1">
+      <div class="modal-content">
+        <button class="modal-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+        <div class="modal-header"><div class="modal-title" id="m1">Invite team members</div></div>
+        <div class="modal-body">
+          <p>New members get read access to all projects in the Acme workspace.</p>
+          <p>You can change their role at any time from Settings → Members.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-default">Cancel</button><button class="btn btn-primary">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Confirm modals</h2>
+  <div class="stage">
+    <div class="mask"></div>
+    <div class="confirm-grid">
+      <div class="modal confirm confirm-info" role="alertdialog" aria-labelledby="c1">
+        <div class="modal-content">
+          <div class="confirm-body"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><div class="confirm-paragraph"><span class="confirm-title" id="c1">This is a notification message</span><div class="confirm-content">Your export is being prepared. We will email you a download link when it is ready.</div></div></div>
+          <div class="confirm-btns"><button class="btn btn-primary">OK</button></div>
+        </div>
+      </div>
+      <div class="modal confirm confirm-success" role="alertdialog" aria-labelledby="c2">
+        <div class="modal-content">
+          <div class="confirm-body"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 01-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg></span><div class="confirm-paragraph"><span class="confirm-title" id="c2">Payment received</span><div class="confirm-content">Invoice INV-2048 for $1,284.00 has been marked as paid.</div></div></div>
+          <div class="confirm-btns"><button class="btn btn-primary">OK</button></div>
+        </div>
+      </div>
+      <div class="modal confirm confirm-error" role="alertdialog" aria-labelledby="c3">
+        <div class="modal-content">
+          <div class="confirm-body"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm127.98 274.82h-.04l-.08.06L512 466.75 384.14 338.88c-.04-.05-.06-.06-.08-.06a.12.12 0 00-.07 0c-.03 0-.05.01-.09.05l-45.02 45.02a.2.2 0 00-.05.09.12.12 0 000 .07v.02a.27.27 0 00.06.06L466.75 512 338.88 639.86c-.05.04-.06.06-.06.08a.12.12 0 000 .07c0 .03.01.05.05.09l45.02 45.02a.2.2 0 00.09.05.12.12 0 00.07 0c.02 0 .04-.01.08-.05L512 557.25l127.86 127.87c.04.04.06.05.08.05a.12.12 0 00.07 0c.03 0 .05-.01.09-.05l45.02-45.02a.2.2 0 00.05-.09.12.12 0 000-.07v-.02a.27.27 0 00-.05-.06L557.25 512l127.87-127.86c.04-.04.05-.06.05-.08a.12.12 0 000-.07c0-.03-.01-.05-.05-.09l-45.02-45.02a.2.2 0 00-.09-.05.12.12 0 00-.07 0z"/></svg></span><div class="confirm-paragraph"><span class="confirm-title" id="c3">Sync failed</span><div class="confirm-content">The warehouse API returned an error. Check your credentials and try again.</div></div></div>
+          <div class="confirm-btns"><button class="btn btn-primary">OK</button></div>
+        </div>
+      </div>
+      <div class="modal confirm confirm-warning" role="alertdialog" aria-labelledby="c4">
+        <div class="modal-content">
+          <div class="confirm-body"><span class="anticon"><svg viewBox="64 64 896 896" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 010-96 48.01 48.01 0 010 96z"/></svg></span><div class="confirm-paragraph"><span class="confirm-title" id="c4">Delete 3 orders?</span><div class="confirm-content">Deleted orders cannot be restored. Customers will not be notified.</div></div></div>
+          <div class="confirm-btns"><button class="btn btn-default">Cancel</button><button class="btn btn-primary btn-danger">Delete</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Drawer (right, 378px)</h2>
+  <div class="stage" style="height:520px">
+    <div class="mock" aria-hidden="true">
+      <div class="mock-header"><div class="bar" style="width:120px;margin:0"></div><div class="bar" style="width:64px;margin:0"></div></div>
+      <div class="mock-body">
+        <div class="mock-card"><div class="bar" style="width:40%"></div><div class="bar" style="width:70%"></div></div>
+        <div class="mock-card"><div class="bar" style="width:40%"></div><div class="bar" style="width:60%"></div></div>
+        <div class="mock-card"><div class="bar" style="width:40%"></div><div class="bar" style="width:80%"></div></div>
+        <div class="mock-card wide"><div class="bar" style="width:20%"></div><div class="bar"></div><div class="bar"></div></div>
+      </div>
+    </div>
+    <div class="mask"></div>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="d1">
+      <div class="drawer-header">
+        <div class="drawer-header-title">
+          <button class="drawer-close" aria-label="Close"><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+          <div class="drawer-title" id="d1">New account</div>
+        </div>
+        <div class="drawer-extra"><button class="btn btn-default">Cancel</button><button class="btn btn-primary">Submit</button></div>
+      </div>
+      <div class="drawer-body">
+        <div class="field"><label for="f1"><span class="req">*</span>Name</label><input class="input" id="f1" placeholder="Please enter user name"></div>
+        <div class="field"><label for="f2"><span class="req">*</span>Email</label><input class="input" id="f2" value="lili.qu@acme.io"></div>
+        <div class="field"><label for="f3">Description</label><textarea class="input" id="f3" placeholder="Please enter a description"></textarea></div>
+      </div>
+      <div class="drawer-footer"><button class="btn btn-default">Reset</button><button class="btn btn-primary">Save</button></div>
+    </div>
+  </div>
+
+  <h2>Live</h2>
+  <div class="panel">
+    <div class="row">
+      <button class="btn btn-primary" data-open>Open modal</button>
+      <span style="color: var(--color-text-tertiary)">Zooms in from the click point (scale 0.2 → 1, 0.3s ease-out-circ) while the mask fades.</span>
+    </div>
+  </div>
+
+  <div class="live-root" id="live">
+    <div class="mask" data-close></div>
+    <div class="live-wrap" data-close>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lm">
+        <div class="modal-content">
+          <button class="modal-close" aria-label="Close" data-close><span class="anticon"><svg fill-rule="evenodd" viewBox="64 64 896 896" aria-hidden="true"><path d="M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z"/></svg></span></button>
+          <div class="modal-header"><div class="modal-title" id="lm">Basic Modal</div></div>
+          <div class="modal-body"><p>Some contents...</p><p>Some contents...</p><p>Some contents...</p></div>
+          <div class="modal-footer"><button class="btn btn-default" data-close>Cancel</button><button class="btn btn-primary" data-close>OK</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Open: transform-origin at the click point, like antd's mousePosition. Close: zoom out, then hide.
+  const live = document.getElementById('live');
+  const dlg = live.querySelector('.modal');
+  let last = null;
+  document.querySelector('[data-open]').addEventListener('click', (e) => {
+    last = e.currentTarget;
+    live.classList.remove('is-closing');
+    live.classList.add('is-open');
+    const r = dlg.getBoundingClientRect();
+    dlg.style.transformOrigin = (e.clientX - r.left) + 'px ' + (e.clientY - r.top) + 'px';
+    live.querySelector('.modal-footer .btn-primary').focus();
+  });
+  live.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-close]');
+    if (!c || (c.classList.contains('live-wrap') && e.target !== c)) return;
+    if (c.classList.contains('live-wrap') && dlg.contains(e.target)) return;
+    live.classList.add('is-closing');
+    const done = () => { live.classList.remove('is-open', 'is-closing'); if (last) last.focus(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 300);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && live.classList.contains('is-open')) live.querySelector('.modal-close').click(); });
+</script>
+</body>
+</html>

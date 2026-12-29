@@ -3,6 +3,39 @@
   "raw_base": "https://raw.githubusercontent.com/seppevistik/stylized-templates/main/",
   "styles": [
     {
+      "slug": "ant-design-light",
+      "name": "Ant Design Light",
+      "description": "Ant Design v5 default light theme for enterprise admin UIs, with a",
+      "tags": [
+        "light",
+        "enterprise",
+        "admin",
+        "dashboard",
+        "data-dense",
+        "blue",
+        "ant-design",
+        "react"
+      ],
+      "mood": [
+        "efficient",
+        "neutral",
+        "orderly",
+        "professional"
+      ],
+      "use_cases": [
+        "admin dashboard",
+        "back office",
+        "internal tool",
+        "b2b saas",
+        "data table app",
+        "form-heavy app",
+        "crm"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/ant-design-light/BRIEF.md",
+      "preview": "styles/ant-design-light/preview.png"
+    },
+    {
       "slug": "atlassian-light",
       "name": "Atlassian Light",
       "description": "Calm, structured productivity UI in the Atlassian Design System light theme (Jira, Confluence), with white surfaces, translucent neutral fills, a single blue brand action color, 4–8px radii, uppercase lozenges and purposeful practical-ease motion.",
