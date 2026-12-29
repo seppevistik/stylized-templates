@@ -1,0 +1,184 @@
+<!doctype html>
+<!--
+component: table
+purpose: Material 3 data table for scanning, sorting and selecting rows of structured data.
+variants: selectable rows with checkbox column, header checkbox indeterminate, sortable columns ascending and descending, numeric columns, hover row, selected rows, pagination footer, read-only table
+notes: Status chips use tertiary-container (positive), error/on-error (low) and surface-container-high (neutral). M3 has no material-web data table; values follow the M3 data table tokens. Container 4px corners (corner-extra-small) with a 1px outline-variant outline. Header row 56px, title-small on-surface-variant; body rows 52px, body-medium on-surface, separated by 1px outline-variant dividers; 16px cell padding. Numeric columns are right-aligned with tabular figures. Sorted column label turns on-surface with an 18px arrow_upward / arrow_downward; unsorted sortable headers show a faint arrow on hover. Row hover is an on-surface 0.08 state layer (mixed into the row background); selected rows use surface-container-highest. Checkboxes reuse the M3 checkbox look (18px, 2px corners, primary when checked or indeterminate). Footer is 52px, body-medium on-surface-variant, with rows-per-page, range text and pagination icon buttons. The demo forces hover with .is-hover.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .cols { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+
+  .icon-btn {
+    position: relative; width: var(--size-touch-target); height: var(--size-touch-target); display: inline-flex; align-items: center; justify-content: center; flex: none;
+    border: 0; padding: 0; background: transparent; color: var(--color-on-surface-variant); cursor: pointer; outline: none;
+  }
+  .icon-btn::before {
+    content: ""; position: absolute; width: var(--size-state-layer); height: var(--size-state-layer); border-radius: var(--shape-corner-full);
+    background: currentColor; opacity: 0; transition: opacity var(--motion-duration-short3) linear;
+  }
+  .icon-btn:hover::before { opacity: var(--state-hover-opacity); }
+  .icon-btn:focus-visible::before { opacity: var(--state-focus-opacity); outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .icon-btn .icon { font-size: var(--size-icon); }
+  .icon-btn:disabled { cursor: default; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .icon-btn:disabled::before { opacity: 0; }
+
+  /* Container */
+  .table-wrap { border: var(--border-thin) solid var(--color-outline-variant); border-radius: var(--shape-corner-extra-small); overflow: hidden; background: var(--color-surface); }
+  .toolbar { display: flex; align-items: center; gap: var(--space-1); height: var(--size-top-app-bar); padding: 0 var(--space-1) 0 var(--space-4); }
+  .toolbar .title { flex: 1; margin: 0; font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); font-weight: var(--type-title-large-weight); letter-spacing: var(--type-title-large-tracking); }
+  .toolbar.is-selection { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .toolbar.is-selection .title { font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line-height); font-weight: var(--type-title-medium-weight); letter-spacing: var(--type-title-medium-tracking); }
+  .toolbar.is-selection .icon-btn { color: var(--color-on-secondary-container); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 0 var(--space-4); text-align: left; vertical-align: middle; white-space: nowrap; border-bottom: var(--border-thin) solid var(--color-outline-variant); }
+  .toolbar + table thead th { border-top: var(--border-thin) solid var(--color-outline-variant); }
+  th {
+    height: 56px; color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height); font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  td { height: 52px; color: var(--color-on-surface); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.select, td.select { width: 56px; padding: 0 0 0 var(--space-4); }
+  .muted { color: var(--color-on-surface-variant); }
+
+  tbody tr { background: var(--color-surface); transition: background-color var(--motion-duration-short3) linear; }
+  tbody tr:hover, tbody tr.is-hover { background: color-mix(in srgb, var(--color-on-surface) calc(var(--state-hover-opacity) * 100%), var(--color-surface)); }
+  tbody tr.is-selected { background: var(--color-surface-container-highest); }
+  tbody tr.is-selected:hover, tbody tr.is-selected.is-hover { background: color-mix(in srgb, var(--color-on-surface) calc(var(--state-hover-opacity) * 100%), var(--color-surface-container-highest)); }
+
+  /* Sortable header */
+  .sort { vertical-align: top; display: inline-flex; line-height: var(--type-title-small-line-height); align-items: center; gap: var(--space-1); border: 0; padding: 0; margin: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; outline: none; }
+  .sort .icon { opacity: 0; transition: opacity var(--motion-duration-short3) linear; }
+  .sort:hover .icon, .sort.is-hover .icon { opacity: var(--state-disabled-content-opacity); }
+  .sort:focus-visible { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); border-radius: var(--shape-corner-extra-small); }
+  th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--color-on-surface); }
+  th[aria-sort="ascending"] .sort .icon, th[aria-sort="descending"] .sort .icon { opacity: 1; }
+  th.num .sort { flex-direction: row-reverse; }
+
+  /* Checkbox (M3 look) */
+  .checkbox { position: relative; width: var(--size-state-layer); height: var(--size-state-layer); display: inline-flex; align-items: center; justify-content: center; margin-left: calc(var(--space-3) * -1); vertical-align: middle; cursor: pointer; }
+  .checkbox::before { content: ""; position: absolute; inset: 0; border-radius: var(--shape-corner-full); background: var(--color-on-surface); opacity: 0; transition: opacity var(--motion-duration-short3) linear; }
+  .checkbox:hover::before { opacity: var(--state-hover-opacity); }
+  .checkbox .box { position: relative; width: var(--size-checkbox); height: var(--size-checkbox); border-radius: 2px; border: var(--border-thick) solid var(--color-on-surface-variant); display: inline-flex; align-items: center; justify-content: center; }
+  .checkbox .box .icon { font-size: 16px; font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 20; opacity: 0; }
+  .checkbox.checked .box, .checkbox.mixed .box { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+  .checkbox.checked .box .icon, .checkbox.mixed .box .icon { opacity: 1; }
+  .checkbox.checked::before { background: var(--color-primary); }
+
+  .chip { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border-radius: var(--shape-corner-small);
+    font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .chip.ok { background: var(--color-tertiary-container); color: var(--color-on-tertiary-container); }
+  .chip.low { background: var(--color-error); color: var(--color-on-error); }
+  .chip.neutral { background: var(--color-surface-container-high); color: var(--color-on-surface-variant); }
+
+  /* Footer */
+  .footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-6); height: 52px; padding: 0 var(--space-2) 0 var(--space-4); border-top: var(--border-thin) solid var(--color-outline-variant); color: var(--color-on-surface-variant); }
+  .rpp { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .rpp-select { display: inline-flex; align-items: center; gap: var(--space-1); border: 0; background: none; padding: 0 0 0 var(--space-2); height: 32px; border-radius: var(--shape-corner-extra-small); color: var(--color-on-surface); font: inherit; letter-spacing: inherit; cursor: pointer; position: relative; }
+  .rpp-select .icon { font-size: var(--size-icon); color: var(--color-on-surface-variant); }
+  .pager { display: inline-flex; align-items: center; }
+
+  @media (prefers-reduced-motion: reduce) { tbody tr, .sort .icon, .checkbox::before, .icon-btn::before { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>Selectable rows, sorting and pagination</h2>
+      <div class="table-wrap">
+        <div class="toolbar is-selection">
+          <button class="icon-btn" aria-label="Clear selection"><span class="icon" aria-hidden="true">close</span></button>
+          <h3 class="title">2 selected</h3>
+          <button class="icon-btn" aria-label="Archive"><span class="icon" aria-hidden="true">archive</span></button>
+          <button class="icon-btn" aria-label="Delete"><span class="icon" aria-hidden="true">delete</span></button>
+        </div>
+        <table aria-label="Inventory">
+          <thead>
+            <tr>
+              <th class="select"><span class="checkbox mixed" role="checkbox" aria-checked="mixed" aria-label="Select all rows"><span class="box"><span class="icon" aria-hidden="true">remove</span></span></span></th>
+              <th aria-sort="ascending"><button class="sort">Product<span class="icon" aria-hidden="true">arrow_upward</span></button></th>
+              <th aria-sort="none"><button class="sort is-hover">Category<span class="icon" aria-hidden="true">arrow_upward</span></button></th>
+              <th>Status</th>
+              <th class="num" aria-sort="none"><button class="sort">Stock<span class="icon" aria-hidden="true">arrow_upward</span></button></th>
+              <th class="num" aria-sort="none"><button class="sort">Price<span class="icon" aria-hidden="true">arrow_upward</span></button></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="select"><span class="checkbox" role="checkbox" aria-checked="false" aria-label="Select row"><span class="box"><span class="icon" aria-hidden="true">check</span></span></span></td><td>Ceramic mug</td><td class="muted">Kitchen</td><td><span class="chip ok">In stock</span></td><td class="num">248</td><td class="num">€14.00</td></tr>
+            <tr class="is-selected" aria-selected="true"><td class="select"><span class="checkbox checked" role="checkbox" aria-checked="true" aria-label="Select row"><span class="box"><span class="icon" aria-hidden="true">check</span></span></span></td><td>Desk lamp</td><td class="muted">Lighting</td><td><span class="chip low">Low</span></td><td class="num">6</td><td class="num">€89.00</td></tr>
+            <tr class="is-hover"><td class="select"><span class="checkbox" role="checkbox" aria-checked="false" aria-label="Select row"><span class="box"><span class="icon" aria-hidden="true">check</span></span></span></td><td>Linen throw</td><td class="muted">Textiles</td><td><span class="chip ok">In stock</span></td><td class="num">72</td><td class="num">€59.00</td></tr>
+            <tr class="is-selected" aria-selected="true"><td class="select"><span class="checkbox checked" role="checkbox" aria-checked="true" aria-label="Select row"><span class="box"><span class="icon" aria-hidden="true">check</span></span></span></td><td>Notebook set</td><td class="muted">Stationery</td><td><span class="chip neutral">Preorder</span></td><td class="num">0</td><td class="num">€22.50</td></tr>
+            <tr><td class="select"><span class="checkbox" role="checkbox" aria-checked="false" aria-label="Select row"><span class="box"><span class="icon" aria-hidden="true">check</span></span></span></td><td>Oak side table</td><td class="muted">Furniture</td><td><span class="chip ok">In stock</span></td><td class="num">14</td><td class="num">€240.00</td></tr>
+          </tbody>
+        </table>
+        <div class="footer">
+          <span class="rpp">Rows per page:<button class="rpp-select" aria-haspopup="listbox">5<span class="icon" aria-hidden="true">arrow_drop_down</span></button></span>
+          <span>1–5 of 48</span>
+          <span class="pager">
+            <button class="icon-btn" aria-label="First page" disabled><span class="icon" aria-hidden="true">first_page</span></button>
+            <button class="icon-btn" aria-label="Previous page" disabled><span class="icon" aria-hidden="true">chevron_left</span></button>
+            <button class="icon-btn" aria-label="Next page"><span class="icon" aria-hidden="true">chevron_right</span></button>
+            <button class="icon-btn" aria-label="Last page"><span class="icon" aria-hidden="true">last_page</span></button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Read-only, sorted descending</h2>
+      <div class="table-wrap">
+        <div class="toolbar">
+          <h3 class="title">Top regions</h3>
+          <button class="icon-btn" aria-label="Filter"><span class="icon" aria-hidden="true">filter_list</span></button>
+        </div>
+        <table aria-label="Top regions">
+          <thead>
+            <tr>
+              <th>Region</th>
+              <th class="num" aria-sort="descending"><button class="sort">Orders<span class="icon" aria-hidden="true">arrow_downward</span></button></th>
+              <th class="num">Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Germany</td><td class="num">1,284</td><td class="num">€96,310</td></tr>
+            <tr><td>France</td><td class="num">962</td><td class="num">€71,045</td></tr>
+            <tr><td>Netherlands</td><td class="num">741</td><td class="num">€58,920</td></tr>
+            <tr><td>Belgium</td><td class="num">515</td><td class="num">€38,200</td></tr>
+            <tr><td>Portugal</td><td class="num">302</td><td class="num">€21,870</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

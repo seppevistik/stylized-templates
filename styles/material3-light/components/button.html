@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+component: button
+purpose: Material 3 common buttons for high to low emphasis actions.
+variants: filled, tonal, outlined, elevated, text, with leading icon, hover, pressed, focus, disabled
+notes: 40px tall pills, label-large, 24px side padding (16px on the icon side), text buttons 12px. States are a currentColor ::before layer at 0.08 / 0.12 opacity; filled and tonal gain elevation level1 on hover, elevated goes level1 to level2. Focus-visible draws a 3px secondary ring 2px outside. The demo forces hover/pressed/focus with .is-* classes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Button base */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: var(--size-button); min-width: 64px; padding: 0 var(--space-6); margin: 0; border: 0; border-radius: var(--shape-corner-full);
+    font-family: var(--font-plain); font-size: var(--type-label-large-size); line-height: var(--type-label-large-line-height);
+    font-weight: var(--type-label-large-weight); letter-spacing: var(--type-label-large-tracking);
+    background: transparent; color: var(--color-primary); cursor: pointer; outline: none; text-decoration: none; isolation: isolate;
+    transition: box-shadow var(--motion-duration-short4) var(--motion-easing-standard);
+  }
+  .btn::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .btn:hover::before, .btn.is-hover::before { opacity: var(--state-hover-opacity); }
+  .btn:active::before, .btn.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .btn:focus-visible::before, .btn.is-focus::before { opacity: var(--state-focus-opacity); }
+  .btn.has-icon { padding-left: var(--space-4); }
+
+  .btn-filled { background: var(--color-primary); color: var(--color-on-primary); }
+  .btn-filled:hover, .btn-filled.is-hover { box-shadow: var(--elevation-level1); }
+  .btn-tonal { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .btn-tonal:hover, .btn-tonal.is-hover { box-shadow: var(--elevation-level1); }
+  .btn-outlined { border: var(--border-thin) solid var(--color-outline); color: var(--color-primary); }
+  .btn-outlined:focus-visible, .btn-outlined.is-focus { border-color: var(--color-primary); }
+  .btn-elevated { background: var(--color-surface-container-low); color: var(--color-primary); box-shadow: var(--elevation-level1); }
+  .btn-elevated:hover, .btn-elevated.is-hover { box-shadow: var(--elevation-level2); }
+  .btn-text { padding: 0 var(--space-3); min-width: 48px; }
+  .btn-text.has-icon { padding: 0 var(--space-4) 0 var(--space-3); }
+
+  .btn:disabled, .btn.is-disabled { cursor: default; box-shadow: none; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .btn:disabled::before, .btn.is-disabled::before { opacity: 0; }
+  .btn-filled:disabled, .btn-tonal:disabled, .btn-elevated:disabled { background: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent); }
+  .btn-outlined:disabled { border-color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent); }
+
+  .demo-grid { display: grid; grid-template-columns: 120px repeat(5, max-content); align-items: center; gap: var(--space-4) var(--space-6); }
+  .demo-grid .lbl { color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+
+  .card { background: var(--color-surface-container-low); border-radius: var(--shape-corner-medium); padding: var(--space-4) var(--space-4) var(--space-2); max-width: 420px; box-shadow: var(--elevation-level1); }
+  .card h3 { margin: 0 0 var(--space-1); font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line-height); font-weight: var(--type-title-medium-weight); letter-spacing: var(--type-title-medium-tracking); }
+  .card p { margin: 0 0 var(--space-4); color: var(--color-on-surface-variant); }
+  .card .actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+
+  @media (prefers-reduced-motion: reduce) { .btn, .btn::before { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Emphasis</h2>
+  <div class="row">
+    <button class="btn btn-filled">Filled</button>
+    <button class="btn btn-tonal">Tonal</button>
+    <button class="btn btn-elevated">Elevated</button>
+    <button class="btn btn-outlined">Outlined</button>
+    <button class="btn btn-text">Text</button>
+  </div>
+
+  <h2>With leading icon</h2>
+  <div class="row">
+    <button class="btn btn-filled has-icon"><span class="icon" aria-hidden="true">add</span>Create</button>
+    <button class="btn btn-tonal has-icon"><span class="icon" aria-hidden="true">edit</span>Edit</button>
+    <button class="btn btn-elevated has-icon"><span class="icon" aria-hidden="true">share</span>Share</button>
+    <button class="btn btn-outlined has-icon"><span class="icon" aria-hidden="true">download</span>Download</button>
+    <button class="btn btn-text has-icon"><span class="icon" aria-hidden="true">open_in_new</span>Learn more</button>
+  </div>
+
+  <h2>States</h2>
+  <div class="demo-grid">
+    <span></span><span class="lbl">Filled</span><span class="lbl">Tonal</span><span class="lbl">Elevated</span><span class="lbl">Outlined</span><span class="lbl">Text</span>
+    <span class="lbl">Enabled</span>
+    <button class="btn btn-filled">Label</button><button class="btn btn-tonal">Label</button><button class="btn btn-elevated">Label</button><button class="btn btn-outlined">Label</button><button class="btn btn-text">Label</button>
+    <span class="lbl">Hovered</span>
+    <button class="btn btn-filled is-hover">Label</button><button class="btn btn-tonal is-hover">Label</button><button class="btn btn-elevated is-hover">Label</button><button class="btn btn-outlined is-hover">Label</button><button class="btn btn-text is-hover">Label</button>
+    <span class="lbl">Focused</span>
+    <button class="btn btn-filled is-focus">Label</button><button class="btn btn-tonal is-focus">Label</button><button class="btn btn-elevated is-focus">Label</button><button class="btn btn-outlined is-focus">Label</button><button class="btn btn-text is-focus">Label</button>
+    <span class="lbl">Pressed</span>
+    <button class="btn btn-filled is-pressed">Label</button><button class="btn btn-tonal is-pressed">Label</button><button class="btn btn-elevated is-pressed">Label</button><button class="btn btn-outlined is-pressed">Label</button><button class="btn btn-text is-pressed">Label</button>
+    <span class="lbl">Disabled</span>
+    <button class="btn btn-filled" disabled>Label</button><button class="btn btn-tonal" disabled>Label</button><button class="btn btn-elevated" disabled>Label</button><button class="btn btn-outlined" disabled>Label</button><button class="btn btn-text" disabled>Label</button>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <h3>Back up your photos</h3>
+    <p>Free up space on this device and keep your memories safe in the cloud.</p>
+    <div class="actions">
+      <button class="btn btn-text">Not now</button>
+      <button class="btn btn-filled">Turn on</button>
+    </div>
+  </div>
+</body>
+</html>

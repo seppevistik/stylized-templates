@@ -1,0 +1,229 @@
+<!doctype html>
+<!--
+component: nav
+purpose: Material 3 top app bars that show the screen title, navigation and screen-level actions.
+variants: small, center-aligned, medium, large, flat, on-scroll, with avatar, hover, focus
+notes: Small and center-aligned are 64px, medium 112px, large 152px, all on surface with 4px side padding. The leading navigation icon is on-surface in a 48px target, trailing action icons are on-surface-variant (max 3) with an optional 32px avatar. Small title is title-large and starts 16px after the visible leading button (12px after its 48px target); medium (headline-small) and large (headline-medium) titles sit on their own row 16px from the start edge, 24px / 28px above the bottom. On scroll the bar fills with surface-container; the token file lists elevation level2 for this state but current M3 renders it flat, so only the color changes here. The demo forces states with .is-* classes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nav</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Icon button (40px visual, 48px target) */
+  .icon-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: var(--size-state-layer); height: var(--size-state-layer); padding: 0; margin: var(--space-1); border: 0;
+    border-radius: var(--shape-corner-full); background: transparent; color: var(--color-on-surface-variant);
+    cursor: pointer; outline: none; isolation: isolate;
+  }
+  .icon-btn .icon { font-size: var(--size-icon); }
+  .icon-btn::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .icon-btn::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--size-touch-target); height: var(--size-touch-target); transform: translate(-50%, -50%); }
+  .icon-btn:hover::before, .icon-btn.is-hover::before { opacity: var(--state-hover-opacity); }
+  .icon-btn:active::before, .icon-btn.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .icon-btn:focus-visible, .icon-btn.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .icon-btn:focus-visible::before, .icon-btn.is-focus::before { opacity: var(--state-focus-opacity); }
+  .icon-btn.leading { color: var(--color-on-surface); }
+
+  .avatar {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--space-8); height: var(--space-8); margin: 0 var(--space-2);
+    border-radius: var(--shape-corner-full); background: var(--color-tertiary-container); color: var(--color-on-tertiary-container);
+    font-size: var(--type-title-small-size); font-weight: var(--type-title-small-weight); line-height: 1;
+  }
+
+  /* Top app bar */
+  .top-app-bar {
+    position: relative; display: flex; align-items: center; height: var(--size-top-app-bar); padding: 0 var(--space-1);
+    background: var(--color-surface); color: var(--color-on-surface);
+    transition: background-color var(--motion-duration-short4) var(--motion-easing-standard);
+  }
+  .top-app-bar.is-scrolled { background: var(--color-surface-container); }
+  .top-app-bar .title {
+    flex: 1; min-width: 0; margin: 0; padding-left: var(--space-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height);
+    font-weight: var(--type-title-large-weight); letter-spacing: var(--type-title-large-tracking);
+  }
+  .top-app-bar .actions { display: flex; align-items: center; flex: none; }
+
+  .top-app-bar.center .title { position: absolute; left: 50%; transform: translateX(-50%); padding: 0; max-width: calc(100% - 2 * 112px); text-align: center; }
+  .top-app-bar.center .spacer { flex: 1; }
+
+  .top-app-bar.medium, .top-app-bar.large { align-items: flex-start; }
+  .top-app-bar.medium { height: 112px; }
+  .top-app-bar.large { height: 152px; }
+  .top-app-bar.medium .lead-row, .top-app-bar.large .lead-row { display: flex; align-items: center; width: 100%; height: var(--size-top-app-bar); }
+  .top-app-bar.medium .lead-row .spacer, .top-app-bar.large .lead-row .spacer { flex: 1; }
+  .top-app-bar.medium .title, .top-app-bar.large .title { position: absolute; left: var(--space-4); right: var(--space-4); padding: 0; }
+  .top-app-bar.medium .title {
+    bottom: var(--space-6);
+    font-size: var(--type-headline-small-size); line-height: var(--type-headline-small-line-height);
+    font-weight: var(--type-headline-small-weight); letter-spacing: var(--type-headline-small-tracking);
+  }
+  .top-app-bar.large .title {
+    bottom: 28px;
+    font-size: var(--type-headline-medium-size); line-height: var(--type-headline-medium-line-height);
+    font-weight: var(--type-headline-medium-weight); letter-spacing: var(--type-headline-medium-tracking);
+  }
+
+  /* Demo window + content */
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+  .window { border: var(--border-thin) solid var(--color-outline-variant); border-radius: var(--shape-corner-medium); overflow: hidden; background: var(--color-surface); }
+  .window .content { padding: var(--space-2) var(--space-4) var(--space-4); display: grid; gap: var(--space-2); }
+  .window .content.scrolled { padding-top: 0; }
+  .line { display: flex; align-items: center; gap: var(--space-4); min-height: var(--size-list-item-one-line); }
+  .line .thumb { flex: none; width: 40px; height: 40px; border-radius: var(--shape-corner-full); background: var(--color-primary-container); color: var(--color-on-primary-container); display: inline-flex; align-items: center; justify-content: center; }
+  .line .thumb .icon { font-size: var(--size-icon); }
+  .line .txt b { display: block; font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); font-weight: var(--type-body-large-weight); letter-spacing: var(--type-body-large-tracking); }
+  .line .txt span { color: var(--color-on-surface-variant); }
+  .caption { margin: var(--space-2) 0 0; color: var(--color-on-surface-variant); font-size: var(--type-body-small-size); line-height: var(--type-body-small-line-height); letter-spacing: var(--type-body-small-tracking); }
+
+  @media (prefers-reduced-motion: reduce) { .top-app-bar, .icon-btn::before { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div>
+      <h2>Small</h2>
+      <div class="window">
+        <header class="top-app-bar">
+          <button class="icon-btn leading" aria-label="Open navigation menu"><span class="icon" aria-hidden="true">menu</span></button>
+          <h1 class="title">Inbox</h1>
+          <div class="actions">
+            <button class="icon-btn" aria-label="Search"><span class="icon" aria-hidden="true">search</span></button>
+            <button class="icon-btn" aria-label="Filter"><span class="icon" aria-hidden="true">filter_list</span></button>
+            <span class="avatar" aria-label="Account">A</span>
+          </div>
+        </header>
+        <div class="content">
+          <div class="line"><span class="thumb"><span class="icon" aria-hidden="true">mail</span></span><div class="txt"><b>Weekly sync notes</b><span>Here's what we covered on Monday…</span></div></div>
+          <div class="line"><span class="thumb"><span class="icon" aria-hidden="true">event</span></span><div class="txt"><b>Trip itinerary</b><span>Your flight leaves at 9:40 from gate B12</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Small, on scroll</h2>
+      <div class="window">
+        <header class="top-app-bar is-scrolled">
+          <button class="icon-btn leading" aria-label="Open navigation menu"><span class="icon" aria-hidden="true">menu</span></button>
+          <h1 class="title">Inbox</h1>
+          <div class="actions">
+            <button class="icon-btn" aria-label="Search"><span class="icon" aria-hidden="true">search</span></button>
+            <button class="icon-btn" aria-label="Filter"><span class="icon" aria-hidden="true">filter_list</span></button>
+            <span class="avatar" aria-label="Account">A</span>
+          </div>
+        </header>
+        <div class="content">
+          <div class="line"><span class="thumb"><span class="icon" aria-hidden="true">receipt_long</span></span><div class="txt"><b>Your order has shipped</b><span>Arriving Thursday, track your package</span></div></div>
+          <div class="line"><span class="thumb"><span class="icon" aria-hidden="true">mail</span></span><div class="txt"><b>Weekly sync notes</b><span>Here's what we covered on Monday…</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Center-aligned</h2>
+      <div class="window">
+        <header class="top-app-bar center">
+          <button class="icon-btn leading" aria-label="Back"><span class="icon" aria-hidden="true">arrow_back</span></button>
+          <h1 class="title">Photo album</h1>
+          <span class="spacer"></span>
+          <div class="actions">
+            <span class="avatar" aria-label="Account">A</span>
+          </div>
+        </header>
+        <div class="content">
+          <div class="line"><span class="thumb"><span class="icon" aria-hidden="true">photo_library</span></span><div class="txt"><b>Summer 2026</b><span>248 photos · Shared with 3 people</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>States: hovered and focused actions</h2>
+      <div class="window">
+        <header class="top-app-bar">
+          <button class="icon-btn leading is-hover" aria-label="Back"><span class="icon" aria-hidden="true">arrow_back</span></button>
+          <h1 class="title">Edit profile</h1>
+          <div class="actions">
+            <button class="icon-btn is-focus" aria-label="Attach"><span class="icon" aria-hidden="true">attach_file</span></button>
+            <button class="icon-btn is-pressed" aria-label="Save"><span class="icon" aria-hidden="true">bookmark</span></button>
+            <button class="icon-btn" aria-label="More options"><span class="icon" aria-hidden="true">more_vert</span></button>
+          </div>
+        </header>
+        <div class="content">
+          <p class="caption">Leading button hovered (0.08), attach focused (ring + 0.12), bookmark pressed (0.12).</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Medium (112px)</h2>
+      <div class="window">
+        <header class="top-app-bar medium">
+          <div class="lead-row">
+            <button class="icon-btn leading" aria-label="Back"><span class="icon" aria-hidden="true">arrow_back</span></button>
+            <span class="spacer"></span>
+            <div class="actions">
+              <button class="icon-btn" aria-label="Attach"><span class="icon" aria-hidden="true">attach_file</span></button>
+              <button class="icon-btn" aria-label="Calendar"><span class="icon" aria-hidden="true">today</span></button>
+              <button class="icon-btn" aria-label="More options"><span class="icon" aria-hidden="true">more_vert</span></button>
+            </div>
+          </div>
+          <h1 class="title">Trip to Lisbon</h1>
+        </header>
+        <div class="content">
+          <div class="line"><span class="thumb"><span class="icon" aria-hidden="true">flight</span></span><div class="txt"><b>Outbound flight</b><span>Fri, 9:40 · Gate B12</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Large (152px)</h2>
+      <div class="window">
+        <header class="top-app-bar large">
+          <div class="lead-row">
+            <button class="icon-btn leading" aria-label="Back"><span class="icon" aria-hidden="true">arrow_back</span></button>
+            <span class="spacer"></span>
+            <div class="actions">
+              <button class="icon-btn" aria-label="Search"><span class="icon" aria-hidden="true">search</span></button>
+              <button class="icon-btn" aria-label="More options"><span class="icon" aria-hidden="true">more_vert</span></button>
+            </div>
+          </div>
+          <h1 class="title">Settings</h1>
+        </header>
+        <div class="content">
+          <div class="line"><span class="thumb"><span class="icon" aria-hidden="true">wifi</span></span><div class="txt"><b>Network and internet</b><span>Wi-Fi, mobile, data usage</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

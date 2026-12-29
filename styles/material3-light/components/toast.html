@@ -1,0 +1,144 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Material 3 snackbars that confirm a completed process with brief text and at most one action.
+variants: single-line, single-line with action, single-line with action and close, two-line, two-line with action, two-line with longer action stacked, in app frame
+notes: inverse-surface container, corner-extra-small (4px), elevation level3, min-height 48px single line and 68px two lines, max-width 600px. Text is body-medium inverse-on-surface with 16px leading padding (14px vertical); trailing padding is 16px with no actions, 8px with an action or close icon. Action is a text button in inverse-primary; close is a 40px icon button with a 24px inverse-on-surface close icon. A long action moves under the text, end-aligned. Place it bottom-center (bottom-start on wide windows), above any FAB; on compact windows the demo insets it 8px from the sides and 8px above the navigation bar. Enters by fading in and rising over medium1 emphasized-decelerate; exits by fading over short4 emphasized-accelerate; auto-dismiss after 4-10s (motion values follow the M3 guidelines; material-web has no snackbar).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Snackbar */
+  .snackbar {
+    display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--space-1); width: max-content; max-width: 600px; min-height: var(--size-snackbar);
+    padding: 0 var(--space-4); border-radius: var(--shape-corner-extra-small);
+    background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); box-shadow: var(--elevation-level3);
+    font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height); font-weight: var(--type-body-medium-weight); letter-spacing: var(--type-body-medium-tracking);
+  }
+  .snackbar .text { flex: 1 1 0; min-width: 0; padding: calc((var(--size-snackbar) - var(--type-body-medium-line-height)) / 2) 0; }
+  .snackbar.has-trailing { padding-right: var(--space-2); }
+  .snackbar .trailing { display: flex; align-items: center; margin-left: auto; }
+  .snackbar.two-line { min-height: 68px; width: 360px; }
+  .snackbar.stacked { width: 360px; padding-bottom: var(--space-1); }
+  .snackbar.stacked .text { flex-basis: 100%; padding-bottom: var(--space-1); }
+
+  /* Text action (inverse-primary) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; height: var(--size-button); min-width: 48px; padding: 0 var(--space-3);
+    margin: 0; border: 0; border-radius: var(--shape-corner-full); background: transparent; color: var(--color-inverse-primary); cursor: pointer; outline: none; isolation: isolate; white-space: nowrap;
+    font-family: var(--font-plain); font-size: var(--type-label-large-size); line-height: var(--type-label-large-line-height); font-weight: var(--type-label-large-weight); letter-spacing: var(--type-label-large-tracking);
+  }
+  /* Close icon button */
+  .icon-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--size-state-layer); height: var(--size-state-layer); flex: none;
+    padding: 0; margin: 0; border: 0; border-radius: var(--shape-corner-full); background: transparent; color: var(--color-inverse-on-surface); cursor: pointer; outline: none; isolation: isolate;
+  }
+  .icon-btn .icon { font-size: var(--size-icon); }
+  .btn::before, .icon-btn::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .btn:hover::before, .btn.is-hover::before, .icon-btn:hover::before, .icon-btn.is-hover::before { opacity: var(--state-hover-opacity); }
+  .btn:active::before, .btn.is-pressed::before, .icon-btn:active::before { opacity: var(--state-pressed-opacity); }
+  .btn:focus-visible, .btn.is-focus, .icon-btn:focus-visible { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .btn:focus-visible::before, .btn.is-focus::before, .icon-btn:focus-visible::before { opacity: var(--state-focus-opacity); }
+
+  .stack { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  .cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-8); }
+  .lbl { color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+
+  /* In context: phone frame */
+  .phone { position: relative; width: 360px; height: 440px; overflow: hidden; border-radius: var(--shape-corner-extra-large); background: var(--color-surface); border: var(--border-thin) solid var(--color-outline-variant); }
+  .phone .bar { display: flex; align-items: center; height: var(--size-top-app-bar); padding: 0 var(--space-4); font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); }
+  .phone .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); padding: 0 var(--space-4); }
+  .phone .tile { aspect-ratio: 1; border-radius: var(--shape-corner-small); background: var(--color-surface-container-highest); }
+  .phone .tile.sel { background: var(--color-primary-container); }
+  .phone .navbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; height: var(--size-navigation-bar); background: var(--color-surface-container); }
+  .phone .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding-top: var(--space-3); color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .phone .nav-ind { display: flex; align-items: center; justify-content: center; width: var(--space-16); height: var(--space-8); border-radius: var(--shape-corner-full); }
+  .phone .nav-ind .icon { font-size: var(--size-icon); }
+  .phone .nav-item.active { color: var(--color-on-surface); }
+  .phone .nav-item.active .nav-ind { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .phone .nav-item.active .icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .phone .snackbar { position: absolute; left: var(--space-2); right: var(--space-2); bottom: calc(var(--size-navigation-bar) + var(--space-2)); width: auto; animation: snackbar-in var(--motion-duration-medium1) var(--motion-easing-emphasized-decelerate) both; }
+  @keyframes snackbar-in { from { opacity: 0; transform: translateY(var(--space-2)); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phone .snackbar { animation: snackbar-fade var(--motion-duration-short2) linear both; }
+    @keyframes snackbar-fade { from { opacity: 0; } to { opacity: 1; } }
+    .btn::before, .icon-btn::before { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>Single line</h2>
+      <div class="stack">
+        <div class="snackbar" role="status"><span class="text">Message archived</span></div>
+        <div class="snackbar has-trailing" role="status"><span class="text">Photo deleted</span><span class="trailing"><button class="btn">Undo</button></span></div>
+        <div class="snackbar has-trailing" role="status"><span class="text">Can't connect right now</span><span class="trailing"><button class="btn">Retry</button><button class="icon-btn" aria-label="Dismiss"><span class="icon" aria-hidden="true">close</span></button></span></div>
+        <div class="snackbar has-trailing" role="status"><span class="text">Draft saved</span><span class="trailing"><button class="icon-btn" aria-label="Dismiss"><span class="icon" aria-hidden="true">close</span></button></span></div>
+      </div>
+
+      <h2>Two lines</h2>
+      <div class="stack">
+        <div class="snackbar two-line has-trailing" role="status"><span class="text">Your file couldn't be uploaded because the connection was lost.</span><span class="trailing"><button class="btn">Retry</button></span></div>
+        <div class="snackbar two-line has-trailing" role="status"><span class="text">Your file couldn't be uploaded because the connection was lost.</span><span class="trailing"><button class="btn">Retry</button><button class="icon-btn" aria-label="Dismiss"><span class="icon" aria-hidden="true">close</span></button></span></div>
+        <div class="snackbar stacked has-trailing" role="status"><span class="text">Your storage is almost full. Some items may not sync until you free up space.</span><span class="trailing"><button class="btn">Manage storage</button></span></div>
+      </div>
+
+      <h2>Action states</h2>
+      <div class="row">
+        <div class="snackbar has-trailing" role="status"><span class="text">Hovered</span><span class="trailing"><button class="btn is-hover">Undo</button></span></div>
+        <div class="snackbar has-trailing" role="status"><span class="text">Pressed</span><span class="trailing"><button class="btn is-pressed">Undo</button></span></div>
+      </div>
+    </div>
+
+    <div>
+      <h2>In context</h2>
+      <div class="phone">
+        <div class="bar">Photos</div>
+        <div class="grid">
+          <span class="tile"></span><span class="tile"></span><span class="tile"></span>
+          <span class="tile"></span><span class="tile sel"></span><span class="tile"></span>
+          <span class="tile"></span><span class="tile"></span><span class="tile"></span>
+        </div>
+        <div class="snackbar has-trailing" role="status"><span class="text">1 photo moved to trash</span><span class="trailing"><button class="btn">Undo</button></span></div>
+        <nav class="navbar" aria-label="Main">
+          <div class="nav-item active"><span class="nav-ind"><span class="icon" aria-hidden="true">photo</span></span>Photos</div>
+          <div class="nav-item"><span class="nav-ind"><span class="icon" aria-hidden="true">photo_album</span></span>Albums</div>
+          <div class="nav-item"><span class="nav-ind"><span class="icon" aria-hidden="true">search</span></span>Search</div>
+        </nav>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

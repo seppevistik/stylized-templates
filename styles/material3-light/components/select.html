@@ -1,0 +1,187 @@
+<!doctype html>
+<!--
+component: select
+purpose: Material 3 filled and outlined select fields with their dropdown menu.
+variants: filled, outlined, empty, with value, open with menu, selected option, hovered option, leading icon, error, disabled
+notes: The field is a 56px text field (16px side padding, 12px beside icons) with a read-only value and a 24px trailing arrow_drop_down icon that rotates 180deg to point up over 150ms standard (on-surface-variant, primary when open). Floating label and indicator/border behave like the text field. Menu: surface-container, corner-extra-small, elevation level2, 8px vertical padding, same width as the field, items 48px tall with 12px side padding in body-large on-surface; hover state layer on-surface 0.08; the selected option is secondary-container / on-secondary-container. Menu opens over 500ms emphasized by growing its height from the field edge (clip-path) while the surface fades in over 50ms. Focusing a field opens its menu in this demo (pure CSS); .is-open forces the open state.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Select field (text-field anatomy) */
+  .sel { --accent: var(--color-primary); --label-x: var(--space-4); position: relative; width: 240px; }
+  .sel.has-lead { --label-x: calc(var(--space-3) + var(--size-icon) + var(--space-4)); }
+  .sel-box {
+    position: relative; display: flex; align-items: center; height: var(--size-text-field); padding: 0 var(--space-3) 0 var(--space-4);
+    color: var(--color-on-surface); isolation: isolate; cursor: pointer;
+  }
+  .sel.has-lead .sel-box { padding-left: var(--space-3); }
+  .sel-box > .icon { flex: none; color: var(--color-on-surface-variant); }
+  .sel-box > .lead { margin-right: var(--space-4); }
+  .sel-box > .arrow { margin-left: var(--space-4); }
+  .sel input {
+    flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: none; background: transparent;
+    color: inherit; caret-color: transparent; cursor: inherit;
+    font-family: var(--font-plain); font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height);
+    font-weight: var(--type-body-large-weight); letter-spacing: var(--type-body-large-tracking);
+  }
+  .sel input::placeholder { color: transparent; }
+  .sel-box label {
+    position: absolute; left: var(--label-x); top: var(--space-4); pointer-events: none; white-space: nowrap; color: var(--color-on-surface-variant);
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking);
+    transition: top var(--motion-duration-short3) var(--motion-easing-standard), left var(--motion-duration-short3) var(--motion-easing-standard),
+      font-size var(--motion-duration-short3) var(--motion-easing-standard), line-height var(--motion-duration-short3) var(--motion-easing-standard),
+      color var(--motion-duration-short3) var(--motion-easing-standard);
+  }
+  .sel:is(:focus-within, .is-open, :has(input:not(:placeholder-shown))) label {
+    font-size: var(--type-body-small-size); line-height: var(--type-body-small-line-height); letter-spacing: var(--type-body-small-tracking);
+  }
+  .sel:is(:focus-within, .is-open) label, .sel:is(:focus-within, .is-open) .arrow { color: var(--accent); }
+  .sel:is(:focus-within, .is-open) .arrow { transform: rotate(180deg); }
+  .arrow { transition: transform var(--motion-duration-short3) var(--motion-easing-standard); }
+
+  /* Filled */
+  .sel-filled .sel-box { background: var(--color-surface-container-highest); border-radius: var(--shape-corner-extra-small) var(--shape-corner-extra-small) 0 0; }
+  .sel-filled .sel-box::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .sel-filled .sel-box:hover::before { opacity: var(--state-hover-opacity); }
+  .sel-filled .sel-box::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--border-thin); background: var(--color-on-surface-variant);
+    transition: height var(--motion-duration-short3) var(--motion-easing-standard), background-color var(--motion-duration-short3) var(--motion-easing-standard);
+  }
+  .sel-filled .sel-box:hover::after { background: var(--color-on-surface); }
+  .sel-filled:is(:focus-within, .is-open) .sel-box::after { height: var(--border-thick); background: var(--accent); }
+  .sel-filled input { padding-top: var(--space-4); }
+  .sel-filled:is(:focus-within, .is-open, :has(input:not(:placeholder-shown))) label { top: var(--space-2); }
+
+  /* Outlined */
+  .sel-outlined .sel-box { border-radius: var(--shape-corner-extra-small); }
+  .sel-outlined .sel-box::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; border: var(--border-thin) solid var(--color-outline); border-radius: inherit; pointer-events: none;
+    transition: border-color var(--motion-duration-short3) var(--motion-easing-standard);
+  }
+  .sel-outlined .sel-box:hover::after { border-color: var(--color-on-surface); }
+  .sel-outlined:is(:focus-within, .is-open) .sel-box::after { border-width: var(--border-thick); border-color: var(--accent); }
+  .sel-outlined:is(:focus-within, .is-open, :has(input:not(:placeholder-shown))) label {
+    top: calc(var(--type-body-small-line-height) / -2); left: var(--space-3); padding: 0 var(--space-1); background: var(--color-surface);
+  }
+
+  .sel-support {
+    padding: var(--space-1) var(--space-4) 0; color: var(--color-on-surface-variant);
+    font-size: var(--type-body-small-size); line-height: var(--type-body-small-line-height); letter-spacing: var(--type-body-small-tracking);
+  }
+
+  /* Error */
+  .sel.is-error { --accent: var(--color-error); }
+  .sel.is-error label, .sel.is-error .sel-support, .sel.is-error .arrow { color: var(--color-error); }
+  .sel-filled.is-error .sel-box::after { background: var(--color-error); }
+  .sel-outlined.is-error .sel-box::after { border-color: var(--color-error); }
+
+  /* Disabled */
+  .sel.is-disabled .sel-box { cursor: default; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .sel.is-disabled :is(label, .icon), .sel.is-disabled .sel-support { color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .sel.is-disabled .sel-box::before { opacity: 0 !important; }
+  /* M3 filled disabled container is on-surface at 0.04 (= disabled-container 0.12 / 3) */
+  .sel-filled.is-disabled .sel-box { background: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) / 3 * 100%), transparent); }
+  .sel-filled.is-disabled .sel-box::after { background: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .sel-outlined.is-disabled .sel-box::after { border-color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent); }
+
+  /* Menu */
+  .menu {
+    position: absolute; z-index: 1; left: 0; right: 0; top: var(--size-text-field); margin: 0; padding: var(--space-2) 0; list-style: none;
+    background: var(--color-surface-container); border-radius: var(--shape-corner-extra-small); box-shadow: var(--elevation-level2);
+    visibility: hidden; opacity: 0; clip-path: inset(0 -16px 100% -16px);
+    transition: clip-path var(--motion-duration-long2) var(--motion-easing-emphasized), opacity var(--motion-duration-short1) linear,
+      visibility 0s linear var(--motion-duration-long2);
+  }
+  .sel:is(:focus-within, .is-open) .menu {
+    visibility: visible; opacity: 1; clip-path: inset(0 -16px -16px -16px);
+    transition: clip-path var(--motion-duration-long2) var(--motion-easing-emphasized), opacity var(--motion-duration-short1) linear;
+  }
+  .menu li {
+    position: relative; display: flex; align-items: center; gap: var(--space-3); height: var(--size-menu-item); padding: 0 var(--space-3);
+    color: var(--color-on-surface); cursor: pointer; isolation: isolate;
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking);
+  }
+  .menu li .icon { color: var(--color-on-surface-variant); }
+  .menu li::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .menu li:hover::before, .menu li.is-hover::before { opacity: var(--state-hover-opacity); }
+  .menu li[aria-selected="true"] { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .menu li[aria-selected="true"] .icon { color: var(--color-on-secondary-container); }
+
+  .open-row { min-height: 320px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sel-box label, .sel-box::before, .sel-box::after, .arrow, .menu li::before { transition: none; }
+    .menu, .sel:is(:focus-within, .is-open) .menu { clip-path: none; transition: opacity var(--motion-duration-short2) linear, visibility 0s; }
+  }
+</style>
+</head>
+<body>
+  <h2>Closed</h2>
+  <div class="row">
+    <div class="sel sel-filled"><div class="sel-box"><input id="f1" readonly placeholder=" " role="combobox" aria-expanded="false"><label for="f1">Fruit</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div>
+      <ul class="menu" role="listbox"><li role="option">Apple</li><li role="option">Banana</li><li role="option">Cherry</li></ul>
+      <div class="sel-support">Pick one</div></div>
+    <div class="sel sel-filled"><div class="sel-box"><input id="f2" readonly placeholder=" " value="Banana" role="combobox" aria-expanded="false"><label for="f2">Fruit</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div>
+      <ul class="menu" role="listbox"><li role="option">Apple</li><li role="option" aria-selected="true">Banana</li><li role="option">Cherry</li></ul>
+      <div class="sel-support">Pick one</div></div>
+    <div class="sel sel-outlined"><div class="sel-box"><input id="o1" readonly placeholder=" " role="combobox" aria-expanded="false"><label for="o1">Fruit</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div>
+      <ul class="menu" role="listbox"><li role="option">Apple</li><li role="option">Banana</li><li role="option">Cherry</li></ul>
+      <div class="sel-support">Pick one</div></div>
+    <div class="sel sel-outlined"><div class="sel-box"><input id="o2" readonly placeholder=" " value="Banana" role="combobox" aria-expanded="false"><label for="o2">Fruit</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div>
+      <ul class="menu" role="listbox"><li role="option">Apple</li><li role="option" aria-selected="true">Banana</li><li role="option">Cherry</li></ul>
+      <div class="sel-support">Pick one</div></div>
+  </div>
+
+  <h2>Open with menu</h2>
+  <div class="row open-row">
+    <div class="sel sel-filled is-open"><div class="sel-box"><input id="f3" readonly placeholder=" " value="Medium" role="combobox" aria-expanded="true"><label for="f3">Size</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div>
+      <ul class="menu" role="listbox"><li role="option">Extra small</li><li role="option">Small</li><li role="option" aria-selected="true">Medium</li><li role="option" class="is-hover">Large</li><li role="option">Extra large</li></ul></div>
+    <div class="sel sel-outlined is-open"><div class="sel-box"><input id="o3" readonly placeholder=" " value="Medium" role="combobox" aria-expanded="true"><label for="o3">Size</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div>
+      <ul class="menu" role="listbox"><li role="option">Extra small</li><li role="option">Small</li><li role="option" aria-selected="true">Medium</li><li role="option">Large</li><li role="option">Extra large</li></ul></div>
+    <div class="sel sel-outlined has-lead is-open"><div class="sel-box"><span class="icon lead" aria-hidden="true">local_shipping</span><input id="o4" readonly placeholder=" " value="Express" role="combobox" aria-expanded="true"><label for="o4">Shipping</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div>
+      <ul class="menu" role="listbox"><li role="option"><span class="icon" aria-hidden="true">directions_walk</span>Pickup</li><li role="option"><span class="icon" aria-hidden="true">inventory_2</span>Standard</li><li role="option" aria-selected="true"><span class="icon" aria-hidden="true">bolt</span>Express</li></ul></div>
+  </div>
+
+  <h2>Error and disabled</h2>
+  <div class="row">
+    <div class="sel sel-filled is-error"><div class="sel-box"><input id="f5" readonly placeholder=" " role="combobox" aria-invalid="true"><label for="f5">Country*</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div><div class="sel-support">Select a country</div></div>
+    <div class="sel sel-outlined is-error"><div class="sel-box"><input id="o5" readonly placeholder=" " role="combobox" aria-invalid="true"><label for="o5">Country*</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div><div class="sel-support">Select a country</div></div>
+    <div class="sel sel-filled is-disabled"><div class="sel-box"><input id="f6" readonly disabled placeholder=" " value="Belgium" role="combobox"><label for="f6">Country</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div><div class="sel-support">Locked by your organisation</div></div>
+    <div class="sel sel-outlined is-disabled"><div class="sel-box"><input id="o6" readonly disabled placeholder=" " value="Belgium" role="combobox"><label for="o6">Country</label><span class="icon arrow" aria-hidden="true">arrow_drop_down</span></div><div class="sel-support">Locked by your organisation</div></div>
+  </div>
+</body>
+</html>

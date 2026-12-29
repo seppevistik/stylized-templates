@@ -1,0 +1,161 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Material 3 checkboxes for selecting one or more options from a set, or toggling an item on or off.
+variants: unchecked, checked, indeterminate, hover, focus, pressed, error, disabled, labelled list
+notes: 18px box with a 2px corner and 2px on-surface-variant border, inside a 48px touch target. Checked/indeterminate fill primary with an on-primary SVG check or 2px bar (no icon font). 40px circular state layer centered on the box: on-surface when unchecked, primary when checked, error in error; hover 0.08, focus/pressed 0.12. Focus-visible draws the 3px secondary ring 2px outside the state-layer circle. Error uses error for border and fill (on-error mark). Disabled: border on-surface 0.38; checked disabled container on-surface 0.38 with a surface mark. Labels body-large on-surface, 16px list padding. Fill/border fade over 150ms standard and the mark draws in over 150ms emphasized-decelerate. A one-line script sets the native indeterminate property for [data-indeterminate].
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-12); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Checkbox: 48px target, 40px state layer, 18px box */
+  .cb {
+    --sl: var(--color-on-surface); --c-border: var(--color-on-surface-variant); --c-fill: var(--color-primary); --c-mark: var(--color-on-primary);
+    position: relative; display: inline-grid; place-items: center; flex: none;
+    width: var(--size-touch-target); height: var(--size-touch-target); isolation: isolate;
+  }
+  .cb::before {
+    content: ""; position: absolute; z-index: -1; width: var(--size-state-layer); height: var(--size-state-layer); border-radius: var(--shape-corner-full);
+    background: color-mix(in srgb, var(--sl) calc(var(--sl-o, 0) * 100%), transparent); pointer-events: none;
+    transition: background-color var(--motion-duration-short3) linear;
+  }
+  .cb:has(input:checked, input:indeterminate) { --sl: var(--color-primary); }
+  .cb:hover, .cb.is-hover { --sl-o: var(--state-hover-opacity); }
+  .cb:has(input:focus-visible), .cb.is-focus { --sl-o: var(--state-focus-opacity); }
+  .cb:active, .cb.is-pressed { --sl-o: var(--state-pressed-opacity); }
+  .cb:has(input:focus-visible)::before, .cb.is-focus::before { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .cb input {
+    grid-area: 1 / 1; appearance: none; margin: 0; width: var(--size-checkbox); height: var(--size-checkbox); cursor: pointer; outline: none;
+    border: var(--border-thick) solid var(--c-border); border-radius: var(--border-thick); background: transparent;
+    transition: background-color var(--motion-duration-short3) var(--motion-easing-standard), border-color var(--motion-duration-short3) var(--motion-easing-standard);
+  }
+  .cb input:checked, .cb input:indeterminate { background: var(--c-fill); border-color: var(--c-fill); }
+  .cb svg { grid-area: 1 / 1; width: var(--size-checkbox); height: var(--size-checkbox); pointer-events: none; fill: none; stroke: var(--c-mark); stroke-width: 2; }
+  .cb svg path { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset var(--motion-duration-short3) var(--motion-easing-emphasized-decelerate); }
+  .cb:has(input:checked:not(:indeterminate)) .check, .cb:has(input:indeterminate) .bar { stroke-dashoffset: 0; }
+
+  /* Error */
+  .cb.is-error { --sl: var(--color-error); --c-border: var(--color-error); --c-fill: var(--color-error); --c-mark: var(--color-on-error); }
+  .cb.is-error:has(input:checked, input:indeterminate) { --sl: var(--color-error); }
+
+  /* Disabled */
+  .cb:has(input:disabled) {
+    --sl-o: 0; --c-border: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+    --c-fill: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); --c-mark: var(--color-surface);
+  }
+  .cb input:disabled { cursor: default; }
+  .cb input:disabled:checked, .cb input:disabled:indeterminate { border-color: transparent; }
+
+  /* Labelled rows */
+  .check-row { display: flex; align-items: center; gap: var(--space-1); min-height: var(--size-list-item-one-line); cursor: pointer;
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); }
+  .check-row.is-disabled { cursor: default; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+
+  /* Settings list */
+  .list { width: 400px; padding: var(--space-2) 0; background: var(--color-surface-container-low); border-radius: var(--shape-corner-medium); }
+  .list h3 { margin: 0; padding: var(--space-2) var(--space-4); color: var(--color-primary);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height); font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking); }
+  .list-item { display: flex; align-items: center; gap: var(--space-4); min-height: var(--size-list-item-two-line); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); cursor: pointer; }
+  .list-item .text { flex: 1; min-width: 0; }
+  .list-item .headline { display: block; font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); }
+  .list-item .support { display: block; color: var(--color-on-surface-variant); }
+  .list-item > .icon { color: var(--color-on-surface-variant); }
+  .divider { height: var(--border-thin); margin: var(--space-2) 0; background: var(--color-outline-variant); }
+
+  .demo-grid { display: grid; grid-template-columns: 96px repeat(3, 72px); align-items: center; justify-items: center; gap: var(--space-1) var(--space-2); }
+  .demo-grid .lbl { justify-self: start; color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .demo-grid .head { justify-self: center; }
+
+  @media (prefers-reduced-motion: reduce) { .cb::before, .cb input, .cb svg path { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div>
+      <h2>States</h2>
+      <div class="demo-grid">
+        <span></span><span class="lbl head">Unchecked</span><span class="lbl head">Checked</span><span class="lbl head">Mixed</span>
+        <span class="lbl">Enabled</span>
+        <span class="cb"><input type="checkbox" aria-label="Unchecked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb"><input type="checkbox" checked aria-label="Checked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb"><input type="checkbox" data-indeterminate aria-label="Indeterminate"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="lbl">Hovered</span>
+        <span class="cb is-hover"><input type="checkbox" aria-label="Unchecked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb is-hover"><input type="checkbox" checked aria-label="Checked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb is-hover"><input type="checkbox" data-indeterminate aria-label="Indeterminate"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="lbl">Focused</span>
+        <span class="cb is-focus"><input type="checkbox" aria-label="Unchecked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb is-focus"><input type="checkbox" checked aria-label="Checked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb is-focus"><input type="checkbox" data-indeterminate aria-label="Indeterminate"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="lbl">Pressed</span>
+        <span class="cb is-pressed"><input type="checkbox" aria-label="Unchecked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb is-pressed"><input type="checkbox" checked aria-label="Checked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb is-pressed"><input type="checkbox" data-indeterminate aria-label="Indeterminate"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="lbl">Error</span>
+        <span class="cb is-error"><input type="checkbox" aria-invalid="true" aria-label="Unchecked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb is-error"><input type="checkbox" checked aria-invalid="true" aria-label="Checked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb is-error"><input type="checkbox" data-indeterminate aria-invalid="true" aria-label="Indeterminate"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="lbl">Disabled</span>
+        <span class="cb"><input type="checkbox" disabled aria-label="Unchecked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb"><input type="checkbox" checked disabled aria-label="Checked"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+        <span class="cb"><input type="checkbox" data-indeterminate disabled aria-label="Indeterminate"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>
+      </div>
+    </div>
+
+    <div>
+      <h2>With labels</h2>
+      <label class="check-row"><span class="cb"><input type="checkbox" data-indeterminate><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>All toppings</label>
+      <div style="padding-left: var(--space-8)">
+        <label class="check-row"><span class="cb"><input type="checkbox" checked><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>Mushrooms</label>
+        <label class="check-row"><span class="cb"><input type="checkbox" checked><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>Olives</label>
+        <label class="check-row"><span class="cb"><input type="checkbox"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>Anchovies</label>
+        <label class="check-row is-disabled"><span class="cb"><input type="checkbox" disabled><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span>Truffle (sold out)</label>
+      </div>
+    </div>
+
+    <div>
+      <h2>Settings list</h2>
+      <div class="list">
+        <h3>Notifications</h3>
+        <label class="list-item"><span class="icon" aria-hidden="true">mail</span><span class="text"><span class="headline">Email</span><span class="support">Weekly summary and receipts</span></span>
+          <span class="cb"><input type="checkbox" checked><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span></label>
+        <label class="list-item"><span class="icon" aria-hidden="true">notifications</span><span class="text"><span class="headline">Push</span><span class="support">Order updates on this device</span></span>
+          <span class="cb"><input type="checkbox" checked><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span></label>
+        <label class="list-item"><span class="icon" aria-hidden="true">sms</span><span class="text"><span class="headline">Text messages</span><span class="support">Delivery arrival only</span></span>
+          <span class="cb"><input type="checkbox"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span></label>
+        <div class="divider"></div>
+        <label class="list-item"><span class="icon" aria-hidden="true">campaign</span><span class="text"><span class="headline">Promotions</span><span class="support">Offers and new arrivals</span></span>
+          <span class="cb"><input type="checkbox"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="check" d="M3.5 9.5 7 13l7.5-7.5"/><path class="bar" d="M4 9h10"/></svg></span></label>
+      </div>
+    </div>
+  </div>
+  <script>document.querySelectorAll('[data-indeterminate]').forEach(function (el) { el.indeterminate = true; });</script>
+</body>
+</html>

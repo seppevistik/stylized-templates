@@ -1,0 +1,208 @@
+<!doctype html>
+<!--
+component: dropdown
+purpose: Material 3 menus: a temporary list of choices anchored to an icon button, button or other control.
+variants: anchored to icon button, anchored to button, leading icons, trailing shortcuts, divider, selected item, submenu hint and cascading submenu, hover, focus, disabled
+notes: Menu container is surface-container, 4px corners (corner-extra-small), elevation level2, 8px vertical padding, 112-280px wide. Items are 48px tall, 12px side padding, 12px gap; leading icon 24 on-surface-variant; label body-large on-surface (the v0_192 menu label role could not be confirmed against the token file: body-large is used here, swap to label-large if your source says so); trailing shortcut label-large on-surface-variant; submenu hint is an arrow_right icon. Dividers are 1px outline-variant with 8px vertical margin. Selected item uses secondary-container / on-secondary-container. States are an on-surface ::before layer (0.08 hover, 0.12 focus/press); disabled content on-surface at 0.38. Opening grows the height from the anchor edge over 500ms emphasized with items fading in staggered (material-web recipe); the demo replays it when you click an anchor. The demo forces states with .is-* classes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dropdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+
+  /* Button base (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: var(--size-button); min-width: 64px; padding: 0 var(--space-6); margin: 0; border: 0; border-radius: var(--shape-corner-full);
+    font-family: var(--font-plain); font-size: var(--type-label-large-size); line-height: var(--type-label-large-line-height);
+    font-weight: var(--type-label-large-weight); letter-spacing: var(--type-label-large-tracking);
+    background: transparent; color: var(--color-primary); cursor: pointer; outline: none; text-decoration: none; isolation: isolate;
+    transition: box-shadow var(--motion-duration-short4) var(--motion-easing-standard);
+  }
+  .btn::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .btn:hover::before, .btn.is-hover::before { opacity: var(--state-hover-opacity); }
+  .btn:active::before, .btn.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .btn:focus-visible::before, .btn.is-focus::before { opacity: var(--state-focus-opacity); }
+  .btn.has-icon { padding-left: var(--space-4); }
+  .btn-outlined { border: var(--border-thin) solid var(--color-outline); color: var(--color-primary); }
+  .btn-outlined:focus-visible, .btn-outlined.is-focus { border-color: var(--color-primary); }
+  .btn-tonal { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .btn-tonal:hover, .btn-tonal.is-hover { box-shadow: var(--elevation-level1); }
+  .btn .trail { margin-right: calc(var(--space-2) * -1); }
+
+  .icon-btn {
+    position: relative; width: var(--size-touch-target); height: var(--size-touch-target); display: inline-flex; align-items: center; justify-content: center; flex: none;
+    border: 0; padding: 0; background: transparent; color: var(--color-on-surface-variant); cursor: pointer; outline: none;
+  }
+  .icon-btn::before {
+    content: ""; position: absolute; width: var(--size-state-layer); height: var(--size-state-layer); border-radius: var(--shape-corner-full);
+    background: currentColor; opacity: 0; transition: opacity var(--motion-duration-short3) linear;
+  }
+  .icon-btn:hover::before { opacity: var(--state-hover-opacity); }
+  .icon-btn:active::before, .icon-btn.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .icon-btn:focus-visible::before { opacity: var(--state-focus-opacity); }
+  .icon-btn .icon { font-size: var(--size-icon); }
+
+  /* Menu */
+  .menu {
+    list-style: none; margin: 0; padding: var(--space-2) 0; min-width: 112px; max-width: 280px; width: max-content;
+    background: var(--color-surface-container); border-radius: var(--shape-corner-extra-small); box-shadow: var(--elevation-level2);
+    transform-origin: top;
+  }
+  .menu.w-200 { width: 200px; }
+  .menu.w-240 { width: 240px; }
+  .menu.w-280 { width: 280px; }
+  .item {
+    position: relative; display: flex; align-items: center; gap: var(--space-3); height: var(--size-menu-item); padding: 0 var(--space-3);
+    color: var(--color-on-surface); cursor: pointer; outline: none; isolation: isolate; white-space: nowrap;
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); font-weight: var(--type-body-large-weight); letter-spacing: var(--type-body-large-tracking);
+  }
+  .item::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none; z-index: -1; transition: opacity var(--motion-duration-short3) linear; }
+  .item:hover::before, .item.is-hover::before { opacity: var(--state-hover-opacity); }
+  .item:active::before, .item.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .item:focus-visible, .item.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: calc(var(--border-focus-ring) * -1); }
+  .item:focus-visible::before, .item.is-focus::before { opacity: var(--state-focus-opacity); }
+  .item .label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .item .lead, .item .trail-icon { font-size: var(--size-icon); color: var(--color-on-surface-variant); flex: none; }
+  .item .shortcut { flex: none; color: var(--color-on-surface-variant); margin-left: var(--space-3);
+    font-size: var(--type-label-large-size); line-height: var(--type-label-large-line-height); font-weight: var(--type-label-large-weight); letter-spacing: var(--type-label-large-tracking); }
+  .item.is-selected { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .item.is-selected .lead, .item.is-selected .shortcut, .item.is-selected .trail-icon { color: var(--color-on-secondary-container); }
+  .item.is-open::before { opacity: var(--state-hover-opacity); }
+  .item.is-disabled { cursor: default; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .item.is-disabled::before { opacity: 0; }
+  .item.is-disabled .lead, .item.is-disabled .shortcut { color: inherit; }
+  .divider { height: var(--border-thin); margin: var(--space-2) 0; background: var(--color-outline-variant); }
+
+  /* Anchoring contexts */
+  .context { position: relative; height: 420px; border: var(--border-thin) solid var(--color-outline-variant); border-radius: var(--shape-corner-medium); background: var(--color-surface); overflow: hidden; }
+  .top-bar { height: var(--size-top-app-bar); display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-1); }
+  .top-bar .title { flex: 1; margin-left: var(--space-1); font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); }
+  .top-bar .icon-btn:first-child { color: var(--color-on-surface); }
+  .context .menu { position: absolute; z-index: 2; }
+  .ctx-pad { padding: var(--space-4); }
+  .ph { height: 12px; margin: 0 var(--space-4) var(--space-3); border-radius: var(--shape-corner-extra-small); background: var(--color-surface-container-high); }
+  .cascade { display: flex; align-items: flex-start; gap: 0; }
+  .cascade .menu { flex: none; }
+  .cascade .sub { margin-top: calc(var(--space-2) + var(--size-menu-item) * 2); margin-left: calc(var(--space-1) * -1); position: relative; z-index: 1; }
+
+  /* Open motion (replayed on click) */
+  .menu.is-opening { animation: menu-grow var(--motion-duration-long2) var(--motion-easing-emphasized), menu-fade var(--motion-duration-short1) linear; }
+  .menu.is-opening > * { animation: menu-fade var(--motion-duration-medium1) linear backwards; }
+  .menu.is-opening > :nth-child(2) { animation-delay: 40ms; }
+  .menu.is-opening > :nth-child(3) { animation-delay: 80ms; }
+  .menu.is-opening > :nth-child(4) { animation-delay: 120ms; }
+  .menu.is-opening > :nth-child(5) { animation-delay: 160ms; }
+  .menu.is-opening > :nth-child(6) { animation-delay: 200ms; }
+  .menu.is-opening > :nth-child(n+7) { animation-delay: 240ms; }
+  @keyframes menu-grow { from { clip-path: inset(0 0 100% 0 round var(--shape-corner-extra-small)); } to { clip-path: inset(0 0 0 0 round var(--shape-corner-extra-small)); } }
+  @keyframes menu-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .btn::before, .icon-btn::before, .item::before { transition: none; }
+    .menu.is-opening, .menu.is-opening > * { animation: menu-fade var(--motion-duration-short2) linear; animation-delay: 0ms; }
+  }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>Anchored to an icon button</h2>
+      <div class="context">
+        <div class="top-bar">
+          <button class="icon-btn" aria-label="Back"><span class="icon" aria-hidden="true">arrow_back</span></button>
+          <span class="title">Project notes</span>
+          <button class="icon-btn is-pressed" data-menu="m1" aria-label="More options" aria-haspopup="menu" aria-expanded="true"><span class="icon" aria-hidden="true">more_vert</span></button>
+        </div>
+        <div class="ph" style="width:60%; margin-top: var(--space-4)"></div>
+        <div class="ph" style="width:85%"></div>
+        <div class="ph" style="width:70%"></div>
+        <ul class="menu w-240" id="m1" role="menu" aria-label="More options" style="top: 52px; right: 8px;">
+          <li class="item" role="menuitem"><span class="icon lead" aria-hidden="true">share</span><span class="label">Share</span></li>
+          <li class="item" role="menuitem"><span class="icon lead" aria-hidden="true">content_copy</span><span class="label">Duplicate</span></li>
+          <li class="item" role="menuitem"><span class="icon lead" aria-hidden="true">drive_file_move</span><span class="label">Move to</span></li>
+          <li class="item" role="menuitem"><span class="icon lead" aria-hidden="true">print</span><span class="label">Print</span></li>
+          <li class="divider" role="separator"></li>
+          <li class="item" role="menuitem"><span class="icon lead" aria-hidden="true">settings</span><span class="label">Settings</span></li>
+          <li class="item" role="menuitem"><span class="icon lead" aria-hidden="true">help</span><span class="label">Help and feedback</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h2>Anchored to a button, selected item</h2>
+      <div class="context ctx-pad">
+        <div class="row">
+          <button class="btn btn-outlined has-icon" data-menu="m2" aria-haspopup="menu" aria-expanded="true"><span class="icon" aria-hidden="true">sort</span>Sort by<span class="icon trail" aria-hidden="true">arrow_drop_down</span></button>
+          <button class="btn btn-tonal">Filters</button>
+        </div>
+        <ul class="menu w-200" id="m2" role="menu" aria-label="Sort by" style="top: 60px; left: 16px;">
+          <li class="item" role="menuitemradio" aria-checked="false"><span class="label">Name</span></li>
+          <li class="item is-selected" role="menuitemradio" aria-checked="true"><span class="label">Date modified</span></li>
+          <li class="item is-hover" role="menuitemradio" aria-checked="false"><span class="label">Date created</span></li>
+          <li class="item" role="menuitemradio" aria-checked="false"><span class="label">File size</span></li>
+          <li class="divider" role="separator"></li>
+          <li class="item" role="menuitemcheckbox" aria-checked="true"><span class="icon lead" aria-hidden="true">check</span><span class="label">Folders first</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h2>Shortcuts, submenu, states</h2>
+      <div class="cascade">
+        <ul class="menu w-240" role="menu" aria-label="Edit">
+          <li class="item" role="menuitem"><span class="icon lead" aria-hidden="true">content_cut</span><span class="label">Cut</span><span class="shortcut">Ctrl+X</span></li>
+          <li class="item is-focus" role="menuitem"><span class="icon lead" aria-hidden="true">content_copy</span><span class="label">Copy</span><span class="shortcut">Ctrl+C</span></li>
+          <li class="item is-open" role="menuitem" aria-haspopup="menu" aria-expanded="true"><span class="icon lead" aria-hidden="true">content_paste</span><span class="label">Paste special</span><span class="icon trail-icon" aria-hidden="true">arrow_right</span></li>
+          <li class="item is-disabled" role="menuitem" aria-disabled="true"><span class="icon lead" aria-hidden="true">undo</span><span class="label">Undo</span><span class="shortcut">Ctrl+Z</span></li>
+          <li class="divider" role="separator"></li>
+          <li class="item" role="menuitem"><span class="icon lead" aria-hidden="true">select_all</span><span class="label">Select all</span><span class="shortcut">Ctrl+A</span></li>
+          <li class="item is-pressed" role="menuitem"><span class="icon lead" aria-hidden="true">find_replace</span><span class="label">Replace</span><span class="shortcut">Ctrl+H</span></li>
+        </ul>
+        <ul class="menu sub" role="menu" aria-label="Paste special">
+          <li class="item" role="menuitem"><span class="label">Values only</span></li>
+          <li class="item" role="menuitem"><span class="label">Format only</span></li>
+          <li class="item" role="menuitem"><span class="label">Transposed</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('[data-menu]').forEach(anchor => anchor.addEventListener('click', () => {
+      const menu = document.getElementById(anchor.dataset.menu);
+      menu.classList.remove('is-opening'); void menu.offsetWidth; menu.classList.add('is-opening');
+    }));
+  </script>
+</body>
+</html>

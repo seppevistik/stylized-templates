@@ -1,0 +1,177 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: Material 3 switches for turning a single setting on or off immediately.
+variants: unselected, selected, with handle icons, selected icon only, hover, focus, pressed, disabled, list rows with supporting text
+notes: Native input type="checkbox" role="switch" styled as the 52x32 full-radius track. Unselected: surface-container-highest track with a 2px outline border and a 16px outline handle (24px when it shows an icon). Selected: primary track, 24px on-primary handle with an optional 16px check icon in on-primary-container. Pressed handle grows to 28px. Hover/focus handle: on-surface-variant unselected, primary-container selected; 40px state layer around the handle (on-surface / primary at 0.08 hover, 0.12 focus and pressed). Disabled: track on-surface 0.12, handle on-surface 0.38 (selected handle surface). Motion: handle slides 300ms with the material-web overshoot curve cubic-bezier(0.175, 0.885, 0.32, 1.275) (spec literal, no token), size changes over 250ms standard, handle color changes over short1 (material-web uses 67ms linear; nearest token). Focus-visible ring 3px secondary 2px outside the track.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-12); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Switch */
+  .sw {
+    --track: var(--color-surface-container-highest); --track-border: var(--color-outline);
+    --handle: var(--color-outline); --handle-size: var(--space-4); --handle-icon: var(--color-surface-container-highest);
+    --sl: var(--color-on-surface); --sl-o: 0;
+    /* material-web switch handle slide: 300ms overshoot (spec literal, no token equivalent) */
+    --overshoot: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative; display: inline-block; flex: none; width: var(--size-switch-track-width); height: var(--size-switch-track-height);
+  }
+  .sw input {
+    display: block; appearance: none; margin: 0; width: 100%; height: 100%; cursor: pointer; outline: none;
+    background: var(--track); border: var(--border-thick) solid var(--track-border); border-radius: var(--shape-corner-full);
+    transition: background-color var(--motion-duration-short1) linear, border-color var(--motion-duration-short1) linear;
+  }
+  .sw input:focus-visible, .sw.is-focus input { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  /* 32px slot that carries the handle; it slides 20px when selected */
+  .sw .slot {
+    position: absolute; top: 0; left: 0; width: var(--size-switch-track-height); height: var(--size-switch-track-height);
+    display: grid; place-items: center; pointer-events: none;
+    transition: transform var(--motion-duration-medium2) var(--overshoot);
+  }
+  .sw .slot::before {
+    content: ""; position: absolute; width: var(--size-state-layer); height: var(--size-state-layer); border-radius: var(--shape-corner-full);
+    background: color-mix(in srgb, var(--sl) calc(var(--sl-o) * 100%), transparent);
+    transition: background-color var(--motion-duration-short3) linear;
+  }
+  .sw .handle {
+    position: relative; display: grid; place-items: center; width: var(--handle-size); height: var(--handle-size);
+    border-radius: var(--shape-corner-full); background: var(--handle); color: var(--handle-icon);
+    transition: width var(--motion-duration-medium1) var(--motion-easing-standard), height var(--motion-duration-medium1) var(--motion-easing-standard),
+      background-color var(--motion-duration-short1) linear;
+  }
+  .sw .handle .icon { grid-area: 1 / 1; font-size: var(--space-4); opacity: 0; transition: opacity var(--motion-duration-short1) linear; }
+
+  /* Selected */
+  .sw:has(input:checked) {
+    --track: var(--color-primary); --track-border: var(--color-primary);
+    --handle: var(--color-on-primary); --handle-size: var(--space-6); --handle-icon: var(--color-on-primary-container); --sl: var(--color-primary);
+  }
+  .sw:has(input:checked) .slot { transform: translateX(calc(var(--size-switch-track-width) - var(--size-switch-track-height))); }
+
+  /* Icons */
+  .sw.icons { --handle-size: var(--space-6); }
+  .sw.icons:not(:has(input:checked)) .icon-off { opacity: 1; }
+  .sw:is(.icons, .selected-icon):has(input:checked) .icon-on { opacity: 1; }
+
+  /* Hover / focus / pressed */
+  .sw:not(:has(input:disabled)):is(:hover, .is-hover) { --sl-o: var(--state-hover-opacity); --handle: var(--color-on-surface-variant); }
+  .sw:has(input:focus-visible), .sw.is-focus { --sl-o: var(--state-focus-opacity); --handle: var(--color-on-surface-variant); }
+  .sw:is(:active, .is-pressed):not(:has(input:disabled)) { --sl-o: var(--state-pressed-opacity); --handle: var(--color-on-surface-variant); --handle-size: calc(var(--space-6) + var(--space-1)); }
+  .sw:has(input:checked:not(:disabled)):is(:hover, .is-hover, .is-focus, :has(input:focus-visible), :active, .is-pressed) { --handle: var(--color-primary-container); }
+
+  /* Disabled */
+  .sw:has(input:disabled) {
+    --sl-o: 0;
+    --track: color-mix(in srgb, var(--color-surface-container-highest) calc(var(--state-disabled-container-opacity) * 100%), transparent);
+    --track-border: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent);
+    --handle: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+    --handle-icon: var(--color-surface-container-highest);
+  }
+  .sw:has(input:disabled:checked) {
+    --track: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent); --track-border: transparent;
+    --handle: var(--color-surface); --handle-icon: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+  }
+  .sw input:disabled { cursor: default; }
+
+  /* Settings list */
+  .list { width: 420px; padding: var(--space-2) 0; background: var(--color-surface-container-low); border-radius: var(--shape-corner-medium); }
+  .list-item { display: flex; align-items: center; gap: var(--space-4); min-height: var(--size-list-item-two-line); padding: var(--space-2) var(--space-6) var(--space-2) var(--space-4); cursor: pointer; }
+  .list-item.one-line { min-height: var(--size-list-item-one-line); }
+  .list-item > .icon { color: var(--color-on-surface-variant); }
+  .list-item .text { flex: 1; min-width: 0; }
+  .list-item .headline { display: block; font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); }
+  .list-item .support { display: block; color: var(--color-on-surface-variant); }
+  .list-item.is-disabled { cursor: default; }
+  .list-item.is-disabled :is(.headline, .support, .icon) { color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .divider { height: var(--border-thin); margin: var(--space-2) 0; background: var(--color-outline-variant); }
+
+  .demo-grid { display: grid; grid-template-columns: 88px repeat(4, 88px); align-items: center; justify-items: center; gap: var(--space-4) var(--space-2); }
+  .demo-grid .lbl { justify-self: start; color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .demo-grid .head { justify-self: center; text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sw input, .sw .slot, .sw .slot::before, .sw .handle, .sw .handle .icon { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div>
+      <h2>States</h2>
+      <div class="demo-grid">
+        <span></span><span class="lbl head">Off</span><span class="lbl head">On</span><span class="lbl head">Off, icons</span><span class="lbl head">On, icons</span>
+        <span class="lbl">Enabled</span>
+        <span class="sw"><input type="checkbox" role="switch" aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw"><input type="checkbox" role="switch" checked aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons"><input type="checkbox" role="switch" aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons"><input type="checkbox" role="switch" checked aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="lbl">Hovered</span>
+        <span class="sw is-hover"><input type="checkbox" role="switch" aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw is-hover"><input type="checkbox" role="switch" checked aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons is-hover"><input type="checkbox" role="switch" aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons is-hover"><input type="checkbox" role="switch" checked aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="lbl">Focused</span>
+        <span class="sw is-focus"><input type="checkbox" role="switch" aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw is-focus"><input type="checkbox" role="switch" checked aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons is-focus"><input type="checkbox" role="switch" aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons is-focus"><input type="checkbox" role="switch" checked aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="lbl">Pressed</span>
+        <span class="sw is-pressed"><input type="checkbox" role="switch" aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw is-pressed"><input type="checkbox" role="switch" checked aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons is-pressed"><input type="checkbox" role="switch" aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons is-pressed"><input type="checkbox" role="switch" checked aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="lbl">Disabled</span>
+        <span class="sw"><input type="checkbox" role="switch" disabled aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw"><input type="checkbox" role="switch" checked disabled aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons"><input type="checkbox" role="switch" disabled aria-label="Off"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+        <span class="sw icons"><input type="checkbox" role="switch" checked disabled aria-label="On"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span>
+      </div>
+    </div>
+
+    <div>
+      <h2>In list rows</h2>
+      <div class="list">
+        <label class="list-item"><span class="icon" aria-hidden="true">wifi</span><span class="text"><span class="headline">Wi-Fi</span><span class="support">Connected to Home-5G</span></span>
+          <span class="sw selected-icon"><input type="checkbox" role="switch" checked><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span></label>
+        <label class="list-item"><span class="icon" aria-hidden="true">bluetooth</span><span class="text"><span class="headline">Bluetooth</span><span class="support">Off</span></span>
+          <span class="sw selected-icon"><input type="checkbox" role="switch"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span></label>
+        <label class="list-item one-line"><span class="icon" aria-hidden="true">airplanemode_active</span><span class="text"><span class="headline">Airplane mode</span></span>
+          <span class="sw selected-icon"><input type="checkbox" role="switch"><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span></label>
+        <div class="divider"></div>
+        <label class="list-item"><span class="icon" aria-hidden="true">dark_mode</span><span class="text"><span class="headline">Dark theme</span><span class="support">Turns on automatically at sunset</span></span>
+          <span class="sw icons"><input type="checkbox" role="switch" checked><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span></label>
+        <label class="list-item is-disabled"><span class="icon" aria-hidden="true">battery_saver</span><span class="text"><span class="headline">Battery saver</span><span class="support">Unavailable while charging</span></span>
+          <span class="sw"><input type="checkbox" role="switch" disabled><span class="slot"><span class="handle"><span class="icon icon-on" aria-hidden="true">check</span><span class="icon icon-off" aria-hidden="true">close</span></span></span></span></label>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

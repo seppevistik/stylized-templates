@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+component: icon-button
+purpose: Material 3 icon buttons for compact single actions and on/off toggles.
+variants: standard, filled, tonal, outlined, toggle unselected, toggle selected, hover, pressed, focus, disabled
+notes: 40x40 full-radius container (state layer) inside a 48x48 touch target, 24px Material Symbols icon. Standard uses on-surface-variant (selected primary, FILL 1). Filled primary/on-primary; filled toggle unselected is surface-container-highest with a primary icon. Tonal secondary-container/on-secondary-container; tonal toggle unselected is surface-container-highest with on-surface-variant. Outlined has a 1px outline border; selected becomes inverse-surface with inverse-on-surface and no border. State layer is a currentColor ::before at 0.08 / 0.12 fading over short3 linear; selection colors change over short4 standard. Toggle buttons use aria-pressed; the demo script only flips it on click.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>icon-button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Icon button base: 40px visible container, 48px touch target via ::after */
+  .icon-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: var(--size-state-layer); height: var(--size-state-layer); padding: 0; margin: var(--space-1); border: 0;
+    border-radius: var(--shape-corner-full); background: transparent; color: var(--color-on-surface-variant);
+    cursor: pointer; outline: none; isolation: isolate;
+    transition: background-color var(--motion-duration-short4) var(--motion-easing-standard), color var(--motion-duration-short4) var(--motion-easing-standard);
+  }
+  .icon-btn .icon { font-size: var(--size-icon); }
+  .icon-btn::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .icon-btn::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--size-touch-target); height: var(--size-touch-target); transform: translate(-50%, -50%); }
+  .icon-btn:hover::before, .icon-btn.is-hover::before { opacity: var(--state-hover-opacity); }
+  .icon-btn:active::before, .icon-btn.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .icon-btn:focus-visible, .icon-btn.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .icon-btn:focus-visible::before, .icon-btn.is-focus::before { opacity: var(--state-focus-opacity); }
+  .icon-btn[aria-pressed="true"] .icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+  /* Standard */
+  .ib-standard[aria-pressed="true"] { color: var(--color-primary); }
+
+  /* Filled */
+  .ib-filled { background: var(--color-primary); color: var(--color-on-primary); }
+  .ib-filled[aria-pressed="false"] { background: var(--color-surface-container-highest); color: var(--color-primary); }
+
+  /* Tonal */
+  .ib-tonal { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .ib-tonal[aria-pressed="false"] { background: var(--color-surface-container-highest); color: var(--color-on-surface-variant); }
+
+  /* Outlined */
+  .ib-outlined { border: var(--border-thin) solid var(--color-outline); color: var(--color-on-surface-variant); }
+  .ib-outlined[aria-pressed="true"] { border-color: transparent; background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); }
+
+  /* Disabled */
+  .icon-btn:disabled { cursor: default; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .icon-btn:disabled::before { opacity: 0; }
+  .ib-filled:disabled, .ib-tonal:disabled, .ib-outlined[aria-pressed="true"]:disabled { background: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent); }
+  .ib-outlined:disabled { border-color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent); }
+
+  .demo-grid { display: grid; grid-template-columns: 120px repeat(4, 96px); align-items: center; justify-items: start; gap: var(--space-2) var(--space-6); }
+  .demo-grid.wide { grid-template-columns: 120px repeat(8, 56px); }
+  .lbl { color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .span2 { grid-column: span 2; }
+
+  /* In context: small top app bar */
+  .appbar { display: flex; align-items: center; gap: var(--space-1); height: var(--size-top-app-bar); max-width: 560px; padding: 0 var(--space-1); background: var(--color-surface-container); border-radius: var(--shape-corner-medium); }
+  .appbar .title { flex: 1; margin-left: var(--space-1); font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); font-weight: var(--type-title-large-weight); }
+
+  @media (prefers-reduced-motion: reduce) { .icon-btn, .icon-btn::before { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Default</h2>
+  <div class="row">
+    <button class="icon-btn ib-standard" aria-label="Settings"><span class="icon" aria-hidden="true">settings</span></button>
+    <button class="icon-btn ib-filled" aria-label="Add"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="icon-btn ib-tonal" aria-label="Edit"><span class="icon" aria-hidden="true">edit</span></button>
+    <button class="icon-btn ib-outlined" aria-label="Share"><span class="icon" aria-hidden="true">share</span></button>
+  </div>
+
+  <h2>Toggle (unselected / selected)</h2>
+  <div class="demo-grid wide">
+    <span></span><span class="lbl span2">Standard</span><span class="lbl span2">Filled</span><span class="lbl span2">Tonal</span><span class="lbl span2">Outlined</span>
+    <span class="lbl">Off / On</span>
+    <button class="icon-btn ib-standard toggle" aria-pressed="false" aria-label="Favorite"><span class="icon" aria-hidden="true">favorite</span></button>
+    <button class="icon-btn ib-standard toggle" aria-pressed="true" aria-label="Favorite"><span class="icon" aria-hidden="true">favorite</span></button>
+    <button class="icon-btn ib-filled toggle" aria-pressed="false" aria-label="Bookmark"><span class="icon" aria-hidden="true">bookmark</span></button>
+    <button class="icon-btn ib-filled toggle" aria-pressed="true" aria-label="Bookmark"><span class="icon" aria-hidden="true">bookmark</span></button>
+    <button class="icon-btn ib-tonal toggle" aria-pressed="false" aria-label="Star"><span class="icon" aria-hidden="true">star</span></button>
+    <button class="icon-btn ib-tonal toggle" aria-pressed="true" aria-label="Star"><span class="icon" aria-hidden="true">star</span></button>
+    <button class="icon-btn ib-outlined toggle" aria-pressed="false" aria-label="Pin"><span class="icon" aria-hidden="true">push_pin</span></button>
+    <button class="icon-btn ib-outlined toggle" aria-pressed="true" aria-label="Pin"><span class="icon" aria-hidden="true">push_pin</span></button>
+  </div>
+
+  <h2>States</h2>
+  <div class="demo-grid">
+    <span></span><span class="lbl">Standard</span><span class="lbl">Filled</span><span class="lbl">Tonal</span><span class="lbl">Outlined</span>
+    <span class="lbl">Enabled</span>
+    <button class="icon-btn ib-standard" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-filled" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-tonal" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-outlined" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <span class="lbl">Hovered</span>
+    <button class="icon-btn ib-standard is-hover" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-filled is-hover" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-tonal is-hover" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-outlined is-hover" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <span class="lbl">Focused</span>
+    <button class="icon-btn ib-standard is-focus" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-filled is-focus" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-tonal is-focus" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-outlined is-focus" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <span class="lbl">Pressed</span>
+    <button class="icon-btn ib-standard is-pressed" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-filled is-pressed" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-tonal is-pressed" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-outlined is-pressed" aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <span class="lbl">Disabled</span>
+    <button class="icon-btn ib-standard" disabled aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-filled" disabled aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-tonal" disabled aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+    <button class="icon-btn ib-outlined" disabled aria-label="Menu"><span class="icon" aria-hidden="true">menu</span></button>
+  </div>
+
+  <h2>In context</h2>
+  <div class="appbar">
+    <button class="icon-btn ib-standard" aria-label="Back"><span class="icon" aria-hidden="true">arrow_back</span></button>
+    <span class="title">Album</span>
+    <button class="icon-btn ib-standard toggle" aria-pressed="true" aria-label="Favorite"><span class="icon" aria-hidden="true">favorite</span></button>
+    <button class="icon-btn ib-standard" aria-label="Share"><span class="icon" aria-hidden="true">share</span></button>
+    <button class="icon-btn ib-standard" aria-label="More options"><span class="icon" aria-hidden="true">more_vert</span></button>
+  </div>
+
+  <script>
+    document.querySelectorAll('.toggle').forEach(function (b) {
+      b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+    });
+  </script>
+</body>
+</html>

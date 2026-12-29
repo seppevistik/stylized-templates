@@ -1,0 +1,141 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Material 3 multi-line text fields, filled and outlined, with floating label, supporting text and character counter.
+variants: filled, outlined, empty, populated, focused, with counter, error, disabled
+notes: Same anatomy as the single-line text field, at least 120px tall and vertically resizable. 16px side padding; filled text starts 24px from the top (label floats to 8px), outlined text 16px (label sits in a 4px-padded notch on the border). Input body-large on-surface, caret primary; label body-large on-surface-variant at rest, body-small when floated, primary on focus, over 150ms standard. Filled: surface-container-highest, top corners extra-small, 1px on-surface-variant indicator, 2px primary on focus, hover state layer on-surface 0.08. Outlined: 1px outline border, hover on-surface, focus 2px primary. Supporting text body-small on-surface-variant, padding 4px 16px 0, counter end-aligned. Error swaps indicator/border, label and supporting text to error. Disabled: content on-surface 0.38, filled container on-surface 0.04. Textareas need placeholder=" " for the CSS floating label. .is-focus forces the focused look.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Multi-line text field */
+  .tf { --accent: var(--color-primary); width: 360px; }
+  .tf-box { position: relative; display: flex; color: var(--color-on-surface); isolation: isolate; cursor: text; }
+  .tf textarea {
+    display: block; flex: 1; min-width: 0; min-height: 120px; margin: 0; padding: var(--space-4); border: 0; outline: none; resize: vertical;
+    background: transparent; color: inherit; caret-color: var(--accent);
+    font-family: var(--font-plain); font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height);
+    font-weight: var(--type-body-large-weight); letter-spacing: var(--type-body-large-tracking);
+  }
+  .tf textarea::placeholder { color: transparent; }
+  .tf-box label {
+    position: absolute; left: var(--space-4); top: var(--space-4); max-width: calc(100% - var(--space-8));
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; color: var(--color-on-surface-variant);
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking);
+    transition: top var(--motion-duration-short3) var(--motion-easing-standard), left var(--motion-duration-short3) var(--motion-easing-standard),
+      font-size var(--motion-duration-short3) var(--motion-easing-standard), line-height var(--motion-duration-short3) var(--motion-easing-standard),
+      color var(--motion-duration-short3) var(--motion-easing-standard);
+  }
+  .tf:is(:focus-within, .is-focus, :has(textarea:not(:placeholder-shown))) label {
+    font-size: var(--type-body-small-size); line-height: var(--type-body-small-line-height); letter-spacing: var(--type-body-small-tracking);
+  }
+  .tf:is(:focus-within, .is-focus) label { color: var(--accent); }
+
+  /* Filled */
+  .tf-filled .tf-box { background: var(--color-surface-container-highest); border-radius: var(--shape-corner-extra-small) var(--shape-corner-extra-small) 0 0; }
+  .tf-filled textarea { padding-top: var(--space-6); }
+  .tf-filled .tf-box::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .tf-filled .tf-box:hover::before, .tf-filled.is-hover .tf-box::before { opacity: var(--state-hover-opacity); }
+  .tf-filled .tf-box::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--border-thin); background: var(--color-on-surface-variant);
+    transition: height var(--motion-duration-short3) var(--motion-easing-standard), background-color var(--motion-duration-short3) var(--motion-easing-standard);
+  }
+  .tf-filled .tf-box:hover::after, .tf-filled.is-hover .tf-box::after { background: var(--color-on-surface); }
+  .tf-filled:is(:focus-within, .is-focus) .tf-box::after { height: var(--border-thick); background: var(--accent); }
+  .tf-filled:is(:focus-within, .is-focus, :has(textarea:not(:placeholder-shown))) label { top: var(--space-2); }
+
+  /* Outlined */
+  .tf-outlined .tf-box { border-radius: var(--shape-corner-extra-small); }
+  .tf-outlined .tf-box::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; border: var(--border-thin) solid var(--color-outline); border-radius: inherit; pointer-events: none;
+    transition: border-color var(--motion-duration-short3) var(--motion-easing-standard);
+  }
+  .tf-outlined .tf-box:hover::after, .tf-outlined.is-hover .tf-box::after { border-color: var(--color-on-surface); }
+  .tf-outlined:is(:focus-within, .is-focus) .tf-box::after { border-width: var(--border-thick); border-color: var(--accent); }
+  .tf-outlined:is(:focus-within, .is-focus, :has(textarea:not(:placeholder-shown))) label {
+    top: calc(var(--type-body-small-line-height) / -2); left: var(--space-3); padding: 0 var(--space-1); background: var(--color-surface);
+  }
+
+  /* Supporting text and counter */
+  .tf-support {
+    display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-1) var(--space-4) 0;
+    color: var(--color-on-surface-variant);
+    font-size: var(--type-body-small-size); line-height: var(--type-body-small-line-height); letter-spacing: var(--type-body-small-tracking);
+  }
+  .tf-support .count { margin-left: auto; white-space: nowrap; }
+
+  /* Error */
+  .tf.is-error { --accent: var(--color-error); }
+  .tf.is-error label, .tf.is-error .tf-support { color: var(--color-error); }
+  .tf-filled.is-error .tf-box::after, .tf-filled.is-error .tf-box:hover::after { background: var(--color-error); }
+  .tf-outlined.is-error .tf-box::after, .tf-outlined.is-error .tf-box:hover::after { border-color: var(--color-error); }
+
+  /* Disabled */
+  .tf.is-disabled .tf-box { cursor: default; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .tf.is-disabled label, .tf.is-disabled .tf-support { color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .tf.is-disabled textarea { resize: none; }
+  .tf.is-disabled .tf-box::before { opacity: 0 !important; }
+  /* M3 filled disabled container is on-surface at 0.04 (= disabled-container 0.12 / 3) */
+  .tf-filled.is-disabled .tf-box { background: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) / 3 * 100%), transparent); }
+  .tf-filled.is-disabled .tf-box::after { background: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .tf-outlined.is-disabled .tf-box::after { border-color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent); }
+
+
+  @media (prefers-reduced-motion: reduce) {
+    .tf-box label, .tf-box::before, .tf-box::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Filled</h2>
+  <div class="row">
+    <div class="tf tf-filled"><div class="tf-box"><textarea id="f1" placeholder=" " maxlength="200"></textarea><label for="f1">Message</label></div><div class="tf-support"><span>Supporting text</span><span class="count">0/200</span></div></div>
+    <div class="tf tf-filled is-focus"><div class="tf-box"><textarea id="f2" placeholder=" " maxlength="200">Thanks for the fast delivery. See you soon</textarea><label for="f2">Message</label></div><div class="tf-support"><span>Focused</span><span class="count">42/200</span></div></div>
+    <div class="tf tf-filled is-error"><div class="tf-box"><textarea id="f3" placeholder=" " aria-invalid="true">Hi</textarea><label for="f3">Feedback*</label></div><div class="tf-support"><span>Write at least 20 characters</span><span class="count">2/200</span></div></div>
+  </div>
+
+  <h2>Outlined</h2>
+  <div class="row">
+    <div class="tf tf-outlined"><div class="tf-box"><textarea id="o1" placeholder=" " maxlength="200"></textarea><label for="o1">Message</label></div><div class="tf-support"><span>Supporting text</span><span class="count">0/200</span></div></div>
+    <div class="tf tf-outlined is-focus"><div class="tf-box"><textarea id="o2" placeholder=" " maxlength="200">Thanks for the fast delivery. See you soon</textarea><label for="o2">Message</label></div><div class="tf-support"><span>Focused</span><span class="count">42/200</span></div></div>
+    <div class="tf tf-outlined is-error"><div class="tf-box"><textarea id="o3" placeholder=" " aria-invalid="true">Hi</textarea><label for="o3">Feedback*</label></div><div class="tf-support"><span>Write at least 20 characters</span><span class="count">2/200</span></div></div>
+  </div>
+
+  <h2>Populated and disabled</h2>
+  <div class="row">
+    <div class="tf tf-filled"><div class="tf-box"><textarea id="f4" placeholder=" ">Leave the parcel with the neighbour at number 12 if nobody answers. The gate code is 4821.</textarea><label for="f4">Delivery notes</label></div><div class="tf-support"><span>Visible to your courier</span></div></div>
+    <div class="tf tf-filled is-disabled"><div class="tf-box"><textarea id="f5" placeholder=" " disabled>Notes are locked after dispatch.</textarea><label for="f5">Delivery notes</label></div><div class="tf-support"><span>Disabled</span></div></div>
+    <div class="tf tf-outlined is-disabled"><div class="tf-box"><textarea id="o5" placeholder=" " disabled>Notes are locked after dispatch.</textarea><label for="o5">Delivery notes</label></div><div class="tf-support"><span>Disabled</span></div></div>
+  </div>
+</body>
+</html>

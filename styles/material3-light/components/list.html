@@ -1,0 +1,168 @@
+<!doctype html>
+<!--
+component: list
+purpose: Material 3 lists: continuous vertical groups of one-, two- and three-line items with leading and trailing elements.
+variants: one-line, two-line, three-line with overline, leading icon, leading avatar, leading image, trailing icon, trailing supporting text, trailing checkbox, trailing switch, subheader, full and inset dividers, hover, selected, disabled
+notes: Items are 56 / 72 / 88px tall with 8px 16px padding (list-item leading and trailing space 16px per the M3 list tokens) and a 16px gap between the leading element and the text. Headline body-large on-surface; supporting text body-medium on-surface-variant; overline and trailing supporting text label-small on-surface-variant. Leading icon 24 on-surface-variant, avatar 40 primary-container with a title-medium initial, image 56 square. Three-line items top-align their leading and trailing elements. Dividers are 1px outline-variant, full width or inset 16px. Subheader is title-small on-surface-variant. Hover adds an on-surface 0.08 ::before layer; selected uses secondary-container / on-secondary-container. Checkbox and switch reuse the M3 checkbox (18px, 2px radius) and switch (52x32) looks. The demo forces states with .is-* classes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+  .frame { background: var(--color-surface); border: var(--border-thin) solid var(--color-outline-variant); border-radius: var(--shape-corner-medium); overflow: hidden; }
+
+  /* List */
+  .list { list-style: none; margin: 0; padding: var(--space-2) 0; }
+  .subheader {
+    display: flex; align-items: center; height: 48px; padding: 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height); font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  .item {
+    position: relative; display: flex; align-items: center; gap: var(--space-4); min-height: var(--size-list-item-one-line);
+    padding: var(--space-2) var(--space-4); color: var(--color-on-surface); isolation: isolate; outline: none;
+  }
+  .item.two { min-height: var(--size-list-item-two-line); }
+  .item.three { min-height: var(--size-list-item-three-line); align-items: flex-start; padding-top: var(--space-3); padding-bottom: var(--space-3); }
+  .item::before {
+    content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none; z-index: -1;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .item.is-interactive { cursor: pointer; }
+  .item.is-interactive:hover::before, .item.is-hover::before { opacity: var(--state-hover-opacity); }
+  .item.is-interactive:active::before, .item.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .item:focus-visible, .item.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: calc(var(--border-focus-ring) * -1); }
+  .item:focus-visible::before, .item.is-focus::before { opacity: var(--state-focus-opacity); }
+  .item.is-selected { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .item.is-selected .lead-icon, .item.is-selected .support, .item.is-selected .trail-text, .item.is-selected .trail-icon { color: var(--color-on-secondary-container); }
+  .item.is-disabled { cursor: default; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .item.is-disabled::before { opacity: 0; }
+  .item.is-disabled .lead-icon, .item.is-disabled .support { color: inherit; }
+
+  .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .headline { font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); font-weight: var(--type-body-large-weight); letter-spacing: var(--type-body-large-tracking); }
+  .support { color: var(--color-on-surface-variant); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height); letter-spacing: var(--type-body-medium-tracking); }
+  .item.three .support { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item .support.one { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item.two .support { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .overline, .trail-text {
+    color: var(--color-on-surface-variant);
+    font-size: var(--type-label-small-size); line-height: var(--type-label-small-line-height); font-weight: var(--type-label-small-weight); letter-spacing: var(--type-label-small-tracking);
+  }
+  .trail-text { flex: none; }
+  .lead-icon, .trail-icon { font-size: var(--size-icon); color: var(--color-on-surface-variant); flex: none; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: var(--shape-corner-full); flex: none; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--color-primary-container); color: var(--color-on-primary-container);
+    font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line-height); font-weight: var(--type-title-medium-weight); letter-spacing: var(--type-title-medium-tracking);
+  }
+  .avatar.tertiary { background: var(--color-tertiary-container); color: var(--color-on-tertiary-container); }
+  .avatar.secondary { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .image { width: 56px; height: 56px; flex: none; border-radius: var(--shape-corner-none); display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--color-primary-container), var(--color-tertiary-container)); color: var(--color-on-primary-container); }
+  .image.alt { background: linear-gradient(135deg, var(--color-secondary-container), var(--color-primary-container)); }
+  .image .icon { font-size: var(--size-icon); }
+
+  .divider { height: var(--border-thin); background: var(--color-outline-variant); margin: 0; border: 0; }
+  .divider.inset { margin-left: var(--space-4); }
+  .divider.inset-avatar { margin-left: calc(var(--space-4) + 40px + var(--space-4)); }
+
+  /* Checkbox (M3 look) */
+  .checkbox { position: relative; width: var(--size-state-layer); height: var(--size-state-layer); flex: none; display: inline-flex; align-items: center; justify-content: center; margin: calc(var(--space-2) * -1) calc(var(--space-3) * -1) calc(var(--space-2) * -1) 0; }
+  .checkbox .box { width: var(--size-checkbox); height: var(--size-checkbox); border-radius: 2px; border: var(--border-thick) solid var(--color-on-surface-variant); display: inline-flex; align-items: center; justify-content: center; }
+  .checkbox.checked .box { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+  .checkbox .box .icon { font-size: 16px; font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 20; opacity: 0; }
+  .checkbox.checked .box .icon { opacity: 1; }
+
+  /* Switch (M3 look) */
+  .switch { position: relative; width: var(--size-switch-track-width); height: var(--size-switch-track-height); flex: none; border-radius: var(--shape-corner-full);
+    background: var(--color-surface-container-highest); border: var(--border-thick) solid var(--color-outline); }
+  .switch::after { content: ""; position: absolute; top: 50%; left: 6px; width: 16px; height: 16px; border-radius: var(--shape-corner-full); background: var(--color-outline); transform: translateY(-50%); }
+  .switch.on { background: var(--color-primary); border-color: var(--color-primary); }
+  .switch.on::after { left: auto; right: 2px; width: 24px; height: 24px; background: var(--color-on-primary); }
+
+  @media (prefers-reduced-motion: reduce) { .item::before { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>One-line, leading icon, subheader, full dividers</h2>
+      <div class="frame">
+        <ul class="list" role="listbox" aria-label="Folders">
+          <li class="subheader" role="presentation">Folders</li>
+          <li class="item is-interactive is-selected" role="option" aria-selected="true"><span class="icon lead-icon" aria-hidden="true">inbox</span><span class="text"><span class="headline">Inbox</span></span><span class="trail-text">24</span></li>
+          <li class="item is-interactive is-hover" role="option" aria-selected="false"><span class="icon lead-icon" aria-hidden="true">send</span><span class="text"><span class="headline">Sent (hovered)</span></span></li>
+          <li class="item is-interactive" role="option" aria-selected="false"><span class="icon lead-icon" aria-hidden="true">draft</span><span class="text"><span class="headline">Drafts</span></span><span class="trail-text">3</span></li>
+          <li class="item is-interactive is-focus" role="option" aria-selected="false"><span class="icon lead-icon" aria-hidden="true">label</span><span class="text"><span class="headline">Labels (focused)</span></span><span class="icon trail-icon" aria-hidden="true">arrow_right</span></li>
+          <li role="separator" class="divider"></li>
+          <li class="subheader" role="presentation">Other</li>
+          <li class="item is-interactive" role="option" aria-selected="false"><span class="icon lead-icon" aria-hidden="true">delete</span><span class="text"><span class="headline">Trash</span></span></li>
+          <li class="item is-disabled" role="option" aria-disabled="true"><span class="icon lead-icon" aria-hidden="true">archive</span><span class="text"><span class="headline">Archive (disabled)</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h2>Two-line, avatar and image, inset dividers</h2>
+      <div class="frame">
+        <ul class="list" aria-label="Conversations">
+          <li class="item two is-interactive"><span class="avatar" aria-hidden="true">A</span><span class="text"><span class="headline">Ana Ruiz</span><span class="support">Are we still on for lunch tomorrow?</span></span><span class="trail-text">10 min</span></li>
+          <li role="separator" class="divider inset-avatar"></li>
+          <li class="item two is-interactive"><span class="avatar tertiary" aria-hidden="true">M</span><span class="text"><span class="headline">Marco Bianchi</span><span class="support">Sent the slides for review</span></span><span class="trail-text">1 h</span></li>
+          <li role="separator" class="divider inset-avatar"></li>
+          <li class="item two is-interactive"><span class="avatar secondary" aria-hidden="true">K</span><span class="text"><span class="headline">Kenji Sato</span><span class="support">Photos from the weekend hike</span></span><span class="trail-text">Tue</span></li>
+          <li role="separator" class="divider inset"></li>
+          <li class="item two is-interactive"><span class="image" aria-hidden="true"><span class="icon">music_note</span></span><span class="text"><span class="headline">Golden hour</span><span class="support">Album · 12 songs</span></span><span class="icon trail-icon" aria-hidden="true">more_vert</span></li>
+          <li role="separator" class="divider inset"></li>
+          <li class="item two is-interactive"><span class="image alt" aria-hidden="true"><span class="icon">podcasts</span></span><span class="text"><span class="headline">Design matters</span><span class="support">Podcast · 48 min left</span></span><span class="icon trail-icon" aria-hidden="true">play_arrow</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h2>Three-line (overline or two-line supporting), checkbox</h2>
+      <div class="frame">
+        <ul class="list" aria-label="Tasks">
+          <li class="item three is-interactive"><span class="icon lead-icon" aria-hidden="true">event</span><span class="text"><span class="overline">Today · 14:00</span><span class="headline">Design review</span><span class="support one">Walk through the new onboarding flow</span></span><span class="checkbox checked" role="checkbox" aria-checked="true" aria-label="Done"><span class="box"><span class="icon" aria-hidden="true">check</span></span></span></li>
+          <li role="separator" class="divider"></li>
+          <li class="item three is-interactive"><span class="avatar" aria-hidden="true">L</span><span class="text"><span class="headline">Send invoice to Lumen</span><span class="support">Include the March hours and the updated rate agreed on the last call.</span></span><span class="checkbox" role="checkbox" aria-checked="false" aria-label="Done"><span class="box"><span class="icon" aria-hidden="true">check</span></span></span></li>
+        </ul>
+      </div>
+
+      <h2>Trailing switch</h2>
+      <div class="frame">
+        <ul class="list" aria-label="Settings">
+          <li class="item two is-interactive"><span class="icon lead-icon" aria-hidden="true">wifi</span><span class="text"><span class="headline">Wi-Fi</span><span class="support">Home network</span></span><span class="switch on" role="switch" aria-checked="true" aria-label="Wi-Fi"></span></li>
+          <li class="item two is-interactive"><span class="icon lead-icon" aria-hidden="true">bluetooth</span><span class="text"><span class="headline">Bluetooth</span><span class="support">Off</span></span><span class="switch" role="switch" aria-checked="false" aria-label="Bluetooth"></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

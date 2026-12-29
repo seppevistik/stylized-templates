@@ -1,0 +1,157 @@
+<!doctype html>
+<!--
+component: segmented-button
+purpose: Material 3 segmented buttons to select one option, or several, from a small set of 2 to 5 related choices.
+variants: single-select, multi-select, label only, icon and label, icon only, full width, hover, pressed, focus, disabled segment
+notes: 40px tall group with a full pill outline; each segment has a 1px outline border and overlaps its neighbour by 1px so segments are separated by the outline. Segment min-width 48px, 12px side padding, label-large on-surface, 8px icon gap, 18px icons. Selected segments fill secondary-container with on-secondary-container content and show an 18px check icon that replaces any leading icon. Disabled segments use on-surface at 0.38 for content and 0.12 for the border. State layer is a currentColor ::before at 0.08 / 0.12 over short3 linear; the fill changes over short4 standard. Single-select uses role radiogroup / aria-checked, multi-select aria-pressed; the demo script only flips those attributes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>segmented-button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .col { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Group */
+  .seg-group { display: inline-flex; align-items: stretch; height: var(--size-button); isolation: isolate; }
+  .seg-group.full { display: flex; width: 100%; }
+  .seg-group.full .seg { flex: 1 1 0; }
+
+  /* Segment */
+  .seg {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-width: var(--size-touch-target); height: 100%; padding: 0 var(--space-3); margin: 0 0 0 calc(var(--border-thin) * -1);
+    border: var(--border-thin) solid var(--color-outline); border-radius: 0; background: transparent; color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-label-large-size); line-height: var(--type-label-large-line-height);
+    font-weight: var(--type-label-large-weight); letter-spacing: var(--type-label-large-tracking);
+    cursor: pointer; outline: none; isolation: isolate; white-space: nowrap;
+    transition: background-color var(--motion-duration-short4) var(--motion-easing-standard), color var(--motion-duration-short4) var(--motion-easing-standard);
+  }
+  .seg:first-child { margin-left: 0; border-radius: var(--shape-corner-full) 0 0 var(--shape-corner-full); padding-left: var(--space-4); }
+  .seg:last-child { border-radius: 0 var(--shape-corner-full) var(--shape-corner-full) 0; padding-right: var(--space-4); }
+  .seg::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .seg:hover::before, .seg.is-hover::before { opacity: var(--state-hover-opacity); }
+  .seg:active::before, .seg.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .seg:focus-visible, .seg.is-focus { z-index: 1; outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .seg:focus-visible::before, .seg.is-focus::before { opacity: var(--state-focus-opacity); }
+
+  /* Selected: secondary-container fill, check replaces the leading icon */
+  .seg .check { display: none; }
+  .seg[aria-checked="true"], .seg[aria-pressed="true"] { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .seg[aria-checked="true"] .check, .seg[aria-pressed="true"] .check { display: inline-block; }
+  .seg[aria-checked="true"] .lead, .seg[aria-pressed="true"] .lead { display: none; }
+  .seg.icon-only[aria-checked="true"] .lead, .seg.icon-only[aria-pressed="true"] .lead { display: inline-block; font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .seg.icon-only .check { display: none !important; }
+
+  /* Disabled segment */
+  .seg:disabled { z-index: -1; cursor: default; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); border-color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent); }
+  .seg:disabled::before { opacity: 0; }
+
+  .lbl { color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .demo-grid { display: grid; grid-template-columns: 160px max-content; align-items: center; gap: var(--space-4) var(--space-6); }
+
+  /* In context */
+  .card { background: var(--color-surface-container-low); border-radius: var(--shape-corner-medium); padding: var(--space-4); max-width: 420px; box-shadow: var(--elevation-level1); }
+  .card h3 { margin: 0 0 var(--space-1); font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line-height); font-weight: var(--type-title-medium-weight); letter-spacing: var(--type-title-medium-tracking); }
+  .card p { margin: 0 0 var(--space-4); color: var(--color-on-surface-variant); }
+
+  @media (prefers-reduced-motion: reduce) { .seg, .seg::before { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Single-select</h2>
+  <div class="col">
+    <div class="seg-group" role="radiogroup" aria-label="Range">
+      <button class="seg" role="radio" aria-checked="true"><span class="icon check" aria-hidden="true">check</span>Day</button>
+      <button class="seg" role="radio" aria-checked="false"><span class="icon check" aria-hidden="true">check</span>Week</button>
+      <button class="seg" role="radio" aria-checked="false"><span class="icon check" aria-hidden="true">check</span>Month</button>
+      <button class="seg" role="radio" aria-checked="false"><span class="icon check" aria-hidden="true">check</span>Year</button>
+    </div>
+    <div class="seg-group" role="radiogroup" aria-label="Travel mode">
+      <button class="seg" role="radio" aria-checked="false"><span class="icon check" aria-hidden="true">check</span><span class="icon lead" aria-hidden="true">directions_walk</span>Walk</button>
+      <button class="seg" role="radio" aria-checked="true"><span class="icon check" aria-hidden="true">check</span><span class="icon lead" aria-hidden="true">directions_transit</span>Transit</button>
+      <button class="seg" role="radio" aria-checked="false"><span class="icon check" aria-hidden="true">check</span><span class="icon lead" aria-hidden="true">directions_car</span>Drive</button>
+    </div>
+    <div class="seg-group" role="radiogroup" aria-label="Alignment">
+      <button class="seg icon-only" role="radio" aria-checked="true" aria-label="Align left"><span class="icon lead" aria-hidden="true">format_align_left</span></button>
+      <button class="seg icon-only" role="radio" aria-checked="false" aria-label="Align center"><span class="icon lead" aria-hidden="true">format_align_center</span></button>
+      <button class="seg icon-only" role="radio" aria-checked="false" aria-label="Align right"><span class="icon lead" aria-hidden="true">format_align_right</span></button>
+    </div>
+  </div>
+
+  <h2>Multi-select</h2>
+  <div class="seg-group" role="group" aria-label="Sizes">
+    <button class="seg" aria-pressed="true"><span class="icon check" aria-hidden="true">check</span>XS</button>
+    <button class="seg" aria-pressed="true"><span class="icon check" aria-hidden="true">check</span>S</button>
+    <button class="seg" aria-pressed="false"><span class="icon check" aria-hidden="true">check</span>M</button>
+    <button class="seg" aria-pressed="false"><span class="icon check" aria-hidden="true">check</span>L</button>
+    <button class="seg" aria-pressed="true"><span class="icon check" aria-hidden="true">check</span>XL</button>
+  </div>
+
+  <h2>States and disabled segment</h2>
+  <div class="demo-grid">
+    <span class="lbl">Hover / focus / press</span>
+    <div class="seg-group" aria-label="States">
+      <button class="seg is-hover" aria-pressed="false"><span class="icon check" aria-hidden="true">check</span>Hovered</button>
+      <button class="seg is-focus" aria-pressed="false"><span class="icon check" aria-hidden="true">check</span>Focused</button>
+      <button class="seg is-pressed" aria-pressed="true"><span class="icon check" aria-hidden="true">check</span>Pressed</button>
+    </div>
+    <span class="lbl">Disabled segment</span>
+    <div class="seg-group" role="radiogroup" aria-label="Plan">
+      <button class="seg" role="radio" aria-checked="true"><span class="icon check" aria-hidden="true">check</span>Basic</button>
+      <button class="seg" role="radio" aria-checked="false"><span class="icon check" aria-hidden="true">check</span>Plus</button>
+      <button class="seg" role="radio" aria-checked="false" disabled><span class="icon check" aria-hidden="true">check</span>Pro</button>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <h3>Theme</h3>
+    <p>Choose how the app looks on this device.</p>
+    <div class="seg-group full" role="radiogroup" aria-label="Theme">
+      <button class="seg" role="radio" aria-checked="false"><span class="icon check" aria-hidden="true">check</span><span class="icon lead" aria-hidden="true">light_mode</span>Light</button>
+      <button class="seg" role="radio" aria-checked="false"><span class="icon check" aria-hidden="true">check</span><span class="icon lead" aria-hidden="true">dark_mode</span>Dark</button>
+      <button class="seg" role="radio" aria-checked="true"><span class="icon check" aria-hidden="true">check</span><span class="icon lead" aria-hidden="true">brightness_auto</span>System</button>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.seg').forEach(function (s) {
+      s.addEventListener('click', function () {
+        if (s.getAttribute('role') === 'radio') {
+          s.parentElement.querySelectorAll('[role="radio"]').forEach(function (o) { o.setAttribute('aria-checked', o === s ? 'true' : 'false'); });
+        } else if (s.hasAttribute('aria-pressed')) {
+          s.setAttribute('aria-pressed', s.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

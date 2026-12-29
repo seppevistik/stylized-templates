@@ -1,0 +1,149 @@
+<!doctype html>
+<!--
+component: fab
+purpose: Material 3 floating action buttons for the single most important constructive action on a screen.
+variants: small, standard, large, primary, secondary, tertiary, surface, extended, extended with icon, lowered, hover, pressed, focus
+notes: Standard 56x56 corner-large (16px); small 40x40 corner-medium (12px); large 96x96 corner-extra-large (28px) with a 36px icon; other icons 24px. Colors primary-container/on-primary-container (default), secondary-container, tertiary-container, or surface-container-high with a primary icon. Elevation level3 (hover level4); lowered FABs use level1 (hover level2). Extended FAB is 56px tall, 16px side padding, 12px icon-label gap, label-large, min-width 80px. Place one per screen, bottom-end 16px from the edges. State layer fades over short3 linear; shadow changes over short4 standard.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* FAB base (standard 56) */
+  .fab {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); flex: none;
+    width: var(--size-fab); height: var(--size-fab); padding: 0; margin: 0; border: 0; border-radius: var(--shape-corner-large);
+    background: var(--color-primary-container); color: var(--color-on-primary-container); box-shadow: var(--elevation-level3);
+    font-family: var(--font-plain); font-size: var(--type-label-large-size); line-height: var(--type-label-large-line-height);
+    font-weight: var(--type-label-large-weight); letter-spacing: var(--type-label-large-tracking);
+    cursor: pointer; outline: none; isolation: isolate;
+    transition: box-shadow var(--motion-duration-short4) var(--motion-easing-standard);
+  }
+  .fab .icon { font-size: var(--size-icon); }
+  .fab::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .fab:hover, .fab.is-hover { box-shadow: var(--elevation-level4); }
+  .fab:hover::before, .fab.is-hover::before { opacity: var(--state-hover-opacity); }
+  .fab:active::before, .fab.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .fab:focus-visible, .fab.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .fab:focus-visible::before, .fab.is-focus::before { opacity: var(--state-focus-opacity); }
+
+  /* Sizes */
+  .fab-small { width: var(--size-fab-small); height: var(--size-fab-small); border-radius: var(--shape-corner-medium); }
+  .fab-large { width: var(--size-fab-large); height: var(--size-fab-large); border-radius: var(--shape-corner-extra-large); }
+  .fab-large .icon { font-size: 36px; }
+
+  /* Colors */
+  .fab-secondary { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .fab-tertiary { background: var(--color-tertiary-container); color: var(--color-on-tertiary-container); }
+  .fab-surface { background: var(--color-surface-container-high); color: var(--color-primary); }
+
+  /* Lowered */
+  .fab-lowered { box-shadow: var(--elevation-level1); }
+  .fab-lowered:hover, .fab-lowered.is-hover { box-shadow: var(--elevation-level2); }
+
+  /* Extended */
+  .fab-extended { width: auto; min-width: 80px; padding: 0 var(--space-4); }
+  .fab-extended:not(.has-icon) { padding: 0 var(--space-5); }
+
+  .demo-grid { display: grid; grid-template-columns: 120px repeat(4, 112px); align-items: center; justify-items: start; gap: var(--space-5) var(--space-6); }
+  .lbl { color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .row.bottom { align-items: flex-end; }
+  .with-cap { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+
+  /* In context: phone frame */
+  .phone { position: relative; width: 360px; height: 300px; overflow: hidden; border-radius: var(--shape-corner-extra-large); background: var(--color-surface); border: var(--border-thin) solid var(--color-outline-variant); }
+  .phone .bar { display: flex; align-items: center; height: var(--size-top-app-bar); padding: 0 var(--space-4); font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); }
+  .phone .item { display: flex; flex-direction: column; justify-content: center; height: var(--size-list-item-two-line); padding: 0 var(--space-4); }
+  .phone .item b { font-weight: var(--font-weight-regular); font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); }
+  .phone .item span { color: var(--color-on-surface-variant); }
+  .phone .fab { position: absolute; right: var(--space-4); bottom: var(--space-4); }
+
+  @media (prefers-reduced-motion: reduce) { .fab, .fab::before { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Sizes</h2>
+  <div class="row bottom">
+    <div class="with-cap"><button class="fab fab-small" aria-label="Edit"><span class="icon" aria-hidden="true">edit</span></button><span class="lbl">Small 40</span></div>
+    <div class="with-cap"><button class="fab" aria-label="Edit"><span class="icon" aria-hidden="true">edit</span></button><span class="lbl">FAB 56</span></div>
+    <div class="with-cap"><button class="fab fab-large" aria-label="Edit"><span class="icon" aria-hidden="true">edit</span></button><span class="lbl">Large 96</span></div>
+  </div>
+
+  <h2>Colors</h2>
+  <div class="demo-grid">
+    <span></span><span class="lbl">Primary</span><span class="lbl">Secondary</span><span class="lbl">Tertiary</span><span class="lbl">Surface</span>
+    <span class="lbl">Default</span>
+    <button class="fab" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab fab-secondary" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab fab-tertiary" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab fab-surface" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <span class="lbl">Lowered</span>
+    <button class="fab fab-lowered" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab fab-secondary fab-lowered" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab fab-tertiary fab-lowered" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab fab-surface fab-lowered" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+  </div>
+
+  <h2>Extended</h2>
+  <div class="row">
+    <button class="fab fab-extended has-icon"><span class="icon" aria-hidden="true">edit</span>Compose</button>
+    <button class="fab fab-extended fab-secondary has-icon"><span class="icon" aria-hidden="true">navigation</span>Navigate</button>
+    <button class="fab fab-extended fab-tertiary has-icon"><span class="icon" aria-hidden="true">add</span>New list</button>
+    <button class="fab fab-extended fab-surface has-icon"><span class="icon" aria-hidden="true">photo_camera</span>Scan</button>
+    <button class="fab fab-extended">Label only</button>
+  </div>
+
+  <h2>States</h2>
+  <div class="demo-grid">
+    <span></span><span class="lbl">Enabled</span><span class="lbl">Hovered</span><span class="lbl">Focused</span><span class="lbl">Pressed</span>
+    <span class="lbl">FAB</span>
+    <button class="fab" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab is-hover" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab is-focus" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab is-pressed" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <span class="lbl">Surface</span>
+    <button class="fab fab-surface" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab fab-surface is-hover" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab fab-surface is-focus" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+    <button class="fab fab-surface is-pressed" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+  </div>
+
+  <h2>In context</h2>
+  <div class="phone">
+    <div class="bar">Inbox</div>
+    <div class="item"><b>Ali Connors</b><span>Brunch this weekend?</span></div>
+    <div class="item"><b>Summer BBQ</b><span>Wish I could come, but I'm out of town</span></div>
+    <div class="item"><b>Sandra Adams</b><span>Do you have Paris recommendations?</span></div>
+    <button class="fab fab-extended has-icon"><span class="icon" aria-hidden="true">edit</span>Compose</button>
+  </div>
+</body>
+</html>

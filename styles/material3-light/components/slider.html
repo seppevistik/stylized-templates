@@ -1,0 +1,189 @@
+<!doctype html>
+<!--
+component: slider
+purpose: Material 3 sliders for picking a value or a range along a track.
+variants: continuous, hover, focus, pressed with value label, discrete with tick marks, range, discrete range, disabled, with icons
+notes: Static mocks positioned with --at / --from / --to (percent). 48px tall touch row; 4px corner-full track, active part primary, inactive surface-container-highest. 20px primary handle with elevation level1 and a 40px primary state layer (0.08 hover, 0.12 focus and pressed). Discrete tick marks are 2px dots: on-primary 0.38 on the active track, on-surface-variant 0.38 on the inactive track. Value label: 28px primary teardrop above the handle with label-medium on-primary text, shown while focused, pressed or dragged; it scales in from its tip over 100ms standard. Disabled: active track and handle on-surface 0.38, inactive track on-surface 0.12, no shadow. Focus-visible ring 3px secondary 2px outside the handle. role="slider" with aria-valuenow on each handle.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>slider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Slider */
+  .slider {
+    --from: 0; --to: 50;
+    --c-active: var(--color-primary); --c-inactive: var(--color-surface-container-highest); --c-handle: var(--color-primary);
+    --c-tick-on: color-mix(in srgb, var(--color-on-primary) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+    --c-tick-off: color-mix(in srgb, var(--color-on-surface-variant) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+    position: relative; width: 320px; height: var(--size-touch-target); margin: 0 var(--space-3); flex: none;
+  }
+  .slider .track, .slider .active {
+    position: absolute; top: 50%; height: var(--space-1); margin-top: calc(var(--space-1) / -2); border-radius: var(--shape-corner-full);
+  }
+  .slider .track { left: 0; right: 0; background: var(--c-inactive); }
+  .slider .active { left: calc(var(--from) * 1%); width: calc((var(--to) - var(--from)) * 1%); background: var(--c-active); }
+  .slider .tick {
+    position: absolute; top: 50%; left: calc(var(--at) * 1%); width: var(--border-thick); height: var(--border-thick); margin: calc(var(--border-thick) / -2) 0 0 calc(var(--border-thick) / -2);
+    border-radius: var(--shape-corner-full); background: var(--c-tick-off);
+  }
+  .slider .tick.on { background: var(--c-tick-on); }
+
+  .handle {
+    --at: 50;
+    position: absolute; top: 50%; left: calc(var(--at) * 1%); width: var(--size-radio); height: var(--size-radio);
+    margin: calc(var(--size-radio) / -2) 0 0 calc(var(--size-radio) / -2);
+    border-radius: var(--shape-corner-full); background: var(--c-handle); box-shadow: var(--elevation-level1);
+    color: var(--color-primary); cursor: grab; outline: none;
+  }
+  .handle::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: var(--size-state-layer); height: var(--size-state-layer);
+    margin: calc(var(--size-state-layer) / -2) 0 0 calc(var(--size-state-layer) / -2); border-radius: var(--shape-corner-full);
+    background: currentColor; opacity: 0; pointer-events: none; transition: opacity var(--motion-duration-short3) linear;
+  }
+  .handle:hover::before, .handle.is-hover::before { opacity: var(--state-hover-opacity); }
+  .handle:focus-visible::before, .handle.is-focus::before { opacity: var(--state-focus-opacity); }
+  .handle:active::before, .handle.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .handle:active, .handle.is-pressed { cursor: grabbing; }
+  .handle:focus-visible, .handle.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+
+  /* Value label: 28px teardrop, tip pointing at the handle */
+  .handle .value {
+    position: absolute; left: 50%; bottom: calc(100% + var(--space-2)); --label-size: calc(var(--space-6) + var(--space-1)); width: var(--label-size); height: var(--label-size); margin-left: calc(var(--label-size) / -2);
+    display: grid; place-items: center; transform: scale(0); transform-origin: 50% calc(100% + var(--space-1));
+    transition: transform var(--motion-duration-short2) var(--motion-easing-standard); pointer-events: none;
+  }
+  .handle .value::before {
+    content: ""; position: absolute; inset: 0; background: var(--color-primary);
+    border-radius: var(--shape-corner-full) var(--shape-corner-full) var(--shape-corner-none) var(--shape-corner-full); transform: rotate(45deg);
+  }
+  .handle .value span {
+    position: relative; color: var(--color-on-primary);
+    font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking);
+  }
+  .handle:focus-visible .value, .handle:active .value, .handle.show-label .value { transform: scale(1); }
+
+  /* Disabled */
+  .slider.is-disabled {
+    --c-active: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+    --c-inactive: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-container-opacity) * 100%), transparent);
+    --c-handle: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+    --c-tick-on: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+    --c-tick-off: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+  }
+  .slider.is-disabled .handle { box-shadow: none; cursor: default; }
+  .slider.is-disabled .handle::before { display: none; }
+
+  /* Demo layout */
+  .demo-grid { display: grid; grid-template-columns: 96px max-content 96px max-content; align-items: center; gap: var(--space-6) var(--space-6); }
+  .demo-grid .lbl { color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .with-label { margin-top: var(--space-6); }
+
+  .card { display: flex; flex-direction: column; gap: var(--space-1); width: 420px; padding: var(--space-4); background: var(--color-surface-container-low); border-radius: var(--shape-corner-medium); }
+  .card .setting { display: flex; align-items: center; gap: var(--space-2); }
+  .card .setting > .icon { color: var(--color-on-surface-variant); }
+  .card .title { font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height); font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking); }
+  .card .slider { width: 272px; }
+  .card .num { min-width: 32px; text-align: end; color: var(--color-on-surface-variant); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .handle::before { transition: none; }
+    .handle .value { transform: none; opacity: 0; transition: opacity var(--motion-duration-short2) linear; }
+    .handle:focus-visible .value, .handle:active .value, .handle.show-label .value { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+  <h2>Continuous</h2>
+  <div class="demo-grid">
+    <span class="lbl">Enabled</span>
+    <div class="slider" style="--to: 40"><div class="track"></div><div class="active"></div>
+      <div class="handle" style="--at: 40" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><span class="value"><span>40</span></span></div></div>
+    <span class="lbl">Hovered</span>
+    <div class="slider" style="--to: 60"><div class="track"></div><div class="active"></div>
+      <div class="handle is-hover" style="--at: 60" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><span class="value"><span>60</span></span></div></div>
+
+    <span class="lbl">Focused</span>
+    <div class="slider with-label" style="--to: 25"><div class="track"></div><div class="active"></div>
+      <div class="handle is-focus show-label" style="--at: 25" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"><span class="value"><span>25</span></span></div></div>
+    <span class="lbl">Pressed, value label</span>
+    <div class="slider with-label" style="--to: 72"><div class="track"></div><div class="active"></div>
+      <div class="handle is-pressed show-label" style="--at: 72" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72"><span class="value"><span>72</span></span></div></div>
+  </div>
+
+  <h2>Discrete with tick marks</h2>
+  <div class="demo-grid">
+    <span class="lbl">Steps of 10</span>
+    <div class="slider with-label" style="--to: 60"><div class="track"></div><div class="active"></div>
+      <span class="tick on" style="--at: 0"></span><span class="tick on" style="--at: 10"></span><span class="tick on" style="--at: 20"></span><span class="tick on" style="--at: 30"></span><span class="tick on" style="--at: 40"></span><span class="tick on" style="--at: 50"></span><span class="tick" style="--at: 70"></span><span class="tick" style="--at: 80"></span><span class="tick" style="--at: 90"></span><span class="tick" style="--at: 100"></span>
+      <div class="handle show-label" style="--at: 60" role="slider" tabindex="0" aria-label="Brightness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" aria-valuetext="60"><span class="value"><span>60</span></span></div></div>
+    <span class="lbl">Five steps</span>
+    <div class="slider" style="--to: 25"><div class="track"></div><div class="active"></div>
+      <span class="tick on" style="--at: 0"></span><span class="tick" style="--at: 50"></span><span class="tick" style="--at: 75"></span><span class="tick" style="--at: 100"></span>
+      <div class="handle" style="--at: 25" role="slider" tabindex="0" aria-label="Text size" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"><span class="value"><span>1</span></span></div></div>
+  </div>
+
+  <h2>Range</h2>
+  <div class="demo-grid">
+    <span class="lbl">Continuous</span>
+    <div class="slider with-label" style="--from: 20; --to: 70"><div class="track"></div><div class="active"></div>
+      <div class="handle" style="--at: 20" role="slider" tabindex="0" aria-label="Minimum price" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><span class="value"><span>20</span></span></div>
+      <div class="handle is-pressed show-label" style="--at: 70" role="slider" tabindex="0" aria-label="Maximum price" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><span class="value"><span>70</span></span></div></div>
+    <span class="lbl">Discrete</span>
+    <div class="slider" style="--from: 30; --to: 80"><div class="track"></div><div class="active"></div>
+      <span class="tick" style="--at: 0"></span><span class="tick" style="--at: 10"></span><span class="tick" style="--at: 20"></span><span class="tick on" style="--at: 40"></span><span class="tick on" style="--at: 50"></span><span class="tick on" style="--at: 60"></span><span class="tick on" style="--at: 70"></span><span class="tick" style="--at: 90"></span><span class="tick" style="--at: 100"></span>
+      <div class="handle" style="--at: 30" role="slider" tabindex="0" aria-label="Start" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30"><span class="value"><span>30</span></span></div>
+      <div class="handle" style="--at: 80" role="slider" tabindex="0" aria-label="End" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><span class="value"><span>80</span></span></div></div>
+  </div>
+
+  <h2>Disabled</h2>
+  <div class="demo-grid">
+    <span class="lbl">Continuous</span>
+    <div class="slider is-disabled" style="--to: 50"><div class="track"></div><div class="active"></div>
+      <div class="handle" style="--at: 50" role="slider" aria-disabled="true" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div></div>
+    <span class="lbl">Discrete range</span>
+    <div class="slider is-disabled" style="--from: 20; --to: 60"><div class="track"></div><div class="active"></div>
+      <span class="tick" style="--at: 0"></span><span class="tick" style="--at: 40"></span><span class="tick" style="--at: 80"></span><span class="tick" style="--at: 100"></span>
+      <div class="handle" style="--at: 20" role="slider" aria-disabled="true" aria-label="Start" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"></div>
+      <div class="handle" style="--at: 60" role="slider" aria-disabled="true" aria-label="End" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"></div></div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <span class="title">Sound</span>
+    <div class="setting"><span class="icon" aria-hidden="true">volume_down</span>
+      <div class="slider" style="--to: 65"><div class="track"></div><div class="active"></div>
+        <div class="handle" style="--at: 65" role="slider" tabindex="0" aria-label="Media volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65"><span class="value"><span>65</span></span></div></div>
+      <span class="icon" aria-hidden="true">volume_up</span><span class="num">65</span></div>
+    <div class="setting"><span class="icon" aria-hidden="true">notifications</span>
+      <div class="slider" style="--to: 30"><div class="track"></div><div class="active"></div>
+        <div class="handle" style="--at: 30" role="slider" tabindex="0" aria-label="Notification volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30"><span class="value"><span>30</span></span></div></div>
+      <span class="icon" aria-hidden="true">notifications_active</span><span class="num">30</span></div>
+  </div>
+</body>
+</html>

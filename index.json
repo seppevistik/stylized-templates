@@ -233,6 +233,40 @@
       "preview": "styles/instagram-light/preview.png"
     },
     {
+      "slug": "material3-light",
+      "name": "Material 3 Light",
+      "description": "Google Material Design 3 baseline light theme, with a tonal purple palette (primary",
+      "tags": [
+        "light",
+        "material",
+        "google",
+        "android",
+        "tonal",
+        "purple",
+        "rounded",
+        "app"
+      ],
+      "mood": [
+        "friendly",
+        "soft",
+        "approachable",
+        "modern",
+        "playful"
+      ],
+      "use_cases": [
+        "android app",
+        "web app",
+        "mobile app",
+        "dashboard",
+        "settings",
+        "productivity app",
+        "consumer app"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/material3-light/BRIEF.md",
+      "preview": "styles/material3-light/preview.png"
+    },
+    {
       "slug": "shopify-polaris-light",
       "name": "Shopify Polaris Light",
       "description": "Tactile commerce-admin UI in Shopify Polaris's light theme, with a light-gray canvas, white bevelled cards, near-black primary buttons with inset highlights, compact 13px Inter at weights 450/550/650, 8–12px radii, and snappy ease-out motion.",

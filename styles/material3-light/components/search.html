@@ -1,0 +1,216 @@
+<!doctype html>
+<!--
+component: search
+purpose: Material 3 search bar and search view for entering queries and showing suggestions.
+variants: search bar with search icon, mic and avatar, search bar with menu icon, with query, hover, focus, docked search view with suggestions, full-screen search view
+notes: The search bar is 56px tall, surface-container-high, full radius, 16px side padding and 16px gaps: leading icon on-surface, input body-large on-surface with an on-surface-variant placeholder and primary caret, trailing mic on-surface-variant and a 30px avatar. The token file gives the bar elevation level3, but current M3 renders it flat, so no shadow is used. Hover adds a currentColor (on-surface) ::before layer at 0.08; keyboard focus draws the secondary ring. The docked search view is surface-container-high with 28px corners (corner-extra-large): a 56px header (arrow_back, input, close), a 1px outline divider, then 56px suggestion rows (history icon, body-large on-surface text, north_west fill-in icon). The full-screen view fills the window with surface-container-high and no corners; its header is 72px per the M3 full-screen spec (not confirmed in the token files). The demo forces states with .is-* classes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Icon button (40px visual, 48px target) */
+  .icon-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: var(--size-state-layer); height: var(--size-state-layer); padding: 0; border: 0;
+    border-radius: var(--shape-corner-full); background: transparent; color: var(--color-on-surface-variant);
+    cursor: pointer; outline: none; isolation: isolate;
+  }
+  .icon-btn .icon { font-size: var(--size-icon); }
+  .icon-btn::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .icon-btn::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--size-touch-target); height: var(--size-touch-target); transform: translate(-50%, -50%); }
+  .icon-btn:hover::before, .icon-btn.is-hover::before { opacity: var(--state-hover-opacity); }
+  .icon-btn:active::before, .icon-btn.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .icon-btn:focus-visible { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .icon-btn:focus-visible::before { opacity: var(--state-focus-opacity); }
+  .icon-btn.on-surface { color: var(--color-on-surface); }
+
+  .avatar {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px;
+    border-radius: var(--shape-corner-full); background: var(--color-tertiary-container); color: var(--color-on-tertiary-container);
+    font-size: var(--type-label-large-size); font-weight: var(--type-label-large-weight); line-height: 1;
+  }
+
+  .search-input {
+    flex: 1; min-width: 0; height: 100%; padding: 0; margin: 0; border: 0; background: transparent; outline: none;
+    color: var(--color-on-surface); caret-color: var(--color-primary); font-family: var(--font-plain);
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height);
+    font-weight: var(--type-body-large-weight); letter-spacing: var(--type-body-large-tracking);
+  }
+  .search-input::placeholder { color: var(--color-on-surface-variant); opacity: 1; }
+
+  /* Search bar */
+  .search-bar {
+    position: relative; display: flex; align-items: center; gap: var(--space-4); width: 100%; max-width: 720px; min-width: 360px;
+    height: var(--size-text-field); padding: 0 var(--space-4); border-radius: var(--shape-corner-full);
+    background: var(--color-surface-container-high); color: var(--color-on-surface); isolation: isolate; cursor: text;
+  }
+  .search-bar::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none; z-index: -1;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .search-bar:hover::before, .search-bar.is-hover::before { opacity: var(--state-hover-opacity); }
+  .search-bar:has(.search-input:focus-visible), .search-bar.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .search-bar > .icon { font-size: var(--size-icon); color: var(--color-on-surface); }
+  .search-bar .trailing { display: flex; align-items: center; gap: var(--space-2); margin-right: calc(-1 * var(--space-2)); }
+  .search-bar .trailing .avatar { margin: 0 var(--space-2) 0 0; }
+  .search-bar .lead-btn { margin-left: calc(-1 * var(--space-2)); }
+
+  /* Search view */
+  .search-view { display: flex; flex-direction: column; background: var(--color-surface-container-high); color: var(--color-on-surface); overflow: hidden; }
+  .search-view.docked { width: 100%; max-width: 640px; border-radius: var(--shape-corner-extra-large); }
+  .search-view .header { display: flex; align-items: center; gap: var(--space-1); height: var(--size-text-field); padding: 0 var(--space-1); flex: none; }
+  .search-view.fullscreen .header { height: 72px; }
+  .search-view .divider { height: var(--border-thin); background: var(--color-outline); flex: none; }
+  .suggestions { list-style: none; margin: 0; padding: var(--space-2) 0; }
+  .suggestions.flush { padding-top: 0; }
+  .suggestion {
+    position: relative; display: flex; align-items: center; gap: var(--space-4); height: var(--size-list-item-one-line);
+    padding: 0 var(--space-4); cursor: pointer; isolation: isolate;
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height);
+    font-weight: var(--type-body-large-weight); letter-spacing: var(--type-body-large-tracking);
+  }
+  .suggestion::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none; transition: opacity var(--motion-duration-short3) linear; }
+  .suggestion:hover::before, .suggestion.is-hover::before { opacity: var(--state-hover-opacity); }
+  .suggestion > .icon { font-size: var(--size-icon); color: var(--color-on-surface-variant); }
+  .suggestion .text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .suggestion .text b { font-weight: var(--font-weight-regular); color: var(--color-on-surface-variant); }
+  .subhead {
+    margin: 0; padding: var(--space-4) var(--space-4) var(--space-2); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+
+  /* Demo */
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); }
+  .split { display: flex; gap: var(--space-8); align-items: flex-start; margin-top: var(--space-8); }
+  .split > .docked-wrap { flex: 1; min-width: 0; }
+  .phone {
+    width: 412px; height: 560px; flex: none; display: flex; overflow: hidden;
+    border: var(--border-thin) solid var(--color-outline-variant); border-radius: var(--shape-corner-extra-large);
+  }
+  .phone .search-view { flex: 1; }
+  .lbl { display: block; margin: 0 0 var(--space-2); color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+
+  @media (prefers-reduced-motion: reduce) { .icon-btn::before, .search-bar::before, .suggestion::before { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div>
+      <h2>Search bar</h2>
+      <label class="search-bar">
+        <span class="icon" aria-hidden="true">search</span>
+        <input class="search-input" type="search" placeholder="Search photos" aria-label="Search photos">
+        <span class="trailing">
+          <button class="icon-btn" aria-label="Search by voice"><span class="icon" aria-hidden="true">mic</span></button>
+          <span class="avatar" aria-label="Account">K</span>
+        </span>
+      </label>
+    </div>
+    <div>
+      <h2>With menu icon</h2>
+      <div class="search-bar">
+        <button class="icon-btn on-surface lead-btn" aria-label="Open menu"><span class="icon" aria-hidden="true">menu</span></button>
+        <input class="search-input" type="search" placeholder="Search messages" aria-label="Search messages">
+        <span class="trailing">
+          <span class="avatar" aria-label="Account">K</span>
+        </span>
+      </div>
+    </div>
+    <div>
+      <h2>Hovered, with query</h2>
+      <label class="search-bar is-hover">
+        <span class="icon" aria-hidden="true">search</span>
+        <input class="search-input" type="search" value="Hiking trails" aria-label="Search">
+        <span class="trailing">
+          <button class="icon-btn" aria-label="Search by voice"><span class="icon" aria-hidden="true">mic</span></button>
+          <span class="avatar" aria-label="Account">K</span>
+        </span>
+      </label>
+    </div>
+    <div>
+      <h2>Focused (keyboard)</h2>
+      <label class="search-bar is-focus">
+        <span class="icon" aria-hidden="true">search</span>
+        <input class="search-input" type="search" placeholder="Search places" aria-label="Search places">
+        <span class="trailing">
+          <button class="icon-btn" aria-label="Search by voice"><span class="icon" aria-hidden="true">mic</span></button>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="docked-wrap">
+      <h2>Search view, docked</h2>
+      <div class="search-view docked" role="dialog" aria-label="Search">
+        <div class="header">
+          <button class="icon-btn on-surface" aria-label="Back"><span class="icon" aria-hidden="true">arrow_back</span></button>
+          <input class="search-input" type="search" value="hik" aria-label="Search">
+          <button class="icon-btn" aria-label="Clear"><span class="icon" aria-hidden="true">close</span></button>
+        </div>
+        <div class="divider"></div>
+        <ul class="suggestions" role="listbox">
+          <li class="suggestion" role="option"><span class="icon" aria-hidden="true">history</span><span class="text">hik<b>ing trails near me</b></span><span class="icon" aria-hidden="true">north_west</span></li>
+          <li class="suggestion is-hover" role="option"><span class="icon" aria-hidden="true">history</span><span class="text">hik<b>ing boots waterproof</b></span><span class="icon" aria-hidden="true">north_west</span></li>
+          <li class="suggestion" role="option"><span class="icon" aria-hidden="true">search</span><span class="text">hik<b>ing poles</b></span><span class="icon" aria-hidden="true">north_west</span></li>
+          <li class="suggestion" role="option"><span class="icon" aria-hidden="true">search</span><span class="text">hik<b>e and fly tours</b></span><span class="icon" aria-hidden="true">north_west</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h2>Search view, full-screen</h2>
+      <div class="phone">
+        <div class="search-view fullscreen" role="dialog" aria-label="Search">
+          <div class="header">
+            <button class="icon-btn on-surface" aria-label="Back"><span class="icon" aria-hidden="true">arrow_back</span></button>
+            <input class="search-input" type="search" placeholder="Search mail" aria-label="Search mail">
+            <button class="icon-btn" aria-label="Search by voice"><span class="icon" aria-hidden="true">mic</span></button>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <p class="subhead">Recent searches</p>
+            <ul class="suggestions flush" role="listbox">
+              <li class="suggestion" role="option"><span class="icon" aria-hidden="true">history</span><span class="text">Flight confirmation</span><span class="icon" aria-hidden="true">north_west</span></li>
+              <li class="suggestion" role="option"><span class="icon" aria-hidden="true">history</span><span class="text">Invoice March</span><span class="icon" aria-hidden="true">north_west</span></li>
+              <li class="suggestion" role="option"><span class="icon" aria-hidden="true">history</span><span class="text">from:alex dinner</span><span class="icon" aria-hidden="true">north_west</span></li>
+              <li class="suggestion" role="option"><span class="icon" aria-hidden="true">history</span><span class="text">Photos from the weekend</span><span class="icon" aria-hidden="true">north_west</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T09:03:24.241Z",
+  "generated": "2026-12-29T10:26:20.122Z",
   "styles": [
     {
       "slug": "atlassian-light",
@@ -2745,6 +2745,537 @@
           ],
           "path": "styles/instagram-light/components/tab-bar.html",
           "preview": "styles/instagram-light/previews/tab-bar.png"
+        }
+      ]
+    },
+    {
+      "slug": "material3-light",
+      "name": "Material 3 Light",
+      "description": "Google Material Design 3 baseline light theme, with a tonal purple palette (primary",
+      "tags": [
+        "light",
+        "material",
+        "google",
+        "android",
+        "tonal",
+        "purple",
+        "rounded",
+        "app"
+      ],
+      "mood": [
+        "friendly",
+        "soft",
+        "approachable",
+        "modern",
+        "playful"
+      ],
+      "use_cases": [
+        "android app",
+        "web app",
+        "mobile app",
+        "dashboard",
+        "settings",
+        "productivity app",
+        "consumer app"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "Roboto",
+        "Material Symbols Outlined"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://m3.material.io (color roles, typography, shape, elevation, motion, layout, component specs) and the official generated token files in github.com/material-components/material-web tokens/versions/v0_192 (_md-sys-color, _md-ref-palette, _md-sys-typescale, _md-sys-shape, _md-sys-elevation, _md-sys-motion, _md-sys-state, _md-comp-*), plus material-web elevation/internal/_elevation.scss and tokens/_md-comp-focus-ring.scss. Baseline (#6750a4 seed) scheme only; visual style only, no Google logos or product marks.",
+        "captured": "2026-12-29"
+      },
+      "paths": {
+        "style": "styles/material3-light/STYLE.md",
+        "tokens": "styles/material3-light/tokens.json",
+        "tokens_css": "styles/material3-light/tokens.css",
+        "preview": "styles/material3-light/preview.png",
+        "brief": "styles/material3-light/BRIEF.md"
+      },
+      "components": [
+        {
+          "name": "badge",
+          "purpose": "Material 3 badges that flag unread or new items on icons and navigation destinations.",
+          "variants": [
+            "small dot",
+            "large single digit",
+            "large multi digit",
+            "large max count",
+            "on icon",
+            "on icon button",
+            "on navigation bar item",
+            "on navigation rail item",
+            "inline"
+          ],
+          "path": "styles/material3-light/components/badge.html",
+          "preview": "styles/material3-light/previews/badge.png"
+        },
+        {
+          "name": "button",
+          "purpose": "Material 3 common buttons for high to low emphasis actions.",
+          "variants": [
+            "filled",
+            "tonal",
+            "outlined",
+            "elevated",
+            "text",
+            "with leading icon",
+            "hover",
+            "pressed",
+            "focus",
+            "disabled"
+          ],
+          "path": "styles/material3-light/components/button.html",
+          "preview": "styles/material3-light/previews/button.png"
+        },
+        {
+          "name": "card",
+          "purpose": "Material 3 cards that group content and actions about a single subject.",
+          "variants": [
+            "elevated",
+            "filled",
+            "outlined",
+            "media card",
+            "horizontal card with thumbnail",
+            "card grid",
+            "hover",
+            "focus",
+            "disabled"
+          ],
+          "path": "styles/material3-light/components/card.html",
+          "preview": "styles/material3-light/previews/card.png"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Material 3 checkboxes for selecting one or more options from a set, or toggling an item on or off.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "indeterminate",
+            "hover",
+            "focus",
+            "pressed",
+            "error",
+            "disabled",
+            "labelled list"
+          ],
+          "path": "styles/material3-light/components/checkbox.html",
+          "preview": "styles/material3-light/previews/checkbox.png"
+        },
+        {
+          "name": "chip",
+          "purpose": "Material 3 chips for compact actions, filters, entered values and suggestions.",
+          "variants": [
+            "assist",
+            "assist elevated",
+            "filter",
+            "filter selected",
+            "filter elevated",
+            "filter with dropdown",
+            "input",
+            "input with avatar",
+            "input selected",
+            "suggestion",
+            "suggestion elevated",
+            "hover",
+            "pressed",
+            "focus",
+            "disabled"
+          ],
+          "path": "styles/material3-light/components/chip.html",
+          "preview": "styles/material3-light/previews/chip.png"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Material 3 menus: a temporary list of choices anchored to an icon button, button or other control.",
+          "variants": [
+            "anchored to icon button",
+            "anchored to button",
+            "leading icons",
+            "trailing shortcuts",
+            "divider",
+            "selected item",
+            "submenu hint and cascading submenu",
+            "hover",
+            "focus",
+            "disabled"
+          ],
+          "path": "styles/material3-light/components/dropdown.html",
+          "preview": "styles/material3-light/previews/dropdown.png"
+        },
+        {
+          "name": "fab",
+          "purpose": "Material 3 floating action buttons for the single most important constructive action on a screen.",
+          "variants": [
+            "small",
+            "standard",
+            "large",
+            "primary",
+            "secondary",
+            "tertiary",
+            "surface",
+            "extended",
+            "extended with icon",
+            "lowered",
+            "hover",
+            "pressed",
+            "focus"
+          ],
+          "path": "styles/material3-light/components/fab.html",
+          "preview": "styles/material3-light/previews/fab.png"
+        },
+        {
+          "name": "hero",
+          "purpose": "Material 3 landing page header with app bar, display headline, supporting text, actions, media tile and a feature card row.",
+          "variants": [
+            "top app bar with wordmark and text-button nav",
+            "display-large headline",
+            "filled and tonal actions with icons",
+            "gradient media tile with floating elevated card and chips",
+            "filled feature cards"
+          ],
+          "path": "styles/material3-light/components/hero.html",
+          "preview": "styles/material3-light/previews/hero.png"
+        },
+        {
+          "name": "icon-button",
+          "purpose": "Material 3 icon buttons for compact single actions and on/off toggles.",
+          "variants": [
+            "standard",
+            "filled",
+            "tonal",
+            "outlined",
+            "toggle unselected",
+            "toggle selected",
+            "hover",
+            "pressed",
+            "focus",
+            "disabled"
+          ],
+          "path": "styles/material3-light/components/icon-button.html",
+          "preview": "styles/material3-light/previews/icon-button.png"
+        },
+        {
+          "name": "input",
+          "purpose": "Material 3 single-line text fields, filled and outlined, with a pure-CSS floating label.",
+          "variants": [
+            "filled",
+            "outlined",
+            "empty",
+            "populated",
+            "focused",
+            "leading icon",
+            "trailing icon",
+            "prefix",
+            "suffix",
+            "supporting text",
+            "character counter",
+            "error",
+            "disabled"
+          ],
+          "path": "styles/material3-light/components/input.html",
+          "preview": "styles/material3-light/previews/input.png"
+        },
+        {
+          "name": "list",
+          "purpose": "Material 3 lists: continuous vertical groups of one-, two- and three-line items with leading and trailing elements.",
+          "variants": [
+            "one-line",
+            "two-line",
+            "three-line with overline",
+            "leading icon",
+            "leading avatar",
+            "leading image",
+            "trailing icon",
+            "trailing supporting text",
+            "trailing checkbox",
+            "trailing switch",
+            "subheader",
+            "full and inset dividers",
+            "hover",
+            "selected",
+            "disabled"
+          ],
+          "path": "styles/material3-light/components/list.html",
+          "preview": "styles/material3-light/previews/list.png"
+        },
+        {
+          "name": "loading",
+          "purpose": "Material 3 circular indeterminate indicator for waits of unknown length, plus a skeleton placeholder for loading lists.",
+          "variants": [
+            "circular indeterminate 48px",
+            "36px",
+            "24px in a button",
+            "on a card",
+            "loading list placeholder"
+          ],
+          "path": "styles/material3-light/components/loading.html",
+          "preview": "styles/material3-light/previews/loading.png"
+        },
+        {
+          "name": "modal",
+          "purpose": "Material 3 dialogs that interrupt the user with urgent information, a decision or a focused task.",
+          "variants": [
+            "basic dialog",
+            "dialog with hero icon and radio list",
+            "full-screen dialog",
+            "scrim",
+            "live open/close demo"
+          ],
+          "path": "styles/material3-light/components/modal.html",
+          "preview": "styles/material3-light/previews/modal.png"
+        },
+        {
+          "name": "nav",
+          "purpose": "Material 3 top app bars that show the screen title, navigation and screen-level actions.",
+          "variants": [
+            "small",
+            "center-aligned",
+            "medium",
+            "large",
+            "flat",
+            "on-scroll",
+            "with avatar",
+            "hover",
+            "focus"
+          ],
+          "path": "styles/material3-light/components/nav.html",
+          "preview": "styles/material3-light/previews/nav.png"
+        },
+        {
+          "name": "navigation-bar",
+          "purpose": "Material 3 bottom navigation bar for switching between 3 to 5 top-level destinations on compact windows.",
+          "variants": [
+            "5 destinations",
+            "4 destinations",
+            "3 destinations",
+            "active pill indicator",
+            "small dot badge",
+            "large count badge",
+            "hover",
+            "focus",
+            "pressed",
+            "with FAB above"
+          ],
+          "path": "styles/material3-light/components/navigation-bar.html",
+          "preview": "styles/material3-light/previews/navigation-bar.png"
+        },
+        {
+          "name": "progress",
+          "purpose": "Material 3 linear and circular progress indicators for determinate and indeterminate work.",
+          "variants": [
+            "linear determinate",
+            "linear indeterminate",
+            "four-color indeterminate",
+            "circular determinate",
+            "under a top app bar",
+            "file upload row"
+          ],
+          "path": "styles/material3-light/components/progress.html",
+          "preview": "styles/material3-light/previews/progress.png"
+        },
+        {
+          "name": "radio",
+          "purpose": "Material 3 radio buttons for choosing exactly one option from a set.",
+          "variants": [
+            "unselected",
+            "selected",
+            "hover",
+            "focus",
+            "pressed",
+            "disabled",
+            "vertical group with labels",
+            "horizontal group",
+            "list rows"
+          ],
+          "path": "styles/material3-light/components/radio.html",
+          "preview": "styles/material3-light/previews/radio.png"
+        },
+        {
+          "name": "search",
+          "purpose": "Material 3 search bar and search view for entering queries and showing suggestions.",
+          "variants": [
+            "search bar with search icon",
+            "mic and avatar",
+            "search bar with menu icon",
+            "with query",
+            "hover",
+            "focus",
+            "docked search view with suggestions",
+            "full-screen search view"
+          ],
+          "path": "styles/material3-light/components/search.html",
+          "preview": "styles/material3-light/previews/search.png"
+        },
+        {
+          "name": "segmented-button",
+          "purpose": "Material 3 segmented buttons to select one option, or several, from a small set of 2 to 5 related choices.",
+          "variants": [
+            "single-select",
+            "multi-select",
+            "label only",
+            "icon and label",
+            "icon only",
+            "full width",
+            "hover",
+            "pressed",
+            "focus",
+            "disabled segment"
+          ],
+          "path": "styles/material3-light/components/segmented-button.html",
+          "preview": "styles/material3-light/previews/segmented-button.png"
+        },
+        {
+          "name": "select",
+          "purpose": "Material 3 filled and outlined select fields with their dropdown menu.",
+          "variants": [
+            "filled",
+            "outlined",
+            "empty",
+            "with value",
+            "open with menu",
+            "selected option",
+            "hovered option",
+            "leading icon",
+            "error",
+            "disabled"
+          ],
+          "path": "styles/material3-light/components/select.html",
+          "preview": "styles/material3-light/previews/select.png"
+        },
+        {
+          "name": "sidebar",
+          "purpose": "Material 3 side navigation, a navigation rail for medium windows and a navigation drawer (standard and modal) for large windows.",
+          "variants": [
+            "navigation rail with menu button and FAB",
+            "rail badges",
+            "standard drawer",
+            "modal drawer over scrim",
+            "headline",
+            "section divider",
+            "trailing badge label",
+            "active",
+            "hover",
+            "focus"
+          ],
+          "path": "styles/material3-light/components/sidebar.html",
+          "preview": "styles/material3-light/previews/sidebar.png"
+        },
+        {
+          "name": "slider",
+          "purpose": "Material 3 sliders for picking a value or a range along a track.",
+          "variants": [
+            "continuous",
+            "hover",
+            "focus",
+            "pressed with value label",
+            "discrete with tick marks",
+            "range",
+            "discrete range",
+            "disabled",
+            "with icons"
+          ],
+          "path": "styles/material3-light/components/slider.html",
+          "preview": "styles/material3-light/previews/slider.png"
+        },
+        {
+          "name": "table",
+          "purpose": "Material 3 data table for scanning, sorting and selecting rows of structured data.",
+          "variants": [
+            "selectable rows with checkbox column",
+            "header checkbox indeterminate",
+            "sortable columns ascending and descending",
+            "numeric columns",
+            "hover row",
+            "selected rows",
+            "pagination footer",
+            "read-only table"
+          ],
+          "path": "styles/material3-light/components/table.html",
+          "preview": "styles/material3-light/previews/table.png"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Material 3 tabs for switching between related views at the same level of hierarchy.",
+          "variants": [
+            "primary text",
+            "primary icon and label",
+            "primary with badges",
+            "secondary",
+            "secondary with inline icons",
+            "scrollable",
+            "hover",
+            "focus",
+            "pressed"
+          ],
+          "path": "styles/material3-light/components/tabs.html",
+          "preview": "styles/material3-light/previews/tabs.png"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Material 3 multi-line text fields, filled and outlined, with floating label, supporting text and character counter.",
+          "variants": [
+            "filled",
+            "outlined",
+            "empty",
+            "populated",
+            "focused",
+            "with counter",
+            "error",
+            "disabled"
+          ],
+          "path": "styles/material3-light/components/textarea.html",
+          "preview": "styles/material3-light/previews/textarea.png"
+        },
+        {
+          "name": "toast",
+          "purpose": "Material 3 snackbars that confirm a completed process with brief text and at most one action.",
+          "variants": [
+            "single-line",
+            "single-line with action",
+            "single-line with action and close",
+            "two-line",
+            "two-line with action",
+            "two-line with longer action stacked",
+            "in app frame"
+          ],
+          "path": "styles/material3-light/components/toast.html",
+          "preview": "styles/material3-light/previews/toast.png"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Material 3 switches for turning a single setting on or off immediately.",
+          "variants": [
+            "unselected",
+            "selected",
+            "with handle icons",
+            "selected icon only",
+            "hover",
+            "focus",
+            "pressed",
+            "disabled",
+            "list rows with supporting text"
+          ],
+          "path": "styles/material3-light/components/toggle.html",
+          "preview": "styles/material3-light/previews/toggle.png"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Material 3 plain tooltips that label an icon-only control, and rich tooltips that explain a feature with an optional action.",
+          "variants": [
+            "plain",
+            "plain multi-line",
+            "plain above",
+            "plain below",
+            "rich with subhead and actions",
+            "rich supporting text only",
+            "hover reveal"
+          ],
+          "path": "styles/material3-light/components/tooltip.html",
+          "preview": "styles/material3-light/previews/tooltip.png"
         }
       ]
     },

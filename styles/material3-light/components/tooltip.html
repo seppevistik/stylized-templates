@@ -1,0 +1,158 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Material 3 plain tooltips that label an icon-only control, and rich tooltips that explain a feature with an optional action.
+variants: plain, plain multi-line, plain above, plain below, rich with subhead and actions, rich supporting text only, hover reveal
+notes: Plain: inverse-surface with inverse-on-surface body-small, corner-extra-small (4px), min-height 24px, 4px 8px padding, max-width 200px, 4px from the anchor, no shadow. Rich: surface-container, corner-medium (12px), elevation level2, 12px 16px 8px padding, max-width 320px; subhead title-small on-surface-variant, supporting text body-medium on-surface-variant, actions are text buttons in primary (12px padding, 40px tall) aligned to the start. Tooltips appear on hover or keyboard focus after a short delay, fading in and scaling from 0.8 over short3 emphasized-decelerate, and fade out over short2 emphasized-accelerate (opacity only under reduced motion). Plain tooltips are never interactive; rich ones with actions stay open until dismissed.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Plain tooltip */
+  .tooltip {
+    display: inline-flex; align-items: center; min-height: var(--size-tooltip); max-width: 200px; padding: var(--space-1) var(--space-2);
+    border-radius: var(--shape-corner-extra-small); background: var(--color-inverse-surface); color: var(--color-inverse-on-surface);
+    font-size: var(--type-body-small-size); line-height: var(--type-body-small-line-height); font-weight: var(--type-body-small-weight); letter-spacing: var(--type-body-small-tracking);
+  }
+
+  /* Rich tooltip */
+  .rich {
+    display: flex; flex-direction: column; max-width: 320px; padding: var(--space-3) var(--space-4) var(--space-2);
+    border-radius: var(--shape-corner-medium); background: var(--color-surface-container); box-shadow: var(--elevation-level2); color: var(--color-on-surface-variant);
+  }
+  .rich .subhead { margin: 0 0 var(--space-1); font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height); font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking); }
+  .rich .supporting { margin: 0; font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height); font-weight: var(--type-body-medium-weight); letter-spacing: var(--type-body-medium-tracking); }
+  .rich.no-actions { padding-bottom: var(--space-3); }
+  .rich .actions { display: flex; gap: var(--space-2); margin: var(--space-3) 0 0 calc(var(--space-3) * -1); }
+
+  /* Text button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; height: var(--size-button); min-width: 48px; padding: 0 var(--space-3);
+    margin: 0; border: 0; border-radius: var(--shape-corner-full); background: transparent; color: var(--color-primary); cursor: pointer; outline: none; isolation: isolate;
+    font-family: var(--font-plain); font-size: var(--type-label-large-size); line-height: var(--type-label-large-line-height); font-weight: var(--type-label-large-weight); letter-spacing: var(--type-label-large-tracking);
+  }
+  .btn::before, .icon-btn::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .btn:hover::before, .btn.is-hover::before, .icon-btn:hover::before, .icon-btn.is-hover::before { opacity: var(--state-hover-opacity); }
+  .btn:active::before, .icon-btn:active::before { opacity: var(--state-pressed-opacity); }
+  .btn:focus-visible, .icon-btn:focus-visible, .icon-btn.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .btn:focus-visible::before, .icon-btn:focus-visible::before, .icon-btn.is-focus::before { opacity: var(--state-focus-opacity); }
+
+  /* Icon button anchor (standard, 40px) */
+  .icon-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--size-state-layer); height: var(--size-state-layer);
+    padding: 0; margin: 0; border: 0; border-radius: var(--shape-corner-full); background: transparent; color: var(--color-on-surface-variant); cursor: pointer; outline: none; isolation: isolate;
+  }
+  .icon-btn .icon { font-size: var(--size-icon); }
+
+  /* Anchor + positioned tooltip */
+  .anchor { position: relative; display: inline-flex; }
+  .anchor > .tooltip, .anchor > .rich { position: absolute; left: 50%; z-index: 1; transform: translateX(-50%); width: max-content; }
+  .anchor > .tooltip.above { bottom: calc(100% + var(--space-1)); }
+  .anchor > .tooltip.below { top: calc(100% + var(--space-1)); }
+  .anchor > .rich.below { top: calc(100% + var(--space-1)); left: 0; transform: none; }
+
+  /* Hover / focus reveal */
+  .reveal > .tooltip {
+    opacity: 0; pointer-events: none; transform: translateX(-50%) scale(0.8); transform-origin: center bottom;
+    transition: opacity var(--motion-duration-short2) var(--motion-easing-emphasized-accelerate), transform var(--motion-duration-short2) var(--motion-easing-emphasized-accelerate);
+  }
+  .reveal:hover > .tooltip, .reveal:focus-within > .tooltip, .reveal.is-open > .tooltip {
+    opacity: 1; transform: translateX(-50%) scale(1);
+    transition: opacity var(--motion-duration-short3) var(--motion-easing-emphasized-decelerate), transform var(--motion-duration-short3) var(--motion-easing-emphasized-decelerate);
+  }
+
+  .stage { display: flex; align-items: center; justify-content: center; width: 240px; height: 120px; border-radius: var(--shape-corner-medium); background: var(--color-surface-container-low); }
+  .stage.tall { height: 236px; align-items: flex-start; justify-content: flex-start; padding: var(--space-4); width: 380px; }
+  .cap { display: flex; flex-direction: column; gap: var(--space-2); }
+  .lbl { color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+
+  /* In context: editor toolbar */
+  .toolbar { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); margin-top: var(--space-8); border-radius: var(--shape-corner-full); background: var(--color-surface-container); }
+  .toolbar .divider { width: var(--border-thin); height: var(--space-6); margin: 0 var(--space-1); background: var(--color-outline-variant); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal > .tooltip, .reveal:hover > .tooltip, .reveal:focus-within > .tooltip, .reveal.is-open > .tooltip { transform: translateX(-50%); transition: opacity var(--motion-duration-short2) linear; }
+    .btn::before, .icon-btn::before { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Plain</h2>
+  <div class="row">
+    <div class="cap">
+      <div class="stage"><span class="anchor"><button class="icon-btn is-hover" aria-label="Add to favorites" aria-describedby="t1"><span class="icon" aria-hidden="true">favorite</span></button><span class="tooltip above" role="tooltip" id="t1">Add to favorites</span></span></div>
+      <span class="lbl">Above the anchor</span>
+    </div>
+    <div class="cap">
+      <div class="stage"><span class="anchor"><button class="icon-btn is-hover" aria-label="Share" aria-describedby="t2"><span class="icon" aria-hidden="true">share</span></button><span class="tooltip below" role="tooltip" id="t2">Share</span></span></div>
+      <span class="lbl">Below the anchor</span>
+    </div>
+    <div class="cap">
+      <div class="stage"><span class="tooltip" role="tooltip">Grant edit access to people in your organization</span></div>
+      <span class="lbl">Multi-line, max-width 200</span>
+    </div>
+  </div>
+
+  <h2>Rich</h2>
+  <div class="row">
+    <div class="cap">
+      <div class="stage tall">
+        <span class="anchor"><button class="icon-btn is-hover" aria-label="About backups" aria-describedby="r1"><span class="icon" aria-hidden="true">info</span></button>
+          <span class="rich below" role="tooltip" id="r1">
+            <p class="subhead">Automatic backups</p>
+            <p class="supporting">Photos and videos are backed up over Wi-Fi once a day. You can change this in storage settings.</p>
+            <span class="actions"><button class="btn">Settings</button><button class="btn">Learn more</button></span>
+          </span>
+        </span>
+      </div>
+      <span class="lbl">Subhead, supporting text and actions</span>
+    </div>
+    <div class="cap">
+      <div class="stage">
+        <span class="rich no-actions" role="tooltip"><p class="supporting">Rich tooltips can carry a sentence or two of supporting text without a subhead.</p></span>
+      </div>
+      <span class="lbl">Supporting text only</span>
+    </div>
+  </div>
+
+  <h2>In context (hover or tab to a tool)</h2>
+  <div class="toolbar" role="toolbar" aria-label="Formatting">
+    <span class="anchor reveal"><button class="icon-btn" aria-label="Undo"><span class="icon" aria-hidden="true">undo</span></button><span class="tooltip above" role="tooltip">Undo (Ctrl+Z)</span></span>
+    <span class="anchor reveal"><button class="icon-btn" aria-label="Redo"><span class="icon" aria-hidden="true">redo</span></button><span class="tooltip above" role="tooltip">Redo (Ctrl+Y)</span></span>
+    <span class="divider" aria-hidden="true"></span>
+    <span class="anchor reveal is-open"><button class="icon-btn is-hover" aria-label="Bold"><span class="icon" aria-hidden="true">format_bold</span></button><span class="tooltip above" role="tooltip">Bold (Ctrl+B)</span></span>
+    <span class="anchor reveal"><button class="icon-btn" aria-label="Italic"><span class="icon" aria-hidden="true">format_italic</span></button><span class="tooltip above" role="tooltip">Italic (Ctrl+I)</span></span>
+    <span class="anchor reveal"><button class="icon-btn" aria-label="Insert link"><span class="icon" aria-hidden="true">link</span></button><span class="tooltip above" role="tooltip">Insert link (Ctrl+K)</span></span>
+  </div>
+</body>
+</html>

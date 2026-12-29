@@ -1,0 +1,266 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Material 3 dialogs that interrupt the user with urgent information, a decision or a focused task.
+variants: basic dialog, dialog with hero icon and radio list, full-screen dialog, scrim, live open/close demo
+notes: Basic dialog is surface-container-high, 28px corners (corner-extra-large), elevation level3, 24px padding, 280-560px wide. Optional 24px secondary hero icon centers itself and the headline. Headline headline-small on-surface, 16px below it; supporting text body-medium on-surface-variant; 24px above right-aligned text-button actions with 8px between them. Scrim is scrim color at 0.32. Scrollable list content sits between 1px outline-variant dividers. Full-screen dialog is a surface page with a 56px header (close icon, title-large title, Save text button). The live demo uses <dialog>.showModal(): it opens over 500ms emphasized from translateY(-50px) while the scrim fades in linear, the headline and content fade in over 250ms after a 20% hold and the actions over 300ms after a 50% hold (material-web recipe); it closes over 150ms emphasized-accelerate. Under reduced motion only opacity remains.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+
+  /* Button base (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: var(--size-button); min-width: 64px; padding: 0 var(--space-6); margin: 0; border: 0; border-radius: var(--shape-corner-full);
+    font-family: var(--font-plain); font-size: var(--type-label-large-size); line-height: var(--type-label-large-line-height);
+    font-weight: var(--type-label-large-weight); letter-spacing: var(--type-label-large-tracking);
+    background: transparent; color: var(--color-primary); cursor: pointer; outline: none; text-decoration: none; isolation: isolate;
+    transition: box-shadow var(--motion-duration-short4) var(--motion-easing-standard);
+  }
+  .btn::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .btn:hover::before, .btn.is-hover::before { opacity: var(--state-hover-opacity); }
+  .btn:active::before, .btn.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .btn:focus-visible, .btn.is-focus { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .btn:focus-visible::before, .btn.is-focus::before { opacity: var(--state-focus-opacity); }
+  .btn.has-icon { padding-left: var(--space-4); }
+  .btn-filled { background: var(--color-primary); color: var(--color-on-primary); }
+  .btn-filled:hover, .btn-filled.is-hover { box-shadow: var(--elevation-level1); }
+  .btn-tonal { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .btn-tonal:hover, .btn-tonal.is-hover { box-shadow: var(--elevation-level1); }
+  .btn-text { padding: 0 var(--space-3); min-width: 48px; }
+  .btn:disabled, .btn.is-disabled { cursor: default; box-shadow: none; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .btn:disabled::before, .btn.is-disabled::before { opacity: 0; }
+
+  .icon-btn {
+    position: relative; width: var(--size-touch-target); height: var(--size-touch-target); display: inline-flex; align-items: center; justify-content: center; flex: none;
+    border: 0; padding: 0; background: transparent; color: var(--color-on-surface-variant); cursor: pointer; outline: none;
+  }
+  .icon-btn::before {
+    content: ""; position: absolute; width: var(--size-state-layer); height: var(--size-state-layer); border-radius: var(--shape-corner-full);
+    background: currentColor; opacity: 0; transition: opacity var(--motion-duration-short3) linear;
+  }
+  .icon-btn:hover::before { opacity: var(--state-hover-opacity); }
+  .icon-btn:focus-visible::before { opacity: var(--state-focus-opacity); }
+  .icon-btn .icon { font-size: var(--size-icon); }
+
+  /* Mock app behind the scrim */
+  .stage { position: relative; height: 520px; border-radius: var(--shape-corner-medium); overflow: hidden; background: var(--color-surface); border: var(--border-thin) solid var(--color-outline-variant); }
+  .mock-bar { height: var(--size-top-app-bar); display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-1); }
+  .mock-bar .t { flex: 1; font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); }
+  .mock-row { display: flex; align-items: center; gap: var(--space-4); height: var(--size-list-item-two-line); padding: 0 var(--space-4); }
+  .mock-row .a { width: 40px; height: 40px; border-radius: var(--shape-corner-full); background: var(--color-primary-container); flex: none; }
+  .mock-row .l { flex: 1; display: grid; gap: var(--space-2); }
+  .mock-row .l span { height: 10px; border-radius: var(--shape-corner-extra-small); background: var(--color-surface-container-highest); }
+  .scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-scrim) calc(var(--state-scrim-opacity) * 100%), transparent); display: flex; align-items: center; justify-content: center; padding: var(--space-6); }
+
+  /* Dialog */
+  .dialog {
+    min-width: var(--size-dialog-min); max-width: var(--size-dialog-max); width: 100%; padding: var(--space-6); margin: 0; border: 0;
+    background: var(--color-surface-container-high); color: var(--color-on-surface); border-radius: var(--shape-corner-extra-large); box-shadow: var(--elevation-level3);
+    display: flex; flex-direction: column;
+  }
+  .stage .dialog { width: 312px; }
+  .dialog .hero { align-self: center; color: var(--color-secondary); font-size: var(--size-icon); margin-bottom: var(--space-4); }
+  .dialog .headline {
+    margin: 0 0 var(--space-4); color: var(--color-on-surface);
+    font-size: var(--type-headline-small-size); line-height: var(--type-headline-small-line-height); font-weight: var(--type-headline-small-weight); letter-spacing: var(--type-headline-small-tracking);
+  }
+  .dialog.has-hero .headline { text-align: center; }
+  .dialog .supporting { margin: 0; color: var(--color-on-surface-variant); }
+  .dialog .actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }
+  .dialog.has-list { padding-left: 0; padding-right: 0; padding-bottom: var(--space-6); }
+  .dialog.has-list > .hero, .dialog.has-list > .headline, .dialog.has-list > .supporting, .dialog.has-list > .actions { margin-left: var(--space-6); margin-right: var(--space-6); }
+  .dialog.has-list > .supporting { margin-bottom: var(--space-4); }
+  .divider { height: var(--border-thin); background: var(--color-outline-variant); }
+
+  /* Radio list inside the dialog */
+  .options { list-style: none; margin: 0; padding: var(--space-2) 0; }
+  .option {
+    position: relative; display: flex; align-items: center; gap: var(--space-4); height: var(--size-list-item-one-line); padding: 0 var(--space-6); cursor: pointer;
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); isolation: isolate;
+  }
+  .option::before { content: ""; position: absolute; inset: 0; background: var(--color-on-surface); opacity: 0; z-index: -1; transition: opacity var(--motion-duration-short3) linear; }
+  .option:hover::before, .option.is-hover::before { opacity: var(--state-hover-opacity); }
+  .radio { width: var(--size-radio); height: var(--size-radio); border-radius: var(--shape-corner-full); border: var(--border-thick) solid var(--color-on-surface-variant); flex: none; display: inline-flex; align-items: center; justify-content: center; }
+  .radio::after { content: ""; width: 10px; height: 10px; border-radius: var(--shape-corner-full); background: var(--color-primary); transform: scale(0); }
+  .option.is-selected .radio { border-color: var(--color-primary); }
+  .option.is-selected .radio::after { transform: scale(1); }
+
+  /* Full-screen dialog */
+  .fullscreen { position: relative; width: 360px; height: 520px; border-radius: var(--shape-corner-medium); overflow: hidden; background: var(--color-surface); border: var(--border-thin) solid var(--color-outline-variant); display: flex; flex-direction: column; }
+  .fs-header { height: 56px; display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2) 0 var(--space-1); flex: none; }
+  .fs-header .icon-btn { color: var(--color-on-surface); }
+  .fs-header .title { flex: 1; margin: 0 0 0 var(--space-1); font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); font-weight: var(--type-title-large-weight); letter-spacing: var(--type-title-large-tracking); }
+  .fs-body { padding: var(--space-2) var(--space-6) var(--space-6); display: grid; gap: var(--space-4); overflow: auto; }
+  .field { position: relative; height: var(--size-text-field); border: var(--border-thin) solid var(--color-outline); border-radius: var(--shape-corner-extra-small); display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-4);
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); }
+  .field .flabel { position: absolute; top: -8px; left: 12px; padding: 0 var(--space-1); background: var(--color-surface); color: var(--color-on-surface-variant);
+    font-size: var(--type-body-small-size); line-height: var(--type-body-small-line-height); letter-spacing: var(--type-body-small-tracking); }
+  .field .icon { font-size: var(--size-icon); color: var(--color-on-surface-variant); }
+  .field.focused { border: var(--border-thick) solid var(--color-primary); padding: 0 calc(var(--space-4) - 1px); }
+  .field.focused .flabel { color: var(--color-primary); left: 11px; top: -9px; }
+  .field .caret { width: 1px; height: 20px; background: var(--color-primary); margin-left: calc(var(--space-4) * -1 + 1px); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); }
+  .switch { position: relative; width: var(--size-switch-track-width); height: var(--size-switch-track-height); border-radius: var(--shape-corner-full); background: var(--color-primary); }
+  .switch::after { content: ""; position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: var(--shape-corner-full); background: var(--color-on-primary); }
+
+  /* Live demo (<dialog>) */
+  dialog.dialog { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(var(--size-dialog-max), calc(100% - var(--space-12))); max-width: var(--size-dialog-max); }
+  dialog.dialog:not([open]) { display: none; }
+  dialog.dialog::backdrop { background: color-mix(in srgb, var(--color-scrim) calc(var(--state-scrim-opacity) * 100%), transparent); }
+  dialog.dialog[open] { animation: dialog-in var(--motion-duration-long2) var(--motion-easing-emphasized); }
+  dialog.dialog[open]::backdrop { animation: scrim-in var(--motion-duration-long2) linear; }
+  dialog.dialog[open] .headline, dialog.dialog[open] .supporting { animation: content-in var(--motion-duration-medium1) linear 100ms backwards; }
+  dialog.dialog[open] .actions { animation: content-in var(--motion-duration-medium2) linear 250ms backwards; }
+  dialog.dialog.is-closing { animation: dialog-out var(--motion-duration-short3) var(--motion-easing-emphasized-accelerate) forwards; }
+  dialog.dialog.is-closing::backdrop { animation: scrim-out var(--motion-duration-short3) linear forwards; }
+  @keyframes dialog-in { from { transform: translateY(-50px); clip-path: inset(0 0 65% 0 round var(--shape-corner-extra-large)); } to { transform: none; clip-path: inset(0 0 0 0 round var(--shape-corner-extra-large)); } }
+  @keyframes dialog-out { from { transform: none; opacity: 1; } to { transform: translateY(-50px); clip-path: inset(0 0 65% 0 round var(--shape-corner-extra-large)); opacity: 0; } }
+  @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scrim-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes content-in { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .btn::before, .icon-btn::before, .option::before { transition: none; }
+    dialog.dialog[open], dialog.dialog.is-closing { animation: content-in var(--motion-duration-short2) linear; }
+    dialog.dialog.is-closing { animation-direction: reverse; animation-fill-mode: forwards; }
+    dialog.dialog[open] .headline, dialog.dialog[open] .supporting, dialog.dialog[open] .actions { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>Basic dialog on scrim</h2>
+      <div class="stage" aria-hidden="false">
+        <div class="mock-bar"><button class="icon-btn" tabindex="-1" aria-hidden="true"><span class="icon">menu</span></button><span class="t">Drafts</span></div>
+        <div class="mock-row"><span class="a"></span><span class="l"><span style="width:50%"></span><span style="width:80%"></span></span></div>
+        <div class="mock-row"><span class="a"></span><span class="l"><span style="width:40%"></span><span style="width:70%"></span></span></div>
+        <div class="mock-row"><span class="a"></span><span class="l"><span style="width:60%"></span><span style="width:75%"></span></span></div>
+        <div class="mock-row"><span class="a"></span><span class="l"><span style="width:45%"></span><span style="width:85%"></span></span></div>
+        <div class="scrim">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d1-title">
+            <h3 class="headline" id="d1-title">Discard draft?</h3>
+            <p class="supporting">Your message to Ana hasn't been sent. Discarding it removes it from this device and your account.</p>
+            <div class="actions">
+              <button class="btn btn-text">Cancel</button>
+              <button class="btn btn-text">Discard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Hero icon with radio list</h2>
+      <div class="stage">
+        <div class="mock-bar"><button class="icon-btn" tabindex="-1" aria-hidden="true"><span class="icon">arrow_back</span></button><span class="t">Sound</span></div>
+        <div class="mock-row"><span class="a"></span><span class="l"><span style="width:50%"></span><span style="width:80%"></span></span></div>
+        <div class="mock-row"><span class="a"></span><span class="l"><span style="width:40%"></span><span style="width:70%"></span></span></div>
+        <div class="mock-row"><span class="a"></span><span class="l"><span style="width:60%"></span><span style="width:75%"></span></span></div>
+        <div class="scrim">
+          <div class="dialog has-hero has-list" role="dialog" aria-modal="true" aria-labelledby="d2-title">
+            <span class="icon hero" aria-hidden="true">notifications_active</span>
+            <h3 class="headline" id="d2-title">Notification sound</h3>
+            <p class="supporting">Plays for new messages and reminders.</p>
+            <div class="divider"></div>
+            <ul class="options" role="radiogroup" aria-labelledby="d2-title">
+              <li class="option" role="radio" aria-checked="false"><span class="radio"></span>Default</li>
+              <li class="option is-selected" role="radio" aria-checked="true"><span class="radio"></span>Chime</li>
+              <li class="option is-hover" role="radio" aria-checked="false"><span class="radio"></span>Marimba</li>
+            </ul>
+            <div class="divider"></div>
+            <div class="actions">
+              <button class="btn btn-text">Cancel</button>
+              <button class="btn btn-text">OK</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Full-screen dialog</h2>
+      <div class="fullscreen" role="dialog" aria-modal="true" aria-labelledby="d3-title">
+        <div class="fs-header">
+          <button class="icon-btn" aria-label="Close"><span class="icon" aria-hidden="true">close</span></button>
+          <h3 class="title" id="d3-title">New event</h3>
+          <button class="btn btn-text">Save</button>
+        </div>
+        <div class="fs-body">
+          <div class="field focused"><span class="flabel">Title</span>Team offsite<span class="caret"></span></div>
+          <div class="two-col">
+            <div class="field"><span class="flabel">Starts</span>May 14</div>
+            <div class="field"><span class="flabel">Ends</span>May 16</div>
+          </div>
+          <div class="switch-row">All day<span class="switch" role="switch" aria-checked="true" aria-label="All day"></span></div>
+          <div class="field"><span class="flabel">Location</span><span class="icon" aria-hidden="true">location_on</span>Lisbon, Portugal</div>
+          <div class="field"><span class="flabel">Guests</span><span class="icon" aria-hidden="true">group</span>6 people</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Live demo</h2>
+  <div class="row">
+    <button class="btn btn-filled has-icon" type="button" id="open-dialog"><span class="icon" aria-hidden="true">open_in_new</span>Open dialog</button>
+    <span style="color: var(--color-on-surface-variant)">Opens with the 500ms emphasized enter motion and a fading scrim.</span>
+  </div>
+  <dialog class="dialog has-hero" id="live-dialog" aria-labelledby="live-title">
+    <span class="icon hero" aria-hidden="true">restart_alt</span>
+    <h3 class="headline" id="live-title">Reset settings?</h3>
+    <p class="supporting">This restores all app preferences to their defaults. Your files and accounts are not affected.</p>
+    <div class="actions">
+      <button class="btn btn-text" value="cancel" data-close>Cancel</button>
+      <button class="btn btn-text" value="reset" data-close>Reset</button>
+    </div>
+  </dialog>
+
+  <script>
+    const dlg = document.getElementById('live-dialog');
+    document.getElementById('open-dialog').addEventListener('click', () => dlg.showModal());
+    const close = () => {
+      dlg.classList.add('is-closing');
+      dlg.addEventListener('animationend', () => { dlg.classList.remove('is-closing'); dlg.close(); }, { once: true });
+    };
+    dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
+    dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+    dlg.addEventListener('click', e => {
+      const r = dlg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+    });
+  </script>
+</body>
+</html>

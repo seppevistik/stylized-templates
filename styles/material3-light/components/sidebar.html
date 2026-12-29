@@ -1,0 +1,222 @@
+<!doctype html>
+<!--
+component: sidebar
+purpose: Material 3 side navigation, a navigation rail for medium windows and a navigation drawer (standard and modal) for large windows.
+variants: navigation rail with menu button and FAB, rail badges, standard drawer, modal drawer over scrim, headline, section divider, trailing badge label, active, hover, focus
+notes: Rail is 80px wide on surface: a 48px menu button, then a 56px primary-container FAB (corner-large, shown without shadow as the lowered rail FAB used in Compose; the FAB token itself is level3), then 56px-tall destinations 12px apart, each a 56x32 secondary-container pill with a 24px icon (FILL 1 when active) and a label-medium label 4px below. Drawers are 360px with 12px padding; headlines are title-small on-surface-variant at 16px start / 18px top in a 56px row; items are 56px full-pill rows (336px wide) with 16px start / 24px end padding, 12px icon gap, label-large; active is secondary-container / on-secondary-container with a filled icon; trailing badge counts are label-large on-surface-variant. Section dividers are 1px outline-variant inset 16px inside the padding (28px from the edge). The standard drawer sits on surface with square corners; the modal drawer is surface-container-low, level1, 16px end corners, over a scrim at 0.32. Hover/focus/press use the currentColor ::before state layer. The demo forces states with .is-* classes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sidebar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .icon.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+  /* Shared state layer */
+  .sl { position: relative; isolation: isolate; outline: none; }
+  .sl::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .sl:hover::before, .is-hover > .sl::before, .sl.is-hover::before { opacity: var(--state-hover-opacity); }
+  .sl:active::before, .sl.is-pressed::before { opacity: var(--state-pressed-opacity); }
+  .sl:focus-visible::before, .sl.is-focus::before, .is-focus > .sl::before { opacity: var(--state-focus-opacity); }
+  .sl:focus-visible, .sl.is-focus, .is-focus > .sl { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--size-state-layer); height: var(--size-state-layer);
+    margin: var(--space-1); padding: 0; border: 0; border-radius: var(--shape-corner-full); background: transparent; color: var(--color-on-surface-variant); cursor: pointer;
+  }
+  .icon-btn .icon { font-size: var(--size-icon); }
+
+  /* Navigation rail */
+  .rail {
+    display: flex; flex-direction: column; align-items: center; flex: none; width: var(--size-navigation-rail);
+    padding: var(--space-1) 0 var(--space-4); background: var(--color-surface);
+  }
+  .rail .fab {
+    display: inline-flex; align-items: center; justify-content: center; width: var(--size-fab); height: var(--size-fab);
+    margin: var(--space-1) 0 var(--space-10); border: 0; border-radius: var(--shape-corner-large); cursor: pointer;
+    background: var(--color-primary-container); color: var(--color-on-primary-container); box-shadow: var(--elevation-level0);
+  }
+  .rail .fab .icon { font-size: var(--size-icon); }
+  .rail .items { display: flex; flex-direction: column; gap: var(--space-3); }
+  .rail-item {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-height: var(--size-list-item-one-line);
+    width: var(--size-navigation-rail); padding: 0; border: 0; background: transparent; color: var(--color-on-surface-variant);
+    text-decoration: none; cursor: pointer; outline: none; font-family: var(--font-plain);
+  }
+  .rail-item .ind {
+    display: flex; align-items: center; justify-content: center; width: var(--size-list-item-one-line); height: var(--space-8);
+    border-radius: var(--shape-corner-full); transition: background-color var(--motion-duration-short2) var(--motion-easing-standard);
+  }
+  .rail-item .ind .icon { font-size: var(--size-icon); }
+  .rail-item .label {
+    font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height);
+    font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking);
+  }
+  .rail-item[aria-current="page"] .ind { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .rail-item[aria-current="page"] .ind .icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .rail-item[aria-current="page"] .label { color: var(--color-on-surface); }
+
+  /* Badges */
+  .badge-anchor { position: relative; display: inline-flex; }
+  .badge { position: absolute; background: var(--color-error); color: var(--color-on-error); border-radius: var(--shape-corner-full); }
+  .badge.small { width: 6px; height: 6px; top: 0; left: calc(100% - 6px); }
+  .badge.large {
+    top: calc(-1 * var(--space-1)); left: var(--space-3); min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: var(--type-label-small-size); line-height: var(--type-label-small-line-height);
+    font-weight: var(--type-label-small-weight); letter-spacing: var(--type-label-small-tracking);
+  }
+
+  /* Navigation drawer */
+  .drawer {
+    flex: none; width: var(--size-navigation-drawer); padding: var(--space-3); background: var(--color-surface); color: var(--color-on-surface-variant);
+    display: flex; flex-direction: column;
+  }
+  .drawer.modal {
+    position: absolute; top: 0; bottom: 0; left: 0; z-index: 2;
+    background: var(--color-surface-container-low); box-shadow: var(--elevation-level1);
+    border-radius: 0 var(--shape-corner-large) var(--shape-corner-large) 0;
+  }
+  .drawer .headline {
+    margin: 0; display: flex; align-items: center; height: var(--size-list-item-one-line); padding: 18px var(--space-4) 18px; color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  .drawer-item {
+    display: flex; align-items: center; gap: var(--space-3); width: 100%; height: var(--size-list-item-one-line);
+    padding: 0 var(--space-6) 0 var(--space-4); border: 0; border-radius: var(--shape-corner-full); background: transparent;
+    color: var(--color-on-surface-variant); text-decoration: none; cursor: pointer; font-family: var(--font-plain);
+    font-size: var(--type-label-large-size); line-height: var(--type-label-large-line-height);
+    font-weight: var(--type-label-large-weight); letter-spacing: var(--type-label-large-tracking);
+  }
+  .drawer-item > .icon { font-size: var(--size-icon); }
+  .drawer-item .text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drawer-item .count { color: var(--color-on-surface-variant); }
+  .drawer-item[aria-current="page"] { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .drawer-item[aria-current="page"] > .icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .drawer-item[aria-current="page"] .count { color: var(--color-on-secondary-container); }
+  .drawer .divider { height: var(--border-thin); margin: 0 var(--space-4); background: var(--color-outline-variant); border: 0; }
+
+  /* Demo windows */
+  .window {
+    position: relative; display: flex; height: 600px; overflow: hidden; background: var(--color-surface);
+    border: var(--border-thin) solid var(--color-outline-variant); border-radius: var(--shape-corner-medium);
+  }
+  .window .body { flex: 1; min-width: 0; padding: var(--space-4) var(--space-6) var(--space-4) var(--space-2); display: flex; flex-direction: column; gap: var(--space-2); }
+  .window .body .title { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); font-weight: var(--type-title-large-weight); }
+  .tile { border-radius: var(--shape-corner-medium); background: var(--color-surface-container-highest); padding: var(--space-4); }
+  .tile b { display: block; font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line-height); font-weight: var(--type-title-medium-weight); letter-spacing: var(--type-title-medium-tracking); }
+  .tile span { color: var(--color-on-surface-variant); }
+  .w-rail { width: 240px; }
+  .w-drawer { width: 460px; }
+  .w-drawer .body { padding-left: var(--space-6); }
+  .tile.block { height: 72px; }
+  .scrim { position: absolute; inset: 0; z-index: 1; background: var(--color-scrim); opacity: var(--state-scrim-opacity); }
+  .appbar { display: flex; align-items: center; height: var(--size-top-app-bar); margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-6)) 0; padding: 0 var(--space-1); color: var(--color-on-surface); }
+  .appbar .t { padding-left: var(--space-3); font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); }
+
+  @media (prefers-reduced-motion: reduce) { .sl::before, .rail-item .ind { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div>
+      <h2>Navigation rail with FAB</h2>
+      <div class="window w-rail">
+        <nav class="rail" aria-label="Primary">
+          <button class="icon-btn sl" aria-label="Open menu"><span class="icon" aria-hidden="true">menu</span></button>
+          <button class="fab" aria-label="Compose"><span class="icon" aria-hidden="true">edit</span></button>
+          <div class="items">
+            <a class="rail-item" href="#" aria-current="page"><span class="ind sl"><span class="badge-anchor"><span class="icon" aria-hidden="true">inbox</span><span class="badge large" aria-label="24 unread">24</span></span></span><span class="label">Inbox</span></a>
+            <a class="rail-item is-hover" href="#"><span class="ind sl"><span class="icon" aria-hidden="true">star</span></span><span class="label">Starred</span></a>
+            <a class="rail-item is-focus" href="#"><span class="ind sl"><span class="icon" aria-hidden="true">send</span></span><span class="label">Sent</span></a>
+            <a class="rail-item" href="#"><span class="ind sl"><span class="badge-anchor"><span class="icon" aria-hidden="true">chat_bubble</span><span class="badge small" aria-label="New"></span></span></span><span class="label">Chat</span></a>
+            <a class="rail-item" href="#"><span class="ind sl"><span class="icon" aria-hidden="true">videocam</span></span><span class="label">Meet</span></a>
+          </div>
+        </nav>
+        <div class="body">
+          <div class="title">Inbox</div>
+          <div class="tile"><b>Alex</b><span>Dinner on Friday?</span></div>
+          <div class="tile"><b>Mina</b><span>New mockups</span></div>
+          <div class="tile"><b>Sam</b><span>Trip photos</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Standard navigation drawer</h2>
+      <div class="window w-drawer">
+        <nav class="drawer" aria-label="Mail">
+          <h3 class="headline">Mail</h3>
+          <a class="drawer-item sl" href="#" aria-current="page"><span class="icon" aria-hidden="true">inbox</span><span class="text">Inbox</span><span class="count">24</span></a>
+          <a class="drawer-item sl is-hover" href="#"><span class="icon" aria-hidden="true">send</span><span class="text">Outbox</span></a>
+          <a class="drawer-item sl" href="#"><span class="icon" aria-hidden="true">favorite</span><span class="text">Favorites</span><span class="count">8</span></a>
+          <a class="drawer-item sl" href="#"><span class="icon" aria-hidden="true">delete</span><span class="text">Trash</span></a>
+          <hr class="divider">
+          <h3 class="headline">Labels</h3>
+          <a class="drawer-item sl" href="#"><span class="icon" aria-hidden="true">label</span><span class="text">Family</span></a>
+          <a class="drawer-item sl" href="#"><span class="icon" aria-hidden="true">label</span><span class="text">School</span><span class="count">100+</span></a>
+          <a class="drawer-item sl is-focus" href="#"><span class="icon" aria-hidden="true">label</span><span class="text">Work</span></a>
+        </nav>
+        <div class="body" aria-hidden="true">
+          <div class="tile block"></div>
+          <div class="tile block"></div>
+          <div class="tile block"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Modal navigation drawer</h2>
+      <div class="window w-drawer">
+        <div class="body">
+          <div class="appbar"><span class="icon-btn"><span class="icon" aria-hidden="true">menu</span></span><span class="t">Inbox</span></div>
+          <div class="tile"><b>Alex</b><span>Dinner on Friday?</span></div>
+          <div class="tile"><b>Mina</b><span>New mockups</span></div>
+          <div class="tile"><b>Sam</b><span>Trip photos</span></div>
+          <div class="tile"><b>Book club</b><span>Thursday at 7</span></div>
+        </div>
+        <div class="scrim" aria-hidden="true"></div>
+        <nav class="drawer modal" aria-label="Mail" role="dialog" aria-modal="true">
+          <h3 class="headline">Mail</h3>
+          <a class="drawer-item sl" href="#" aria-current="page"><span class="icon" aria-hidden="true">inbox</span><span class="text">Inbox</span><span class="count">24</span></a>
+          <a class="drawer-item sl" href="#"><span class="icon" aria-hidden="true">send</span><span class="text">Outbox</span></a>
+          <a class="drawer-item sl" href="#"><span class="icon" aria-hidden="true">favorite</span><span class="text">Favorites</span></a>
+          <a class="drawer-item sl" href="#"><span class="icon" aria-hidden="true">delete</span><span class="text">Trash</span></a>
+          <hr class="divider">
+          <h3 class="headline">Labels</h3>
+          <a class="drawer-item sl" href="#"><span class="icon" aria-hidden="true">label</span><span class="text">Family</span></a>
+          <a class="drawer-item sl" href="#"><span class="icon" aria-hidden="true">label</span><span class="text">Work</span></a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

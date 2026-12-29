@@ -1,0 +1,182 @@
+<!doctype html>
+<!--
+component: navigation-bar
+purpose: Material 3 bottom navigation bar for switching between 3 to 5 top-level destinations on compact windows.
+variants: 5 destinations, 4 destinations, 3 destinations, active pill indicator, small dot badge, large count badge, hover, focus, pressed, with FAB above
+notes: 80px tall, surface-container, destinations share the width evenly. Each destination has a 64x32 full-radius indicator 12px from the top (secondary-container when active, with a filled on-secondary-container icon; inactive icons on-surface-variant, outline style) and a label-medium label 4px below (active on-surface, inactive on-surface-variant). Labels stay at label-medium 500 from the tokens; some newer M3 releases bold the active label (700), which is not used here. Hover, focus and press tint the indicator area with a currentColor state layer; focus-visible also draws the secondary ring around the indicator. Badges use error/on-error: a 6px dot or a 16px label-small count pill on the icon's top-end. The FAB sits 16px above the bar at the end edge. The demo forces states with .is-* classes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>navigation-bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Navigation bar */
+  .nav-bar {
+    display: flex; height: var(--size-navigation-bar); background: var(--color-surface-container); flex: none;
+  }
+  .nav-item {
+    position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+    padding: var(--space-3) 0 var(--space-4); margin: 0; border: 0; background: transparent; cursor: pointer; outline: none;
+    color: var(--color-on-surface-variant); font-family: var(--font-plain); text-decoration: none;
+  }
+  .nav-item .ind {
+    position: relative; display: flex; align-items: center; justify-content: center; width: 64px; height: var(--space-8);
+    border-radius: var(--shape-corner-full); isolation: isolate;
+    transition: background-color var(--motion-duration-short2) var(--motion-easing-standard);
+  }
+  .nav-item .ind::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity var(--motion-duration-short3) linear;
+  }
+  .nav-item .ind > .icon { font-size: var(--size-icon); }
+  .nav-item .label {
+    font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height);
+    font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); white-space: nowrap;
+  }
+  .nav-item:hover .ind::before, .nav-item.is-hover .ind::before { opacity: var(--state-hover-opacity); }
+  .nav-item:active .ind::before, .nav-item.is-pressed .ind::before { opacity: var(--state-pressed-opacity); }
+  .nav-item:focus-visible .ind, .nav-item.is-focus .ind { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .nav-item:focus-visible .ind::before, .nav-item.is-focus .ind::before { opacity: var(--state-focus-opacity); }
+
+  .nav-item[aria-current="page"] .ind { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+  .nav-item[aria-current="page"] .ind > .icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .nav-item[aria-current="page"] .label { color: var(--color-on-surface); }
+
+  /* Badges */
+  .badge-anchor { position: relative; display: inline-flex; }
+  .badge-anchor > .icon { font-size: var(--size-icon); }
+  .badge {
+    position: absolute; background: var(--color-error); color: var(--color-on-error); border-radius: var(--shape-corner-full);
+  }
+  .badge.small { width: 6px; height: 6px; top: 0; left: calc(100% - 6px); }
+  .badge.large {
+    top: calc(-1 * var(--space-1)); left: var(--space-3); min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: var(--type-label-small-size); line-height: var(--type-label-small-line-height);
+    font-weight: var(--type-label-small-weight); letter-spacing: var(--type-label-small-tracking);
+  }
+
+  /* Phone frame demo */
+  .phone {
+    position: relative; width: 412px; height: 520px; display: flex; flex-direction: column; overflow: hidden;
+    border: var(--border-thin) solid var(--color-outline-variant); border-radius: var(--shape-corner-extra-large); background: var(--color-surface);
+  }
+  .phone .screen { flex: 1; min-height: 0; padding: 0 var(--space-4); overflow: hidden; }
+  .phone .appbar {
+    display: flex; align-items: center; height: var(--size-top-app-bar); margin: 0 calc(-1 * var(--space-4));
+    padding: 0 var(--space-4);
+    font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); font-weight: var(--type-title-large-weight);
+  }
+  .tile { border-radius: var(--shape-corner-medium); background: var(--color-surface-container-highest); padding: var(--space-4); margin-bottom: var(--space-2); }
+  .tile b { display: block; font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line-height); font-weight: var(--type-title-medium-weight); letter-spacing: var(--type-title-medium-tracking); }
+  .tile span { color: var(--color-on-surface-variant); }
+  .tile.media { height: 120px; background: linear-gradient(135deg, var(--color-primary-container), var(--color-tertiary-container)); }
+  .fab {
+    position: absolute; right: var(--space-4); bottom: calc(var(--size-navigation-bar) + var(--space-4));
+    display: inline-flex; align-items: center; justify-content: center; width: var(--size-fab); height: var(--size-fab); border: 0;
+    border-radius: var(--shape-corner-large); background: var(--color-primary-container); color: var(--color-on-primary-container);
+    box-shadow: var(--elevation-level3); cursor: pointer; isolation: isolate;
+  }
+  .fab .icon { font-size: var(--size-icon); }
+  .fab::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; transition: opacity var(--motion-duration-short3) linear; }
+  .fab:hover::before { opacity: var(--state-hover-opacity); }
+  .bar-frame { width: 412px; border: var(--border-thin) solid var(--color-outline-variant); border-radius: var(--shape-corner-medium); overflow: hidden; }
+  .lbl { display: block; margin-bottom: var(--space-2); color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+
+  @media (prefers-reduced-motion: reduce) { .nav-item .ind, .nav-item .ind::before, .fab::before { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div>
+      <h2>5 destinations with badges, FAB above</h2>
+      <div class="phone">
+        <div class="screen">
+          <div class="appbar">Photos</div>
+          <div class="tile media" aria-hidden="true"></div>
+          <div class="tile"><b>Memories from last summer</b><span>32 photos · Lisbon, Porto</span></div>
+          <div class="tile"><b>Shared album</b><span>Updated by Sam 2 hours ago</span></div>
+        </div>
+        <button class="fab" aria-label="Create"><span class="icon" aria-hidden="true">add</span></button>
+        <nav class="nav-bar" aria-label="Primary">
+          <a class="nav-item" href="#" aria-current="page"><span class="ind"><span class="icon" aria-hidden="true">photo</span></span><span class="label">Photos</span></a>
+          <a class="nav-item" href="#"><span class="ind"><span class="badge-anchor"><span class="icon" aria-hidden="true">search</span></span></span><span class="label">Search</span></a>
+          <a class="nav-item" href="#"><span class="ind"><span class="badge-anchor"><span class="icon" aria-hidden="true">group</span><span class="badge small" aria-label="New activity"></span></span></span><span class="label">Sharing</span></a>
+          <a class="nav-item" href="#"><span class="ind"><span class="badge-anchor"><span class="icon" aria-hidden="true">photo_library</span><span class="badge large" aria-label="3 new">3</span></span></span><span class="label">Library</span></a>
+          <a class="nav-item" href="#"><span class="ind"><span class="icon" aria-hidden="true">settings</span></span><span class="label">Settings</span></a>
+        </nav>
+      </div>
+    </div>
+
+    <div>
+      <h2>3 destinations</h2>
+      <div class="phone">
+        <div class="screen">
+          <div class="appbar">Messages</div>
+          <div class="tile"><b>Alex Rivera</b><span>See you at 7? I'll book a table.</span></div>
+          <div class="tile"><b>Design crit</b><span>Mina: uploaded new mockups</span></div>
+          <div class="tile"><b>Family</b><span>Dad: photos from the weekend</span></div>
+          <div class="tile"><b>Book club</b><span>Next meeting moved to Thursday</span></div>
+        </div>
+        <button class="fab" aria-label="New message"><span class="icon" aria-hidden="true">edit</span></button>
+        <nav class="nav-bar" aria-label="Primary">
+          <a class="nav-item" href="#"><span class="ind"><span class="badge-anchor"><span class="icon" aria-hidden="true">inbox</span><span class="badge large" aria-label="12 unread">12</span></span></span><span class="label">Inbox</span></a>
+          <a class="nav-item" href="#" aria-current="page"><span class="ind"><span class="icon" aria-hidden="true">chat</span></span><span class="label">Chat</span></a>
+          <a class="nav-item" href="#"><span class="ind"><span class="icon" aria-hidden="true">videocam</span></span><span class="label">Meet</span></a>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <h2>States (4 destinations)</h2>
+  <div class="row">
+    <div>
+      <span class="lbl">Inactive hovered · inactive focused · inactive pressed</span>
+      <div class="bar-frame">
+        <nav class="nav-bar" aria-label="States demo">
+          <a class="nav-item" href="#" aria-current="page"><span class="ind"><span class="icon" aria-hidden="true">home</span></span><span class="label">Home</span></a>
+          <a class="nav-item is-hover" href="#"><span class="ind"><span class="icon" aria-hidden="true">explore</span></span><span class="label">Explore</span></a>
+          <a class="nav-item is-focus" href="#"><span class="ind"><span class="icon" aria-hidden="true">bookmark</span></span><span class="label">Saved</span></a>
+          <a class="nav-item is-pressed" href="#"><span class="ind"><span class="icon" aria-hidden="true">person</span></span><span class="label">Profile</span></a>
+        </nav>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">Active hovered</span>
+      <div class="bar-frame">
+        <nav class="nav-bar" aria-label="Active states demo">
+          <a class="nav-item is-hover" href="#" aria-current="page"><span class="ind"><span class="icon" aria-hidden="true">home</span></span><span class="label">Home</span></a>
+          <a class="nav-item" href="#"><span class="ind"><span class="icon" aria-hidden="true">explore</span></span><span class="label">Explore</span></a>
+          <a class="nav-item" href="#"><span class="ind"><span class="icon" aria-hidden="true">bookmark</span></span><span class="label">Saved</span></a>
+          <a class="nav-item" href="#"><span class="ind"><span class="icon" aria-hidden="true">person</span></span><span class="label">Profile</span></a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

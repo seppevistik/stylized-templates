@@ -1,0 +1,195 @@
+<!doctype html>
+<!--
+component: progress
+purpose: Material 3 linear and circular progress indicators for determinate and indeterminate work.
+variants: linear determinate, linear indeterminate, four-color indeterminate, circular determinate, under a top app bar, file upload row
+notes: Linear track is 4px surface-container-highest with a primary active bar and no corner rounding (md-comp-linear-progress-indicator v0_192; the 2024 refresh with gaps and rounded ends is not used). Determinate width animates 250ms cubic-bezier(0.4, 0, 0.6, 1); indeterminate runs two bars over 2s linear infinite. Four-color cycles primary, primary-container, tertiary, tertiary-container. Circular determinate is a 48px SVG with a 4px stroke, primary on a surface-container-highest track. Under reduced motion the indeterminate bars freeze as one static 40% segment.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon-small); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .lbl { color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+  .cols + .cols { margin-top: var(--space-8); }
+  .stack { display: grid; gap: var(--space-4); }
+
+  /* Linear progress */
+  .linear {
+    position: relative; height: 4px; width: 100%; overflow: hidden; border-radius: var(--shape-corner-none);
+    background: var(--color-surface-container-highest);
+  }
+  .linear .bar {
+    position: absolute; top: 0; bottom: 0; left: 0; background: var(--color-primary);
+    transition: width var(--motion-duration-medium1) cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  .linear.indeterminate .bar { width: auto; left: 0; right: 60%; transition: none; }
+  .linear.indeterminate .bar1 { animation: bar1 2s linear infinite; }
+  .linear.indeterminate .bar2 { left: -200%; right: 100%; animation: bar2 2s linear infinite; }
+  @keyframes bar1 {
+    0%   { left: -35%; right: 100%; animation-timing-function: var(--motion-easing-legacy); }
+    60%  { left: 100%; right: -90%; }
+    100% { left: 100%; right: -90%; }
+  }
+  @keyframes bar2 {
+    0%   { left: -200%; right: 100%; }
+    40%  { left: -200%; right: 100%; animation-timing-function: var(--motion-easing-legacy); }
+    100% { left: 107%; right: -8%; }
+  }
+  .linear.four-color .bar { animation-name: bar1, four-color; animation-duration: 2s, 8s; animation-timing-function: linear, steps(1, end); animation-iteration-count: infinite; }
+  .linear.four-color .bar2 { animation-name: bar2, four-color; }
+  @keyframes four-color {
+    0%   { background: var(--color-primary); }
+    25%  { background: var(--color-primary-container); }
+    50%  { background: var(--color-tertiary); }
+    75%  { background: var(--color-tertiary-container); }
+  }
+
+  /* Circular determinate */
+  .circular { width: 48px; height: 48px; display: inline-block; }
+  .circular svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+  .circular .track { fill: none; stroke: var(--color-surface-container-highest); stroke-width: 4; }
+  .circular .arc { fill: none; stroke: var(--color-primary); stroke-width: 4; stroke-linecap: butt; transition: stroke-dasharray var(--motion-duration-medium1) cubic-bezier(0.4, 0, 0.6, 1); }
+  .circ-item { display: grid; justify-items: center; gap: var(--space-2); }
+
+  /* Context: top app bar */
+  .app { border: var(--border-thin) solid var(--color-outline-variant); border-radius: var(--shape-corner-medium); overflow: hidden; background: var(--color-surface); }
+  .top-bar { height: var(--size-top-app-bar); display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-1); background: var(--color-surface-container); }
+  .top-bar .title { flex: 1; margin-left: var(--space-1); font-size: var(--type-title-large-size); line-height: var(--type-title-large-line-height); font-weight: var(--type-title-large-weight); letter-spacing: var(--type-title-large-tracking); }
+  .icon-btn {
+    position: relative; width: var(--size-touch-target); height: var(--size-touch-target); display: inline-flex; align-items: center; justify-content: center;
+    border: 0; padding: 0; background: transparent; color: var(--color-on-surface-variant); cursor: pointer; outline: none;
+  }
+  .icon-btn::before {
+    content: ""; position: absolute; width: var(--size-state-layer); height: var(--size-state-layer); border-radius: var(--shape-corner-full);
+    background: currentColor; opacity: 0; transition: opacity var(--motion-duration-short3) linear;
+  }
+  .icon-btn:hover::before { opacity: var(--state-hover-opacity); }
+  .icon-btn:focus-visible::before { opacity: var(--state-focus-opacity); outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .icon-btn .icon { font-size: var(--size-icon); }
+  .top-bar .icon-btn:first-child { color: var(--color-on-surface); }
+  .app-body { padding: var(--space-4); display: grid; gap: var(--space-3); }
+  .ph { height: 12px; border-radius: var(--shape-corner-extra-small); background: var(--color-surface-container-high); }
+
+  /* Context: upload rows */
+  .upload { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--shape-corner-medium); background: var(--color-surface-container-low); }
+  .upload .file-icon { width: 40px; height: 40px; border-radius: var(--shape-corner-full); display: inline-flex; align-items: center; justify-content: center; background: var(--color-secondary-container); color: var(--color-on-secondary-container); flex: none; }
+  .upload .file-icon .icon { font-size: var(--size-icon); }
+  .upload .meta { flex: 1; min-width: 0; display: grid; gap: var(--space-2); }
+  .upload .top { display: flex; justify-content: space-between; gap: var(--space-2); }
+  .upload .name { font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); }
+  .upload .pct { color: var(--color-on-surface-variant); font-size: var(--type-label-small-size); line-height: var(--type-label-small-line-height); font-weight: var(--type-label-small-weight); letter-spacing: var(--type-label-small-tracking); align-self: center; }
+  .upload .icon-btn { flex: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .linear .bar, .circular .arc, .icon-btn::before { transition: none; }
+    .linear.indeterminate .bar1 { animation: none; left: 0; right: 60%; }
+    .linear.indeterminate .bar2 { animation: none; display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="cols">
+    <div>
+      <h2>Linear determinate</h2>
+      <div class="stack">
+        <span class="lbl">25%</span>
+        <div class="linear" role="progressbar" aria-label="25 percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"><div class="bar" style="width:25%"></div></div>
+        <span class="lbl">60%</span>
+        <div class="linear" role="progressbar" aria-label="60 percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><div class="bar" style="width:60%"></div></div>
+        <span class="lbl">100%</span>
+        <div class="linear" role="progressbar" aria-label="100 percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="bar" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div>
+      <h2>Linear indeterminate</h2>
+      <div class="stack">
+        <span class="lbl">Primary</span>
+        <div class="linear indeterminate" role="progressbar" aria-label="Loading"><div class="bar bar1"></div><div class="bar bar2"></div></div>
+        <span class="lbl">Four-color</span>
+        <div class="linear indeterminate four-color" role="progressbar" aria-label="Loading"><div class="bar bar1"></div><div class="bar bar2"></div></div>
+      </div>
+      <h2>Circular determinate</h2>
+      <div class="row" style="gap: var(--space-8)">
+        <div class="circ-item">
+          <span class="circular" role="progressbar" aria-label="25 percent" aria-valuenow="25"><svg viewBox="0 0 48 48"><circle class="track" cx="24" cy="24" r="20" pathLength="100"/><circle class="arc" cx="24" cy="24" r="20" pathLength="100" stroke-dasharray="25 100"/></svg></span>
+          <span class="lbl">25%</span>
+        </div>
+        <div class="circ-item">
+          <span class="circular" role="progressbar" aria-label="60 percent" aria-valuenow="60"><svg viewBox="0 0 48 48"><circle class="track" cx="24" cy="24" r="20" pathLength="100"/><circle class="arc" cx="24" cy="24" r="20" pathLength="100" stroke-dasharray="60 100"/></svg></span>
+          <span class="lbl">60%</span>
+        </div>
+        <div class="circ-item">
+          <span class="circular" role="progressbar" aria-label="100 percent" aria-valuenow="100"><svg viewBox="0 0 48 48"><circle class="track" cx="24" cy="24" r="20" pathLength="100"/><circle class="arc" cx="24" cy="24" r="20" pathLength="100" stroke-dasharray="100 100"/></svg></span>
+          <span class="lbl">100%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>Under a top app bar</h2>
+      <div class="app">
+        <div class="top-bar">
+          <button class="icon-btn" aria-label="Back"><span class="icon" aria-hidden="true">arrow_back</span></button>
+          <span class="title">Syncing inbox</span>
+          <button class="icon-btn" aria-label="More"><span class="icon" aria-hidden="true">more_vert</span></button>
+        </div>
+        <div class="linear indeterminate" role="progressbar" aria-label="Syncing"><div class="bar bar1"></div><div class="bar bar2"></div></div>
+        <div class="app-body">
+          <div class="ph" style="width:70%"></div>
+          <div class="ph" style="width:90%"></div>
+          <div class="ph" style="width:55%"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>File upload</h2>
+      <div class="stack">
+        <div class="upload">
+          <span class="file-icon"><span class="icon" aria-hidden="true">image</span></span>
+          <div class="meta">
+            <div class="top"><span class="name">beach-trip.jpg</span><span class="pct">60%</span></div>
+            <div class="linear" role="progressbar" aria-label="Uploading beach-trip.jpg" aria-valuenow="60"><div class="bar" style="width:60%"></div></div>
+          </div>
+          <button class="icon-btn" aria-label="Cancel upload"><span class="icon" aria-hidden="true">close</span></button>
+        </div>
+        <div class="upload">
+          <span class="file-icon"><span class="icon" aria-hidden="true">description</span></span>
+          <div class="meta">
+            <div class="top"><span class="name">quarterly-report.pdf</span><span class="pct">25%</span></div>
+            <div class="linear" role="progressbar" aria-label="Uploading quarterly-report.pdf" aria-valuenow="25"><div class="bar" style="width:25%"></div></div>
+          </div>
+          <button class="icon-btn" aria-label="Cancel upload"><span class="icon" aria-hidden="true">close</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

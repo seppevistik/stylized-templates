@@ -1,0 +1,154 @@
+<!doctype html>
+<!--
+component: radio
+purpose: Material 3 radio buttons for choosing exactly one option from a set.
+variants: unselected, selected, hover, focus, pressed, disabled, vertical group with labels, horizontal group, list rows
+notes: 20px circle with a 2px on-surface-variant ring inside a 48px touch target; selected switches the ring to primary and scales in a 10px primary dot over 150ms standard. 40px circular state layer: on-surface when unselected, primary when selected; hover 0.08, focus/pressed 0.12. Focus-visible draws the 3px secondary ring 2px outside the state-layer circle. Disabled ring and dot on-surface 0.38, labels on-surface 0.38. Labels body-large on-surface. Native input type="radio" with appearance none; groups use fieldset + legend.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-8); background: var(--color-surface); color: var(--color-on-surface);
+    font-family: var(--font-plain); font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line-height);
+    letter-spacing: var(--type-body-medium-tracking); -webkit-font-smoothing: antialiased;
+  }
+  h2 {
+    margin: var(--space-8) 0 var(--space-4); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height);
+    font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking);
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-12); }
+  .icon {
+    font-family: var(--font-icon); font-weight: normal; font-style: normal; font-size: var(--size-icon); line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Radio: 48px target, 40px state layer, 20px ring, 10px dot */
+  .rb {
+    --sl: var(--color-on-surface); --c-ring: var(--color-on-surface-variant); --c-dot: var(--color-primary);
+    position: relative; display: inline-grid; place-items: center; flex: none;
+    width: var(--size-touch-target); height: var(--size-touch-target); isolation: isolate;
+  }
+  .rb::before {
+    content: ""; position: absolute; z-index: -1; width: var(--size-state-layer); height: var(--size-state-layer); border-radius: var(--shape-corner-full);
+    background: color-mix(in srgb, var(--sl) calc(var(--sl-o, 0) * 100%), transparent); pointer-events: none;
+    transition: background-color var(--motion-duration-short3) linear;
+  }
+  .rb:has(input:checked) { --sl: var(--color-primary); --c-ring: var(--color-primary); }
+  .rb:hover, .rb.is-hover { --sl-o: var(--state-hover-opacity); }
+  .rb:has(input:focus-visible), .rb.is-focus { --sl-o: var(--state-focus-opacity); }
+  .rb:active, .rb.is-pressed { --sl-o: var(--state-pressed-opacity); }
+  .rb:has(input:focus-visible)::before, .rb.is-focus::before { outline: var(--border-focus-ring) solid var(--color-secondary); outline-offset: var(--border-focus-ring-offset); }
+  .rb input {
+    grid-area: 1 / 1; appearance: none; margin: 0; width: var(--size-radio); height: var(--size-radio); cursor: pointer; outline: none;
+    border: var(--border-thick) solid var(--c-ring); border-radius: var(--shape-corner-full); background: transparent;
+    transition: border-color var(--motion-duration-short3) var(--motion-easing-standard);
+  }
+  .rb .dot {
+    grid-area: 1 / 1; width: calc(var(--size-radio) / 2); height: calc(var(--size-radio) / 2); border-radius: var(--shape-corner-full);
+    background: var(--c-dot); pointer-events: none; transform: scale(0);
+    transition: transform var(--motion-duration-short3) var(--motion-easing-standard);
+  }
+  .rb:has(input:checked) .dot { transform: scale(1); }
+  .rb:has(input:disabled) {
+    --sl-o: 0;
+    --c-ring: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+    --c-dot: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent);
+  }
+  .rb input:disabled { cursor: default; }
+
+  /* Groups */
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0 0 var(--space-2); color: var(--color-on-surface-variant);
+    font-size: var(--type-title-small-size); line-height: var(--type-title-small-line-height); font-weight: var(--type-title-small-weight); letter-spacing: var(--type-title-small-tracking); }
+  .radio-row { display: flex; align-items: center; gap: var(--space-1); min-height: var(--size-touch-target); padding-right: var(--space-4); cursor: pointer;
+    font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); }
+  .radio-row.is-disabled { cursor: default; color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .inline { display: flex; flex-wrap: wrap; }
+
+  .list { width: 360px; padding: var(--space-2) 0; background: var(--color-surface-container-low); border-radius: var(--shape-corner-medium); }
+  .list-item { display: flex; align-items: center; gap: var(--space-4); min-height: var(--size-list-item-two-line); padding: var(--space-2) var(--space-6) var(--space-2) var(--space-1); cursor: pointer; }
+  .list-item .rb { margin-right: calc(var(--space-2) * -1); }
+  .list-item .text { flex: 1; }
+  .list-item .headline { display: block; font-size: var(--type-body-large-size); line-height: var(--type-body-large-line-height); letter-spacing: var(--type-body-large-tracking); }
+  .list-item .support { display: block; color: var(--color-on-surface-variant); }
+  .list-item.is-disabled { cursor: default; }
+  .list-item.is-disabled :is(.headline, .support) { color: color-mix(in srgb, var(--color-on-surface) calc(var(--state-disabled-content-opacity) * 100%), transparent); }
+  .list-item .trail { color: var(--color-on-surface-variant); font-size: var(--type-label-small-size); line-height: var(--type-label-small-line-height); font-weight: var(--type-label-small-weight); letter-spacing: var(--type-label-small-tracking); }
+
+  .demo-grid { display: grid; grid-template-columns: 96px repeat(2, 80px); align-items: center; justify-items: center; gap: var(--space-1) var(--space-2); }
+  .demo-grid .lbl { justify-self: start; color: var(--color-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-line-height); font-weight: var(--type-label-medium-weight); letter-spacing: var(--type-label-medium-tracking); }
+  .demo-grid .head { justify-self: center; }
+
+  @media (prefers-reduced-motion: reduce) { .rb::before, .rb input { transition: none; } .rb .dot { transition: opacity var(--motion-duration-short2) linear; } }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div>
+      <h2>States</h2>
+      <div class="demo-grid">
+        <span></span><span class="lbl head">Unselected</span><span class="lbl head">Selected</span>
+        <span class="lbl">Enabled</span>
+        <span class="rb"><input type="radio" name="s1" aria-label="Unselected"><span class="dot"></span></span>
+        <span class="rb"><input type="radio" name="s1b" checked aria-label="Selected"><span class="dot"></span></span>
+        <span class="lbl">Hovered</span>
+        <span class="rb is-hover"><input type="radio" name="s2" aria-label="Unselected"><span class="dot"></span></span>
+        <span class="rb is-hover"><input type="radio" name="s2b" checked aria-label="Selected"><span class="dot"></span></span>
+        <span class="lbl">Focused</span>
+        <span class="rb is-focus"><input type="radio" name="s3" aria-label="Unselected"><span class="dot"></span></span>
+        <span class="rb is-focus"><input type="radio" name="s3b" checked aria-label="Selected"><span class="dot"></span></span>
+        <span class="lbl">Pressed</span>
+        <span class="rb is-pressed"><input type="radio" name="s4" aria-label="Unselected"><span class="dot"></span></span>
+        <span class="rb is-pressed"><input type="radio" name="s4b" checked aria-label="Selected"><span class="dot"></span></span>
+        <span class="lbl">Disabled</span>
+        <span class="rb"><input type="radio" name="s5" disabled aria-label="Unselected"><span class="dot"></span></span>
+        <span class="rb"><input type="radio" name="s5b" checked disabled aria-label="Selected"><span class="dot"></span></span>
+      </div>
+    </div>
+
+    <div>
+      <h2>Radio group</h2>
+      <fieldset>
+        <legend>Delivery speed</legend>
+        <label class="radio-row"><span class="rb"><input type="radio" name="speed"><span class="dot"></span></span>Standard (3 to 5 days)</label>
+        <label class="radio-row"><span class="rb"><input type="radio" name="speed" checked><span class="dot"></span></span>Express (next day)</label>
+        <label class="radio-row"><span class="rb"><input type="radio" name="speed"><span class="dot"></span></span>Pickup in store</label>
+        <label class="radio-row is-disabled"><span class="rb"><input type="radio" name="speed" disabled><span class="dot"></span></span>Same day (unavailable)</label>
+      </fieldset>
+
+      <h2>Horizontal</h2>
+      <fieldset>
+        <legend>Theme</legend>
+        <div class="inline">
+          <label class="radio-row"><span class="rb"><input type="radio" name="theme" checked><span class="dot"></span></span>System</label>
+          <label class="radio-row"><span class="rb"><input type="radio" name="theme"><span class="dot"></span></span>Light</label>
+          <label class="radio-row"><span class="rb"><input type="radio" name="theme"><span class="dot"></span></span>Dark</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div>
+      <h2>In a list</h2>
+      <div class="list" role="radiogroup" aria-label="Plan">
+        <label class="list-item"><span class="rb"><input type="radio" name="plan"><span class="dot"></span></span><span class="text"><span class="headline">Basic</span><span class="support">15 GB storage</span></span><span class="trail">Free</span></label>
+        <label class="list-item"><span class="rb"><input type="radio" name="plan" checked><span class="dot"></span></span><span class="text"><span class="headline">Standard</span><span class="support">200 GB, share with 5 people</span></span><span class="trail">$2.99/mo</span></label>
+        <label class="list-item"><span class="rb"><input type="radio" name="plan"><span class="dot"></span></span><span class="text"><span class="headline">Premium</span><span class="support">2 TB and extra features</span></span><span class="trail">$9.99/mo</span></label>
+        <label class="list-item is-disabled"><span class="rb"><input type="radio" name="plan" disabled><span class="dot"></span></span><span class="text"><span class="headline">Business</span><span class="support">Contact your admin</span></span></label>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
