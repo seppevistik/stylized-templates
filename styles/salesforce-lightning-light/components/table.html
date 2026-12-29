@@ -1,0 +1,251 @@
+<!doctype html>
+<!--
+component: table
+purpose: Salesforce Lightning (SLDS) data tables: bordered list views and related lists with sortable headers, row selection, row action menus, link cells, truncation, striping and resizable columns.
+variants: bordered with cell buffer, row hover, striped, advanced data table (fixed layout, resizable columns, checkbox selection, select all, sorted ascending, sortable header hover, column action button, row action menu, truncation, selected row), resize handle hover, row action focus
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-table slds-table_bordered slds-table_cell-buffer, slds-table_striped, slds-table_fixed-layout slds-table_resizable-cols with slds-th__action, slds-resizable__handle and slds-checkbox_faux) and the shipped CSS. Table is white with 1px #c9c9c9 top and bottom rules. Header cells are #f3f3f3, #444 13px 700, padding 4px 8px (24px at the first and last cells with the cell buffer). Body cells are 13px #181818 with a 1px #c9c9c9 top border. Row hover fills #f3f3f3 and adds inset 1px #c9c9c9 lines top and bottom. Striped rows: even rows #f3f3f3. Data table header is 32px: th__action is a 32px flex cell with 4px 8px padding (32px right padding when it has a column menu) that turns white on hover and reveals the 12px sort arrow in #0176d3 (resting sorted arrow #747474, 4px left margin). Column menu: 20x20 icon button, 12px chevron, 12px from the right. Resize handle: 24px wide, centered on the column edge, drawing a 1px #aeaeae divider that becomes 4px #0176d3 on hover with a 1px #0176d3 guide line down the table. Selection column is 52px (3.25rem), right-aligned, with a 16px checkbox (radius 2, #747474 border, checked = 2px #0176d3 check). Selected rows are #f3f3f3. Row action: 20x20 border-filled icon button (#747474 border, white) with a 12px down icon; hover icon #014486; focus 0 0 0 2px #0b5cab. Links #0b5cab, hover #014486 underlined. Motion (from slds.css): links and header actions transition color 0.1s linear; checkbox border and background-color 0.1s linear; icon buttons border 0.15s linear (exemplar .btn timing). SLDS defines no transition for row hover, striping or the resize divider, so those change instantly. The #aeaeae resize divider is --palette-neutral-70 and the inset row-hover lines use --color-border-container; no untokenized literals. Icons are official SLDS utility icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-icon { width: var(--size-control); padding: 0; color: var(--color-text-icon-default); }
+  .btn-icon.btn-neutral { color: var(--color-text-icon-default); }
+  .btn-icon.btn-neutral:hover, .btn-icon.btn-neutral.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon-container { background: transparent; border-color: transparent; }
+  .btn-icon-container:hover, .btn-icon-container.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon .icon { width: 14px; height: 14px; }
+  .btn-icon.x-small { width: 20px; height: 20px; }
+  .btn-icon.x-small .icon { width: 12px; height: 12px; }
+  .btn-icon.btn-neutral.x-small:hover, .btn-icon.btn-neutral.x-small.is-hover { background: var(--color-background-alt); }
+
+  a { color: var(--color-text-link); text-decoration: none; transition: color 0.1s linear; outline: none; }
+  a:hover, a.is-hover { color: var(--color-brand-accessible-active); text-decoration: underline; }
+  a:focus-visible { box-shadow: var(--shadow-focus-ring); }
+
+  /* Table */
+  .tbl { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--color-background-alt); font-size: var(--font-size-3); }
+  .tbl.bordered { border-top: var(--border-thin) solid var(--color-border-container); border-bottom: var(--border-thin) solid var(--color-border-container); }
+  .tbl th, .tbl td { position: relative; padding: var(--space-xx-small) var(--space-x-small); text-align: left; white-space: nowrap; vertical-align: middle; }
+  .tbl thead th { background: var(--color-background); color: var(--color-text-weak); font-weight: var(--font-weight-bold); line-height: normal; }
+  .tbl tbody th { font-weight: var(--font-weight-regular); }
+  .tbl.bordered tbody td, .tbl.bordered tbody th { border-top: var(--border-thin) solid var(--color-border-container); }
+  .tbl.buffer th:first-child, .tbl.buffer td:first-child { padding-left: var(--space-large); }
+  .tbl.buffer th:last-child, .tbl.buffer td:last-child { padding-right: var(--space-large); }
+  .tbl.hoverable tbody tr:hover > *, .tbl tbody tr.is-hover > * { background: var(--color-background-row-hover); box-shadow: var(--color-border-container) 0 -1px 0 inset, var(--color-border-container) 0 1px 0 inset; }
+  .tbl.striped tbody tr:nth-of-type(even) > * { background: var(--color-background); }
+  .tbl .num { text-align: right; }
+  .truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  /* Advanced data table */
+  .dt-wrap { position: relative; overflow: hidden; }
+  .tbl.fixed { table-layout: fixed; }
+  .tbl.fixed thead th { padding: 0; height: var(--size-control); }
+  .th-action { display: flex; align-items: center; height: var(--size-control); padding: var(--space-xx-small) var(--space-x-small); color: inherit; text-decoration: none; transition: color 0.1s linear; }
+  .th-action.form { display: inline-flex; }
+  a.th-action:hover, a.th-action:focus-visible, .th-action.is-hover { background: var(--color-background-alt); color: inherit; text-decoration: none; outline: 0; }
+  a.th-action:focus-visible { box-shadow: var(--shadow-focus); }
+  .has-menu .th-action { padding-right: var(--space-x-large); }
+  .th-label { display: flex; align-items: center; min-width: 0; }
+  .sort-icon { display: none; width: 12px; height: 12px; margin-left: var(--space-xx-small); color: var(--color-text-icon-default); flex: none; }
+  .sort-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .is-sorted .sort-icon { display: inline-flex; }
+  a.th-action:hover .sort-icon, a.th-action:focus-visible .sort-icon, .th-action.is-hover .sort-icon { display: inline-flex; color: var(--color-brand-accessible); }
+  .th-menu { position: absolute; top: 50%; right: var(--space-small); transform: translateY(-50%); }
+  .resize-handle { position: absolute; top: 0; right: -12px; width: 24px; height: 100%; z-index: 2; }
+  .resize-handle > span { position: absolute; top: 0; right: 0; width: 100%; height: 100%; display: block; cursor: col-resize; }
+  .resize-handle > span::before, .resize-handle > span::after { content: " "; display: block; position: absolute; top: 0; right: var(--space-small); height: 100%; }
+  .resize-handle > span::before { width: 1px; background: var(--palette-neutral-70); }
+  .resize-handle > span::after { width: 1px; height: 100vh; background: var(--color-brand-accessible); opacity: 0; }
+  .resize-handle > span:hover::before, .resize-handle.is-hover > span::before { width: 4px; background: var(--color-brand-accessible); }
+  .resize-handle > span:hover::after, .resize-handle.is-hover > span::after { opacity: 1; }
+  th:last-child .resize-handle { right: 0; width: 12px; }
+  th:last-child .resize-handle > span::before, th:last-child .resize-handle > span::after { right: 0; }
+  .tbl .col-cb { width: 52px; text-align: right; }
+  .tbl .col-act { width: 52px; }
+  .tbl tbody tr.is-selected > * { background: var(--color-background-row-hover); }
+
+  /* Checkbox */
+  .cb { display: inline-flex; vertical-align: middle; position: relative; cursor: pointer; }
+  .cb input { position: absolute; width: 1px; height: 1px; margin: -1px; opacity: 0; overflow: hidden; }
+  .cb-faux { position: relative; display: inline-block; width: var(--size-checkbox); height: var(--size-checkbox); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-small); background: var(--color-background-alt); transition: border 0.1s linear, background-color 0.1s linear; }
+  .cb input:checked + .cb-faux::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 4px; border-bottom: var(--border-thick) solid var(--color-brand-accessible); border-left: var(--border-thick) solid var(--color-brand-accessible); transform: translate(-50%, -50%) rotate(-45deg); }
+  .cb input:focus-visible + .cb-faux { box-shadow: var(--shadow-focus-ring); }
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+
+  .card.flush { padding: 0; overflow: hidden; }
+  .card.flush .tbl.bordered { border-top: 0; border-bottom: 0; }
+  .caption { margin-top: var(--space-x-small); }
+  .tbl .w-name { width: 30%; }
+  .tbl .col-min { width: 1%; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-medium); }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); margin-bottom: var(--space-xx-small); }
+
+  /* In context: related list card */
+  .sf-card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); }
+  .sf-card__header { display: flex; align-items: center; padding: var(--space-small) var(--space-medium) 0; margin-bottom: var(--space-small); }
+  .sf-card__media { display: flex; align-items: center; gap: var(--space-small); flex: 1; min-width: 0; }
+  .obj-icon { display: inline-flex; width: 24px; height: 24px; border-radius: var(--radius-medium); background: var(--palette-hot-orange-60); }
+  .obj-icon svg { width: 100%; height: 100%; fill: var(--color-text-inverse); }
+  .sf-card__title { margin: 0; font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  .sf-card__title a { color: inherit; }
+  .meta { font-size: var(--font-size-2); color: var(--color-text-weak); }
+  .sf-card__body { margin: var(--space-small) 0; }
+  .sf-card__footer { padding: var(--space-small) var(--space-medium); border-top: var(--border-thin) solid var(--color-border-container); text-align: center; }
+  .sf-card__footer a { display: block; }
+
+  @media (prefers-reduced-motion: reduce) { .btn, a, .th-action, .cb-faux { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Bordered with cell buffer</h2>
+  <div class="grid2">
+    <div class="card flush">
+      <table class="tbl bordered buffer hoverable">
+        <thead><tr><th scope="col">Opportunity Name</th><th scope="col">Account Name</th><th scope="col">Stage</th><th scope="col" class="num">Amount</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#">Northwind Renewal</a></th><td>Northwind Traders</td><td>Negotiation</td><td class="num">$48,000</td></tr>
+          <tr class="is-hover"><th scope="row"><a href="#">Warehouse Rollout</a></th><td>Contoso Freight</td><td>Proposal</td><td class="num">$126,400</td></tr>
+          <tr><th scope="row"><a href="#">Fleet Telemetry</a></th><td>Bluefin Logistics</td><td>Qualification</td><td class="num">$32,750</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card flush">
+      <table class="tbl bordered buffer striped">
+        <thead><tr><th scope="col">Case Number</th><th scope="col">Subject</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#">00001042</a></th><td>Delivery delayed</td><td>New</td></tr>
+          <tr><th scope="row"><a href="#">00001043</a></th><td>Invoice mismatch</td><td>Working</td></tr>
+          <tr><th scope="row"><a href="#">00001044</a></th><td>Portal access</td><td>Escalated</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="grid2 caption"><div class="lbl">Second row: hover state (#f3f3f3 with inset rules)</div><div class="lbl">Striped (even rows #f3f3f3)</div></div>
+
+  <h2>Advanced data table</h2>
+  <div class="card flush">
+    <div class="dt-wrap">
+      <table class="tbl bordered fixed hoverable" role="grid" aria-multiselectable="true">
+        <thead><tr>
+          <th scope="col" class="col-cb"><div class="th-action form"><label class="cb"><input type="checkbox" aria-label="Select all"><span class="cb-faux"></span></label></div></th>
+          <th scope="col" class="has-menu is-sorted w-name" aria-sort="ascending">
+            <a class="th-action" href="#" role="button"><span class="sr">Sort by: </span><span class="th-label"><span class="truncate" title="Opportunity Name">Opportunity Name</span><span class="sort-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M414 210c8-8 8-19 0-27L264 36a20 20 0 0 0-28 0L86 183c-8 8-8 19 0 27l28 27c8 8 20 8 28 0l47-46c8-8 22-2 22 9v270c0 10 9 20 20 20h40c11 0 20-11 20-20V200c0-12 14-17 22-9l47 46c8 8 20 8 28 0z"/></svg></span></span></a>
+            <button class="btn btn-icon btn-icon-container x-small th-menu" aria-label="Show Opportunity Name column actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+            <span class="resize-handle"><span></span></span>
+          </th>
+          <th scope="col" class="has-menu" aria-sort="none">
+            <a class="th-action is-hover" href="#" role="button"><span class="th-label"><span class="truncate" title="Account Name">Account Name</span><span class="sort-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M96 310c-8 8-8 19 0 27l150 147c8 8 20 8 28 0l151-147c8-8 8-19 0-27l-28-27a20 20 0 0 0-28 0l-47 46c-8 8-22 3-22-9V50c0-10-9-20-20-20h-40c-11 0-20 11-20 20v270c0 12-14 17-22 9l-47-46a20 20 0 0 0-28 0z"/></svg></span></span></a>
+            <button class="btn btn-icon btn-icon-container x-small th-menu" aria-label="Show Account Name column actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+            <span class="resize-handle is-hover"><span></span></span>
+          </th>
+          <th scope="col" class="has-menu" aria-sort="none">
+            <a class="th-action" href="#" role="button"><span class="th-label"><span class="truncate" title="Close Date">Close Date</span><span class="sort-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M96 310c-8 8-8 19 0 27l150 147c8 8 20 8 28 0l151-147c8-8 8-19 0-27l-28-27a20 20 0 0 0-28 0l-47 46c-8 8-22 3-22-9V50c0-10-9-20-20-20h-40c-11 0-20 11-20 20v270c0 12-14 17-22 9l-47-46a20 20 0 0 0-28 0z"/></svg></span></span></a>
+            <button class="btn btn-icon btn-icon-container x-small th-menu" aria-label="Show Close Date column actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+            <span class="resize-handle"><span></span></span>
+          </th>
+          <th scope="col" class="has-menu" aria-sort="none">
+            <a class="th-action" href="#" role="button"><span class="th-label"><span class="truncate" title="Stage">Stage</span><span class="sort-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M96 310c-8 8-8 19 0 27l150 147c8 8 20 8 28 0l151-147c8-8 8-19 0-27l-28-27a20 20 0 0 0-28 0l-47 46c-8 8-22 3-22-9V50c0-10-9-20-20-20h-40c-11 0-20 11-20 20v270c0 12-14 17-22 9l-47-46a20 20 0 0 0-28 0z"/></svg></span></span></a>
+            <button class="btn btn-icon btn-icon-container x-small th-menu" aria-label="Show Stage column actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+            <span class="resize-handle"><span></span></span>
+          </th>
+          <th scope="col" class="has-menu" aria-sort="none">
+            <a class="th-action" href="#" role="button"><span class="th-label"><span class="truncate" title="Amount">Amount</span><span class="sort-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M96 310c-8 8-8 19 0 27l150 147c8 8 20 8 28 0l151-147c8-8 8-19 0-27l-28-27a20 20 0 0 0-28 0l-47 46c-8 8-22 3-22-9V50c0-10-9-20-20-20h-40c-11 0-20 11-20 20v270c0 12-14 17-22 9l-47-46a20 20 0 0 0-28 0z"/></svg></span></span></a>
+            <button class="btn btn-icon btn-icon-container x-small th-menu" aria-label="Show Amount column actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+            <span class="resize-handle"><span></span></span>
+          </th>
+          <th scope="col" class="col-act"><span class="sr">Actions</span></th>
+        </tr></thead>
+        <tbody>
+          <tr aria-selected="false">
+            <td class="col-cb" role="gridcell"><label class="cb"><input type="checkbox" aria-label="Select row 1"><span class="cb-faux"></span></label></td>
+            <th scope="row"><span class="truncate" title="Northwind Traders - 1,200 Handheld Scanners and Docking Stations"><a href="#">Northwind Traders - 1,200 Handheld Scanners and Docking Stations</a></span></th>
+            <td role="gridcell"><span class="truncate">Northwind Traders</span></td>
+            <td role="gridcell"><span class="truncate">3/14/2027</span></td>
+            <td role="gridcell"><span class="truncate">Negotiation</span></td>
+            <td role="gridcell"><span class="truncate">$48,000</span></td>
+            <td class="col-act" role="gridcell"><button class="btn btn-neutral btn-icon x-small" aria-haspopup="true" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></td>
+          </tr>
+          <tr aria-selected="true" class="is-selected">
+            <td class="col-cb" role="gridcell"><label class="cb"><input type="checkbox" checked aria-label="Select row 2"><span class="cb-faux"></span></label></td>
+            <th scope="row"><span class="truncate"><a href="#">Contoso Freight - Warehouse Rollout</a></span></th>
+            <td role="gridcell"><span class="truncate">Contoso Freight</span></td>
+            <td role="gridcell"><span class="truncate">4/02/2027</span></td>
+            <td role="gridcell"><span class="truncate">Proposal</span></td>
+            <td role="gridcell"><span class="truncate">$126,400</span></td>
+            <td class="col-act" role="gridcell"><button class="btn btn-neutral btn-icon x-small" aria-haspopup="true" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></td>
+          </tr>
+          <tr aria-selected="false" class="is-hover">
+            <td class="col-cb" role="gridcell"><label class="cb"><input type="checkbox" aria-label="Select row 3"><span class="cb-faux"></span></label></td>
+            <th scope="row"><span class="truncate"><a href="#">Bluefin Logistics - Fleet Telemetry</a></span></th>
+            <td role="gridcell"><span class="truncate">Bluefin Logistics</span></td>
+            <td role="gridcell"><span class="truncate">5/20/2027</span></td>
+            <td role="gridcell"><span class="truncate">Qualification</span></td>
+            <td role="gridcell"><span class="truncate">$32,750</span></td>
+            <td class="col-act" role="gridcell"><button class="btn btn-neutral btn-icon x-small is-hover is-focus" aria-haspopup="true" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></td>
+          </tr>
+          <tr aria-selected="false">
+            <td class="col-cb" role="gridcell"><label class="cb"><input type="checkbox" aria-label="Select row 4"><span class="cb-faux"></span></label></td>
+            <th scope="row"><span class="truncate"><a href="#">Northwind Traders - Support Upgrade</a></span></th>
+            <td role="gridcell"><span class="truncate">Northwind Traders</span></td>
+            <td role="gridcell"><span class="truncate">1/08/2027</span></td>
+            <td role="gridcell"><span class="truncate">Closed Won</span></td>
+            <td role="gridcell"><span class="truncate">$9,800</span></td>
+            <td class="col-act" role="gridcell"><button class="btn btn-neutral btn-icon x-small" aria-haspopup="true" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="lbl caption">Name is sorted ascending; Account Name header shows hover (white cell, blue arrow) and its resize handle hovered; row 2 is selected; row 3 is hovered with a focused action button.</div>
+
+  <h2>In context</h2>
+  <article class="sf-card">
+    <div class="sf-card__header">
+      <header class="sf-card__media">
+        <span class="obj-icon" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="#fff"><path d="M711 690H289c-10 0-19 9-19 19v1c0 33 27 60 60 60h340c33 0 60-27 60-60v-1c0-10-9-19-19-19m49-410a60 60 0 0 0-39 106c-17 39-56 66-102 64-53-3-96-46-99-99 0-9 0-17 2-25a60 60 0 0 0-22-116 60 60 0 0 0-22 116c2 8 2 16 2 25-3 53-46 96-99 99-46 3-86-25-102-64a60 60 0 0 0-39-106c-33 0-60 27-60 60s27 60 60 60l28 214c1 9 9 16 19 16h426c9 0 17-7 19-16l28-214c33 0 60-27 60-60s-27-60-60-60"/></svg></span>
+        <div><h3 class="sf-card__title"><a href="#">Opportunities (3)</a></h3><div class="meta">3 items • Sorted by Close Date</div></div>
+      </header>
+      <button class="btn btn-neutral">New</button>
+    </div>
+    <div class="sf-card__body">
+      <table class="tbl bordered buffer hoverable">
+        <thead><tr><th scope="col">Opportunity Name</th><th scope="col">Stage</th><th scope="col">Close Date</th><th scope="col" class="num">Amount</th><th scope="col" class="col-min"><span class="sr">Actions</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#">Support Upgrade</a></th><td>Closed Won</td><td>1/08/2027</td><td class="num">$9,800</td><td><button class="btn btn-neutral btn-icon x-small" aria-label="Show actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></td></tr>
+          <tr><th scope="row"><a href="#">Northwind Renewal</a></th><td>Negotiation</td><td>3/14/2027</td><td class="num">$48,000</td><td><button class="btn btn-neutral btn-icon x-small" aria-label="Show actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></td></tr>
+          <tr><th scope="row"><a href="#">Field Services Pilot</a></th><td>Prospecting</td><td>6/30/2027</td><td class="num">$15,200</td><td><button class="btn btn-neutral btn-icon x-small" aria-label="Show actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="sf-card__footer"><a href="#">View All</a></footer>
+  </article>
+</body>
+</html>

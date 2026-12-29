@@ -300,6 +300,40 @@
       "preview": "styles/material3-light/preview.png"
     },
     {
+      "slug": "salesforce-lightning-light",
+      "name": "Salesforce Lightning Light",
+      "description": "Salesforce Lightning Experience (SLDS 1) light theme, the Salesforce CRM look. Gray",
+      "tags": [
+        "light",
+        "crm",
+        "enterprise",
+        "saas",
+        "salesforce",
+        "slds",
+        "blue",
+        "data-dense"
+      ],
+      "mood": [
+        "professional",
+        "structured",
+        "trustworthy",
+        "dense",
+        "corporate"
+      ],
+      "use_cases": [
+        "crm",
+        "enterprise saas",
+        "record detail page",
+        "sales pipeline",
+        "service console",
+        "admin app",
+        "business dashboard"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/salesforce-lightning-light/BRIEF.md",
+      "preview": "styles/salesforce-lightning-light/preview.png"
+    },
+    {
       "slug": "shopify-polaris-light",
       "name": "Shopify Polaris Light",
       "description": "Tactile commerce-admin UI in Shopify Polaris's light theme, with a light-gray canvas, white bevelled cards, near-black primary buttons with inset highlights, compact 13px Inter at weights 450/550/650, 8–12px radii, and snappy ease-out motion.",

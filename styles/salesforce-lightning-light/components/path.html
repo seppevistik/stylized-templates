@@ -1,0 +1,313 @@
+<!doctype html>
+<!--
+component: path
+purpose: Salesforce Lightning Path: the chevron stage track for a sales pipeline with the stage action button and the expandable coaching panel (Key Fields and Guidance for Success).
+variants: complete, current, incomplete, current with another stage selected (active-selected), closed won, closed lost, hover (complete shows the stage name, incomplete darkens, active darkens), focus, coaching collapsed and expanded, Mark Status as Complete and Mark as Current Stage actions
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-path, slds-path_has-coaching) and the shipped CSS. Stages are 32px tall flex items with 6px/7px side margins (min-width 80px); each chevron is the item fill plus two skewed pseudo halves: ::before top 0, height 17px, skew(28deg); ::after bottom 0, height 16px, skew(-30deg); both left -4px, right -5px. First stage: 32px left radius, 10px left padding, pseudos left 18px; last stage: 32px right radius, 10px right padding, pseudos right 10px. Link: padding 8px 4px 8px 8px, 13px. Colors: complete #3ba755 with a white 16px check icon (the stage name is flipped away; hover #2e844a flips the name back in), active/current #014486 with white text (hover #032d60), incomplete #f3f3f3 with #181818 text (hover #c9c9c9), won #2e844a, lost #ea001e. When the user selects another stage it becomes active (#014486) and the current stage turns white with a 2px #014486 outline drawn by linear-gradient backgrounds on the pseudos and #014486 text (hover #032d60); the action button then reads "Mark as Current Stage". Link focus is inset 0 0 0 2px #0b5cab plus inset 0 0 0 4px white. Coaching trigger: 32px border-filled icon button, 12px right margin, chevronright rotated 90deg when open. Action: 24px left margin, brand button with a 14px check. Coaching: two 50% columns with 16px top margin; titles 14px/1.125 700 with 8px bottom padding and margin; Key Fields are read-only stacked fields (12px #444 label, 14px value, 1px #c9c9c9 bottom rule, padding 0 4px); guidance text 13px with 4px top padding. Motion (from slds.css): stage name and check icon flip with transform 0.2s linear (rotateX 180deg, backface hidden); the coaching trigger rotates with transform 0.4s ease-in-out; stage colors change instantly (SLDS defines no transition on .slds-path__item background); the coaching panel shows and hides instantly (SLDS defines no expand animation); buttons use the button.html transitions; links color 0.1s linear. In LEX the Path sits in a white card (16px padding), shown that way here. Literal values without a token: #ea001e lost fill is --palette-red-50; skew angles and pseudo offsets. Icons are official SLDS utility icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. Small inline JS: click a stage to select it, use the button to mark complete or current, toggle coaching. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>path</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  a { color: var(--color-text-link); text-decoration: none; transition: color 0.1s linear; }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); margin-bottom: var(--space-xx-small); }
+  .stack > * + * { margin-top: var(--space-medium); }
+
+  /* Button (verbatim from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+  .btn-base { padding: 0; border-color: transparent; color: var(--color-brand-accessible); }
+  .btn-base:hover, .btn-base.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon { width: var(--size-control); padding: 0; color: var(--color-text-icon-default); }
+  .btn-icon.btn-neutral { color: var(--color-text-icon-default); }
+  .btn-icon.btn-neutral:hover, .btn-icon.btn-neutral.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon .icon { width: 14px; height: 14px; }
+
+  /* Path */
+  .path-track { display: flex; align-items: stretch; }
+  .path-scroller { display: flex; flex: 1; min-width: 0; }
+  .path-trigger { margin-right: var(--space-small); flex: none; transition: transform 0.4s ease-in-out; }
+  .path-trigger.is-open { transform: rotate(90deg); }
+  .path-nav { display: flex; flex: 1; align-items: flex-start; min-width: 0; overflow: hidden; }
+  .path-item {
+    --bg: var(--color-path-incomplete);
+    position: relative; flex: 1; min-width: 80px; margin: 0 7px 0 6px; text-align: center; background: var(--bg);
+  }
+  .path-item::before, .path-item::after { content: ""; position: absolute; left: -4px; right: -5px; background: var(--bg); cursor: pointer; }
+  .path-item::before { top: 0; height: 17px; transform: skew(28deg) translate3d(0, 0, 0); }
+  .path-item::after { bottom: 0; height: 16px; transform: skew(-30deg) translate3d(0, 0, 0); }
+  .path-item:first-child { margin-left: 0; padding-left: 10px; border-radius: 32px 0 0 32px; }
+  .path-item:first-child::before, .path-item:first-child::after { left: 18px; }
+  .path-item:last-child { margin-right: 0; padding-right: 10px; border-radius: 0 32px 32px 0; }
+  .path-item:last-child::before, .path-item:last-child::after { right: 10px; }
+  .path-item:last-child .path-link { padding-left: var(--space-xx-small); }
+  .path-link {
+    position: relative; z-index: 5; display: flex; align-items: center; justify-content: center; height: var(--size-path);
+    padding: var(--space-x-small) var(--space-xx-small) var(--space-x-small) var(--space-x-small); color: var(--color-text-default); text-decoration: none; cursor: pointer; outline: 0;
+  }
+  .path-link:focus-visible, .path-link.is-focus { box-shadow: inset 0 0 0 2px var(--color-border-focus), inset 0 0 0 4px var(--color-background-alt); }
+  .path-stage, .path-title { display: block; backface-visibility: hidden; transition: transform 0.2s linear; }
+  .path-stage { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotateX(-180deg); }
+  .path-stage .icon { width: 16px; height: 16px; vertical-align: middle; }
+  .path-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: translate3d(0, 0, 0); }
+
+  .path-item.is-incomplete:hover, .path-item.is-incomplete.is-hover { --bg: var(--color-border-container); }
+  .path-item.is-complete { --bg: var(--color-path-complete); }
+  .path-item.is-complete .path-link { color: var(--color-text-inverse); }
+  .path-item.is-complete .path-stage { transform: translate(-50%, -50%) rotateX(0deg); }
+  .path-item.is-complete .path-title { transform: rotateX(180deg); }
+  .path-item.is-complete:hover, .path-item.is-complete.is-hover { --bg: var(--color-theme-success); }
+  .path-item.is-complete:hover .path-stage, .path-item.is-complete.is-hover .path-stage { transform: translate(-50%, -50%) rotateX(-180deg); }
+  .path-item.is-complete:hover .path-title, .path-item.is-complete.is-hover .path-title { transform: rotateX(0deg); }
+
+  /* current stage while another stage is selected: white with a 2px outline */
+  .path-item.is-current { --c: var(--color-path-current); --bg: var(--color-background-alt); }
+  .path-item.is-current:hover, .path-item.is-current.is-hover { --c: var(--color-brand-dark); }
+  .path-item.is-current .path-link { color: var(--c); }
+  .path-item.is-current::before, .path-item.is-current::after {
+    background-color: var(--color-background-alt);
+    background-image: linear-gradient(90deg, var(--c), var(--c) 2px, transparent 2px), linear-gradient(90deg, var(--c), var(--c) 2px, transparent 2px), linear-gradient(var(--c), var(--c) 2px, transparent 2px);
+    background-size: 2px 100%, 2px 100%, 100% 2px; background-repeat: no-repeat;
+  }
+  .path-item.is-current::before { background-position: top right, top left, top left; }
+  .path-item.is-current::after { background-position: top right, top left, bottom left; }
+  .path-item.is-current:first-child { border: 2px solid var(--c); border-right: 0; }
+  .path-item.is-current:first-child::before, .path-item.is-current:first-child::after { background-color: transparent; background-image: linear-gradient(90deg, var(--c), var(--c) 2px, transparent 2px); }
+  .path-item.is-current:first-child::before { top: -2px; }
+  .path-item.is-current:first-child::after { bottom: -2px; }
+  .path-item.is-current:first-child .path-link { height: calc(var(--size-path) - 4px); }
+
+  .path-item.is-active { --bg: var(--color-path-current); }
+  .path-item.is-active::before, .path-item.is-active::after { background: var(--bg); }
+  .path-item.is-active:first-child { border: 0; }
+  .path-item.is-active:first-child::before { top: 0; }
+  .path-item.is-active:first-child::after { bottom: 0; }
+  .path-item.is-active:first-child .path-link { height: var(--size-path); }
+  .path-item.is-active .path-link { color: var(--color-text-inverse); }
+  .path-item.is-active .path-stage { transform: translateY(-50%) rotateX(-180deg); }
+  .path-item.is-active .path-title { transform: rotateX(0deg); }
+  .path-item.is-active:hover, .path-item.is-active.is-hover { --bg: var(--color-brand-dark); }
+  .path.is-won .path-item.is-current, .path-item.is-won { --bg: var(--color-theme-success); }
+  .path.is-lost .path-item.is-current, .path-item.is-lost { --bg: var(--palette-red-50); }
+
+  .path-action { display: flex; flex: none; align-items: normal; margin-left: var(--space-large); }
+
+  /* Coaching */
+  .path.is-expanded { padding-bottom: var(--space-small); }
+  .path-content[hidden] { display: none; }
+  .coach { display: flex; align-items: stretch; }
+  .coach-keys, .coach-guidance { flex: 1 1 50%; margin-top: var(--space-medium); }
+  .coach-keys { padding-right: var(--space-small); }
+  .coach-guidance { margin-right: var(--space-x-small); padding-bottom: var(--space-xx-small); background: var(--color-background-alt); }
+  .coach-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 var(--space-x-small); padding-bottom: var(--space-x-small); font-size: var(--font-size-4); font-weight: var(--font-weight-bold); line-height: 1.125; }
+  .coach-title h3 { margin: 0; font: inherit; }
+  .coach-edit { height: auto; line-height: inherit; font-size: var(--font-size-2); font-weight: var(--font-weight-bold); }
+  .field { padding: 0 var(--space-xx-small); border-bottom: var(--border-thin) solid var(--color-border-container); }
+  .field + .field { margin-top: 0; }
+  .field-label { display: block; padding-top: var(--space-xx-small); font-size: var(--font-size-2); line-height: 18px; color: var(--color-text-weak); }
+  .field-value { padding: var(--space-xxx-small) 0; font-size: var(--font-size-4); line-height: var(--line-height-text); color: var(--color-text-default); }
+  .coach-fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-medium); }
+  .guidance { padding-top: var(--space-xx-small); }
+  .guidance p { margin: 0 0 var(--space-small); }
+  .guidance ul { list-style: disc; margin: 0 0 var(--space-small) var(--space-large); }
+
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-medium) var(--space-large); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, a, .path-trigger, .path-stage, .path-title { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Sales Path (interactive)</h2>
+  <div class="card">
+    <div class="path js-path" data-current="2">
+      <div class="path-track">
+        <div class="path-scroller">
+          <button class="btn btn-icon btn-neutral path-trigger js-trigger" aria-expanded="false" aria-controls="coach-1" aria-label="Show Sales coaching"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m179 44 207 205c6 6 6 16 0 22L179 476c-6 6-16 6-22 0l-22-22c-6-6-6-16 0-22l163-161c6-6 6-16 0-22L136 88c-6-6-6-16 0-22l22-22c6-5 15-5 21 0"/></svg></span></button>
+          <ul class="path-nav" role="listbox" aria-orientation="horizontal">
+            <li class="path-item is-complete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Qualify</span></a></li>
+            <li class="path-item is-complete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Meet &amp; Present</span></a></li>
+            <li class="path-item is-current is-active"><a class="path-link" href="#" role="option" aria-selected="true"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Propose</span></a></li>
+            <li class="path-item is-incomplete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Negotiate</span></a></li>
+            <li class="path-item is-incomplete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Closed</span></a></li>
+          </ul>
+        </div>
+        <div class="path-action"><button class="btn btn-brand js-mark"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="js-mark-label">Mark Status as Complete</span></button></div>
+      </div>
+      <div class="path-content" id="coach-1" hidden>
+        <div class="coach">
+          <div class="coach-keys">
+            <div class="coach-title"><h3>Key Fields</h3><button class="btn btn-base coach-edit">Edit</button></div>
+            <div class="coach-fields">
+              <div class="field"><span class="field-label">Amount</span><div class="field-value">$148,000.00</div></div>
+              <div class="field"><span class="field-label">Close Date</span><div class="field-value">3/14/2027</div></div>
+              <div class="field"><span class="field-label">Decision Maker</span><div class="field-value"><a href="#">Marco Bianchi</a></div></div>
+              <div class="field"><span class="field-label">Proposal Sent</span><div class="field-value">2/02/2027</div></div>
+            </div>
+          </div>
+          <div class="coach-guidance">
+            <div class="coach-title"><h3>Guidance for Success</h3></div>
+            <div class="guidance">
+              <p>Send the proposal within two business days of the demo and confirm the decision process.</p>
+              <ul><li>Attach the pricing sheet for 1,200 units.</li><li>Book a review call with Marco Bianchi.</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Coaching expanded</h2>
+  <div class="card">
+    <div class="path is-expanded">
+      <div class="path-track">
+        <div class="path-scroller">
+          <button class="btn btn-icon btn-neutral path-trigger is-open" aria-expanded="true" aria-label="Hide Sales coaching"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m179 44 207 205c6 6 6 16 0 22L179 476c-6 6-16 6-22 0l-22-22c-6-6-6-16 0-22l163-161c6-6 6-16 0-22L136 88c-6-6-6-16 0-22l22-22c6-5 15-5 21 0"/></svg></span></button>
+          <ul class="path-nav" role="listbox">
+            <li class="path-item is-complete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Qualify</span></a></li>
+            <li class="path-item is-current is-active"><a class="path-link" href="#" role="option" aria-selected="true"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Meet &amp; Present</span></a></li>
+            <li class="path-item is-incomplete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Propose</span></a></li>
+            <li class="path-item is-incomplete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Negotiate</span></a></li>
+            <li class="path-item is-incomplete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Closed</span></a></li>
+          </ul>
+        </div>
+        <div class="path-action"><button class="btn btn-brand"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span>Mark Status as Complete</button></div>
+      </div>
+      <div class="path-content">
+        <div class="coach">
+          <div class="coach-keys">
+            <div class="coach-title"><h3>Key Fields</h3><button class="btn btn-base coach-edit">Edit</button></div>
+            <div class="coach-fields">
+              <div class="field"><span class="field-label">Primary Contact</span><div class="field-value"><a href="#">Kenji Sato</a></div></div>
+              <div class="field"><span class="field-label">Demo Date</span><div class="field-value">1/21/2027</div></div>
+              <div class="field"><span class="field-label">Units</span><div class="field-value">1,200</div></div>
+              <div class="field"><span class="field-label">Competitor</span><div class="field-value">None identified</div></div>
+            </div>
+          </div>
+          <div class="coach-guidance">
+            <div class="coach-title"><h3>Guidance for Success</h3></div>
+            <div class="guidance">
+              <p>Tailor the demo to the buyer's warehouse workflow and capture every open question in the opportunity notes.</p>
+              <ul><li>Confirm budget and timeline before leaving the meeting.</li><li>Identify who signs off on purchases above $100,000.</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="card">
+    <div class="states">
+      <div>
+        <div class="lbl">Another stage selected (current outlined, selected active)</div>
+        <div class="path"><div class="path-track"><div class="path-scroller"><ul class="path-nav">
+          <li class="path-item is-complete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Qualify</span></a></li>
+          <li class="path-item is-current"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Meet &amp; Present</span></a></li>
+          <li class="path-item is-incomplete is-active"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Propose</span></a></li>
+          <li class="path-item is-incomplete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Closed</span></a></li>
+        </ul></div><div class="path-action"><button class="btn btn-brand"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span>Mark as Current Stage</button></div></div></div>
+      </div>
+      <div>
+        <div class="lbl">Current stage first, outlined</div>
+        <div class="path"><div class="path-track"><div class="path-scroller"><ul class="path-nav">
+          <li class="path-item is-current"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Qualify</span></a></li>
+          <li class="path-item is-incomplete is-active"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Meet &amp; Present</span></a></li>
+          <li class="path-item is-incomplete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Propose</span></a></li>
+          <li class="path-item is-incomplete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Closed</span></a></li>
+        </ul></div></div></div>
+      </div>
+      <div>
+        <div class="lbl">Closed Won</div>
+        <div class="path is-won"><div class="path-track"><div class="path-scroller"><ul class="path-nav">
+          <li class="path-item is-complete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Qualify</span></a></li>
+          <li class="path-item is-complete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Meet &amp; Present</span></a></li>
+          <li class="path-item is-complete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Propose</span></a></li>
+          <li class="path-item is-current is-active is-won"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Closed Won</span></a></li>
+        </ul></div></div></div>
+      </div>
+      <div>
+        <div class="lbl">Closed Lost</div>
+        <div class="path is-lost"><div class="path-track"><div class="path-scroller"><ul class="path-nav">
+          <li class="path-item is-complete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Qualify</span></a></li>
+          <li class="path-item is-complete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Meet &amp; Present</span></a></li>
+          <li class="path-item is-complete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Propose</span></a></li>
+          <li class="path-item is-current is-active is-lost"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Closed Lost</span></a></li>
+        </ul></div></div></div>
+      </div>
+      <div>
+        <div class="lbl">Hover: complete (shows name), active, incomplete</div>
+        <div class="path"><div class="path-track"><div class="path-scroller"><ul class="path-nav">
+          <li class="path-item is-complete is-hover"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Qualify</span></a></li>
+          <li class="path-item is-current is-active is-hover"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Meet &amp; Present</span></a></li>
+          <li class="path-item is-incomplete is-hover"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Propose</span></a></li>
+          <li class="path-item is-incomplete"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Closed</span></a></li>
+        </ul></div></div></div>
+      </div>
+      <div>
+        <div class="lbl">Focus, outlined current hover</div>
+        <div class="path"><div class="path-track"><div class="path-scroller"><ul class="path-nav">
+          <li class="path-item is-complete"><a class="path-link is-focus" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Qualify</span></a></li>
+          <li class="path-item is-current is-hover"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Meet &amp; Present</span></a></li>
+          <li class="path-item is-incomplete is-active"><a class="path-link" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Propose</span></a></li>
+          <li class="path-item is-incomplete"><a class="path-link is-focus" href="#"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Closed</span></a></li>
+        </ul></div></div></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  document.querySelectorAll('.js-path').forEach(function (path) {
+    var items = [].slice.call(path.querySelectorAll('.path-item'));
+    var label = path.querySelector('.js-mark-label');
+    var cur = +path.dataset.current, sel = cur;
+    function render() {
+      items.forEach(function (li, i) {
+        li.className = 'path-item ' + (i < cur ? 'is-complete' : i === cur ? 'is-current' : 'is-incomplete') + (i === sel ? ' is-active' : '');
+        li.querySelector('.path-link').setAttribute('aria-selected', i === sel);
+      });
+      label.textContent = sel === cur ? 'Mark Status as Complete' : 'Mark as Current Stage';
+    }
+    items.forEach(function (li, i) { li.addEventListener('click', function (e) { e.preventDefault(); sel = i; render(); }); });
+    path.querySelector('.js-mark').addEventListener('click', function () {
+      if (sel === cur) cur = Math.min(cur + 1, items.length - 1); else cur = sel;
+      sel = cur; render();
+    });
+    var trig = path.querySelector('.js-trigger'), panel = path.querySelector('.path-content');
+    trig.addEventListener('click', function () {
+      var open = panel.hidden; panel.hidden = !open;
+      trig.classList.toggle('is-open', open); trig.setAttribute('aria-expanded', open);
+      path.classList.toggle('is-expanded', open);
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!doctype html>
+<!--
+component: loading
+purpose: Salesforce Lightning (SLDS) loading indicators: the six-dot spinner in every size and color, the spinner container overlay, and stencil (skeleton) placeholders.
+variants: spinner xx-small, x-small, small, medium, large, default (gray), brand, inverse, delayed, spinner container overlay (live show/hide), stencil list, stencil record detail, in context
+notes: Spinner geometry, colors, keyframes and timing are copied from the shipped SLDS 2.26 CSS (slds-spinner, slds-spinner__dot-a/-b, @keyframes dotsBounceBefore-* / dotsBounceAfter-*) and checked with getComputedStyle. The spinner is a 0-height bar (width xx-small 8, x-small 16, small 20, medium 32, large 44px) centered with translate(-50%,-50%) rotate(90deg). The bar's ::before/::after and the same pseudo elements on dot-a (rotated 60deg) and dot-b (rotated 120deg) draw six round dots (2, 4, 4, 8, 10px) on a circle the width of the bar, each offset by half its size. Colors: default #747474 (the computed value; the CSS fallback literal is #aeaeae), brand #1b96ff, inverse white. Motion: every dot runs a 1000ms infinite animation (default ease). Keyframes hold the dot at rest until 60%, move it outward (before: -X, after: +X) by 2px (xx-small), 4px (x-small), 6px (small) or 8px (medium and large; large reuses the medium keyframes) at 80%, then return at 100%. Timing functions: 60%→80% cubic-bezier(0.55,0.085,0.68,0.53) and 80%→100% cubic-bezier(0,1.11,0.7,1.43) (xx-small: cubic-bezier(0.275,0.0425,0.34,0.265) and cubic-bezier(0,0.555,0.35,0.715)). Delays: bar::before -83.333ms, dot-a::before 83.333ms, dot-b::before 250ms, bar::after 416.667ms, dot-a::after 583.333ms, dot-b::after 750ms; the delayed variant adds 300ms to each. Container (slds-spinner_container): absolute inset 0, rgba(255,255,255,.75), z-index 9050; showing transitions opacity 0.2s ease with visibility switching after a 0.3s delay; hiding (is-hidden) transitions opacity 0.2s ease with visibility switching at once. Under prefers-reduced-motion the dots rest on the circle (keyframe 0%). Stencils: SLDS 1 ships no stencil CSS, so the placeholders are a pattern, not measured: #e5e5e5 bars with a 2px radius on white cards, static (SLDS defines no shimmer). Literal values without a token: rgba(255,255,255,.75) overlay, spinner sizes, dot sizes, keyframe offsets, bezier curves and delays. SLDS icons are not used in this file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+
+  /* Spinner (slds-spinner) */
+  .spinner {
+    position: absolute; top: 50%; left: 50%; z-index: 9051; width: 32px;
+    transform: translate(-50%, -50%) rotate(90deg); transform-origin: 50% 50%; will-change: transform;
+    --dot: var(--palette-neutral-50);
+  }
+  .spinner .dot-a, .spinner .dot-b { position: absolute; top: 0; left: 0; width: 100%; transform-origin: 50% 50%; will-change: transform; }
+  .spinner .dot-a { transform: rotate(60deg); }
+  .spinner .dot-b { transform: rotate(120deg); }
+  .spinner::before, .spinner::after, .spinner .dot-a::before, .spinner .dot-b::before, .spinner .dot-a::after, .spinner .dot-b::after {
+    content: ""; position: absolute; background: var(--dot); border-radius: 50%;
+    animation-duration: 1000ms; animation-iteration-count: infinite; transform: translate3d(0, 0, 0);
+  }
+  .spinner::before { animation-delay: -83.33333ms; }
+  .spinner .dot-a::before { animation-delay: 83.33333ms; }
+  .spinner .dot-b::before { animation-delay: 250ms; }
+  .spinner::after { animation-delay: 416.66667ms; }
+  .spinner .dot-a::after { animation-delay: 583.33333ms; }
+  .spinner .dot-b::after { animation-delay: 750ms; }
+  .spinner.delayed::before { animation-delay: 216.66667ms; }
+  .spinner.delayed .dot-a::before { animation-delay: 383.33333ms; }
+  .spinner.delayed .dot-b::before { animation-delay: 550ms; }
+  .spinner.delayed::after { animation-delay: 716.66667ms; }
+  .spinner.delayed .dot-a::after { animation-delay: 883.33333ms; }
+  .spinner.delayed .dot-b::after { animation-delay: 1050ms; }
+  .spinner.brand { --dot: var(--color-brand-primary); }
+  .spinner.inverse { --dot: var(--color-text-inverse); }
+
+  .spinner.xx-small { width: 8px; }
+  .spinner.xx-small::before, .spinner.xx-small::after, .spinner.xx-small .dot-a::before, .spinner.xx-small .dot-b::before, .spinner.xx-small .dot-a::after, .spinner.xx-small .dot-b::after { width: 2px; height: 2px; }
+  .spinner.xx-small::before, .spinner.xx-small .dot-a::before, .spinner.xx-small .dot-b::before { top: -1px; left: -1px; animation-name: dotsBounceBefore-extraExtraSmall; }
+  .spinner.xx-small::after, .spinner.xx-small .dot-a::after, .spinner.xx-small .dot-b::after { top: -1px; right: -1px; animation-name: dotsBounceAfter-extraExtraSmall; }
+  .spinner.x-small { width: 16px; }
+  .spinner.x-small::before, .spinner.x-small::after, .spinner.x-small .dot-a::before, .spinner.x-small .dot-b::before, .spinner.x-small .dot-a::after, .spinner.x-small .dot-b::after { width: 4px; height: 4px; }
+  .spinner.x-small::before, .spinner.x-small .dot-a::before, .spinner.x-small .dot-b::before { top: -2px; left: -2px; animation-name: dotsBounceBefore-extraSmall; }
+  .spinner.x-small::after, .spinner.x-small .dot-a::after, .spinner.x-small .dot-b::after { top: -2px; right: -2px; animation-name: dotsBounceAfter-extraSmall; }
+  .spinner.small { width: 20px; }
+  .spinner.small::before, .spinner.small::after, .spinner.small .dot-a::before, .spinner.small .dot-b::before, .spinner.small .dot-a::after, .spinner.small .dot-b::after { width: 4px; height: 4px; }
+  .spinner.small::before, .spinner.small .dot-a::before, .spinner.small .dot-b::before { top: -2px; left: -2px; animation-name: dotsBounceBefore-small; }
+  .spinner.small::after, .spinner.small .dot-a::after, .spinner.small .dot-b::after { top: -2px; right: -2px; animation-name: dotsBounceAfter-small; }
+  .spinner.medium { width: 32px; }
+  .spinner.medium::before, .spinner.medium::after, .spinner.medium .dot-a::before, .spinner.medium .dot-b::before, .spinner.medium .dot-a::after, .spinner.medium .dot-b::after { width: 8px; height: 8px; }
+  .spinner.medium::before, .spinner.medium .dot-a::before, .spinner.medium .dot-b::before { top: -4px; left: -4px; animation-name: dotsBounceBefore-medium; }
+  .spinner.medium::after, .spinner.medium .dot-a::after, .spinner.medium .dot-b::after { top: -4px; right: -4px; animation-name: dotsBounceAfter-medium; }
+  .spinner.large { width: 44px; }
+  .spinner.large::before, .spinner.large::after, .spinner.large .dot-a::before, .spinner.large .dot-b::before, .spinner.large .dot-a::after, .spinner.large .dot-b::after { width: 10px; height: 10px; }
+  .spinner.large::before, .spinner.large .dot-a::before, .spinner.large .dot-b::before { top: -5px; left: -5px; animation-name: dotsBounceBefore-medium; }
+  .spinner.large::after, .spinner.large .dot-a::after, .spinner.large .dot-b::after { top: -5px; right: -5px; animation-name: dotsBounceAfter-medium; }
+
+  @keyframes dotsBounceBefore-extraExtraSmall {
+    0% { transform: translate3d(0, 0, 0); }
+    60% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.275, 0.0425, 0.34, 0.265); }
+    80% { transform: translate3d(-0.125rem, 0, 0); animation-timing-function: cubic-bezier(0, 0.555, 0.35, 0.715); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes dotsBounceAfter-extraExtraSmall {
+    0% { transform: translate3d(0, 0, 0); }
+    60% { animation-timing-function: cubic-bezier(0.275, 0.0425, 0.34, 0.265); transform: translate3d(0, 0, 0); }
+    80% { animation-timing-function: cubic-bezier(0, 0.555, 0.35, 0.715); transform: translate3d(0.125rem, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes dotsBounceBefore-extraSmall {
+    0% { transform: translate3d(0, 0, 0); }
+    60% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+    80% { transform: translate3d(-0.25rem, 0, 0); animation-timing-function: cubic-bezier(0, 1.11, 0.7, 1.43); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes dotsBounceAfter-extraSmall {
+    0% { transform: translate3d(0, 0, 0); }
+    60% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+    80% { transform: translate3d(0.25rem, 0, 0); animation-timing-function: cubic-bezier(0, 1.11, 0.7, 1.43); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes dotsBounceBefore-small {
+    0% { transform: translate3d(0, 0, 0); }
+    60% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+    80% { transform: translate3d(-0.375rem, 0, 0); animation-timing-function: cubic-bezier(0, 1.11, 0.7, 1.43); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes dotsBounceAfter-small {
+    0% { transform: translate3d(0, 0, 0); }
+    60% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+    80% { transform: translate3d(0.375rem, 0, 0); animation-timing-function: cubic-bezier(0, 1.11, 0.7, 1.43); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes dotsBounceBefore-medium {
+    0% { transform: translate3d(0, 0, 0); }
+    60% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+    80% { transform: translate3d(-0.5rem, 0, 0); animation-timing-function: cubic-bezier(0, 1.11, 0.7, 1.43); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes dotsBounceAfter-medium {
+    0% { transform: translate3d(0, 0, 0); }
+    60% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+    80% { transform: translate3d(0.5rem, 0, 0); animation-timing-function: cubic-bezier(0, 1.11, 0.7, 1.43); }
+    100% { transform: translateX(0); }
+  }
+
+  /* Spinner container (slds-spinner_container) */
+  .spinner-container {
+    position: absolute; inset: 0; z-index: 9050; background-color: rgba(255,255,255,.75);
+    visibility: visible; opacity: 1; transition: opacity 0.2s ease, visibility 0s; transition-delay: 0s, 0.3s;
+  }
+  .spinner-container.is-hidden { visibility: hidden; opacity: 0; transition: opacity 0.2s ease, visibility 0s; transition-delay: 0s, 0s; }
+
+  /* Demo boxes */
+  .grid { display: grid; grid-template-columns: 96px repeat(5, 88px); gap: var(--space-x-small) var(--space-medium); align-items: center; }
+  .box { position: relative; height: 64px; border-radius: var(--radius-medium); }
+  .box.dark { background: var(--color-brand-dark); }
+  .center { text-align: center; }
+
+  /* Stencil placeholders (pattern, not measured) */
+  .stencil { display: block; height: 12px; border-radius: var(--radius-small); background: var(--color-border); }
+  .stencil.circle { width: 32px; height: 32px; border-radius: var(--radius-medium); flex: none; }
+  .stencil-row { display: flex; align-items: center; gap: var(--space-small); padding: var(--space-x-small) 0; border-bottom: var(--border-thin) solid var(--color-border); }
+  .stencil-row:last-child { border-bottom: 0; }
+  .stencil-lines { flex: 1; display: grid; gap: var(--space-x-small); }
+  .stencil-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-medium) var(--space-large); }
+  .stencil-field { display: grid; gap: var(--space-x-small); padding-bottom: var(--space-x-small); border-bottom: var(--border-thin) solid var(--color-border); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-small); }
+
+  /* In context */
+  .rcard { position: relative; background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); overflow: hidden; }
+  .rcard-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-small) var(--space-medium) 0; }
+  .rcard-title { font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  .rcard-body { padding: var(--space-small) var(--space-medium) var(--space-medium); }
+  .opp { display: flex; justify-content: space-between; padding: var(--space-x-small) 0; border-bottom: var(--border-thin) solid var(--color-border); }
+  .opp:last-child { border-bottom: 0; }
+  .opp a { color: var(--color-text-link); text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .spinner-container, .spinner-container.is-hidden { transition: none; }
+    .spinner::before, .spinner::after, .spinner .dot-a::before, .spinner .dot-b::before, .spinner .dot-a::after, .spinner .dot-b::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Spinners</h2>
+  <div class="card">
+    <div class="grid">
+      <span></span><span class="lbl center">xx-small (8)</span><span class="lbl center">x-small (16)</span><span class="lbl center">small (20)</span><span class="lbl center">medium (32)</span><span class="lbl center">large (44)</span>
+      <span class="lbl">Default</span>
+      <div class="box"><div class="spinner xx-small" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner x-small" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner small" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner medium" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner large" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <span class="lbl">Brand</span>
+      <div class="box"><div class="spinner xx-small brand" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner x-small brand" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner small brand" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner medium brand" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner large brand" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <span class="lbl">Inverse</span>
+      <div class="box dark"><div class="spinner xx-small inverse" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box dark"><div class="spinner x-small inverse" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box dark"><div class="spinner small inverse" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box dark"><div class="spinner medium inverse" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box dark"><div class="spinner large inverse" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <span class="lbl">Delayed (+300ms)</span>
+      <div class="box"><div class="spinner xx-small delayed" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner x-small delayed" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner small delayed" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner medium delayed" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+      <div class="box"><div class="spinner large delayed" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div></div>
+    </div>
+  </div>
+
+  <h2>Stencil placeholders</h2>
+  <div class="split">
+    <div class="card" aria-busy="true" aria-label="Loading list">
+      <div class="stencil-row"><span class="stencil circle"></span><span class="stencil-lines"><span class="stencil" style="width:45%"></span><span class="stencil" style="width:70%"></span></span></div>
+      <div class="stencil-row"><span class="stencil circle"></span><span class="stencil-lines"><span class="stencil" style="width:38%"></span><span class="stencil" style="width:62%"></span></span></div>
+      <div class="stencil-row"><span class="stencil circle"></span><span class="stencil-lines"><span class="stencil" style="width:52%"></span><span class="stencil" style="width:58%"></span></span></div>
+    </div>
+    <div class="card" aria-busy="true" aria-label="Loading record details">
+      <div class="stencil-fields">
+        <div class="stencil-field"><span class="stencil" style="width:30%;height:8px"></span><span class="stencil" style="width:60%"></span></div>
+        <div class="stencil-field"><span class="stencil" style="width:25%;height:8px"></span><span class="stencil" style="width:50%"></span></div>
+        <div class="stencil-field"><span class="stencil" style="width:35%;height:8px"></span><span class="stencil" style="width:70%"></span></div>
+        <div class="stencil-field"><span class="stencil" style="width:28%;height:8px"></span><span class="stencil" style="width:44%"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="row" style="margin-bottom:var(--space-x-small)"><button class="btn btn-neutral" id="toggle-spinner">Hide spinner</button><span class="lbl">Live: toggles slds-spinner_container is-hidden (opacity 0.2s ease)</span></div>
+  <div class="split">
+    <article class="rcard">
+      <div class="rcard-header"><span class="rcard-title">Opportunities (3)</span></div>
+      <div class="rcard-body">
+        <div class="opp"><a href="#">Q3 Renewal</a><span>$48,000.00</span></div>
+        <div class="opp"><a href="#">Warehouse Expansion</a><span>$126,500.00</span></div>
+        <div class="opp"><a href="#">Fleet Telematics Pilot</a><span>$22,750.00</span></div>
+      </div>
+      <div class="spinner-container" id="overlay">
+        <div class="spinner medium brand" role="status" aria-label="Loading"><div class="dot-a"></div><div class="dot-b"></div></div>
+      </div>
+    </article>
+    <article class="rcard">
+      <div class="rcard-header"><span class="rcard-title">Activity</span></div>
+      <div class="rcard-body" aria-busy="true">
+        <div class="stencil-row"><span class="stencil circle"></span><span class="stencil-lines"><span class="stencil" style="width:55%"></span><span class="stencil" style="width:35%"></span></span></div>
+        <div class="stencil-row"><span class="stencil circle"></span><span class="stencil-lines"><span class="stencil" style="width:48%"></span><span class="stencil" style="width:30%"></span></span></div>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var b = document.getElementById('toggle-spinner'), o = document.getElementById('overlay');
+      b.addEventListener('click', function () { var hide = !o.classList.contains('is-hidden'); o.classList.toggle('is-hidden', hide); b.textContent = hide ? 'Show spinner' : 'Hide spinner'; });
+    })();
+  </script>
+</body>
+</html>

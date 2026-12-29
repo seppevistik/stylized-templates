@@ -1,0 +1,281 @@
+<!doctype html>
+<!--
+component: modal
+purpose: Salesforce Lightning (SLDS) modal dialog with header, content and footer over a backdrop, plus prompt (alert dialog) variants.
+variants: default with title and tagline, close button outside the corner, directional footer, headless, sizes (default 50%, small 60%, medium 70%, large 90%), prompt error, prompt warning, close hover and focus, in context (new record form), live open/close demo
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-modal, slds-modal__container/header/content/footer, slds-modal_prompt, slds-modal__header_empty, slds-modal__footer_directional) and the shipped CSS. Container width 50% (min 320px, max 640px; small 60% min 640 max 833; medium 70% min 640 max 1200; large 90% min 640), padding 48px 0 80px, radius 4. Header white, padding 16, 2px #c9c9c9 bottom border, radius 4 4 0 0, centered title 20px/25px weight 400 (the heading weight var resolves to normal), tagline 13px 8px below. Close is a 32×32 white icon button (1px transparent border, radius 4) with a 24px #747474 X, placed in flow above the header at the right edge and shifted up 8px (position relative, bottom 8px), so its top sits 40px above the header; hover turns the X #014486, focus is inset 2px #0b5cab plus inset 4px white. Content white, padding 16. Footer #f3f3f3, padding 12px 16px, 2px #c9c9c9 top border, radius 0 0 4 4, shadow 0 2px 3px rgba(0,0,0,.16), right-aligned buttons 8px apart; the directional footer floats the first button left. Headless: header has no padding or border and the content gets the top radius. Prompt: header has no bottom border and a theme fill (error #ba0517 white text, warning #dd7a01 #181818 text) with the alert texture (45deg stripes of rgba(0,0,0,.025), 64px), content padding 16px 32px, white footer with no top border and a centered button. Backdrop uses --color-backdrop; note the shipped 2.26 CSS computes the backdrop as rgba(24,24,24,0.5). Motion (from slds.css): open = slds-fade-in-open, the modal goes opacity 0→1 (visibility hidden→visible) over 0.1s linear, the base .slds-modal transitions transform and opacity 0.1s linear; the backdrop (slds-backdrop_open) fades opacity 0→1 over 0.4s linear (closing uses the base 0.4s duration); the optional slds-slide-up-open variant moves the container from translate(0,1rem) and opacity 0 to rest over 0.2s linear. The "Open" buttons play both; the static examples are shown in the open state. Icons are official SLDS utility icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. Literal values without a token: rgba(0,0,0,.025) texture stripe and the 64px texture size. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+  .btn-destructive { background: var(--color-button-destructive); border-color: var(--color-button-destructive); color: var(--color-text-inverse); }
+
+  /* Backdrop frame: a stand-in for the fixed viewport so several modals can be shown on one page */
+  .stage { position: relative; overflow: hidden; border-radius: var(--radius-medium); background: var(--color-backdrop); }
+  .stage-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-small); }
+
+  /* Modal */
+  .modal-container {
+    position: relative; display: flex; flex-direction: column; justify-content: center;
+    width: 50%; min-width: var(--size-modal-min); max-width: var(--size-modal-max); margin: 0 auto;
+    padding: var(--space-xx-large) 0 80px; border-radius: var(--radius-medium);
+    transition: transform var(--motion-duration-quickly) linear, opacity var(--motion-duration-quickly) linear;
+  }
+  .modal-small .modal-container { width: 60%; min-width: 640px; max-width: 833px; }
+  .modal-medium .modal-container { width: 70%; min-width: 640px; max-width: 1200px; }
+  .modal-large .modal-container { width: 90%; min-width: 640px; max-width: none; }
+  .modal-header {
+    position: relative; padding: var(--space-medium); text-align: center;
+    background: var(--color-background-alt); border-bottom: var(--border-thick) solid var(--color-border-container);
+    border-radius: var(--radius-medium) var(--radius-medium) 0 0;
+  }
+  .modal-title { margin: 0; font-size: var(--font-size-7); line-height: var(--line-height-heading); font-weight: var(--font-weight-regular); }
+  .modal-tagline { margin: var(--space-x-small) 0 0; }
+  .modal-header-empty { padding: 0; border-bottom: 0; }
+  .modal-header-empty + .modal-content { border-radius: var(--radius-medium) var(--radius-medium) 0 0; }
+  .modal-content { padding: var(--space-medium); background: var(--color-background-alt); }
+  .modal-content p { margin: 0; }
+  .modal-content p + p { margin-top: var(--space-small); }
+  .modal-footer {
+    display: flex; justify-content: flex-end; gap: var(--space-x-small); padding: var(--space-small) var(--space-medium);
+    background: var(--color-background); border-top: var(--border-thick) solid var(--color-border-container);
+    border-radius: 0 0 var(--radius-medium) var(--radius-medium); box-shadow: var(--shadow-drop);
+  }
+  .modal-footer-directional { justify-content: space-between; }
+  .modal-close {
+    position: relative; bottom: var(--space-x-small); align-self: flex-end; flex: none;
+    display: inline-flex; align-items: center; justify-content: center; width: var(--size-control); height: var(--size-control); padding: 0; cursor: pointer; outline: none;
+    background: var(--color-background-alt); border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); color: var(--color-text-icon-default);
+    transition: color 0.15s linear;
+  }
+  .modal-close .icon { width: 24px; height: 24px; }
+  .modal-close:hover, .modal-close.is-hover { color: var(--color-brand-accessible-active); }
+  .modal-close:active { background: var(--color-background); }
+  .modal-close:focus-visible, .modal-close.is-focus { box-shadow: inset 0 0 0 2px var(--color-border-focus), inset 0 0 0 4px var(--color-background-alt); }
+
+  /* Prompt */
+  .modal-prompt .modal-header { border-bottom: 0; }
+  .modal-prompt .modal-content { padding: var(--space-medium) var(--space-x-large); }
+  .modal-prompt .modal-footer { justify-content: center; background: var(--color-background-alt); border-top: 0; }
+  .texture {
+    background-image: linear-gradient(45deg, rgba(0,0,0,.025) 25%, transparent 25%, transparent 50%, rgba(0,0,0,.025) 50%, rgba(0,0,0,.025) 75%, transparent 75%, transparent);
+    background-size: 64px 64px;
+  }
+  .theme-error { background-color: var(--color-theme-error); color: var(--color-text-inverse); }
+  .theme-warning { background-color: var(--color-theme-warning); color: var(--color-theme-warning-text); }
+
+  /* Size guides */
+  .sizes { display: grid; gap: var(--space-x-small); }
+  .size-bar { position: relative; height: var(--size-control); margin: 0 auto; display: flex; align-items: center; justify-content: center; background: var(--color-background-alt); border-radius: var(--radius-medium); border-bottom: var(--border-thick) solid var(--color-border-container); }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); }
+
+  /* Form bits for the in-context modal */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-small) var(--space-medium); }
+  .field label { display: block; padding-top: var(--space-xx-small); margin-bottom: var(--space-xxx-small); font-size: var(--font-size-2); line-height: var(--line-height-text); color: var(--color-text-weak); }
+  .field label abbr { color: var(--color-required); text-decoration: none; margin-right: var(--space-xxx-small); }
+  .input { display: block; width: 100%; height: var(--size-control); padding: 0 var(--space-medium) 0 var(--space-small); font: inherit; line-height: var(--line-height-button); color: var(--color-text-default); background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); outline: none; }
+  .input:focus-visible { box-shadow: var(--shadow-focus-ring); }
+  .section-title { grid-column: 1 / -1; margin: 0; padding: var(--space-xx-small) var(--space-x-small); background: var(--color-background); border-radius: var(--radius-medium); font-size: var(--font-size-4); line-height: var(--line-height-text); font-weight: var(--font-weight-regular); }
+
+  /* In context: a dimmed record page behind the dialog */
+  .page { position: absolute; inset: 0; padding: var(--space-small); background: var(--color-background); }
+  .page-card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); margin-bottom: var(--space-small); }
+  .page-title { font-size: var(--font-size-6); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); }
+  .eyebrow { font-size: var(--font-size-2); color: var(--color-text-weak); }
+  .ghost { height: 12px; border-radius: var(--radius-small); background: var(--color-border); margin-top: var(--space-x-small); }
+  .backdrop { position: absolute; inset: 0; background: var(--color-backdrop); }
+
+  /* Open/close motion (slds-modal + slds-fade-in-open, slds-backdrop + slds-backdrop_open) */
+  .live-modal { position: fixed; inset: 0; z-index: 9001; overflow: auto; opacity: 0; visibility: hidden; transition: transform var(--motion-duration-quickly) linear, opacity var(--motion-duration-quickly) linear; }
+  .live-modal.fade-in-open { opacity: 1; visibility: visible; transition: opacity var(--motion-duration-quickly) linear; }
+  .live-modal .modal-container { min-height: 100%; }
+  .live-modal.slide-up .modal-container { opacity: 0; visibility: hidden; transform: translate(0, var(--space-medium)); transition: opacity var(--motion-duration-promptly) linear, transform var(--motion-duration-promptly) linear; }
+  .live-modal.slide-up.fade-in-open .modal-container { opacity: 1; visibility: visible; transform: translate(0, 0); }
+  .live-backdrop { position: fixed; inset: 0; z-index: 9000; background: var(--color-backdrop); opacity: 0; visibility: hidden; transition-duration: var(--motion-duration-slowly); }
+  .live-backdrop.backdrop-open { opacity: 1; visibility: visible; transition: opacity var(--motion-duration-slowly) linear; }
+
+  @media (prefers-reduced-motion: reduce) { .btn, .modal-close, .modal-container, .live-modal, .live-modal.fade-in-open, .live-modal.slide-up .modal-container, .live-backdrop, .live-backdrop.backdrop-open { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Default</h2>
+  <div class="stage">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="m1-title" aria-describedby="m1-desc">
+      <div class="modal-container">
+        <button class="modal-close" aria-label="Cancel and close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+        <div class="modal-header">
+          <h1 class="modal-title" id="m1-title">Edit Opportunity</h1>
+          <p class="modal-tagline">Northwind Traders · Q3 Renewal</p>
+        </div>
+        <div class="modal-content" id="m1-desc">
+          <p>Changes to the close date and amount are saved to the opportunity and logged in its activity history. Ana Ruiz, the opportunity owner, is notified.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-neutral">Cancel</button>
+          <button class="btn btn-brand">Save</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <h2>Directional footer and headless</h2>
+  <div class="stage-pair">
+    <div class="stage">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="m2-title">
+        <div class="modal-container" style="width:90%">
+          <button class="modal-close" aria-label="Cancel and close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+          <div class="modal-header"><h1 class="modal-title" id="m2-title">Import Leads: Step 2 of 3</h1></div>
+          <div class="modal-content"><p>Map the columns in <strong>trade-show-leads.csv</strong> to lead fields before importing 248 records.</p></div>
+          <div class="modal-footer modal-footer-directional">
+            <button class="btn btn-neutral">Back</button>
+            <button class="btn btn-brand">Next</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="stage">
+      <section class="modal" role="dialog" aria-modal="true" aria-label="Duplicate record">
+        <div class="modal-container" style="width:90%">
+          <button class="modal-close" aria-label="Cancel and close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+          <div class="modal-header modal-header-empty"></div>
+          <div class="modal-content"><p>This contact may be a duplicate of <strong>Ana Ruiz</strong> (Northwind Traders). Review the match before saving.</p></div>
+          <div class="modal-footer">
+            <button class="btn btn-neutral">Cancel</button>
+            <button class="btn btn-brand">View Duplicates</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <h2>Prompt</h2>
+  <div class="stage-pair">
+    <div class="stage">
+      <section class="modal modal-prompt" role="alertdialog" aria-modal="true" aria-labelledby="p1-title" aria-describedby="p1-desc">
+        <div class="modal-container" style="width:90%">
+          <div class="modal-header theme-error texture"><h1 class="modal-title" id="p1-title">Service Unavailable</h1></div>
+          <div class="modal-content" id="p1-desc"><p>We couldn't reach the billing service, so the invoice for Northwind Traders wasn't created. Try again in a few minutes.</p></div>
+          <div class="modal-footer"><button class="btn btn-neutral">Okay</button></div>
+        </div>
+      </section>
+    </div>
+    <div class="stage">
+      <section class="modal modal-prompt" role="alertdialog" aria-modal="true" aria-labelledby="p2-title" aria-describedby="p2-desc">
+        <div class="modal-container" style="width:90%">
+          <div class="modal-header theme-warning texture"><h1 class="modal-title" id="p2-title">Unsaved Changes</h1></div>
+          <div class="modal-content" id="p2-desc"><p>You have unsaved edits on this case. If you leave now, the changes to the description and priority are lost.</p></div>
+          <div class="modal-footer"><button class="btn btn-neutral">Stay</button><button class="btn btn-brand">Discard Changes</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <h2>Sizes and close button states</h2>
+  <div class="card">
+    <div class="sizes">
+      <div class="size-bar" style="width:50%;min-width:320px;max-width:640px"><span class="lbl">Default: 50% (320–640px)</span></div>
+      <div class="size-bar" style="width:60%;min-width:640px;max-width:833px"><span class="lbl">Small: 60% (640–833px)</span></div>
+      <div class="size-bar" style="width:70%;min-width:640px;max-width:1200px"><span class="lbl">Medium: 70% (640–1200px)</span></div>
+      <div class="size-bar" style="width:90%;min-width:640px"><span class="lbl">Large: 90% (min 640px)</span></div>
+    </div>
+    <div class="row" style="margin-top:var(--space-medium);justify-content:center;background:var(--color-backdrop);padding:var(--space-small);border-radius:var(--radius-medium)">
+      <span class="lbl" style="color:var(--color-text-inverse)">Close:</span>
+      <button class="modal-close" style="bottom:0" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      <button class="modal-close is-hover" style="bottom:0" aria-label="Close (hover)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      <button class="modal-close is-focus" style="bottom:0" aria-label="Close (focus)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      <span style="width:var(--space-large)"></span>
+      <button class="btn btn-neutral" id="open-live" data-variant="">Open (fade in)</button>
+      <button class="btn btn-neutral" id="open-live-slide" data-variant="slide-up">Open (slide up)</button>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="stage" style="height:540px">
+    <div class="page" aria-hidden="true">
+      <div class="page-card"><div class="eyebrow">Account</div><div class="page-title">Northwind Traders</div><div class="ghost" style="width:40%"></div></div>
+      <div class="page-card"><div class="ghost" style="width:70%;margin-top:0"></div><div class="ghost" style="width:55%"></div><div class="ghost" style="width:62%"></div></div>
+      <div class="page-card"><div class="ghost" style="width:48%;margin-top:0"></div><div class="ghost" style="width:66%"></div></div>
+    </div>
+    <div class="backdrop"></div>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="c-title">
+      <div class="modal-container" style="padding-top:var(--space-xx-large);padding-bottom:var(--space-large)">
+        <button class="modal-close" aria-label="Cancel and close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+        <div class="modal-header"><h1 class="modal-title" id="c-title">New Contact</h1></div>
+        <div class="modal-content">
+          <div class="form-grid">
+            <h3 class="section-title">Contact Information</h3>
+            <div class="field"><label for="c-first">First Name</label><input class="input" id="c-first" value="Ana"></div>
+            <div class="field"><label for="c-last"><abbr title="required">*</abbr>Last Name</label><input class="input" id="c-last" value="Ruiz"></div>
+            <div class="field"><label for="c-acct"><abbr title="required">*</abbr>Account Name</label><input class="input" id="c-acct" value="Northwind Traders"></div>
+            <div class="field"><label for="c-title">Title</label><input class="input" id="c-title" value="VP Operations"></div>
+            <div class="field"><label for="c-email">Email</label><input class="input" id="c-email" value="ana.ruiz@northwind.example"></div>
+            <div class="field"><label for="c-phone">Phone</label><input class="input" id="c-phone" value="(415) 555-0142"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-neutral">Cancel</button>
+          <button class="btn btn-neutral">Save &amp; New</button>
+          <button class="btn btn-brand">Save</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="live-modal" id="live" role="dialog" aria-modal="true" aria-labelledby="live-title">
+      <div class="modal-container">
+        <button class="modal-close" data-close aria-label="Cancel and close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+        <div class="modal-header"><h1 class="modal-title" id="live-title">Delete Contact?</h1></div>
+        <div class="modal-content"><p>Deleting Ana Ruiz removes the contact from Northwind Traders and from 3 open cases.</p></div>
+        <div class="modal-footer"><button class="btn btn-neutral" data-close>Cancel</button><button class="btn btn-destructive" data-close>Delete</button></div>
+      </div>
+  </section>
+  <div class="live-backdrop" id="live-backdrop"></div>
+  <script>
+    (function () {
+      var live = document.getElementById('live'), backdrop = document.getElementById('live-backdrop'), opener = null;
+      function isOpen() { return live.classList.contains('fade-in-open'); }
+      function close() { live.classList.remove('fade-in-open'); backdrop.classList.remove('backdrop-open'); if (opener) opener.focus(); }
+      document.querySelectorAll('[data-variant]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          opener = b; live.classList.toggle('slide-up', b.dataset.variant === 'slide-up');
+          void live.offsetWidth; live.classList.add('fade-in-open'); backdrop.classList.add('backdrop-open');
+          live.querySelector('[data-close]').focus();
+        });
+      });
+      live.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', close); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) close(); });
+    })();
+  </script>
+</body>
+</html>

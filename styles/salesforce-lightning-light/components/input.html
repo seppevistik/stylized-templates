@@ -1,0 +1,219 @@
+<!doctype html>
+<!--
+component: input
+purpose: Salesforce Lightning (SLDS) text input form element with stacked label, required marker, help text, icons, read-only, disabled, error and focus states.
+variants: default, placeholder, required, help text, focus, error, error focus, disabled, read-only input, read-only static field, icon left, icon right, icon left with clear button, in context record edit form
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-form-element, slds-input, slds-input-has-icon, slds-form-element_readonly) rendered with the shipped CSS. Label 12px/18px #444 with padding-top 4px and margin 0 8px 2px 0; required abbr #ba0517 with 0 2px margin. Input 32px tall (min-height), padding 0 16px 0 12px, 1px #747474 border, radius 4, 13px/30px #181818, white; hover does not change it. Motion (from the shipped CSS): border and background-color transition over 0.1s linear; the focus ring box-shadow is not transitioned and appears instantly; the clear button and icons have no transition; SLDS has no keyframe animation for inputs. Reduced motion removes the transition. Placeholder #747474. Focus keeps the #747474 border and adds a 0 0 0 2px #0b5cab ring. Error: border #ba0517 plus an inset 0 0 0 1px #ba0517 shadow (a 2px red edge) and #ba0517 help text; focused error adds the ring outside. Help text 12px/18px, margin-top 2px. Disabled: #f3f3f3 bg, #c9c9c9 border, #747474 text. Read-only input: transparent border and bg, padding-left 0, 14px. Read-only static field (form-element_readonly): 1px #c9c9c9 bottom rule, control padding 2px 0, value 14px/21px. Icons: 14px #747474 at 12px from the edge, vertically centered; the input pads 32px on an icon side. Clear button: 24×24 at right 12px with a 14px #747474 icon. Record form: stacked fields with 0 4px padding, section header 32px #f3f3f3 with 16px/30px title and a 14px #181818 chevron, docked footer #f3f3f3 padding 8px 0 with a 0 -2px 2px rgba(0,0,0,0.16) shadow (literal, no token). Field spacing in the form uses 12px per STYLE.md (blueprint stacked margin is 8px). Icons are official SLDS utility icons (SLDS icons, CC BY-ND 4.0), unmodified, recolored only with a CSS fill. The .is-focus class forces focus for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+
+  /* Form element */
+  .fe { position: relative; min-width: 0; }
+  .fe-label { display: inline-block; padding-top: var(--space-xx-small); margin: 0 var(--space-x-small) 2px 0; color: var(--color-text-weak); font-size: var(--font-size-2); line-height: var(--line-height-text); }
+  .required { margin: 0 var(--space-xxx-small); color: var(--color-required); text-decoration: none; border: 0; cursor: help; }
+  .fe-control { position: relative; }
+  .fe-help { margin-top: 2px; font-size: var(--font-size-2); line-height: var(--line-height-text); }
+
+  /* Input */
+  .input {
+    display: block; width: 100%; min-height: var(--size-control); margin: 0; padding: 0 var(--space-medium) 0 var(--space-small);
+    background: var(--color-background-alt); color: var(--color-text-default); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); outline: 0; -webkit-appearance: none;
+    transition: border 0.1s linear, background-color 0.1s linear;
+  }
+  .input::placeholder { color: var(--color-text-placeholder); font-weight: var(--font-weight-regular); opacity: 1; }
+  .input:focus, .input.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .has-error .input { border-color: var(--color-theme-error); box-shadow: inset 0 0 0 var(--border-thin) var(--color-theme-error); }
+  .has-error .input:focus, .has-error .input.is-focus { box-shadow: inset 0 0 0 var(--border-thin) var(--color-theme-error), var(--shadow-focus-ring); }
+  .has-error .fe-help { color: var(--color-theme-error); }
+  .input:disabled { background: var(--color-background); border-color: var(--color-border-container); color: var(--color-text-placeholder); cursor: not-allowed; }
+  .input[readonly] { padding-left: 0; background: transparent; border-color: transparent; font-size: var(--font-size-4); }
+
+  /* Read-only static field */
+  .fe-readonly { border-bottom: var(--border-thin) solid var(--color-border-container); }
+  .fe-readonly .fe-label { margin-bottom: 0; }
+  .fe-readonly .fe-control { padding: var(--space-xxx-small) 0; }
+  .fe-static { display: block; font-size: var(--font-size-4); line-height: var(--line-height-text); min-height: 21px; }
+
+  /* Icons inside the input */
+  .has-icon-left .input { padding-left: var(--space-x-large); }
+  .has-icon-right .input { padding-right: var(--space-x-large); }
+  .input-icon { position: absolute; top: 50%; margin-top: -7px; z-index: 2; color: var(--color-text-icon-default); pointer-events: none; }
+  .input-icon.left { left: var(--space-small); }
+  .input-icon.right { right: var(--space-small); }
+  .input-clear {
+    position: absolute; top: 50%; right: var(--space-small); transform: translateY(-50%); z-index: 2;
+    display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-medium);
+    background: transparent; color: var(--color-text-icon-default); cursor: pointer; outline: 0;
+  }
+  .input-clear:hover { color: var(--color-brand-accessible-active); }
+  .input-clear:focus-visible { box-shadow: var(--shadow-focus-ring); }
+
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-medium) var(--space-large); align-items: start; }
+
+  /* In context: record edit form */
+  .section-title {
+    display: flex; align-items: center; width: 100%; height: var(--size-control); margin: 0 0 var(--space-x-small); padding: 0 var(--space-x-small);
+    background: var(--color-background); border: var(--border-thin) solid transparent; border-radius: var(--radius-medium);
+    color: var(--color-text-default); font-family: var(--font-family); font-size: var(--font-size-5); line-height: var(--line-height-button); font-weight: var(--font-weight-regular); text-align: left;
+  }
+  .section-title .icon { margin-right: var(--space-x-small); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-small) var(--space-small); margin-bottom: var(--space-medium); }
+  .form .fe { padding: 0 var(--space-xx-small); }
+  .docked-footer { display: flex; justify-content: center; gap: var(--space-xx-small); padding: var(--space-x-small) 0; margin: var(--space-medium) calc(var(--space-medium) * -1) calc(var(--space-medium) * -1); background: var(--color-background); box-shadow: 0 -2px 2px 0 rgba(0,0,0,0.16); border-radius: 0 0 var(--radius-medium) var(--radius-medium); }
+
+  @media (prefers-reduced-motion: reduce) { .input, .btn { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Variants</h2>
+  <div class="card">
+    <div class="grid3">
+      <div class="fe">
+        <label class="fe-label" for="in1">Account Name</label>
+        <div class="fe-control"><input id="in1" class="input" type="text" placeholder="Placeholder text…"></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="in2"><abbr class="required" title="required">*</abbr>Opportunity Name</label>
+        <div class="fe-control"><input id="in2" class="input" type="text" value="Northwind Traders - Renewal" required></div>
+        <div class="fe-help">Use the account name followed by the deal type.</div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="in3">Phone (focus)</label>
+        <div class="fe-control"><input id="in3" class="input is-focus" type="tel" value="(555) 010-4477"></div>
+      </div>
+      <div class="fe has-error">
+        <label class="fe-label" for="in4"><abbr class="required" title="required">*</abbr>Close Date</label>
+        <div class="fe-control"><input id="in4" class="input" type="text" aria-invalid="true" aria-describedby="in4-err"></div>
+        <div class="fe-help" id="in4-err">Complete this field.</div>
+      </div>
+      <div class="fe has-error">
+        <label class="fe-label" for="in5">Email (error, focus)</label>
+        <div class="fe-control"><input id="in5" class="input is-focus" type="email" value="ana.ruiz@" aria-invalid="true" aria-describedby="in5-err"></div>
+        <div class="fe-help" id="in5-err">Enter a valid email address.</div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="in6">Account Number (disabled)</label>
+        <div class="fe-control"><input id="in6" class="input" type="text" value="NW-004821" disabled></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="in7">Owner (read-only input)</label>
+        <div class="fe-control"><input id="in7" class="input" type="text" value="Ana Ruiz" readonly></div>
+      </div>
+      <div class="fe fe-readonly">
+        <span class="fe-label">Created By (read-only field)</span>
+        <div class="fe-control"><div class="fe-static">Marcus Lee, 3/14/2026</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>With icons</h2>
+  <div class="card">
+    <div class="grid3">
+      <div class="fe">
+        <label class="fe-label" for="ic1">Search (icon left)</label>
+        <div class="fe-control has-icon-left">
+          <span class="icon input-icon left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M496 453 362 320a189 189 0 1 0-340-92 190 190 0 0 0 298 135l133 133a14 14 0 0 0 21 0l21-21a17 17 0 0 0 1-22M210 338a129 129 0 1 1 130-130 129 129 0 0 1-130 130"/></svg></span>
+          <input id="ic1" class="input" type="search" placeholder="Search Accounts…">
+        </div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="ic2">Search (icon left, clear)</label>
+        <div class="fe-control has-icon-left has-icon-right">
+          <span class="icon input-icon left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M496 453 362 320a189 189 0 1 0-340-92 190 190 0 0 0 298 135l133 133a14 14 0 0 0 21 0l21-21a17 17 0 0 0 1-22M210 338a129 129 0 1 1 130-130 129 129 0 0 1-130 130"/></svg></span>
+          <input id="ic2" class="input" type="text" value="Northwind">
+          <button class="input-clear" type="button" title="Clear"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m49 248 78 78c4 4 4 10 0 14l-28 28a10 10 0 0 1-14 0l-78-78a10 10 0 0 0-14 0l-78 78a10 10 0 0 1-14 0l-28-28a10 10 0 0 1 0-14l78-78c4-4 4-10 0-14l-79-79a10 10 0 0 1 0-14l28-28a10 10 0 0 1 14 0l79 79c4 4 10 4 14 0l78-78a10 10 0 0 1 14 0l28 28c4 4 4 10 0 14l-78 78c-3 4-3 10 0 14"/></svg></span><span class="sr">Clear</span></button>
+        </div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="ic3">Follow-up Date (icon right)</label>
+        <div class="fe-control has-icon-right">
+          <input id="ic3" class="input" type="text" value="Apr 2, 2026">
+          <span class="icon input-icon right" aria-hidden="true"><svg viewBox="0 0 52 52" fill="#fff"><path d="M46.5 20h-41c-.8 0-1.5.7-1.5 1.5V46a4 4 0 0 0 4 4h36a4 4 0 0 0 4-4V21.5c0-.8-.7-1.5-1.5-1.5M19 42c0 .6-.4 1-1 1h-4c-.6 0-1-.4-1-1v-4c0-.6.4-1 1-1h4c.6 0 1 .4 1 1zm0-10c0 .6-.4 1-1 1h-4c-.6 0-1-.4-1-1v-4c0-.6.4-1 1-1h4c.6 0 1 .4 1 1zm10 10c0 .6-.4 1-1 1h-4c-.6 0-1-.4-1-1v-4c0-.6.4-1 1-1h4c.6 0 1 .4 1 1zm0-10c0 .6-.4 1-1 1h-4c-.6 0-1-.4-1-1v-4c0-.6.4-1 1-1h4c.6 0 1 .4 1 1zm10 10c0 .6-.4 1-1 1h-4c-.6 0-1-.4-1-1v-4c0-.6.4-1 1-1h4c.6 0 1 .4 1 1zm0-10c0 .6-.4 1-1 1h-4c-.6 0-1-.4-1-1v-4c0-.6.4-1 1-1h4c.6 0 1 .4 1 1zm5-25h-5V5a3 3 0 0 0-3-3 3 3 0 0 0-3 3v2H19V5a3 3 0 0 0-3-3 3 3 0 0 0-3 3v2H8a4 4 0 0 0-4 4v2.5c0 .8.7 1.5 1.5 1.5h41c.8 0 1.5-.7 1.5-1.5V11a4 4 0 0 0-4-4"/></svg></span>
+        </div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="ic4">Search (disabled)</label>
+        <div class="fe-control has-icon-left">
+          <span class="icon input-icon left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M496 453 362 320a189 189 0 1 0-340-92 190 190 0 0 0 298 135l133 133a14 14 0 0 0 21 0l21-21a17 17 0 0 0 1-22M210 338a129 129 0 1 1 130-130 129 129 0 0 1-130 130"/></svg></span>
+          <input id="ic4" class="input" type="search" placeholder="Search Accounts…" disabled>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <button class="section-title" type="button" aria-expanded="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span>Account Information</button>
+    <div class="form">
+      <div class="fe">
+        <label class="fe-label" for="f1"><abbr class="required" title="required">*</abbr>Account Name</label>
+        <div class="fe-control"><input id="f1" class="input" type="text" value="Northwind Traders"></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f2">Phone</label>
+        <div class="fe-control"><input id="f2" class="input" type="tel" value="(555) 010-4477"></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f3">Website</label>
+        <div class="fe-control"><input id="f3" class="input" type="url" placeholder="https://"></div>
+      </div>
+      <div class="fe has-error">
+        <label class="fe-label" for="f4"><abbr class="required" title="required">*</abbr>Annual Revenue</label>
+        <div class="fe-control"><input id="f4" class="input" type="text" aria-invalid="true" aria-describedby="f4-err"></div>
+        <div class="fe-help" id="f4-err">Complete this field.</div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f5">Account Owner</label>
+        <div class="fe-control has-icon-left">
+          <span class="icon input-icon left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M496 453 362 320a189 189 0 1 0-340-92 190 190 0 0 0 298 135l133 133a14 14 0 0 0 21 0l21-21a17 17 0 0 0 1-22M210 338a129 129 0 1 1 130-130 129 129 0 0 1-130 130"/></svg></span>
+          <input id="f5" class="input" type="text" placeholder="Search People…" value="Ana Ruiz">
+        </div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f6">Account Number</label>
+        <div class="fe-control"><input id="f6" class="input" type="text" value="NW-004821" disabled></div>
+      </div>
+    </div>
+    <div class="docked-footer">
+      <button class="btn btn-neutral" type="button">Cancel</button>
+      <button class="btn btn-neutral" type="button">Save &amp; New</button>
+      <button class="btn btn-brand" type="button">Save</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<!--
+component: radio
+purpose: Salesforce Lightning (SLDS) radio groups with legend, the radio button group (joined neutral buttons, brand fill when selected) and disabled states.
+variants: unchecked, checked, focus, disabled, disabled checked, radio group with legend, required radio group, radio button group, radio button group hover, focus and disabled, in context record edit form
+notes: Measured with getComputedStyle (including ::after) on SLDS 2.26 blueprint markup (fieldset slds-form-element, slds-radio, slds-radio_faux, slds-radio_button-group, slds-radio_button) rendered with the shipped CSS. Radio 16×16 circle, white, 1px #747474, vertical-align middle, 8px before the 13px #444 label; hover does not change it. Checked: ::after draws an 8px #0176d3 dot centered at 7px/7px with translate(-50%,-50%). Focus: 0 0 0 2px #fff, 0 0 0 4px #0b5cab around the circle. Disabled: #f3f3f3 fill and #c9c9c9 border; a disabled checked dot is #939393. Legend 12px 700 #444 with padding-top 4px; options stack about 20px apart. Radio button group: inline-flex, white, 1px #747474, radius 4 (outer corners only); labels 13px/30px #0176d3 with 0 16px padding, separated by a 1px #747474 rule; the checked label is #0176d3 with white text and hovers to #014486; unchecked hover stays white; keyboard focus is the inset 2px white + 2px #0b5cab ring; disabled labels are #c9c9c9. Motion (from the shipped CSS): the radio circle transitions border and background-color over 0.1s linear. The dot and the button-group label fills have no transition or keyframes in SLDS, so they change instantly. Reduced motion removes the transition. The #939393 disabled dot uses --palette-neutral-60; no raw literals. The .is-focus / .is-hover classes force states for the demo. In-context record form: section header 32px #f3f3f3 (16px/30px title, 14px #181818 chevron); docked footer #f3f3f3 with 8px 0 padding and a 0 -2px 2px rgba(0,0,0,0.16) shadow (a literal, no token).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+
+  /* Form element */
+  .fe { position: relative; min-width: 0; }
+  .fe-label { display: inline-block; padding-top: var(--space-xx-small); margin: 0 var(--space-x-small) 2px 0; color: var(--color-text-weak); font-size: var(--font-size-2); line-height: var(--line-height-text); }
+  .required { margin: 0 var(--space-xxx-small); color: var(--color-required); text-decoration: none; border: 0; cursor: help; }
+  .fe-control { position: relative; }
+  .fe-help { margin-top: 2px; font-size: var(--font-size-2); line-height: var(--line-height-text); }
+
+  /* In context: record edit form */
+  .section-title {
+    display: flex; align-items: center; width: 100%; height: var(--size-control); margin: 0 0 var(--space-x-small); padding: 0 var(--space-x-small);
+    background: var(--color-background); border: var(--border-thin) solid transparent; border-radius: var(--radius-medium);
+    color: var(--color-text-default); font-family: var(--font-family); font-size: var(--font-size-5); line-height: var(--line-height-button); font-weight: var(--font-weight-regular); text-align: left;
+  }
+  .section-title .icon { margin-right: var(--space-x-small); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-small) var(--space-small); margin-bottom: var(--space-medium); }
+  .form .fe { padding: 0 var(--space-xx-small); }
+  .docked-footer { display: flex; justify-content: center; gap: var(--space-xx-small); padding: var(--space-x-small) 0; margin: var(--space-medium) calc(var(--space-medium) * -1) calc(var(--space-medium) * -1); background: var(--color-background); box-shadow: 0 -2px 2px 0 rgba(0,0,0,0.16); border-radius: 0 0 var(--radius-medium) var(--radius-medium); }
+
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+  fieldset.fe { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .legend { float: left; width: 100%; padding: var(--space-xx-small) 0 0; margin: 0 0 2px; color: var(--color-text-weak); font-size: var(--font-size-2); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); }
+  .legend + .fe-control { clear: left; }
+  .has-error .fe-help { color: var(--color-theme-error); }
+
+  /* Radio */
+  .radio { display: block; }
+  .radio label { display: inline; cursor: pointer; }
+  .radio-label { color: var(--color-text-weak); font-size: var(--font-size-3); line-height: var(--line-height-text); }
+  .faux {
+    position: relative; display: inline-block; vertical-align: middle; width: var(--size-checkbox); height: var(--size-checkbox); margin-right: var(--space-x-small);
+    background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-circle);
+    transition: border 0.1s linear, background-color 0.1s linear;
+  }
+  .radio input:checked + label .faux::after {
+    content: ""; position: absolute; top: 7px; left: 7px; width: 8px; height: 8px; border-radius: var(--radius-circle);
+    background: var(--color-brand-accessible); transform: translate(-50%, -50%);
+  }
+  .radio input:focus-visible + label .faux, .radio .faux.is-focus { box-shadow: 0 0 0 2px var(--color-background-alt), 0 0 0 4px var(--color-border-focus); }
+  .radio input:disabled + label { cursor: default; }
+  .radio input:disabled + label .faux { background: var(--color-background); border-color: var(--color-border-container); }
+  .radio input:disabled:checked + label .faux::after { background: var(--palette-neutral-60); }
+
+  /* Radio button group */
+  .button-group { display: inline-flex; background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); }
+  .rb { display: flex; }
+  .rb + .rb { border-left: var(--border-thin) solid var(--color-border-input); }
+  .rb label {
+    display: block; padding: 0 var(--space-medium); cursor: pointer; background: var(--color-background-alt); color: var(--color-brand-accessible);
+    font-size: var(--font-size-3); line-height: var(--line-height-button); text-align: center;
+  }
+  .rb:first-child label { border-radius: var(--radius-medium) 0 0 var(--radius-medium); }
+  .rb:last-child label { border-radius: 0 var(--radius-medium) var(--radius-medium) 0; }
+  .rb input:checked + label { background: var(--color-brand-accessible); color: var(--color-text-inverse); }
+  .rb input:checked + label:hover, .rb input:checked + label.is-hover { background: var(--color-brand-accessible-active); }
+  .rb input:focus-visible + label, .rb label.is-focus { position: relative; z-index: 1; box-shadow: var(--shadow-focus-inset); }
+  .rb input:disabled + label { color: var(--color-text-disabled); cursor: default; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-medium) var(--space-large); align-items: start; }
+  .stack > * + * { margin-top: var(--space-small); }
+  .input {
+    display: block; width: 100%; min-height: var(--size-control); margin: 0; padding: 0 var(--space-medium) 0 var(--space-small);
+    background: var(--color-background-alt); color: var(--color-text-default); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); outline: 0;
+  }
+  .input:focus { box-shadow: var(--shadow-focus-ring); }
+
+  @media (prefers-reduced-motion: reduce) { .faux, .btn { transition: none; } }
+</style>
+</head>
+<body>
+<h2>Radio group</h2>
+  <div class="card">
+    <div class="grid3">
+      <fieldset class="fe">
+        <legend class="legend">Rating</legend>
+        <div class="fe-control">
+          <span class="radio"><input class="sr" type="radio" name="rating" id="r1"><label for="r1"><span class="faux"></span><span class="radio-label">Hot</span></label></span>
+          <span class="radio"><input class="sr" type="radio" name="rating" id="r2" checked><label for="r2"><span class="faux"></span><span class="radio-label">Warm</span></label></span>
+          <span class="radio"><input class="sr" type="radio" name="rating" id="r3"><label for="r3"><span class="faux"></span><span class="radio-label">Cold</span></label></span>
+        </div>
+      </fieldset>
+      <fieldset class="fe">
+        <legend class="legend">Focus</legend>
+        <div class="fe-control">
+          <span class="radio"><input class="sr" type="radio" name="focus" id="r4"><label for="r4"><span class="faux is-focus"></span><span class="radio-label">Unchecked, focus</span></label></span>
+          <span class="radio"><input class="sr" type="radio" name="focus2" id="r5" checked><label for="r5"><span class="faux is-focus"></span><span class="radio-label">Checked, focus</span></label></span>
+        </div>
+      </fieldset>
+      <fieldset class="fe">
+        <legend class="legend">Disabled</legend>
+        <div class="fe-control">
+          <span class="radio"><input class="sr" type="radio" name="dis" id="r6" disabled><label for="r6"><span class="faux"></span><span class="radio-label">Disabled</span></label></span>
+          <span class="radio"><input class="sr" type="radio" name="dis" id="r7" disabled checked><label for="r7"><span class="faux"></span><span class="radio-label">Disabled, checked</span></label></span>
+        </div>
+      </fieldset>
+      <fieldset class="fe">
+        <legend class="legend"><abbr class="required" title="required">*</abbr>Contract Term</legend>
+        <div class="fe-control">
+          <span class="radio"><input class="sr" type="radio" name="term" id="r8"><label for="r8"><span class="faux"></span><span class="radio-label">12 months</span></label></span>
+          <span class="radio"><input class="sr" type="radio" name="term" id="r9" checked><label for="r9"><span class="faux"></span><span class="radio-label">24 months</span></label></span>
+          <span class="radio"><input class="sr" type="radio" name="term" id="r10"><label for="r10"><span class="faux"></span><span class="radio-label">36 months</span></label></span>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <h2>Radio button group</h2>
+  <div class="card">
+    <div class="grid3">
+      <fieldset class="fe">
+        <legend class="legend">Billing Frequency</legend>
+        <div class="fe-control">
+          <div class="button-group">
+            <span class="rb"><input class="sr" type="radio" name="bf" id="b1"><label for="b1">Monthly</label></span>
+            <span class="rb"><input class="sr" type="radio" name="bf" id="b2" checked><label for="b2">Quarterly</label></span>
+            <span class="rb"><input class="sr" type="radio" name="bf" id="b3"><label for="b3">Annually</label></span>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="fe">
+        <legend class="legend">Checked hover</legend>
+        <div class="fe-control">
+          <div class="button-group">
+            <span class="rb"><input class="sr" type="radio" name="bh" id="b4"><label for="b4">Day</label></span>
+            <span class="rb"><input class="sr" type="radio" name="bh" id="b5" checked><label for="b5" class="is-hover">Week</label></span>
+            <span class="rb"><input class="sr" type="radio" name="bh" id="b6"><label for="b6">Month</label></span>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="fe">
+        <legend class="legend">Focus</legend>
+        <div class="fe-control">
+          <div class="button-group">
+            <span class="rb"><input class="sr" type="radio" name="bfo" id="b7"><label for="b7" class="is-focus">List</label></span>
+            <span class="rb"><input class="sr" type="radio" name="bfo" id="b8" checked><label for="b8">Kanban</label></span>
+            <span class="rb"><input class="sr" type="radio" name="bfo" id="b9"><label for="b9">Split</label></span>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="fe">
+        <legend class="legend">Disabled option</legend>
+        <div class="fe-control">
+          <div class="button-group">
+            <span class="rb"><input class="sr" type="radio" name="bd" id="b10" checked><label for="b10">Mon</label></span>
+            <span class="rb"><input class="sr" type="radio" name="bd" id="b11"><label for="b11">Tue</label></span>
+            <span class="rb"><input class="sr" type="radio" name="bd" id="b12" disabled><label for="b12">Wed</label></span>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <button class="section-title" type="button" aria-expanded="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span>Quote Details</button>
+    <div class="form">
+      <div class="fe">
+        <label class="fe-label" for="f1"><abbr class="required" title="required">*</abbr>Quote Name</label>
+        <div class="fe-control"><input id="f1" class="input" type="text" value="Northwind Traders - 2026 Renewal"></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f2">Prepared For</label>
+        <div class="fe-control"><input id="f2" class="input" type="text" value="Ana Ruiz"></div>
+      </div>
+      <fieldset class="fe">
+        <legend class="legend"><abbr class="required" title="required">*</abbr>Payment Terms</legend>
+        <div class="fe-control">
+          <span class="radio"><input class="sr" type="radio" name="pt" id="f3"><label for="f3"><span class="faux"></span><span class="radio-label">Net 15</span></label></span>
+          <span class="radio"><input class="sr" type="radio" name="pt" id="f4" checked><label for="f4"><span class="faux"></span><span class="radio-label">Net 30</span></label></span>
+          <span class="radio"><input class="sr" type="radio" name="pt" id="f5"><label for="f5"><span class="faux"></span><span class="radio-label">Net 45</span></label></span>
+        </div>
+      </fieldset>
+      <fieldset class="fe">
+        <legend class="legend">Billing Frequency</legend>
+        <div class="fe-control">
+          <div class="button-group">
+            <span class="rb"><input class="sr" type="radio" name="fbf" id="f6"><label for="f6">Monthly</label></span>
+            <span class="rb"><input class="sr" type="radio" name="fbf" id="f7"><label for="f7">Quarterly</label></span>
+            <span class="rb"><input class="sr" type="radio" name="fbf" id="f8" checked><label for="f8">Annually</label></span>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+    <div class="docked-footer">
+      <button class="btn btn-neutral" type="button">Cancel</button>
+      <button class="btn btn-brand" type="button">Save</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T11:08:36.751Z",
+  "generated": "2026-12-29T11:31:42.063Z",
   "styles": [
     {
       "slug": "ant-design-light",
@@ -3922,6 +3922,535 @@
           ],
           "path": "styles/material3-light/components/tooltip.html",
           "preview": "styles/material3-light/previews/tooltip.png"
+        }
+      ]
+    },
+    {
+      "slug": "salesforce-lightning-light",
+      "name": "Salesforce Lightning Light",
+      "description": "Salesforce Lightning Experience (SLDS 1) light theme, the Salesforce CRM look. Gray",
+      "tags": [
+        "light",
+        "crm",
+        "enterprise",
+        "saas",
+        "salesforce",
+        "slds",
+        "blue",
+        "data-dense"
+      ],
+      "mood": [
+        "professional",
+        "structured",
+        "trustworthy",
+        "dense",
+        "corporate"
+      ],
+      "use_cases": [
+        "crm",
+        "enterprise saas",
+        "record detail page",
+        "sales pipeline",
+        "service console",
+        "admin app",
+        "business dashboard"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "system-ui"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://www.lightningdesignsystem.com (Salesforce Lightning Design System). Values come from @salesforce-ux/design-system 2.26 (design-tokens/dist *.common.js) and from getComputedStyle on SLDS blueprint markup rendered in Chromium with the package's shipped salesforce-lightning-design-system.css. Where computed values differ from the legacy token files (control borders #747474 vs #c9c9c9, error theme #ba0517 vs #ea001e), the computed values are used. Theme: SLDS 1, the default Lightning Experience look; the newer SLDS 2 'Cosmos' theme is not covered. Visual style only, no Salesforce logo or cloud mark; SLDS icons are CC BY-ND 4.0.",
+        "captured": "2026-12-29"
+      },
+      "paths": {
+        "style": "styles/salesforce-lightning-light/STYLE.md",
+        "tokens": "styles/salesforce-lightning-light/tokens.json",
+        "tokens_css": "styles/salesforce-lightning-light/tokens.css",
+        "preview": "styles/salesforce-lightning-light/preview.png",
+        "brief": "styles/salesforce-lightning-light/BRIEF.md"
+      },
+      "components": [
+        {
+          "name": "alert",
+          "purpose": "Salesforce Lightning (SLDS) page-level alert banners (slds-notify_alert) and inline scoped notifications (slds-scoped-notification).",
+          "variants": [
+            "alert info",
+            "alert warning",
+            "alert error",
+            "alert offline",
+            "alert with link and close",
+            "close hover",
+            "close focus",
+            "scoped notification light",
+            "scoped notification dark",
+            "scoped notification warning",
+            "scoped notification error",
+            "scoped notification success",
+            "in context"
+          ],
+          "path": "styles/salesforce-lightning-light/components/alert.html",
+          "preview": "styles/salesforce-lightning-light/previews/alert.png"
+        },
+        {
+          "name": "avatar",
+          "purpose": "Salesforce Lightning (SLDS) avatars for people and records: initials, fallback icons, object icons, sizes and the two-person avatar group.",
+          "variants": [
+            "x-small 20",
+            "small 24",
+            "medium 32",
+            "large 48",
+            "circle (person)",
+            "square (record)",
+            "initials",
+            "inverse initials",
+            "user fallback icon",
+            "object icon",
+            "empty",
+            "avatar group (x-small",
+            "small",
+            "medium",
+            "large; initials",
+            "icon",
+            "inverse)"
+          ],
+          "path": "styles/salesforce-lightning-light/components/avatar.html",
+          "preview": "styles/salesforce-lightning-light/previews/avatar.png"
+        },
+        {
+          "name": "badge",
+          "purpose": "Salesforce Lightning (SLDS) badges for record status and pills for selected values, people and records.",
+          "variants": [
+            "badge default",
+            "inverse",
+            "lightest",
+            "success",
+            "warning",
+            "error",
+            "badge with left icon",
+            "badge with right icon",
+            "pill link",
+            "plain pill",
+            "pill with avatar",
+            "pill with object icon",
+            "error pill",
+            "truncated pill",
+            "pill hover",
+            "pill focus",
+            "listbox of pills"
+          ],
+          "path": "styles/salesforce-lightning-light/components/badge.html",
+          "preview": "styles/salesforce-lightning-light/previews/badge.png"
+        },
+        {
+          "name": "button",
+          "purpose": "Salesforce Lightning (SLDS) buttons for neutral, brand, outline, destructive and success actions, icon buttons and button groups.",
+          "variants": [
+            "neutral",
+            "brand",
+            "outline-brand",
+            "destructive",
+            "text-destructive",
+            "success",
+            "base (link-style)",
+            "with icon",
+            "icon-only border-filled and container",
+            "small icon",
+            "button group",
+            "disabled",
+            "hover",
+            "focus"
+          ],
+          "path": "styles/salesforce-lightning-light/components/button.html",
+          "preview": "styles/salesforce-lightning-light/previews/button.png"
+        },
+        {
+          "name": "card",
+          "purpose": "Salesforce Lightning (SLDS) cards: white record containers with an object icon, a linked title, header actions, a body and a \"View All\" footer, plus related-list cards with a table or tiles.",
+          "variants": [
+            "base card (icon",
+            "title",
+            "neutral action",
+            "body",
+            "footer)",
+            "header with button menu",
+            "header only (no icon",
+            "no footer)",
+            "related list with table",
+            "related list with tiles",
+            "nested boundary card",
+            "card wrapper",
+            "title and footer link hover",
+            "focus"
+          ],
+          "path": "styles/salesforce-lightning-light/components/card.html",
+          "preview": "styles/salesforce-lightning-light/previews/card.png"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Salesforce Lightning (SLDS) checkboxes: single checkbox, checked, indeterminate, focus, disabled, error, checkbox group with legend, the add-style checkbox button and the checkbox button group.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "indeterminate",
+            "focus",
+            "disabled",
+            "disabled checked",
+            "required error",
+            "checkbox group with legend",
+            "checkbox button (add button) unchecked and checked",
+            "checkbox button group",
+            "checkbox button group focus and disabled",
+            "in context record edit form"
+          ],
+          "path": "styles/salesforce-lightning-light/components/checkbox.html",
+          "preview": "styles/salesforce-lightning-light/previews/checkbox.png"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "Salesforce Lightning (SLDS) menus (slds-dropdown) with headers, dividers, selectable items, icons and submenus, plus the button and icon-button menu triggers.",
+          "variants": [
+            "menu with header",
+            "divider",
+            "left icons",
+            "right icon",
+            "submenu indicator",
+            "disabled item; checkmark (selectable) menu; item hover and focus; error",
+            "warning and success items; nubbin top; triggers (neutral button with chevron",
+            "button group with menu",
+            "icon border-filled x-small / small / medium",
+            "icon-more); live open and close; in context (related list row actions)"
+          ],
+          "path": "styles/salesforce-lightning-light/components/dropdown.html",
+          "preview": "styles/salesforce-lightning-light/previews/dropdown.png"
+        },
+        {
+          "name": "hero",
+          "purpose": "Full Lightning Experience record page mock: global header and navigation over an Opportunity record with page header highlights, the sales Path, a tabbed details card and related list cards.",
+          "variants": [
+            "app frame with active Opportunities tab",
+            "record home header with highlights",
+            "Path (complete",
+            "current",
+            "incomplete; clickable)",
+            "tabs (Activity",
+            "Details active",
+            "Related) with detail sections of two-column read-only fields",
+            "collapsible sections",
+            "related list cards (Contacts (3)",
+            "Cases (2)",
+            "Notes & Attachments (2)) with View All footers"
+          ],
+          "path": "styles/salesforce-lightning-light/components/hero.html",
+          "preview": "styles/salesforce-lightning-light/previews/hero.png"
+        },
+        {
+          "name": "input",
+          "purpose": "Salesforce Lightning (SLDS) text input form element with stacked label, required marker, help text, icons, read-only, disabled, error and focus states.",
+          "variants": [
+            "default",
+            "placeholder",
+            "required",
+            "help text",
+            "focus",
+            "error",
+            "error focus",
+            "disabled",
+            "read-only input",
+            "read-only static field",
+            "icon left",
+            "icon right",
+            "icon left with clear button",
+            "in context record edit form"
+          ],
+          "path": "styles/salesforce-lightning-light/components/input.html",
+          "preview": "styles/salesforce-lightning-light/previews/input.png"
+        },
+        {
+          "name": "loading",
+          "purpose": "Salesforce Lightning (SLDS) loading indicators: the six-dot spinner in every size and color, the spinner container overlay, and stencil (skeleton) placeholders.",
+          "variants": [
+            "spinner xx-small",
+            "x-small",
+            "small",
+            "medium",
+            "large",
+            "default (gray)",
+            "brand",
+            "inverse",
+            "delayed",
+            "spinner container overlay (live show/hide)",
+            "stencil list",
+            "stencil record detail",
+            "in context"
+          ],
+          "path": "styles/salesforce-lightning-light/components/loading.html",
+          "preview": "styles/salesforce-lightning-light/previews/loading.png"
+        },
+        {
+          "name": "modal",
+          "purpose": "Salesforce Lightning (SLDS) modal dialog with header, content and footer over a backdrop, plus prompt (alert dialog) variants.",
+          "variants": [
+            "default with title and tagline",
+            "close button outside the corner",
+            "directional footer",
+            "headless",
+            "sizes (default 50%",
+            "small 60%",
+            "medium 70%",
+            "large 90%)",
+            "prompt error",
+            "prompt warning",
+            "close hover and focus",
+            "in context (new record form)",
+            "live open/close demo"
+          ],
+          "path": "styles/salesforce-lightning-light/components/modal.html",
+          "preview": "styles/salesforce-lightning-light/previews/modal.png"
+        },
+        {
+          "name": "nav",
+          "purpose": "Lightning Experience app frame: the 50px global header (logo, global search, global actions, avatar) over the 40px global navigation (context bar) with app launcher, app name and object tabs.",
+          "variants": [
+            "app frame",
+            "global header",
+            "global search default and focus",
+            "favorites default/hover/selected",
+            "global action icons default/hover/focus",
+            "notification badge",
+            "avatar hover",
+            "context bar item default/hover/active/focus",
+            "items with dropdown chevron",
+            "items with dividers",
+            "app launcher waffle hover"
+          ],
+          "path": "styles/salesforce-lightning-light/components/nav.html",
+          "preview": "styles/salesforce-lightning-light/previews/nav.png"
+        },
+        {
+          "name": "page-header",
+          "purpose": "Salesforce Lightning page headers: the record home header with object icon, record name, actions and a highlights row, the object home (list view) header and the related list header.",
+          "variants": [
+            "record home with highlights (detail row)",
+            "record home compact",
+            "object home list view header with switcher and list controls",
+            "related list header with breadcrumb",
+            "button hover and focus",
+            "link hover"
+          ],
+          "path": "styles/salesforce-lightning-light/components/page-header.html",
+          "preview": "styles/salesforce-lightning-light/previews/page-header.png"
+        },
+        {
+          "name": "path",
+          "purpose": "Salesforce Lightning Path: the chevron stage track for a sales pipeline with the stage action button and the expandable coaching panel (Key Fields and Guidance for Success).",
+          "variants": [
+            "complete",
+            "current",
+            "incomplete",
+            "current with another stage selected (active-selected)",
+            "closed won",
+            "closed lost",
+            "hover (complete shows the stage name",
+            "incomplete darkens",
+            "active darkens)",
+            "focus",
+            "coaching collapsed and expanded",
+            "Mark Status as Complete and Mark as Current Stage actions"
+          ],
+          "path": "styles/salesforce-lightning-light/components/path.html",
+          "preview": "styles/salesforce-lightning-light/previews/path.png"
+        },
+        {
+          "name": "progress",
+          "purpose": "Salesforce Lightning (SLDS) progress bar, progress ring and progress indicator (steps), horizontal and vertical.",
+          "variants": [
+            "progress bar x-small",
+            "small",
+            "medium (default)",
+            "large",
+            "circular",
+            "success value",
+            "with descriptor",
+            "vertical",
+            "progress ring 10/25/50/75/100%",
+            "warning",
+            "expired",
+            "complete",
+            "active step",
+            "large",
+            "progress indicator horizontal (completed",
+            "active",
+            "error",
+            "incomplete)",
+            "active focus",
+            "shade (on gray)",
+            "vertical",
+            "in context"
+          ],
+          "path": "styles/salesforce-lightning-light/components/progress.html",
+          "preview": "styles/salesforce-lightning-light/previews/progress.png"
+        },
+        {
+          "name": "radio",
+          "purpose": "Salesforce Lightning (SLDS) radio groups with legend, the radio button group (joined neutral buttons, brand fill when selected) and disabled states.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "focus",
+            "disabled",
+            "disabled checked",
+            "radio group with legend",
+            "required radio group",
+            "radio button group",
+            "radio button group hover",
+            "focus and disabled",
+            "in context record edit form"
+          ],
+          "path": "styles/salesforce-lightning-light/components/radio.html",
+          "preview": "styles/salesforce-lightning-light/previews/radio.png"
+        },
+        {
+          "name": "select",
+          "purpose": "Salesforce Lightning (SLDS) picklist combobox: a read-only input with a down icon that opens a listbox dropdown, plus multi-select with pills, error and disabled states.",
+          "variants": [
+            "closed",
+            "placeholder",
+            "focus",
+            "open listbox",
+            "selected option with check",
+            "focused option",
+            "hovered option",
+            "multi-select with pills",
+            "error",
+            "disabled",
+            "in context record edit form"
+          ],
+          "path": "styles/salesforce-lightning-light/components/select.html",
+          "preview": "styles/salesforce-lightning-light/previews/select.png"
+        },
+        {
+          "name": "table",
+          "purpose": "Salesforce Lightning (SLDS) data tables: bordered list views and related lists with sortable headers, row selection, row action menus, link cells, truncation, striping and resizable columns.",
+          "variants": [
+            "bordered with cell buffer",
+            "row hover",
+            "striped",
+            "advanced data table (fixed layout",
+            "resizable columns",
+            "checkbox selection",
+            "select all",
+            "sorted ascending",
+            "sortable header hover",
+            "column action button",
+            "row action menu",
+            "truncation",
+            "selected row)",
+            "resize handle hover",
+            "row action focus"
+          ],
+          "path": "styles/salesforce-lightning-light/components/table.html",
+          "preview": "styles/salesforce-lightning-light/previews/table.png"
+        },
+        {
+          "name": "tabs",
+          "purpose": "Salesforce Lightning (SLDS) tabs: default record-page tabs with the blue active bar, scoped (boxed) tabs and vertical tabs.",
+          "variants": [
+            "default (active",
+            "hover",
+            "keyboard focus",
+            "with object icon)",
+            "default medium and large sizes",
+            "scoped (active",
+            "hover",
+            "focus)",
+            "vertical (active",
+            "hover)",
+            "in context record tabs"
+          ],
+          "path": "styles/salesforce-lightning-light/components/tabs.html",
+          "preview": "styles/salesforce-lightning-light/previews/tabs.png"
+        },
+        {
+          "name": "textarea",
+          "purpose": "Salesforce Lightning (SLDS) multi-line textarea form element with stacked label, required marker, help text, focus, error, disabled and read-only states.",
+          "variants": [
+            "default",
+            "placeholder",
+            "required",
+            "help text",
+            "focus",
+            "error",
+            "error focus",
+            "disabled",
+            "read-only field",
+            "in context record edit form"
+          ],
+          "path": "styles/salesforce-lightning-light/components/textarea.html",
+          "preview": "styles/salesforce-lightning-light/previews/textarea.png"
+        },
+        {
+          "name": "toast",
+          "purpose": "Salesforce Lightning (SLDS) toast notifications (slds-notify_toast) in the four themes, with icon, title, details link and close button, stacked in the top-center notify container.",
+          "variants": [
+            "info",
+            "success",
+            "warning",
+            "error",
+            "title only",
+            "title with details and link",
+            "close default",
+            "close hover",
+            "close focus",
+            "notify container (top center)",
+            "in context"
+          ],
+          "path": "styles/salesforce-lightning-light/components/toast.html",
+          "preview": "styles/salesforce-lightning-light/previews/toast.png"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Salesforce Lightning (SLDS) toggle (slds-checkbox_toggle): a 48×24 pill switch with an inline label, Active / Inactive helper text, focus and disabled states.",
+          "variants": [
+            "off",
+            "on",
+            "focus off",
+            "focus on",
+            "disabled off",
+            "disabled on",
+            "required",
+            "without helper text",
+            "in context record edit form"
+          ],
+          "path": "styles/salesforce-lightning-light/components/toggle.html",
+          "preview": "styles/salesforce-lightning-light/previews/toggle.png"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Salesforce Lightning (SLDS) tooltips and popovers: dark navy tooltips with nubbins, the white popover with header/body/footer and close button, and warning, error and walkthrough popovers.",
+          "variants": [
+            "tooltip (nubbin top",
+            "bottom",
+            "left",
+            "right",
+            "top-left",
+            "bottom-left)",
+            "tooltip on hover/focus with fade-in",
+            "popover (header",
+            "body",
+            "footer",
+            "close)",
+            "popover toggle with fade-in",
+            "warning popover",
+            "error popover",
+            "walkthrough popover (header",
+            "step footer)",
+            "walkthrough with icon",
+            "nubbin on white popover"
+          ],
+          "path": "styles/salesforce-lightning-light/components/tooltip.html",
+          "preview": "styles/salesforce-lightning-light/previews/tooltip.png"
         }
       ]
     },

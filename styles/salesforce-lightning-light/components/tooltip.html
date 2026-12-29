@@ -1,0 +1,220 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Salesforce Lightning (SLDS) tooltips and popovers: dark navy tooltips with nubbins, the white popover with header/body/footer and close button, and warning, error and walkthrough popovers.
+variants: tooltip (nubbin top, bottom, left, right, top-left, bottom-left), tooltip on hover/focus with fade-in, popover (header, body, footer, close), popover toggle with fade-in, warning popover, error popover, walkthrough popover (header, step footer), walkthrough with icon, nubbin on white popover
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-popover slds-popover_tooltip with slds-nubbin_*, slds-popover with __header/__body/__footer/__close, slds-popover_warning, slds-popover_error, slds-popover_walkthrough) and the shipped CSS. Tooltip: #032d60, radius 4, shadow 0 2px 3px rgba(0,0,0,.16), no border, auto width up to 320px; body padding 8px 12px, white 12px/18px. Nubbin: a 16px square rotated 45deg in the popover color, offset 8px outside the edge (::before), plus an identical ::after at z-index -1 that carries the shadow (top -1px -1px 0, bottom 2px 2px 4px, left -1px 1px 2px, right 1px -1px 2px, all rgba(0,0,0,.16)); corner nubbins sit 24px from the edge. Popover: 320px wide, min-height 32px, white, 1px #c9c9c9 border, radius 4, same shadow; header/body/footer padding 8px 12px; header title 16px/20px 400; footer #f3f3f3 with a 1px #c9c9c9 top rule and inherited bottom radius. Close: 24x24 icon button floated right with 4px margin, 14px icon (#747474; #444 on warning; white on error and walkthrough). Warning header #dd7a01 with #181818 text, error header #8e030f with white text; both radius 3 3 0 0, a 16px status icon 12px before a 20px/25px title, and a body indented 40px. Walkthrough: #001639 fill and border, white text; header #032d60, padding 12px 16px, 20px/25px title with a 0 0 4px #001639 text shadow; body and footer padding 16px; footer has a 12px step label and neutral Skip plus brand Next (4px apart). Walkthrough with icon: 24px info icon, 12px gap, 16px/20px title. Motion (from slds.css): popovers open with slds-fade-in-open (opacity 0.1s linear) and tooltips with slds-rise-from-ground / slds-fall-into-ground (opacity, visibility and transform 0.1s linear, transform stays translate(0,0)); SLDS has no keyframes for these. Buttons transition border 0.15s linear (exemplar .btn timing). Literal values without a token: nubbin shadow offsets above. Inline JS only toggles the demo popover. Icons are official SLDS utility icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-icon { width: var(--size-control); padding: 0; color: var(--color-text-icon-default); }
+  .btn-icon-container { background: transparent; border-color: transparent; }
+  .btn-icon-container:hover, .btn-icon-container.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon.small { width: 24px; height: 24px; }
+  .btn-icon .icon { width: 14px; height: 14px; }
+
+  /* Popover base */
+  .popover { position: relative; z-index: 1; display: inline-block; width: 320px; min-height: var(--size-control); border-radius: var(--radius-medium); background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); box-shadow: var(--shadow-drop); text-align: left; }
+  .popover__header, .popover__body, .popover__footer { position: relative; display: block; padding: var(--space-x-small) var(--space-small); overflow-wrap: break-word; }
+  .popover__footer { border-top: var(--border-thin) solid var(--color-border-container); background: var(--color-background); border-radius: 0 0 var(--radius-medium) var(--radius-medium); }
+  .popover p { margin: 0; }
+  .popover__title { margin: 0; font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-regular); }
+  .popover__close { float: right; margin: var(--space-xx-small); z-index: 2; }
+
+  /* Tooltip */
+  .tooltip { width: auto; max-width: 320px; min-height: 0; border: 0; background: var(--color-tooltip); }
+  .tooltip .popover__body { font-size: var(--font-size-2); line-height: var(--line-height-text); color: var(--color-text-inverse); }
+
+  /* Nubbins */
+  [class*="nubbin-"]::before, [class*="nubbin-"]::after { content: ""; position: absolute; width: 16px; height: 16px; background-color: inherit; transform: rotate(45deg); }
+  [class*="nubbin-"]::after { z-index: -1; }
+  .nubbin-top::before, .nubbin-top::after { top: -8px; left: 50%; margin-left: -8px; }
+  .nubbin-top::after { box-shadow: -1px -1px 0 0 rgba(0,0,0,0.16); }
+  .nubbin-top-left::before, .nubbin-top-left::after { top: -8px; left: var(--space-large); margin-left: -8px; }
+  .nubbin-top-left::after { box-shadow: -1px -1px 0 0 rgba(0,0,0,0.16); }
+  .nubbin-bottom::before, .nubbin-bottom::after { top: 100%; left: 50%; margin: -8px 0 0 -8px; }
+  .nubbin-bottom::after { box-shadow: 2px 2px 4px 0 rgba(0,0,0,0.16); }
+  .nubbin-bottom-left::before, .nubbin-bottom-left::after { top: 100%; left: var(--space-large); margin: -8px 0 0 -8px; }
+  .nubbin-bottom-left::after { box-shadow: 2px 2px 4px 0 rgba(0,0,0,0.16); }
+  .nubbin-left::before, .nubbin-left::after { top: 50%; left: -8px; margin-top: -8px; }
+  .nubbin-left::after { box-shadow: -1px 1px 2px 0 rgba(0,0,0,0.16); }
+  .nubbin-right::before, .nubbin-right::after { top: 50%; right: -8px; margin-top: -8px; }
+  .nubbin-right::after { box-shadow: 1px -1px 2px 0 rgba(0,0,0,0.16); }
+
+  /* Warning / error */
+  .popover.warning .popover__header, .popover.error .popover__header { border-radius: 3px 3px 0 0; }
+  .popover.warning .popover__header { background: var(--color-theme-warning); color: var(--color-theme-warning-text); }
+  .popover.error .popover__header { background: var(--palette-red-30); color: var(--color-text-inverse); }
+  .popover.warning .popover__close { color: var(--color-text-weak); }
+  .popover.error .popover__close, .popover.walkthrough .popover__close { color: var(--color-text-inverse); }
+  .popover.warning .popover__body, .popover.error .popover__body { padding-left: 40px; }
+  .media { display: flex; align-items: center; }
+  .media.top { align-items: flex-start; }
+  .media__figure { margin-right: var(--space-small); flex: none; display: inline-flex; }
+  .media__figure .icon { width: 16px; height: 16px; }
+  .media__body { min-width: 0; flex: 1; }
+  .title-md { margin: 0; font-size: var(--font-size-7); line-height: var(--line-height-heading); font-weight: var(--font-weight-regular); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  /* Walkthrough */
+  .popover.walkthrough { background: var(--palette-blue-10); border-color: var(--palette-blue-10); color: var(--color-text-inverse); }
+  .popover.walkthrough .popover__header { background: var(--color-brand-dark); padding: var(--space-small) var(--space-medium); text-shadow: 0 0 4px var(--palette-blue-10); }
+  .popover.walkthrough .popover__body, .popover.walkthrough .popover__footer { padding: var(--space-medium); }
+  .popover.walkthrough .popover__footer { background: transparent; border-top: 0; }
+  .popover.walkthrough .media__figure .icon { width: 24px; height: 24px; }
+  .step { font-size: var(--font-size-2); line-height: var(--line-height-heading); }
+  .footer-actions { display: flex; align-items: center; }
+  .footer-actions .step { margin-right: auto; }
+  .footer-actions .btn + .btn { margin-left: var(--space-xx-small); }
+  .mt, .popover .mt { margin-top: var(--space-x-small); }
+
+  /* Demo layout */
+  .stage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-large) var(--space-x-large); padding: var(--space-small) var(--space-small); }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); }
+  .row.pad-top { padding-top: 40px; }
+  .pop-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-large); padding-left: var(--space-small); }
+
+  /* Interactive tooltip: rise-from-ground / fall-into-ground */
+  .trigger { display: inline-flex; align-items: center; gap: var(--space-xx-small); }
+  .tip-anchor { position: relative; display: inline-flex; }
+  .trigger .btn-icon { color: var(--color-text-icon-default); }
+  .tip-anchor .tooltip { position: absolute; bottom: 100%; left: 50%; margin-bottom: 8px; margin-left: -24px; white-space: nowrap; visibility: hidden; opacity: 0; transform: translate(0, 0); transition: opacity 0.1s linear, visibility 0.1s linear, transform 0.1s linear; }
+  .tip-anchor:hover .tooltip, .tip-anchor:focus-within .tooltip, .tip-anchor.is-open .tooltip { visibility: visible; opacity: 1; }
+  /* Popover toggle: slds-fade-in-open */
+  .pop-anchor { position: relative; display: inline-block; }
+  .pop-anchor .popover { position: absolute; top: 50%; left: 100%; margin-left: 16px; transform: translateY(-50%); opacity: 0; visibility: hidden; }
+  .pop-anchor .popover.fade-in-open { opacity: 1; visibility: visible; transition: opacity 0.1s linear; }
+
+  /* In context */
+  .field-label { display: inline-flex; align-items: center; gap: var(--space-xx-small); font-size: var(--font-size-2); color: var(--color-text-weak); }
+  .ctx { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-large); align-items: center; padding-top: 40px; }
+  .input { display: block; width: 100%; height: var(--size-control); padding: 0 var(--space-medium) 0 var(--space-small); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); background: var(--color-background-alt); font: inherit; line-height: 30px; color: var(--color-text-default); }
+
+  @media (prefers-reduced-motion: reduce) { .btn, .tip-anchor .tooltip, .pop-anchor .popover.fade-in-open { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Tooltips</h2>
+  <div class="card">
+    <div class="stage">
+      <div class="popover tooltip nubbin-bottom-left" role="tooltip"><div class="popover__body">Free trial days remaining</div></div>
+      <div class="popover tooltip nubbin-bottom" role="tooltip"><div class="popover__body">Nubbin bottom</div></div>
+      <div class="popover tooltip nubbin-top" role="tooltip"><div class="popover__body">Nubbin top</div></div>
+      <div class="popover tooltip nubbin-top-left" role="tooltip"><div class="popover__body">Nubbin top left</div></div>
+      <div class="popover tooltip nubbin-left" role="tooltip"><div class="popover__body">Nubbin left</div></div>
+      <div class="popover tooltip nubbin-right" role="tooltip"><div class="popover__body">Nubbin right</div></div>
+      <div class="popover tooltip nubbin-top" role="tooltip"><div class="popover__body">Tooltips wrap at 320px. Use them for short help text that explains a field or an icon button.</div></div>
+    </div>
+  </div>
+
+  <h2>Popovers</h2>
+  <div class="card">
+    <div class="pop-row">
+      <section class="popover nubbin-left" role="dialog" aria-labelledby="po-title">
+        <button class="btn btn-icon btn-icon-container small popover__close" aria-label="Close dialog"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+        <header class="popover__header"><h2 class="popover__title" id="po-title">Northwind Traders</h2></header>
+        <div class="popover__body"><p>Key account since 2019. Renewal is in negotiation with Marco Bianchi.</p></div>
+        <footer class="popover__footer"><p>Owner: Ana Ruiz</p></footer>
+      </section>
+      <section class="popover warning nubbin-left" role="dialog" aria-labelledby="pw-title">
+        <button class="btn btn-icon btn-icon-container small popover__close" aria-label="Close dialog"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+        <header class="popover__header"><div class="media"><span class="media__figure"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M514 425 285 55a28 28 0 0 0-50 0L6 425c-14 23 0 55 25 55h458c25 0 40-32 25-55m-254-25c-17 0-30-13-30-30s13-30 30-30 30 13 30 30-13 30-30 30m30-90c0 6-4 10-10 10h-40c-6 0-10-4-10-10V180c0-6 4-10 10-10h40c6 0 10 4 10 10z"/></svg></span></span><div class="media__body"><h2 class="title-md" id="pw-title">Review warning</h2></div></div></header>
+        <div class="popover__body"><p>Close Date is in the past. Update it before saving.</p></div>
+      </section>
+      <section class="popover error nubbin-left" role="dialog" aria-labelledby="pe-title">
+        <button class="btn btn-icon btn-icon-container small popover__close" aria-label="Close dialog"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+        <header class="popover__header"><div class="media"><span class="media__figure"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20C128 20 20 128 20 260s108 240 240 240 240-108 240-240S392 20 260 20M80 260a180 180 0 0 1 284-147L113 364a176 176 0 0 1-33-104m180 180c-39 0-75-12-104-33l251-251a180 180 0 0 1-147 284"/></svg></span></span><div class="media__body"><h2 class="title-md" id="pe-title">Resolve error</h2></div></div></header>
+        <div class="popover__body"><p>Amount must be a positive number.</p></div>
+      </section>
+    </div>
+    <div class="pop-row mt">
+      <section class="popover walkthrough nubbin-left" role="dialog" aria-labelledby="pk-title">
+        <button class="btn btn-icon btn-icon-container small popover__close" aria-label="Close dialog"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+        <header class="popover__header"><h2 class="title-md" id="pk-title">Track your pipeline</h2></header>
+        <div class="popover__body"><p>Move deals through stages on the Path to keep forecasts accurate.</p></div>
+        <footer class="popover__footer"><div class="footer-actions"><span class="step">Step 2 of 4</span><button class="btn btn-neutral">Skip</button><button class="btn btn-brand">Next</button></div></footer>
+      </section>
+      <section class="popover walkthrough nubbin-top" role="dialog" aria-labelledby="pk2-title">
+        <button class="btn btn-icon btn-icon-container small popover__close" aria-label="Close dialog"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+        <div class="popover__body"><div class="media top"><span class="media__figure"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m0 121c17 0 30 13 30 30s-13 30-30 30-30-13-30-30 13-30 30-30m50 210c0 5-4 9-10 9h-80c-5 0-10-3-10-9v-20c0-5 4-11 10-11 5 0 10-3 10-9v-40c0-5-4-11-10-11-5 0-10-3-10-9v-20c0-5 4-11 10-11h60c5 0 10 5 10 11v80c0 5 4 9 10 9 5 0 10 5 10 11z"/></svg></span></span><div class="media__body"><h2 class="popover__title" id="pk2-title">Look over here</h2><p class="mt">New filters live in this panel.</p></div></div></div>
+      </section>
+      <section class="popover nubbin-top-left" role="dialog" aria-label="Nubbin on a white popover">
+        <div class="popover__body"><p>White popover with a top-left nubbin.</p></div>
+      </section>
+    </div>
+  </div>
+
+  <h2>Interactive (fade-in)</h2>
+  <div class="card">
+    <div class="row pad-top">
+      <span class="trigger">
+        <span class="lbl">Hover or focus the icon</span>
+        <span class="tip-anchor is-open"><button class="btn btn-icon btn-icon-container small" aria-describedby="tt-help" aria-label="Help"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m0 121c17 0 30 13 30 30s-13 30-30 30-30-13-30-30 13-30 30-30m50 210c0 5-4 9-10 9h-80c-5 0-10-3-10-9v-20c0-5 4-11 10-11 5 0 10-3 10-9v-40c0-5-4-11-10-11-5 0-10-3-10-9v-20c0-5 4-11 10-11h60c5 0 10 5 10 11v80c0 5 4 9 10 9 5 0 10 5 10 11z"/></svg></span></button><span class="popover tooltip nubbin-bottom-left" role="tooltip" id="tt-help"><span class="popover__body">Free trial days remaining</span></span></span>
+      </span>
+    </div>
+    <div class="row">
+      <span class="pop-anchor">
+        <button class="btn btn-neutral" id="pop-toggle" aria-expanded="true" aria-controls="pop-demo">Toggle popover</button>
+        <section class="popover nubbin-left fade-in-open" role="dialog" id="pop-demo" aria-label="Quick view">
+          <div class="popover__body"><p>Opens with slds-fade-in-open: opacity 0.1s linear.</p></div>
+        </section>
+      </span>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <div class="ctx">
+      <div>
+        <span class="trigger">
+          <span class="field-label">Expected Revenue</span>
+          <span class="tip-anchor is-open"><button class="btn btn-icon btn-icon-container small" aria-describedby="tt-rev" aria-label="Help"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m0 121c17 0 30 13 30 30s-13 30-30 30-30-13-30-30 13-30 30-30m50 210c0 5-4 9-10 9h-80c-5 0-10-3-10-9v-20c0-5 4-11 10-11 5 0 10-3 10-9v-40c0-5-4-11-10-11-5 0-10-3-10-9v-20c0-5 4-11 10-11h60c5 0 10 5 10 11v80c0 5 4 9 10 9 5 0 10 5 10 11z"/></svg></span></button><span class="popover tooltip nubbin-bottom-left" role="tooltip" id="tt-rev"><span class="popover__body">Amount multiplied by stage probability</span></span></span>
+        </span>
+        <input class="input" value="$31,200.00" readonly aria-label="Expected Revenue">
+      </div>
+      <div class="lbl">Field-level help in a record edit form: the tooltip rises above the info icon on hover or focus.</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('pop-toggle');
+      var pop = document.getElementById('pop-demo');
+      btn.addEventListener('click', function () {
+        var open = pop.classList.toggle('fade-in-open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    })();
+  </script>
+</body>
+</html>

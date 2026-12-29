@@ -1,0 +1,198 @@
+<!doctype html>
+<!--
+component: tabs
+purpose: Salesforce Lightning (SLDS) tabs: default record-page tabs with the blue active bar, scoped (boxed) tabs and vertical tabs.
+variants: default (active, hover, keyboard focus, with object icon), default medium and large sizes, scoped (active, hover, focus), vertical (active, hover), in context record tabs
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-tabs_default, slds-tabs_medium, slds-tabs_large, slds-tabs_scoped, slds-vertical-tabs) and the shipped CSS. Default: 40px nav with a 1px #747474 bottom rule; items padding 0 12px, margin-bottom -1px, 13px/40px #444 text. Active item: 700 #181818 text and a 3px #1b96ff bar (::after, full item width including padding). Hover: a 2px #0176d3 bar, text stays #444. Keyboard focus (slds-has-focus): 3px #1b96ff bar. Tab icon: 24px object icon with 8px right margin. Content padding 12px 0. Medium tabs are 16px, large 20px, both still 40px tall. Scoped: nav #f3f3f3 with 1px #747474 border and 4px top radius; links padding 0 16px, 13px/40px #444 (hover #181818); active link white, 700 #181818, with 1px #747474 side borders, covering the nav rule; focus is a 2px #0b5cab outline inset 4px; content white, 1px #747474 border without top, radius 0 0 4 4, padding 16px. Vertical: 1px #c9c9c9 box with radius 4; 192px #f3f3f3 nav with a #c9c9c9 right rule; items 12px padding with a #c9c9c9 bottom rule, #444 text; hover #c9c9c9 fill with #181818 text; active item white with #0b5cab text, overlapping the nav rule; content padding 16px with a 20px/25px heading. Motion (from slds.css): tab links transition color 0.1s linear; SLDS defines no transition or keyframes for the active/hover bar (::after) or the scoped/vertical backgrounds, so the indicator switches instantly and is left static here. Inline JS only switches the active tab on click. Icons are official SLDS standard icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabs</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  a { color: var(--color-text-link); text-decoration: none; }
+
+  /* Default tabs */
+  .tabs__nav { display: flex; align-items: flex-start; border-bottom: var(--border-thin) solid var(--color-border-input); }
+  .tabs__item { position: relative; padding: 0 var(--space-small); margin-bottom: calc(var(--border-thin) * -1); color: var(--color-text-weak); max-width: 240px; }
+  .tabs__item::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
+  .tabs__link { display: flex; align-items: center; height: var(--size-tab); line-height: var(--size-tab); color: currentColor; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: 0; cursor: pointer; transition: color 0.1s linear; }
+  .tabs__item:hover::after, .tabs__item.is-hover::after { height: var(--border-thick); background: var(--color-brand-accessible); }
+  .tabs__item.is-active { color: var(--color-text-default); }
+  .tabs__item.is-active .tabs__link { font-weight: var(--font-weight-bold); }
+  .tabs__item.is-active::after, .tabs__item:focus-within::after, .tabs__item.is-focus::after { height: 3px; background: var(--color-brand-primary); }
+  .tabs__icon { display: inline-flex; width: 24px; height: 24px; margin-right: var(--space-x-small); border-radius: var(--radius-medium); flex: none; }
+  .tabs__icon svg { width: 100%; height: 100%; fill: var(--color-text-inverse); }
+  .obj-opportunity { background: var(--palette-hot-orange-60); }
+  .obj-contact { background: var(--palette-violet-40); }
+  .obj-case { background: var(--palette-pink-60); }
+  .tabs__content { padding: var(--space-small) 0; }
+  .tabs.medium .tabs__item { font-size: var(--font-size-5); }
+  .tabs.large .tabs__item { font-size: var(--font-size-7); }
+
+  /* Scoped tabs */
+  .scoped__nav { display: flex; align-items: flex-start; background: var(--color-background); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium) var(--radius-medium) 0 0; }
+  .scoped__item { position: relative; margin-bottom: calc(var(--border-thin) * -1); }
+  .scoped__item + .scoped__item { margin-left: calc(var(--border-thin) * -1); }
+  .scoped__link { display: block; padding: 0 var(--space-medium); line-height: var(--size-tab); height: var(--size-tab); color: var(--color-text-weak); text-decoration: none; white-space: nowrap; border: var(--border-thin) solid transparent; border-width: 0 var(--border-thin); cursor: pointer; transition: color 0.1s linear; }
+  .scoped__item:first-child .scoped__link { border-left: 0; border-radius: var(--radius-medium) 0 0 0; }
+  .scoped__link:hover, .scoped__link.is-hover { color: var(--color-text-default); }
+  .scoped__link:focus { outline: 0; }
+  .scoped__link:focus-visible, .scoped__link.is-focus { outline: var(--border-thick) solid var(--color-border-focus); outline-offset: -4px; }
+  .scoped__item.is-active .scoped__link { background: var(--color-background-alt); color: var(--color-text-default); font-weight: var(--font-weight-bold); border-color: var(--color-border-input); }
+  .scoped__content { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-top: 0; border-radius: 0 0 var(--radius-medium) var(--radius-medium); padding: var(--space-medium); }
+
+  /* Vertical tabs */
+  .vtabs { display: flex; background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); overflow: hidden; }
+  .vtabs__nav { width: 192px; flex: none; background: var(--color-background); border-right: var(--border-thin) solid var(--color-border-container); }
+  .vtabs__item { display: flex; border-bottom: var(--border-thin) solid var(--color-border-container); color: var(--color-text-weak); }
+  .vtabs__item:last-child { margin-bottom: calc(var(--border-thin) * -1); }
+  .vtabs__link { display: flex; align-items: center; flex: 1; min-width: 0; padding: var(--space-small); color: inherit; text-decoration: none; cursor: pointer; transition: color 0.1s linear; }
+  .vtabs__link:focus { outline: 0; }
+  .vtabs__link:focus-visible { box-shadow: var(--shadow-focus-inset); }
+  .vtabs__link:hover, .vtabs__link.is-hover { background: var(--color-border-container); color: var(--color-text-default); }
+  .vtabs__item.is-active { background: var(--color-background-alt); color: var(--color-text-link); margin-right: calc(var(--border-thin) * -1); }
+  .vtabs__item.is-active .vtabs__link:hover { background: var(--color-background-alt); color: currentColor; }
+  .truncate { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .vtabs__content { flex: 1; padding: var(--space-medium); }
+  .vtabs__content h3 { margin: 0 0 var(--space-small); font-size: var(--font-size-7); line-height: var(--line-height-heading); font-weight: var(--font-weight-regular); }
+  .vtabs__content p { margin: 0; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-large); align-items: start; }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); margin-bottom: var(--space-xx-small); }
+  .stack > * + * { margin-top: var(--space-medium); }
+  .muted { color: var(--color-text-weak); }
+
+  /* In context */
+  .record { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: 0 var(--space-medium) var(--space-medium); }
+  .fields { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-large); }
+  .field { padding: var(--space-xx-small) 0; border-bottom: var(--border-thin) solid var(--color-border); }
+  .field dt { font-size: var(--font-size-2); color: var(--color-text-weak); }
+  .field dd { margin: 0; min-height: 19.5px; }
+
+  @media (prefers-reduced-motion: reduce) { .tabs__link, .scoped__link, .vtabs__link { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Default</h2>
+  <div class="card">
+    <div class="tabs" data-tabs>
+      <ul class="tabs__nav" role="tablist">
+        <li class="tabs__item is-active" role="presentation"><a class="tabs__link" role="tab" aria-selected="true" tabindex="0">Activity</a></li>
+        <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">Details</a></li>
+        <li class="tabs__item is-hover" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">Related (hover)</a></li>
+        <li class="tabs__item is-focus" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">News (focus)</a></li>
+        <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1"><span class="tabs__icon obj-opportunity" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="#fff"><path d="M711 690H289c-10 0-19 9-19 19v1c0 33 27 60 60 60h340c33 0 60-27 60-60v-1c0-10-9-19-19-19m49-410a60 60 0 0 0-39 106c-17 39-56 66-102 64-53-3-96-46-99-99 0-9 0-17 2-25a60 60 0 0 0-22-116 60 60 0 0 0-22 116c2 8 2 16 2 25-3 53-46 96-99 99-46 3-86-25-102-64a60 60 0 0 0-39-106c-33 0-60 27-60 60s27 60 60 60l28 214c1 9 9 16 19 16h426c9 0 17-7 19-16l28-214c33 0 60-27 60-60s-27-60-60-60"/></svg></span>Opportunities</a></li>
+        <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1"><span class="tabs__icon obj-case" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="#fff"><path d="M380 290h40c6 0 10-4 10-10v-30h140v30c0 6 4 10 10 10h40c6 0 10-4 10-10v-30c0-33-27-60-60-60H430c-33 0-60 27-60 60v30c0 6 4 10 10 10m360 60H260c-33 0-60 27-60 60v320c0 33 27 60 60 60h480c33 0 60-27 60-60V410c0-33-27-60-60-60"/></svg></span>Cases</a></li>
+      </ul>
+      <div class="tabs__content" role="tabpanel">Activity timeline for Northwind Traders.</div>
+    </div>
+  </div>
+
+  <h2>Sizes</h2>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <div class="lbl">Medium (16px)</div>
+        <div class="tabs medium" data-tabs><ul class="tabs__nav" role="tablist">
+          <li class="tabs__item is-active" role="presentation"><a class="tabs__link" role="tab" aria-selected="true" tabindex="0">Overview</a></li>
+          <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">Contacts</a></li>
+          <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">Files</a></li>
+        </ul></div>
+      </div>
+      <div>
+        <div class="lbl">Large (20px)</div>
+        <div class="tabs large" data-tabs><ul class="tabs__nav" role="tablist">
+          <li class="tabs__item is-active" role="presentation"><a class="tabs__link" role="tab" aria-selected="true" tabindex="0">Overview</a></li>
+          <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">Contacts</a></li>
+          <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">Files</a></li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Scoped and vertical</h2>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <div class="lbl">Scoped (second tab hover, third tab focus)</div>
+        <div class="scoped" data-tabs>
+          <ul class="scoped__nav" role="tablist">
+            <li class="scoped__item is-active" role="presentation"><a class="scoped__link" role="tab" aria-selected="true" tabindex="0">Item One</a></li>
+            <li class="scoped__item" role="presentation"><a class="scoped__link is-hover" role="tab" aria-selected="false" tabindex="-1">Item Two</a></li>
+            <li class="scoped__item" role="presentation"><a class="scoped__link is-focus" role="tab" aria-selected="false" tabindex="-1">Item Three</a></li>
+          </ul>
+          <div class="scoped__content" role="tabpanel">Item One content. Scoped tabs group related settings inside a section.</div>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">Vertical (second tab hover)</div>
+        <div class="vtabs" data-tabs>
+          <ul class="vtabs__nav" role="tablist" aria-orientation="vertical">
+            <li class="vtabs__item is-active" role="presentation"><a class="vtabs__link" role="tab" aria-selected="true" tabindex="0"><span class="truncate">Billing</span></a></li>
+            <li class="vtabs__item" role="presentation"><a class="vtabs__link is-hover" role="tab" aria-selected="false" tabindex="-1"><span class="truncate">Shipping</span></a></li>
+            <li class="vtabs__item" role="presentation"><a class="vtabs__link" role="tab" aria-selected="false" tabindex="-1"><span class="truncate">Notifications</span></a></li>
+          </ul>
+          <div class="vtabs__content" role="tabpanel"><h3>Billing</h3><p>Invoices for Northwind Traders are sent on the 1st of each month.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="record">
+    <div class="tabs" data-tabs>
+      <ul class="tabs__nav" role="tablist">
+        <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">Activity</a></li>
+        <li class="tabs__item is-active" role="presentation"><a class="tabs__link" role="tab" aria-selected="true" tabindex="0">Details</a></li>
+        <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">Related</a></li>
+        <li class="tabs__item" role="presentation"><a class="tabs__link" role="tab" aria-selected="false" tabindex="-1">Chatter</a></li>
+      </ul>
+      <div class="tabs__content" role="tabpanel">
+        <dl class="fields">
+          <div class="field"><dt>Opportunity Owner</dt><dd><a href="#">Ana Ruiz</a></dd></div>
+          <div class="field"><dt>Amount</dt><dd>$48,000.00</dd></div>
+          <div class="field"><dt>Account Name</dt><dd><a href="#">Northwind Traders</a></dd></div>
+          <div class="field"><dt>Close Date</dt><dd>3/14/2027</dd></div>
+          <div class="field"><dt>Stage</dt><dd>Negotiation</dd></div>
+          <div class="field"><dt>Next Step</dt><dd>Send revised quote to Marco Bianchi</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('[data-tabs]').forEach(function (group) {
+      var items = group.querySelectorAll('[role="presentation"]');
+      items.forEach(function (item) {
+        var link = item.querySelector('[role="tab"]');
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          items.forEach(function (other) {
+            other.classList.remove('is-active');
+            var l = other.querySelector('[role="tab"]');
+            l.setAttribute('aria-selected', 'false'); l.tabIndex = -1;
+          });
+          item.classList.add('is-active');
+          link.setAttribute('aria-selected', 'true'); link.tabIndex = 0;
+        });
+      });
+    });
+  </script>
+</body>
+</html>

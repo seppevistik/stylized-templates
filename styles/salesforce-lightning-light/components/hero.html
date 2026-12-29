@@ -1,0 +1,580 @@
+<!doctype html>
+<!--
+component: hero
+purpose: Full Lightning Experience record page mock: global header and navigation over an Opportunity record with page header highlights, the sales Path, a tabbed details card and related list cards.
+variants: app frame with active Opportunities tab, record home header with highlights, Path (complete, current, incomplete; clickable), tabs (Activity, Details active, Related) with detail sections of two-column read-only fields, collapsible sections, related list cards (Contacts (3), Cases (2), Notes & Attachments (2)) with View All footers
+notes: Composition of the measured nav, page-header and path components (see their headers for values) on a 1232px frame. Workspace: #f3f3f3 with 12px padding and 12px gutters; main/side grid 2fr/1fr. Cards (measured on slds-card): white, 1px #c9c9c9, radius 4, shadow 0 2px 2px rgba(0,0,0,.1); header padding 12px 16px 0 with 12px bottom margin, 24px standard icon (radius 4, 12px gap), title 16px/20px 700; body 0 16px with 12px vertical margin; footer 12px 16px with a 1px #c9c9c9 top rule and a centered 13px "View All" link. Tabs (slds-tabs_default): 40px items, 0 12px padding, 1px #747474 rule; active 700 #181818 with a 3px #1b96ff ::after; hover 2px #0176d3 bar, text #444; SLDS defines no tab transition, so tabs switch instantly. Sections (slds-section): 32px title button on #f3f3f3, radius 4, 0 8px padding, 16px/30px text, chevron rotated -90deg when closed; content shows/hides with no transition (SLDS defines none). Read-only fields (slds-form-element_readonly, stacked): padding 0 4px, 1px #c9c9c9 bottom rule (computed; the CSS fallback is #e5e5e5), label 12px/18px #444 with 4px top padding, value 14px/21px #181818 (slds-form-element__static is 0.875rem, not 13px), 14px #747474 pencil hint icon. Related-list rows follow the slds-tile pattern (13px name link, 12px label/value lines, 8px between tiles); tile spacing is a pattern, not measured. The Path card padding (12px 16px) is a pattern. Motion (from slds.css): context bar item background-color 0.25s cubic-bezier(.39,.575,.565,1), active bkAnim 0.135s and navBounceIn 0.15s with the same easing; global action icons color 0.2s linear and click-icon 120ms; favorites star 0.2s ease-out scale and click-favorites-icon 600ms cubic-bezier(.46,.32,0,.98); bell 0.8s ease-in-out and badge ding 0.8s ease-out; avatar transform 80ms ease-out, box-shadow 0.1s linear; waffle dots 100ms with 50ms stagger and a 200ms throb; Path stage name/check flip transform 0.2s linear; buttons border/background/color 0.15s linear; links color 0.1s linear. All motion is disabled under prefers-reduced-motion. Literal values without a token: #919191, #818181, #5e5e5e global action grays, rgba(24,24,24,.75) nav hover overlay, #418fde, #ed8b00, #ffb60f waffle hover dots, Path skew offsets, 36px page header icon. Invented data (Northwind Traders, Ana Ruiz, Marco Bianchi, Kenji Sato) and an invented Northwind logo; no Salesforce logo. Icons are official SLDS utility and standard icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. Small inline JS: nav items, Path stages, tabs and sections are clickable.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hero</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  a { color: var(--color-text-link); text-decoration: none; transition: color 0.1s linear; }
+  a:hover, a:focus, a.is-hover { color: var(--color-brand-accessible-active); text-decoration: underline; }
+  .stack > * + * { margin-top: var(--space-medium); }
+
+  /* Button (verbatim from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-icon { width: var(--size-control); padding: 0; color: var(--color-text-icon-default); }
+  .btn-icon.btn-neutral { color: var(--color-text-icon-default); }
+  .btn-icon.btn-neutral:hover, .btn-icon.btn-neutral.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon-container { background: transparent; border-color: transparent; }
+  .btn-icon-container:hover, .btn-icon-container.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon.small { width: 24px; height: 24px; }
+  .btn-icon .icon { width: 14px; height: 14px; }
+  .group { display: inline-flex; }
+  .group .btn { border-radius: 0; }
+  .group .btn + .btn { margin-left: calc(var(--border-thin) * -1); }
+  .group .btn:first-child { border-radius: var(--radius-medium) 0 0 var(--radius-medium); }
+  .group .btn:last-child { border-radius: 0 var(--radius-medium) var(--radius-medium) 0; }
+  .group .btn:hover, .group .btn:focus-visible, .group .btn.is-focus { z-index: 1; }
+  .obj-icon { width: 32px; height: 32px; border-radius: var(--radius-medium); background: var(--color-avatar-account); display: inline-flex; align-items: center; justify-content: center; }
+  .obj-icon svg { width: 24px; height: 24px; fill: var(--color-text-inverse); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+  .btn-base { padding: 0; border-color: transparent; color: var(--color-brand-accessible); }
+  .btn-base:hover, .btn-base.is-hover { color: var(--color-brand-accessible-active); }
+
+  /* App frame */
+  .app { border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); overflow: hidden; background: var(--color-background); }
+  .workspace { padding: var(--space-small); }
+  .workspace > * + * { margin-top: var(--space-small); }
+  /* Global header */
+  .gh { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: var(--size-header); padding: var(--space-x-small) 0; background: var(--color-background-alt); box-shadow: var(--shadow-header); }
+  .gh-item { padding: 0 var(--space-medium); }
+  .logo { display: flex; align-items: center; gap: var(--space-x-small); width: 200px; height: 40px; color: var(--color-text-default); font-size: var(--font-size-5); font-weight: var(--font-weight-bold); letter-spacing: -0.2px; }
+  .logo-mark { width: 32px; height: 32px; border-radius: var(--radius-medium); background: var(--color-brand-accessible); color: var(--color-text-inverse); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-5); }
+  .gh-search { flex: 0 1 536px; min-width: 440px; padding: 0; position: relative; }
+  .gh-search .icon { position: absolute; left: 20px; top: 50%; margin-top: -7px; color: var(--color-text-placeholder); pointer-events: none; }
+  .gh-search input {
+    width: 100%; height: var(--size-control); padding: 0 var(--space-medium) 0 var(--space-xx-large); margin: 0;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); color: var(--color-text-default);
+    background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); outline: none;
+    transition: border 0.1s linear, background-color 0.1s linear;
+  }
+  .gh-search input::placeholder { color: var(--color-text-placeholder); }
+  .gh-search input:focus, .gh-search input.is-focus { box-shadow: var(--shadow-focus-ring); }
+
+  .ga { display: flex; align-items: center; }
+  .ga-item { position: relative; margin: 0 var(--space-xx-small); display: flex; align-items: center; }
+  .ga-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; margin: 0; cursor: pointer; outline: none;
+    background: transparent; border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); color: #919191; transition: color 0.2s linear;
+  }
+  .ga-btn .icon { width: 20px; height: 20px; }
+  .ga-btn:hover, .ga-btn.is-hover { color: #818181; }
+  .ga-btn:active { color: #5e5e5e; animation: click-icon 120ms cubic-bezier(1, 1.9, 0.94, 0.98); }
+  .ga-btn:focus-visible, .ga-btn.is-focus { box-shadow: var(--shadow-focus-ring); color: #818181; }
+  .ga-task { width: 20px; height: 20px; top: -1px; background: #919191; color: var(--color-text-inverse); }
+  .ga-task .icon { width: 16px; height: 16px; }
+  .ga-task:hover, .ga-task.is-hover { background: #818181; color: var(--color-text-inverse); }
+  .ga-task:active { background: #5e5e5e; color: var(--color-text-inverse); }
+  .fav { display: inline-flex; margin-right: var(--space-x-small); }
+  .fav .ga-btn { border-color: #919191; transition: border 0.15s linear, color 0.2s linear; }
+  .fav .ga-btn:hover, .fav .ga-btn.is-hover { border-color: #5e5e5e; color: #919191; }
+  .fav-star { border-radius: var(--radius-medium) 0 0 var(--radius-medium); }
+  .fav-star .icon { width: 16px; height: 16px; transition: transform 0.2s ease-out; transform-origin: 60% 40%; }
+  .fav-star:hover .icon, .fav-star.is-hover .icon { transform: scale(1.1); }
+  .fav-star.is-selected, .fav-star.is-selected:hover { background: var(--color-brand-accessible-active); border-color: var(--color-brand-accessible-active); color: var(--color-text-inverse); }
+  .fav-star.is-selected .icon { animation: click-favorites-icon 600ms cubic-bezier(0.46, 0.32, 0, 0.98); }
+  .fav-more { margin-left: calc(var(--border-thin) * -1); padding: 0 var(--space-xxx-small); border-radius: 0 var(--radius-medium) var(--radius-medium) 0; }
+  .fav-more .icon { width: 14px; height: 14px; }
+  .ga-bell.ringing { animation: bell 0.8s ease-in-out; }
+  .badge {
+    position: absolute; top: calc(var(--space-xx-small) * -1); right: calc(var(--space-xx-small) * -1); display: inline-flex; align-items: center; justify-content: center;
+    min-width: 16px; height: 16px; padding: 0 var(--space-xxx-small); border-radius: var(--radius-pill); background: var(--color-theme-error); color: var(--color-text-inverse);
+    font-size: var(--font-size-1); line-height: 15px; pointer-events: none; transform-origin: 19px 0;
+  }
+  .badge.ding { animation: ding 0.8s ease-out; }
+  .avatar-btn {
+    margin-left: var(--space-x-small); padding: 0; border: 0; border-radius: var(--radius-circle); background: transparent; cursor: pointer; outline: none;
+    box-shadow: #818181 0 0 0 0; transition: transform 80ms ease-out, box-shadow 0.1s linear;
+  }
+  .avatar-btn:hover, .avatar-btn.is-hover { box-shadow: #818181 0 0 0 2px; }
+  .avatar-btn:focus-visible, .avatar-btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .avatar { display: flex; align-items: center; justify-content: center; width: var(--size-avatar); height: var(--size-avatar); border-radius: var(--radius-circle); background: var(--palette-cloud-blue-50); color: var(--color-text-inverse); font-size: var(--font-size-4); line-height: var(--line-height-reset); }
+
+  /* Context bar (global navigation) */
+  .cb { position: relative; display: flex; height: var(--size-context-bar); padding-left: var(--space-large); background: var(--color-background-alt); border-bottom: 3px solid var(--color-brand-primary); color: var(--color-text-default); }
+  .cb-primary { display: flex; flex-shrink: 0; }
+  .cb-secondary { display: flex; flex: 1 1 0%; min-width: 0; }
+  .cb-secondary ul { display: flex; }
+  .cb-launch { display: flex; align-items: center; padding: 0 var(--space-x-small); }
+  .waffle-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--size-control); height: var(--size-control); margin: 0 var(--space-xx-small) 0 calc(var(--space-x-small) * -1); padding: 0; border: 0; border-radius: var(--radius-medium); background: transparent; cursor: pointer; outline: none; }
+  .waffle-btn:focus-visible, .waffle-btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .waffle { position: relative; display: block; width: 21px; height: 21px; }
+  .waffle i { position: absolute; width: 5px; height: 5px; border-radius: var(--radius-circle); background: var(--palette-neutral-50); transition: background-color 100ms; }
+  .waffle i:nth-child(1) { top: 0; left: 0; transition-delay: 200ms; }
+  .waffle i:nth-child(2) { top: 0; left: 8px; transition-delay: 150ms; }
+  .waffle i:nth-child(3) { top: 0; right: 0; transition-delay: 100ms; }
+  .waffle i:nth-child(4) { top: 8px; left: 0; transition-delay: 150ms; }
+  .waffle i:nth-child(5) { top: 8px; left: 8px; transition-delay: 100ms; }
+  .waffle i:nth-child(6) { top: 8px; right: 0; transition-delay: 50ms; }
+  .waffle i:nth-child(7) { bottom: 0; left: 0; transition-delay: 100ms; }
+  .waffle i:nth-child(8) { bottom: 0; left: 8px; transition-delay: 50ms; }
+  .waffle i:nth-child(9) { bottom: 0; right: 0; transition-delay: 0ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i { animation: waffle-throb 200ms alternate 2; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:nth-child(-n+3) { background: #418fde; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(4), :nth-child(5), :nth-child(7)) { background: #ed8b00; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(6), :nth-child(8), :nth-child(9)) { background: #ffb60f; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:nth-child(1) { transition-delay: 0ms; animation-delay: 0ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(2), :nth-child(4)) { transition-delay: 50ms; animation-delay: 50ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(3), :nth-child(5), :nth-child(7)) { transition-delay: 100ms; animation-delay: 100ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(6), :nth-child(8)) { transition-delay: 150ms; animation-delay: 150ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:nth-child(9) { transition-delay: 200ms; animation-delay: 200ms; }
+  .app-name { display: flex; align-items: center; padding: 0 var(--space-large) 0 0; font-size: var(--font-size-6); line-height: var(--line-height-heading); white-space: nowrap; }
+
+  .cb-item { position: relative; display: flex; align-items: stretch; max-width: 240px; white-space: nowrap; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.39, 0.575, 0.565, 1); }
+  .cb-item:hover, .cb-item.is-hover, .cb-item.is-active { background-color: var(--color-context-bar-active); }
+  .cb-item:hover::after, .cb-item.is-hover::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: rgba(24, 24, 24, 0.75); mix-blend-mode: soft-light; }
+  .cb-item.is-active { animation: bkAnim 0.135s cubic-bezier(0.39, 0.575, 0.565, 1) both; }
+  .cb-item.is-active::before { content: ""; position: absolute; top: 0; left: -1px; right: -1px; height: 3px; background: var(--color-brand-primary); animation: navBounceIn 0.15s cubic-bezier(0.39, 0.575, 0.565, 1) both; }
+  .cb-item.divider { border-left: var(--border-thin) solid var(--color-border-container); }
+  .cb-link { position: relative; z-index: 1; display: flex; align-items: center; flex-grow: 1; min-width: 0; padding: 0 var(--space-small); color: inherit; font-size: var(--font-size-3); }
+  .cb-link:hover { color: inherit; }
+  .cb-link:focus-visible, .cb-link.is-focus { outline: 1px auto var(--color-border-focus); outline-offset: -6px; }
+  .cb-chev { display: flex; align-items: center; padding: 0 var(--space-x-small) 0 0; flex-shrink: 0; }
+  .cb-chev button { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-text-weak); cursor: pointer; outline: none; }
+  .cb-chev button:focus-visible, .cb-chev button.is-focus { box-shadow: var(--shadow-focus); }
+
+  @keyframes bkAnim { 50% { background-color: var(--color-background-alt); } 100% { background-color: var(--color-context-bar-active); } }
+  @keyframes navBounceIn { 0% { transform: translate3d(0, 20px, 0); opacity: 0; } 20% { opacity: 0; } 90% { transform: translate3d(0, 1px, 0); } 100% { transform: translate3d(0, 0, 0); } }
+  @keyframes click-icon { 25% { transform: scale(0.94, 0.94); } 100% { transform: scale(0.98, 0.98); } }
+  @keyframes click-favorites-icon { 25% { transform: scale(0.85, 0.85) rotate(15deg); } 75% { transform: scale(1.2, 1.2) rotate(0deg); } 100% { transform: scale(1, 1) rotate(0deg); } }
+  @keyframes bell { 45% { transform: rotate(15deg); } 57% { transform: rotate(-15deg); } 70% { transform: rotate(7deg); } 77% { transform: rotate(-5deg); } }
+  @keyframes ding { 75% { transform: scale(0.5, 0.5); } 85% { transform: scale(1.5, 1.5); } 100% { transform: scale(1, 1); } }
+  @keyframes waffle-throb { to { transform: scale(1.5); } }
+  /* Page header */
+  .ph { padding: var(--space-medium); background: var(--color-background); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); background-clip: padding-box; }
+  .ph.object-home { padding-bottom: var(--space-small); }
+  .ph-row { display: flex; }
+  .ph-row + .ph-row { margin-top: 0; }
+  .ph-title-col { flex: 1 1 0%; min-width: 0; }
+  .ph-actions { align-self: flex-start; flex: none; padding-bottom: var(--space-xx-small); }
+  .ph-meta-col { align-self: center; flex: 1 1 auto; }
+  .ph-controls-col { align-self: flex-end; flex: none; }
+  .ph-controls { display: flex; }
+  .ph-control { margin-left: var(--space-xx-small); }
+  .media { display: flex; align-items: flex-start; }
+  .media-figure { flex-shrink: 0; margin-right: var(--space-small); }
+  .media-body { flex: 1; min-width: 0; }
+  .ph .obj-icon { width: 36px; height: 36px; }
+  .ph .obj-icon svg { width: 36px; height: 36px; }
+  .obj-icon.opportunity { background: var(--palette-hot-orange-60); }
+  .obj-icon.contact { background: var(--palette-violet-40); }
+  .ph-name { display: inline-flex; max-width: 100%; padding-right: var(--space-x-small); }
+  .ph-name-title { min-width: 0; }
+  .ph-name h1 { margin: 0; font-size: inherit; font-weight: inherit; line-height: var(--line-height-reset); }
+  .ph-eyebrow { font-size: var(--font-size-3); line-height: var(--line-height-reset); }
+  .ph-title { display: block; font-size: var(--font-size-6); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ph-switcher { align-self: flex-end; margin: 0 0 var(--space-xxx-small) var(--space-xxx-small); }
+  .ph-switcher .btn { color: var(--color-text-default); }
+  .ph-switcher .icon { width: 16px; height: 16px; }
+  .ph-meta { margin: 0; font-size: var(--font-size-4); line-height: var(--line-height-text); }
+  .btn-more { width: auto; padding: 0 var(--space-x-small); gap: 0; }
+  .btn-more .icon + .icon { width: 8px; height: 8px; margin-left: var(--space-xxx-small); }
+
+  .detail-row { display: flex; margin: var(--space-small) calc(var(--space-medium) * -1) calc(var(--space-medium) * -1); padding: var(--space-medium); border-radius: 0 0 var(--radius-medium) var(--radius-medium); background: var(--color-background-alt); position: relative; z-index: 2; }
+  .detail-block { padding: 0 var(--space-x-large); max-width: 25%; min-width: 0; }
+  .detail-block:first-child { padding-left: 0; }
+  .detail-block:last-child { padding-right: 0; }
+  .detail-label { font-size: var(--font-size-2); line-height: 1.25; color: var(--color-text-weak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .detail-value { font-size: var(--font-size-3); line-height: var(--line-height-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .owner { display: inline-flex; align-items: center; gap: var(--space-xx-small); }
+  .avatar-xs { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--radius-circle); background: var(--palette-cloud-blue-50); color: var(--color-text-inverse); font-size: var(--font-size-1); line-height: var(--line-height-reset); }
+
+  .breadcrumb { display: flex; flex-wrap: wrap; }
+  .breadcrumb li { position: relative; }
+  .breadcrumb li + li::before { content: ">"; position: absolute; left: -4px; top: 0; }
+  .breadcrumb a { display: block; padding: 0 var(--space-x-small); }
+  .breadcrumb li:first-child a { padding-left: 0; }
+  /* Path */
+  .path-track { display: flex; align-items: stretch; }
+  .path-scroller { display: flex; flex: 1; min-width: 0; }
+  .path-trigger { margin-right: var(--space-small); flex: none; transition: transform 0.4s ease-in-out; }
+  .path-trigger.is-open { transform: rotate(90deg); }
+  .path-nav { display: flex; flex: 1; align-items: flex-start; min-width: 0; overflow: hidden; }
+  .path-item {
+    --bg: var(--color-path-incomplete);
+    position: relative; flex: 1; min-width: 80px; margin: 0 7px 0 6px; text-align: center; background: var(--bg);
+  }
+  .path-item::before, .path-item::after { content: ""; position: absolute; left: -4px; right: -5px; background: var(--bg); cursor: pointer; }
+  .path-item::before { top: 0; height: 17px; transform: skew(28deg) translate3d(0, 0, 0); }
+  .path-item::after { bottom: 0; height: 16px; transform: skew(-30deg) translate3d(0, 0, 0); }
+  .path-item:first-child { margin-left: 0; padding-left: 10px; border-radius: 32px 0 0 32px; }
+  .path-item:first-child::before, .path-item:first-child::after { left: 18px; }
+  .path-item:last-child { margin-right: 0; padding-right: 10px; border-radius: 0 32px 32px 0; }
+  .path-item:last-child::before, .path-item:last-child::after { right: 10px; }
+  .path-item:last-child .path-link { padding-left: var(--space-xx-small); }
+  .path-link {
+    position: relative; z-index: 5; display: flex; align-items: center; justify-content: center; height: var(--size-path);
+    padding: var(--space-x-small) var(--space-xx-small) var(--space-x-small) var(--space-x-small); color: var(--color-text-default); text-decoration: none; cursor: pointer; outline: 0;
+  }
+  .path-link:focus-visible, .path-link.is-focus { box-shadow: inset 0 0 0 2px var(--color-border-focus), inset 0 0 0 4px var(--color-background-alt); }
+  .path-stage, .path-title { display: block; backface-visibility: hidden; transition: transform 0.2s linear; }
+  .path-stage { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotateX(-180deg); }
+  .path-stage .icon { width: 16px; height: 16px; vertical-align: middle; }
+  .path-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: translate3d(0, 0, 0); }
+
+  .path-item.is-incomplete:hover, .path-item.is-incomplete.is-hover { --bg: var(--color-border-container); }
+  .path-item.is-complete { --bg: var(--color-path-complete); }
+  .path-item.is-complete .path-link { color: var(--color-text-inverse); }
+  .path-item.is-complete .path-stage { transform: translate(-50%, -50%) rotateX(0deg); }
+  .path-item.is-complete .path-title { transform: rotateX(180deg); }
+  .path-item.is-complete:hover, .path-item.is-complete.is-hover { --bg: var(--color-theme-success); }
+  .path-item.is-complete:hover .path-stage, .path-item.is-complete.is-hover .path-stage { transform: translate(-50%, -50%) rotateX(-180deg); }
+  .path-item.is-complete:hover .path-title, .path-item.is-complete.is-hover .path-title { transform: rotateX(0deg); }
+
+  /* current stage while another stage is selected: white with a 2px outline */
+  .path-item.is-current { --c: var(--color-path-current); --bg: var(--color-background-alt); }
+  .path-item.is-current:hover, .path-item.is-current.is-hover { --c: var(--color-brand-dark); }
+  .path-item.is-current .path-link { color: var(--c); }
+  .path-item.is-current::before, .path-item.is-current::after {
+    background-color: var(--color-background-alt);
+    background-image: linear-gradient(90deg, var(--c), var(--c) 2px, transparent 2px), linear-gradient(90deg, var(--c), var(--c) 2px, transparent 2px), linear-gradient(var(--c), var(--c) 2px, transparent 2px);
+    background-size: 2px 100%, 2px 100%, 100% 2px; background-repeat: no-repeat;
+  }
+  .path-item.is-current::before { background-position: top right, top left, top left; }
+  .path-item.is-current::after { background-position: top right, top left, bottom left; }
+  .path-item.is-current:first-child { border: 2px solid var(--c); border-right: 0; }
+  .path-item.is-current:first-child::before, .path-item.is-current:first-child::after { background-color: transparent; background-image: linear-gradient(90deg, var(--c), var(--c) 2px, transparent 2px); }
+  .path-item.is-current:first-child::before { top: -2px; }
+  .path-item.is-current:first-child::after { bottom: -2px; }
+  .path-item.is-current:first-child .path-link { height: calc(var(--size-path) - 4px); }
+
+  .path-item.is-active { --bg: var(--color-path-current); }
+  .path-item.is-active::before, .path-item.is-active::after { background: var(--bg); }
+  .path-item.is-active:first-child { border: 0; }
+  .path-item.is-active:first-child::before { top: 0; }
+  .path-item.is-active:first-child::after { bottom: 0; }
+  .path-item.is-active:first-child .path-link { height: var(--size-path); }
+  .path-item.is-active .path-link { color: var(--color-text-inverse); }
+  .path-item.is-active .path-stage { transform: translateY(-50%) rotateX(-180deg); }
+  .path-item.is-active .path-title { transform: rotateX(0deg); }
+  .path-item.is-active:hover, .path-item.is-active.is-hover { --bg: var(--color-brand-dark); }
+  .path.is-won .path-item.is-current, .path-item.is-won { --bg: var(--color-theme-success); }
+  .path.is-lost .path-item.is-current, .path-item.is-lost { --bg: var(--palette-red-50); }
+
+  .path-action { display: flex; flex: none; align-items: normal; margin-left: var(--space-large); }
+
+  /* Coaching */
+  .path.is-expanded { padding-bottom: var(--space-small); }
+  .path-content[hidden] { display: none; }
+  .coach { display: flex; align-items: stretch; }
+  .coach-keys, .coach-guidance { flex: 1 1 50%; margin-top: var(--space-medium); }
+  .coach-keys { padding-right: var(--space-small); }
+  .coach-guidance { margin-right: var(--space-x-small); padding-bottom: var(--space-xx-small); background: var(--color-background-alt); }
+  .coach-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 var(--space-x-small); padding-bottom: var(--space-x-small); font-size: var(--font-size-4); font-weight: var(--font-weight-bold); line-height: 1.125; }
+  .coach-title h3 { margin: 0; font: inherit; }
+  .coach-edit { height: auto; line-height: inherit; font-size: var(--font-size-2); font-weight: var(--font-weight-bold); }
+  .field { padding: 0 var(--space-xx-small); border-bottom: var(--border-thin) solid var(--color-border-container); }
+  .field + .field { margin-top: 0; }
+  .field-label { display: block; padding-top: var(--space-xx-small); font-size: var(--font-size-2); line-height: 18px; color: var(--color-text-weak); }
+  .field-value { padding: var(--space-xxx-small) 0; font-size: var(--font-size-4); line-height: var(--line-height-text); color: var(--color-text-default); }
+  .coach-fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-medium); }
+  .guidance { padding-top: var(--space-xx-small); }
+  .guidance p { margin: 0 0 var(--space-small); }
+  .guidance ul { list-style: disc; margin: 0 0 var(--space-small) var(--space-large); }
+  .path-card { padding: var(--space-small) var(--space-medium); }
+
+  /* Layout */
+  .cols { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-small); align-items: start; }
+  .side > * + * { margin-top: var(--space-small); }
+
+  /* Card */
+  .sc { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); }
+  .sc-header { display: flex; align-items: center; padding: var(--space-small) var(--space-medium) 0; margin-bottom: var(--space-small); }
+  .sc-header .media { flex: 1; align-items: center; min-width: 0; }
+  .sc .obj-icon { width: 24px; height: 24px; }
+  .sc .obj-icon svg { width: 24px; height: 24px; }
+  .obj-icon.case { background: var(--palette-pink-60); }
+  .obj-icon.file { background: var(--palette-neutral-60); }
+  .sc-title { margin: 0; font-size: var(--font-size-5); line-height: 1.25; font-weight: var(--font-weight-bold); }
+  .sc-title a { color: inherit; }
+  .sc-title a:hover { color: var(--color-brand-accessible-active); }
+  .sc-body { padding: 0 var(--space-medium); margin: var(--space-small) 0; }
+  .sc-footer { padding: var(--space-small) var(--space-medium); border-top: var(--border-thin) solid var(--color-border-container); text-align: center; }
+  .sc-footer a { display: block; }
+
+  /* Tiles (related list rows) */
+  .tile + .tile { margin-top: var(--space-x-small); }
+  .tile-title { font-size: var(--font-size-3); line-height: var(--line-height-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile-detail { display: flex; flex-wrap: wrap; margin: 0; font-size: var(--font-size-2); line-height: var(--line-height-text); }
+  .tile-detail dt { width: 30%; padding-right: var(--space-small); color: var(--color-text-weak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile-detail dd { width: 70%; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Tabs (default) */
+  .tabs { padding: 0 var(--space-medium); }
+  .tabs-nav { display: flex; align-items: flex-start; border-bottom: var(--border-thin) solid var(--color-border-input); }
+  .tab { position: relative; padding: 0 var(--space-small); color: var(--color-text-weak); font-size: var(--font-size-3); }
+  .tab::after { content: ""; display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
+  .tab:hover::after, .tab.is-hover::after { height: 2px; background: var(--color-brand-accessible); }
+  .tab.is-active { color: var(--color-text-default); }
+  .tab.is-active::after { height: 3px; background: var(--color-brand-primary); }
+  .tab a { display: block; height: var(--size-tab); line-height: var(--size-tab); color: inherit; text-decoration: none; white-space: nowrap; outline: 0; }
+  .tab a:hover { color: currentColor; text-decoration: none; }
+  .tab:has(a:focus-visible) { outline: 2px solid var(--color-border-focus); outline-offset: -6px; }
+  .tab.is-active a { font-weight: var(--font-weight-bold); }
+  .tab-panel { padding: var(--space-medium); }
+  .tab-panel[hidden] { display: none; }
+
+  /* Sections and fields */
+  .section { margin: var(--space-x-small) 0; }
+  .section:first-child { margin-top: 0; }
+  .section-title { display: flex; align-items: center; margin: 0; font-size: var(--font-size-5); line-height: var(--line-height-button); font-weight: var(--font-weight-regular); border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); }
+  .section-btn { display: flex; align-items: center; width: 100%; padding: 0 var(--space-x-small); border: 0; border-radius: var(--radius-medium); background: var(--color-background); color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
+  .section-btn:focus-visible { box-shadow: var(--shadow-focus-ring); }
+  .section-btn .icon { margin-right: var(--space-x-small); transform: rotate(-90deg); color: var(--color-text-icon-default); }
+  .section.is-open .section-btn .icon { transform: rotate(0deg); transform-origin: 45%; }
+  .section-content { display: none; }
+  .section.is-open .section-content { display: block; padding-top: var(--space-x-small); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-large); }
+  .field { position: relative; padding: 0 var(--space-xx-small); border-bottom: var(--border-thin) solid var(--color-border-container); }
+  .field-label { display: block; padding-top: var(--space-xx-small); font-size: var(--font-size-2); line-height: 18px; color: var(--color-text-weak); }
+  .field-value { padding: var(--space-xxx-small) 24px var(--space-xxx-small) 0; min-height: 25px; font-size: var(--font-size-4); line-height: var(--line-height-text); color: var(--color-text-default); }
+  .field-edit { position: absolute; right: var(--space-xx-small); bottom: 5px; display: inline-flex; width: 16px; height: 16px; padding: 0; border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-text-icon-default); cursor: pointer; }
+  .field-edit .icon { width: 14px; height: 14px; }
+  .activity-empty { padding: var(--space-large) 0; color: var(--color-text-weak); text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="gh">
+    <div class="gh-item"><div class="logo"><span class="logo-mark" aria-hidden="true">N</span>Northwind</div></div>
+    <div class="gh-item gh-search">
+      <span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M496 453 362 320a189 189 0 1 0-340-92 190 190 0 0 0 298 135l133 133a14 14 0 0 0 21 0l21-21a17 17 0 0 0 1-22M210 338a129 129 0 1 1 130-130 129 129 0 0 1-130 130"/></svg></span>
+      <input type="search" placeholder="Search..." aria-label="Search">
+    </div>
+    <div class="gh-item">
+      <ul class="ga">
+        <li class="ga-item"><div class="fav" role="group" aria-label="Favorites"><button class="ga-btn fav-star js-fav" aria-pressed="false" aria-label="Toggle favorite"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m274 31 46 150c2 6 8 9 14 9h150c15 0 21 20 9 29l-122 90c-5 4-7 11-5 17l58 154c4 14-11 26-23 17l-131-98c-5-4-12-4-18 0l-132 98c-12 9-28-3-23-17l56-154c2-6 0-13-5-17L26 219c-12-9-5-29 9-29h150c7 0 12-2 14-9l47-151c4-14 24-13 28 1"/></svg></span></button><button class="ga-btn fav-more" aria-label="View favorites"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></div></li>
+        <li class="ga-item"><button class="ga-btn ga-task" aria-label="Global actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M300 290h165c8 0 15-7 15-15v-30c0-8-7-15-15-15H300c-6 0-10-4-10-10V55c0-8-7-15-15-15h-30c-8 0-15 7-15 15v165c0 6-4 10-10 10H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h165c6 0 10 4 10 10v165c0 8 7 15 15 15h30c8 0 15-7 15-15V300c0-6 4-10 10-10"/></svg></span></button></li>
+        <li class="ga-item"><button class="ga-btn" aria-label="App launcher"><span class="icon" aria-hidden="true"><svg viewBox="0 0 52 52" fill="#fff"><path d="M13 4H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3m0 32H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3m0-16H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3M29 4h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3m0 32h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3m0-16h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3M45 4h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3m0 32h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3m0-16h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3"/></svg></span></button></li>
+        <li class="ga-item"><button class="ga-btn" aria-label="Help"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M284 380h-50c-8 0-14-6-14-14v-15c0-42 27-80 67-94a80 80 0 0 0-24-155c-22-1-43 7-59 22a70.4 70.4 0 0 0-23 44c-1 6-7 11-15 11h-50c-9 0-16-7-15-16 4-38 21-72 48-99 32-30 73-46 117-45 83 3 151 71 154 154 3 70-40 133-105 157-9 4-15 11-15 20v15c0 9-8 15-16 15m16 105c0 8-7 15-15 15h-50c-8 0-15-7-15-15v-50c0-8 7-15 15-15h50c8 0 15 7 15 15z"/></svg></span></button></li>
+        <li class="ga-item"><button class="ga-btn" aria-label="Setup"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m468 324-37-31a195 195 0 0 0 0-68l37-31c12-10 16-28 8-42l-16-29a34 34 0 0 0-40-14l-45 17a173 173 0 0 0-58-34l-8-47c-3-16-17-25-33-25h-32c-16 0-30 9-33 25l-8 46c-22 7-41 19-59 34l-44-17-11-2c-12 0-23 6-29 16l-16 28c-8 14-5 32 8 42l37 31a195 195 0 0 0 0 68l-37 31a34 34 0 0 0-8 42l16 30a34 34 0 0 0 40 14l45-17c18 16 38 27 58 34l8 48a33 33 0 0 0 33 27h32c16 0 30-12 33-28l8-48c23-8 43-20 61-37l42 17 12 2c12 0 23-6 29-16l15-26c8-12 4-30-8-40m-207 47a110 110 0 0 1-109-110 109 109 0 1 1 218 0 110 110 0 0 1-109 110m29-191h-46c-7 0-13 4-15 10l-28 72c-2 5 2 11 8 11h47l-17 60c-2 6 5 9 9 5l71-83c5-5 1-13-6-13h-35l31-49c3-5-1-12-7-12h-12z"/></svg></span></button></li>
+        <li class="ga-item"><button class="ga-btn ga-bell ringing" aria-label="3 new notifications"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M460 330h-5a35 35 0 0 1-35-35V180A160 160 0 0 0 252 20c-86 4-152 78-152 165v111c0 19-16 34-35 34h-5c-22 0-40 19-40 41v15c0 7 7 14 15 14h450c8 0 15-7 15-15v-15a40 40 0 0 0-40-40M309 440h-98a10 10 0 0 0-10 12c5 28 30 48 59 48s54-21 59-48a10 10 0 0 0-10-12"/></svg></span></button><span class="badge ding" aria-hidden="true">3</span></li>
+        <li class="ga-item"><button class="avatar-btn" aria-label="View profile"><span class="avatar">AR</span></button></li>
+      </ul>
+    </div>
+  </header>
+  <div class="cb js-cb">
+    <div class="cb-primary">
+      <div class="cb-launch"><button class="waffle-btn" aria-label="App Launcher"><span class="waffle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></div>
+      <span class="app-name">Sales</span>
+    </div>
+    <nav class="cb-secondary" aria-label="Global">
+      <ul>
+        <li class="cb-item"><a href="#" class="cb-link">Home</a></li>
+        <li class="cb-item is-active"><a href="#" class="cb-link" aria-current="page">Opportunities</a><div class="cb-chev"><button aria-label="Opportunities list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+        <li class="cb-item"><a href="#" class="cb-link">Leads</a><div class="cb-chev"><button aria-label="Leads list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+        <li class="cb-item"><a href="#" class="cb-link">Accounts</a><div class="cb-chev"><button aria-label="Accounts list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+        <li class="cb-item"><a href="#" class="cb-link">Contacts</a><div class="cb-chev"><button aria-label="Contacts list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+      </ul>
+    </nav>
+  </div>
+
+  <main class="workspace">
+    <div class="ph">
+      <div class="ph-row">
+        <div class="ph-title-col">
+          <div class="media">
+            <div class="media-figure"><span class="obj-icon opportunity" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="#fff"><path d="M711 690H289c-10 0-19 9-19 19v1c0 33 27 60 60 60h340c33 0 60-27 60-60v-1c0-10-9-19-19-19m49-410a60 60 0 0 0-39 106c-17 39-56 66-102 64-53-3-96-46-99-99 0-9 0-17 2-25a60 60 0 0 0-22-116 60 60 0 0 0-22 116c2 8 2 16 2 25-3 53-46 96-99 99-46 3-86-25-102-64a60 60 0 0 0-39-106c-33 0-60 27-60 60s27 60 60 60l28 214c1 9 9 16 19 16h426c9 0 17-7 19-16l28-214c33 0 60-27 60-60s-27-60-60-60"/></svg></span></div>
+            <div class="media-body"><div class="ph-name"><div class="ph-name-title"><h1><span class="ph-eyebrow">Opportunity</span><span class="ph-title">Northwind Traders – 1,200 Units</span></h1></div></div></div>
+          </div>
+        </div>
+        <div class="ph-actions">
+          <div class="group" role="group" aria-label="Opportunity actions"><button class="btn btn-neutral">Follow</button><button class="btn btn-neutral">Edit</button><button class="btn btn-neutral">Delete</button><button class="btn btn-neutral btn-icon" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></div>
+        </div>
+      </div>
+      <div class="ph-row">
+        <ul class="detail-row" style="flex:1">
+          <li class="detail-block"><div class="detail-label">Account Name</div><div class="detail-value"><a href="#">Northwind Traders</a></div></li>
+          <li class="detail-block"><div class="detail-label">Close Date</div><div class="detail-value">3/14/2027</div></li>
+          <li class="detail-block"><div class="detail-label">Amount</div><div class="detail-value">$148,000.00</div></li>
+          <li class="detail-block"><div class="detail-label">Opportunity Owner</div><div class="detail-value"><span class="owner"><span class="avatar-xs" aria-hidden="true">AR</span><a href="#">Ana Ruiz</a></span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sc path-card">
+      <div class="path js-path" data-current="2">
+        <div class="path-track">
+          <div class="path-scroller">
+            <ul class="path-nav" role="listbox" aria-orientation="horizontal">
+              <li class="path-item is-complete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Qualify</span></a></li>
+              <li class="path-item is-complete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Meet &amp; Present</span></a></li>
+              <li class="path-item is-current is-active"><a class="path-link" href="#" role="option" aria-selected="true"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Propose</span></a></li>
+              <li class="path-item is-incomplete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Negotiate</span></a></li>
+              <li class="path-item is-incomplete"><a class="path-link" href="#" role="option"><span class="path-stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span></span><span class="path-title">Closed</span></a></li>
+            </ul>
+          </div>
+          <div class="path-action"><button class="btn btn-brand js-mark"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="js-mark-label">Mark Status as Complete</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="sc main">
+        <div class="tabs js-tabs">
+          <ul class="tabs-nav" role="tablist">
+            <li class="tab" role="presentation"><a href="#" role="tab" aria-selected="false" data-panel="p-activity">Activity</a></li>
+            <li class="tab is-active" role="presentation"><a href="#" role="tab" aria-selected="true" data-panel="p-details">Details</a></li>
+            <li class="tab" role="presentation"><a href="#" role="tab" aria-selected="false" data-panel="p-related">Related</a></li>
+          </ul>
+        </div>
+        <div class="tab-panel" id="p-activity" role="tabpanel" hidden><div class="activity-empty">No activities to show. Log a call or schedule a meeting with Marco Bianchi.</div></div>
+        <div class="tab-panel" id="p-details" role="tabpanel">
+          <div class="section is-open js-section">
+            <h3 class="section-title"><button class="section-btn" aria-expanded="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span>Opportunity Information</button></h3>
+            <div class="section-content">
+              <div class="fields">
+                <div class="field"><span class="field-label">Opportunity Owner</span><div class="field-value"><span class="owner"><span class="avatar-xs" aria-hidden="true">AR</span><a href="#">Ana Ruiz</a></span></div></div>
+                <div class="field"><span class="field-label">Amount</span><div class="field-value">$148,000.00</div><button class="field-edit" aria-label="Edit Amount"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+                <div class="field"><span class="field-label">Opportunity Name</span><div class="field-value">Northwind Traders – 1,200 Units</div><button class="field-edit" aria-label="Edit Opportunity Name"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+                <div class="field"><span class="field-label">Close Date</span><div class="field-value">3/14/2027</div><button class="field-edit" aria-label="Edit Close Date"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+                <div class="field"><span class="field-label">Account Name</span><div class="field-value"><a href="#">Northwind Traders</a></div><button class="field-edit" aria-label="Edit Account Name"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+                <div class="field"><span class="field-label">Stage</span><div class="field-value">Propose</div><button class="field-edit" aria-label="Edit Stage"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+                <div class="field"><span class="field-label">Type</span><div class="field-value">New Business</div><button class="field-edit" aria-label="Edit Type"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+                <div class="field"><span class="field-label">Probability (%)</span><div class="field-value">60%</div><button class="field-edit" aria-label="Edit Probability"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+              </div>
+            </div>
+          </div>
+          <div class="section is-open js-section">
+            <h3 class="section-title"><button class="section-btn" aria-expanded="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span>Additional Information</button></h3>
+            <div class="section-content">
+              <div class="fields">
+                <div class="field"><span class="field-label">Lead Source</span><div class="field-value">Partner Referral</div><button class="field-edit" aria-label="Edit Lead Source"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+                <div class="field"><span class="field-label">Next Step</span><div class="field-value">Review pricing with Marco Bianchi</div><button class="field-edit" aria-label="Edit Next Step"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+                <div class="field"><span class="field-label">Primary Contact</span><div class="field-value"><a href="#">Kenji Sato</a></div><button class="field-edit" aria-label="Edit Primary Contact"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+                <div class="field"><span class="field-label">Units</span><div class="field-value">1,200</div><button class="field-edit" aria-label="Edit Units"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button></div>
+              </div>
+            </div>
+          </div>
+          <div class="section js-section">
+            <h3 class="section-title"><button class="section-btn" aria-expanded="false"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span>System Information</button></h3>
+            <div class="section-content">
+              <div class="fields">
+                <div class="field"><span class="field-label">Created By</span><div class="field-value"><a href="#">Ana Ruiz</a>, 11/04/2026 9:12 AM</div></div>
+                <div class="field"><span class="field-label">Last Modified By</span><div class="field-value"><a href="#">Kenji Sato</a>, 12/28/2026 4:40 PM</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" id="p-related" role="tabpanel" hidden><div class="activity-empty">Related lists appear in the side column.</div></div>
+      </div>
+
+      <aside class="side">
+        <article class="sc">
+          <div class="sc-header">
+            <div class="media"><div class="media-figure"><span class="obj-icon contact" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="#fff"><path d="M740 290H260c-33 0-60 27-60 60v290c0 33 27 60 60 60h480c33 0 60-27 60-60V350c0-33-27-60-60-60M486 630H314c-19 0-34-21-34-41 1-30 32-48 65-63 23-10 26-19 26-29s-6-19-14-26a68 68 0 0 1-21-50c0-38 23-70 63-70s63 32 63 70c0 20-7 38-21 50-8 7-14 16-14 26s3 19 26 28c33 14 64 34 65 64 2 20-13 41-32 41m234-70c0 11-9 20-20 20h-90c-11 0-20-9-20-20v-30c0-11 9-20 20-20h90c11 0 20 9 20 20zm0-110c0 11-9 20-20 20H550c-11 0-20-9-20-20v-30c0-11 9-20 20-20h150c11 0 20 9 20 20z"/></svg></span></div><div class="media-body"><h2 class="sc-title"><a href="#">Contacts (3)</a></h2></div></div>
+            <button class="btn btn-neutral btn-icon small" aria-label="Contact actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button>
+          </div>
+          <div class="sc-body">
+            <div class="tile"><div class="tile-title"><a href="#">Marco Bianchi</a></div><dl class="tile-detail"><dt>Title:</dt><dd>VP Operations</dd><dt>Email:</dt><dd><a href="#">marco@northwind.example</a></dd></dl></div>
+            <div class="tile"><div class="tile-title"><a href="#">Kenji Sato</a></div><dl class="tile-detail"><dt>Title:</dt><dd>Procurement Lead</dd><dt>Email:</dt><dd><a href="#">kenji@northwind.example</a></dd></dl></div>
+            <div class="tile"><div class="tile-title"><a href="#">Ana Ruiz</a></div><dl class="tile-detail"><dt>Title:</dt><dd>Account Executive</dd><dt>Phone:</dt><dd>(415) 555-0186</dd></dl></div>
+          </div>
+          <footer class="sc-footer"><a href="#">View All</a></footer>
+        </article>
+        <article class="sc">
+          <div class="sc-header">
+            <div class="media"><div class="media-figure"><span class="obj-icon case" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="#fff"><path d="M380 290h40c6 0 10-4 10-10v-30h140v30c0 6 4 10 10 10h40c6 0 10-4 10-10v-30c0-33-27-60-60-60H430c-33 0-60 27-60 60v30c0 6 4 10 10 10m360 60H260c-33 0-60 27-60 60v320c0 33 27 60 60 60h480c33 0 60-27 60-60V410c0-33-27-60-60-60"/></svg></span></div><div class="media-body"><h2 class="sc-title"><a href="#">Cases (2)</a></h2></div></div>
+            <button class="btn btn-neutral btn-icon small" aria-label="Case actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button>
+          </div>
+          <div class="sc-body">
+            <div class="tile"><div class="tile-title"><a href="#">00001042</a></div><dl class="tile-detail"><dt>Subject:</dt><dd>Pallet labels missing on delivery</dd><dt>Status:</dt><dd>Working</dd></dl></div>
+            <div class="tile"><div class="tile-title"><a href="#">00001057</a></div><dl class="tile-detail"><dt>Subject:</dt><dd>Invoice address change</dd><dt>Status:</dt><dd>New</dd></dl></div>
+          </div>
+          <footer class="sc-footer"><a href="#">View All</a></footer>
+        </article>
+        <article class="sc">
+          <div class="sc-header">
+            <div class="media"><div class="media-figure"><span class="obj-icon file" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="#fff"><path d="M290 630V310c-33 0-60 27-60 60v380c0 33 27 60 60 60h300c33 0 60-27 60-60H410c-66 0-120 0-120-120m460-260H650c-33 0-60-27-60-60V210c0-11-9-20-20-20H410c-33 0-60 27-60 60v380c0 33 27 60 60 60h300c33 0 60-27 60-60V390c0-11-9-20-20-20m16-84-92-92c-3-3-6-4-10-4-8 0-14 6-14 14v66c0 22 18 40 40 40h66c8 0 14-6 14-14 0-4-1-7-4-10"/></svg></span></div><div class="media-body"><h2 class="sc-title"><a href="#">Notes &amp; Attachments (2)</a></h2></div></div>
+            <button class="btn btn-neutral btn-icon small" aria-label="File actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button>
+          </div>
+          <div class="sc-body">
+            <div class="tile"><div class="tile-title"><a href="#">Proposal_Northwind_v2.pdf</a></div><dl class="tile-detail"><dt>Modified:</dt><dd>Dec 21, 2026 • 412 KB • pdf</dd></dl></div>
+            <div class="tile"><div class="tile-title"><a href="#">Discovery call notes</a></div><dl class="tile-detail"><dt>Modified:</dt><dd>Dec 9, 2026 • Note</dd></dl></div>
+          </div>
+          <footer class="sc-footer"><a href="#">View All</a></footer>
+        </article>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.querySelectorAll('.js-fav').forEach(function (b) {
+    b.addEventListener('click', function () { var on = b.classList.toggle('is-selected'); b.setAttribute('aria-pressed', on); });
+  });
+  document.querySelectorAll('.js-cb .cb-item').forEach(function (li) {
+    li.addEventListener('click', function (e) {
+      e.preventDefault();
+      li.parentNode.querySelectorAll('.cb-item').forEach(function (x) { x.classList.remove('is-active'); });
+      li.classList.add('is-active');
+    });
+  });
+  document.querySelectorAll('.js-path').forEach(function (path) {
+    var items = [].slice.call(path.querySelectorAll('.path-item'));
+    var label = path.querySelector('.js-mark-label');
+    var cur = +path.dataset.current, sel = cur;
+    function render() {
+      items.forEach(function (li, i) {
+        li.className = 'path-item ' + (i < cur ? 'is-complete' : i === cur ? 'is-current' : 'is-incomplete') + (i === sel ? ' is-active' : '');
+        li.querySelector('.path-link').setAttribute('aria-selected', i === sel);
+      });
+      label.textContent = sel === cur ? 'Mark Status as Complete' : 'Mark as Current Stage';
+    }
+    items.forEach(function (li, i) { li.addEventListener('click', function (e) { e.preventDefault(); sel = i; render(); }); });
+    path.querySelector('.js-mark').addEventListener('click', function () {
+      if (sel === cur) cur = Math.min(cur + 1, items.length - 1); else cur = sel;
+      sel = cur; render();
+    });
+  });
+  document.querySelectorAll('.js-tabs a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.querySelectorAll('.js-tabs .tab').forEach(function (t) {
+        var link = t.querySelector('a'), on = link === a;
+        t.classList.toggle('is-active', on); link.setAttribute('aria-selected', on);
+        document.getElementById(link.dataset.panel).hidden = !on;
+      });
+    });
+  });
+  document.querySelectorAll('.js-section').forEach(function (s) {
+    var b = s.querySelector('.section-btn');
+    b.addEventListener('click', function () { var open = s.classList.toggle('is-open'); b.setAttribute('aria-expanded', open); });
+  });
+</script>
+</body>
+</html>

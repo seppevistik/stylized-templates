@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+component: textarea
+purpose: Salesforce Lightning (SLDS) multi-line textarea form element with stacked label, required marker, help text, focus, error, disabled and read-only states.
+variants: default, placeholder, required, help text, focus, error, error focus, disabled, read-only field, in context record edit form
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-form-element, slds-textarea) rendered with the shipped CSS. Textarea padding 8px 12px, 13px at line-height 1.5 (19.5px), 1px #747474 border, radius 4, white, resize vertical. SLDS sets no min-height: the height comes from rows (the default 2 rows render 57px tall). Focus: the border darkens to #63707d (literal, no token) and a 0 0 0 2px #0b5cab ring is added. Error: border #ba0517 plus an inset 0 0 0 1px #ba0517 shadow, #ba0517 12px help text; focused error adds the ring. Disabled: #f3f3f3 bg and #c9c9c9 border; the text keeps #181818. Motion (from the shipped CSS): border and background-color transition over 0.1s linear; the focus ring box-shadow is not transitioned and appears instantly. SLDS has no keyframe animation for textareas. Reduced motion removes the transition. Label 12px/18px #444 with padding-top 4px, required * #ba0517. Read-only field: 14px value over a 1px #c9c9c9 rule. Record form section header, two-column grid and docked footer as in input.html. Icons are official SLDS utility icons (SLDS icons, CC BY-ND 4.0), unmodified, recolored only with a CSS fill. The .is-focus class forces focus for the demo. In-context record form: section header 32px #f3f3f3 (16px/30px title, 14px #181818 chevron); docked footer #f3f3f3 with 8px 0 padding and a 0 -2px 2px rgba(0,0,0,0.16) shadow (a literal, no token).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textarea</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+
+  /* Form element */
+  .fe { position: relative; min-width: 0; }
+  .fe-label { display: inline-block; padding-top: var(--space-xx-small); margin: 0 var(--space-x-small) 2px 0; color: var(--color-text-weak); font-size: var(--font-size-2); line-height: var(--line-height-text); }
+  .required { margin: 0 var(--space-xxx-small); color: var(--color-required); text-decoration: none; border: 0; cursor: help; }
+  .fe-control { position: relative; }
+  .fe-help { margin-top: 2px; font-size: var(--font-size-2); line-height: var(--line-height-text); }
+
+  /* In context: record edit form */
+  .section-title {
+    display: flex; align-items: center; width: 100%; height: var(--size-control); margin: 0 0 var(--space-x-small); padding: 0 var(--space-x-small);
+    background: var(--color-background); border: var(--border-thin) solid transparent; border-radius: var(--radius-medium);
+    color: var(--color-text-default); font-family: var(--font-family); font-size: var(--font-size-5); line-height: var(--line-height-button); font-weight: var(--font-weight-regular); text-align: left;
+  }
+  .section-title .icon { margin-right: var(--space-x-small); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-small) var(--space-small); margin-bottom: var(--space-medium); }
+  .form .fe { padding: 0 var(--space-xx-small); }
+  .docked-footer { display: flex; justify-content: center; gap: var(--space-xx-small); padding: var(--space-x-small) 0; margin: var(--space-medium) calc(var(--space-medium) * -1) calc(var(--space-medium) * -1); background: var(--color-background); box-shadow: 0 -2px 2px 0 rgba(0,0,0,0.16); border-radius: 0 0 var(--radius-medium) var(--radius-medium); }
+
+  /* Textarea */
+  .textarea {
+    display: block; width: 100%; margin: 0; padding: var(--space-x-small) var(--space-small); resize: vertical;
+    background: var(--color-background-alt); color: var(--color-text-default); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); outline: 0; -webkit-appearance: none;
+    transition: border 0.1s linear, background-color 0.1s linear;
+  }
+  .textarea::placeholder { color: var(--color-text-placeholder); opacity: 1; }
+  .textarea:focus, .textarea.is-focus { border-color: #63707d; box-shadow: var(--shadow-focus-ring); }
+  .has-error .textarea { border-color: var(--color-theme-error); box-shadow: inset 0 0 0 var(--border-thin) var(--color-theme-error); }
+  .has-error .textarea:focus, .has-error .textarea.is-focus { border-color: var(--color-theme-error); box-shadow: inset 0 0 0 var(--border-thin) var(--color-theme-error), var(--shadow-focus-ring); }
+  .has-error .fe-help { color: var(--color-theme-error); }
+  .textarea:disabled { background: var(--color-background); border-color: var(--color-border-container); cursor: not-allowed; }
+
+  .fe-readonly { border-bottom: var(--border-thin) solid var(--color-border-container); }
+  .fe-readonly .fe-label { margin-bottom: 0; }
+  .fe-readonly .fe-control { padding: var(--space-xxx-small) 0; }
+  .fe-static { display: block; font-size: var(--font-size-4); line-height: var(--line-height-text); }
+
+  .grid3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-medium) var(--space-large); align-items: start; }
+  .input {
+    display: block; width: 100%; min-height: var(--size-control); margin: 0; padding: 0 var(--space-medium) 0 var(--space-small);
+    background: var(--color-background-alt); color: var(--color-text-default); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); outline: 0;
+  }
+  .input:focus { box-shadow: var(--shadow-focus-ring); }
+  .span2 { grid-column: span 2; }
+
+  @media (prefers-reduced-motion: reduce) { .textarea, .btn { transition: none; } }
+</style>
+</head>
+<body>
+<h2>Variants</h2>
+  <div class="card">
+    <div class="grid3">
+      <div class="fe">
+        <label class="fe-label" for="ta1">Description</label>
+        <div class="fe-control"><textarea id="ta1" class="textarea" placeholder="Placeholder text…"></textarea></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="ta2"><abbr class="required" title="required">*</abbr>Next Steps</label>
+        <div class="fe-control"><textarea id="ta2" class="textarea" rows="3" required>Send the revised quote to Ana Ruiz and book a demo with the Northwind Traders operations team.</textarea></div>
+        <div class="fe-help">Visible to everyone on the account team.</div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="ta3">Internal Comments (focus)</label>
+        <div class="fe-control"><textarea id="ta3" class="textarea is-focus">Customer asked for net-45 terms.</textarea></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="ta4">Description (disabled)</label>
+        <div class="fe-control"><textarea id="ta4" class="textarea" disabled>Imported from the legacy system.</textarea></div>
+      </div>
+      <div class="fe has-error">
+        <label class="fe-label" for="ta5"><abbr class="required" title="required">*</abbr>Loss Reason Details</label>
+        <div class="fe-control"><textarea id="ta5" class="textarea" aria-invalid="true" aria-describedby="ta5-err"></textarea></div>
+        <div class="fe-help" id="ta5-err">Complete this field.</div>
+      </div>
+      <div class="fe has-error">
+        <label class="fe-label" for="ta6">Summary (error, focus)</label>
+        <div class="fe-control"><textarea id="ta6" class="textarea is-focus" aria-invalid="true" aria-describedby="ta6-err">Too short</textarea></div>
+        <div class="fe-help" id="ta6-err">Enter at least 20 characters.</div>
+      </div>
+      <div class="fe fe-readonly span2">
+        <span class="fe-label">Description (read-only field)</span>
+        <div class="fe-control"><div class="fe-static">Wholesale distributor of specialty foods. Renewal due in Q3; primary contact is Marcus Lee.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <button class="section-title" type="button" aria-expanded="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span>Description Information</button>
+    <div class="form">
+      <div class="fe">
+        <label class="fe-label" for="f1"><abbr class="required" title="required">*</abbr>Subject</label>
+        <div class="fe-control"><input id="f1" class="input" type="text" value="Renewal pricing for Northwind Traders"></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f2">Contact Name</label>
+        <div class="fe-control"><input id="f2" class="input" type="text" value="Ana Ruiz"></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f3">Description</label>
+        <div class="fe-control"><textarea id="f3" class="textarea" rows="4">Customer wants a three-year term with annual billing. Legal review needed for the data processing addendum.</textarea></div>
+      </div>
+      <div class="fe has-error">
+        <label class="fe-label" for="f4"><abbr class="required" title="required">*</abbr>Internal Comments</label>
+        <div class="fe-control"><textarea id="f4" class="textarea" rows="4" aria-invalid="true" aria-describedby="f4-err"></textarea></div>
+        <div class="fe-help" id="f4-err">Complete this field.</div>
+      </div>
+    </div>
+    <div class="docked-footer">
+      <button class="btn btn-neutral" type="button">Cancel</button>
+      <button class="btn btn-neutral" type="button">Save &amp; New</button>
+      <button class="btn btn-brand" type="button">Save</button>
+    </div>
+  </div>
+</body>
+</html>

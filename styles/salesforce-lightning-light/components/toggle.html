@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: Salesforce Lightning (SLDS) toggle (slds-checkbox_toggle): a 48×24 pill switch with an inline label, Active / Inactive helper text, focus and disabled states.
+variants: off, on, focus off, focus on, disabled off, disabled on, required, without helper text, in context record edit form
+notes: Measured with getComputedStyle (including ::before/::after) on SLDS 2.26 blueprint markup (label.slds-checkbox_toggle.slds-grid, slds-checkbox_faux_container, slds-checkbox_faux, slds-checkbox_on / slds-checkbox_off) rendered with the shipped CSS. The label is 12px/18px #444 with padding-top 4px and an 8px gap, to the left of the track. Track 48×24, 1px border, 2px padding, radius 15rem. Off: #939393 track and border, with a 20px white knob at top 1px / left 1px. On: #0176d3 track and border, knob at right 1px, and a white check drawn by ::after (0.45rem × 0.7rem, 2px white bottom and right borders, rotated 45deg, at top 4px / left 0.6rem). Hover changes nothing in the computed render. Focus (on or off): 0 0 0 2px #fff, 0 0 0 4px #0b5cab. Disabled: #c9c9c9 track and border, #e5e5e5 knob, white check. Helper text under the track: 10px/15px #444, left aligned; it shows the on or off string (SLDS default "Enabled"/"Disabled", here "Active"/"Inactive"). Motion (from the shipped CSS): the track background-color transitions over 0.2s cubic-bezier(0.75, 0, 0.08, 1), and the on-state knob declares a transform transition with the same 0.2s cubic-bezier(0.75, 0, 0.08, 1). SLDS 1 draws the off knob (::after) and the on knob (::before) as separate pseudo elements, so the shipped CSS never animates the transform and the knob jumps. Here one knob slides 24px with that declared timing; this is an interpretation of SLDS's intent, not the measured SLDS behavior. The check mark and helper text have no transition and switch instantly. Reduced motion removes all transitions. The .is-focus class forces focus for the demo. In-context record form: section header 32px #f3f3f3 (16px/30px title, 14px #181818 chevron); docked footer #f3f3f3 with 8px 0 padding and a 0 -2px 2px rgba(0,0,0,0.16) shadow (a literal, no token).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+
+  /* Form element */
+  .fe { position: relative; min-width: 0; }
+  .fe-label { display: inline-block; padding-top: var(--space-xx-small); margin: 0 var(--space-x-small) 2px 0; color: var(--color-text-weak); font-size: var(--font-size-2); line-height: var(--line-height-text); }
+  .required { margin: 0 var(--space-xxx-small); color: var(--color-required); text-decoration: none; border: 0; cursor: help; }
+  .fe-control { position: relative; }
+  .fe-help { margin-top: 2px; font-size: var(--font-size-2); line-height: var(--line-height-text); }
+
+  /* In context: record edit form */
+  .section-title {
+    display: flex; align-items: center; width: 100%; height: var(--size-control); margin: 0 0 var(--space-x-small); padding: 0 var(--space-x-small);
+    background: var(--color-background); border: var(--border-thin) solid transparent; border-radius: var(--radius-medium);
+    color: var(--color-text-default); font-family: var(--font-family); font-size: var(--font-size-5); line-height: var(--line-height-button); font-weight: var(--font-weight-regular); text-align: left;
+  }
+  .section-title .icon { margin-right: var(--space-x-small); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-small) var(--space-small); margin-bottom: var(--space-medium); }
+  .form .fe { padding: 0 var(--space-xx-small); }
+  .docked-footer { display: flex; justify-content: center; gap: var(--space-xx-small); padding: var(--space-x-small) 0; margin: var(--space-medium) calc(var(--space-medium) * -1) calc(var(--space-medium) * -1); background: var(--color-background); box-shadow: 0 -2px 2px 0 rgba(0,0,0,0.16); border-radius: 0 0 var(--radius-medium) var(--radius-medium); }
+
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+
+  /* Toggle */
+  .toggle { display: inline-flex; width: fit-content; cursor: default; }
+  .toggle-label { display: block; padding-top: var(--space-xx-small); margin-right: var(--space-x-small); color: var(--color-text-weak); font-size: var(--font-size-2); line-height: var(--line-height-text); }
+  .toggle-container { display: block; color: var(--color-text-weak); font-size: var(--font-size-1); line-height: var(--line-height-text); }
+  .track {
+    position: relative; display: block; width: var(--size-toggle-width); height: var(--size-toggle-height); padding: var(--space-xxx-small); cursor: pointer;
+    background: var(--color-toggle-off); border: var(--border-thin) solid var(--color-toggle-off); border-radius: var(--radius-pill);
+    transition: background-color 0.2s cubic-bezier(0.75, 0, 0.08, 1);
+  }
+  .track::before {
+    content: ""; position: absolute; top: 1px; left: 1px; width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--color-background-alt);
+    transition: transform 0.2s cubic-bezier(0.75, 0, 0.08, 1);
+  }
+  .toggle input:checked + .toggle-container .track { background: var(--color-brand-accessible); border-color: var(--color-brand-accessible); }
+  .toggle input:checked + .toggle-container .track::before { transform: translateX(24px); }
+  .toggle input:checked + .toggle-container .track::after {
+    content: " "; position: absolute; top: 4px; left: 0.6rem; width: 0.45rem; height: 0.7rem;
+    border-bottom: var(--border-thick) solid var(--color-text-inverse); border-right: var(--border-thick) solid var(--color-text-inverse); transform: rotate(45deg);
+  }
+  .toggle input:focus-visible + .toggle-container .track, .track.is-focus { box-shadow: 0 0 0 2px var(--color-background-alt), 0 0 0 4px var(--color-border-focus); }
+  .toggle input:disabled + .toggle-container .track { background: var(--color-border-container); border-color: var(--color-border-container); pointer-events: none; }
+  .toggle input:disabled + .toggle-container .track::before { background: var(--color-border); }
+  .state-on, .state-off { display: block; }
+  .toggle input:checked + .toggle-container .state-off,
+  .toggle input:not(:checked) + .toggle-container .state-on { display: none; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-medium) var(--space-large); align-items: start; }
+  .input {
+    display: block; width: 100%; min-height: var(--size-control); margin: 0; padding: 0 var(--space-medium) 0 var(--space-small);
+    background: var(--color-background-alt); color: var(--color-text-default); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); outline: 0;
+  }
+  .input:focus { box-shadow: var(--shadow-focus-ring); }
+
+  @media (prefers-reduced-motion: reduce) { .track, .track::before, .btn { transition: none; } }
+</style>
+</head>
+<body>
+<h2>States</h2>
+  <div class="card">
+    <div class="grid3">
+      <div class="fe"><label class="toggle"><span class="toggle-label">Off</span><input class="sr" type="checkbox" aria-describedby="t1d"><span class="toggle-container" id="t1d"><span class="track"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+      <div class="fe"><label class="toggle"><span class="toggle-label">On</span><input class="sr" type="checkbox" checked aria-describedby="t2d"><span class="toggle-container" id="t2d"><span class="track"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+      <div class="fe"><label class="toggle"><span class="toggle-label">Focus, off</span><input class="sr" type="checkbox" aria-describedby="t3d"><span class="toggle-container" id="t3d"><span class="track is-focus"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+      <div class="fe"><label class="toggle"><span class="toggle-label">Focus, on</span><input class="sr" type="checkbox" checked aria-describedby="t4d"><span class="toggle-container" id="t4d"><span class="track is-focus"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+      <div class="fe"><label class="toggle"><span class="toggle-label">Disabled, off</span><input class="sr" type="checkbox" disabled aria-describedby="t5d"><span class="toggle-container" id="t5d"><span class="track"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+      <div class="fe"><label class="toggle"><span class="toggle-label">Disabled, on</span><input class="sr" type="checkbox" disabled checked aria-describedby="t6d"><span class="toggle-container" id="t6d"><span class="track"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+      <div class="fe"><label class="toggle"><span class="toggle-label"><abbr class="required" title="required">*</abbr>Required</span><input class="sr" type="checkbox" required aria-describedby="t7d"><span class="toggle-container" id="t7d"><span class="track"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+      <div class="fe"><label class="toggle"><span class="toggle-label">No helper text</span><input class="sr" type="checkbox" checked><span class="toggle-container"><span class="track"></span></span></label></div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <button class="section-title" type="button" aria-expanded="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span>Product Settings</button>
+    <div class="form">
+      <div class="fe">
+        <label class="fe-label" for="f1"><abbr class="required" title="required">*</abbr>Product Name</label>
+        <div class="fe-control"><input id="f1" class="input" type="text" value="Northwind Analytics Suite"></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f2">Product Code</label>
+        <div class="fe-control"><input id="f2" class="input" type="text" value="NW-ANL-200"></div>
+      </div>
+      <div class="fe"><label class="toggle"><span class="toggle-label">Active</span><input class="sr" type="checkbox" checked aria-describedby="f3d"><span class="toggle-container" id="f3d"><span class="track"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+      <div class="fe"><label class="toggle"><span class="toggle-label">Available in Partner Portal</span><input class="sr" type="checkbox" aria-describedby="f4d"><span class="toggle-container" id="f4d"><span class="track"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+      <div class="fe"><label class="toggle"><span class="toggle-label">Requires Approval (managed by Ana Ruiz)</span><input class="sr" type="checkbox" checked disabled aria-describedby="f5d"><span class="toggle-container" id="f5d"><span class="track"></span><span class="state-on">Active</span><span class="state-off">Inactive</span></span></label></div>
+    </div>
+    <div class="docked-footer">
+      <button class="btn btn-neutral" type="button">Cancel</button>
+      <button class="btn btn-brand" type="button">Save</button>
+    </div>
+  </div>
+</body>
+</html>

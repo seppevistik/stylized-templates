@@ -1,0 +1,155 @@
+<!doctype html>
+<!--
+component: badge
+purpose: Salesforce Lightning (SLDS) badges for record status and pills for selected values, people and records.
+variants: badge default, inverse, lightest, success, warning, error, badge with left icon, badge with right icon, pill link, plain pill, pill with avatar, pill with object icon, error pill, truncated pill, pill hover, pill focus, listbox of pills
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-badge, slds-badge_inverse, slds-badge_lightest, slds-theme_success/warning/error, slds-badge__icon_left, slds-pill, slds-pill_link, slds-pill__icon_container, slds-has-error) and the shipped CSS. Badge: inline-flex, padding 4px 8px, 1px transparent border, radius 15rem (pill), #f3f3f3 bg, #181818 12px 700 at normal line-height (24px tall). Inverse #747474 with white text; lightest white with a 1px #c9c9c9 border; success #2e844a white; warning #dd7a01 with #181818 text; error #ba0517 white. Badge icon 14px, currentColor, 4px gap. Adjacent badges and pills sit 8px and 2px apart. Pill (link): 26px, white, radius 4; the action carries the 1px #747474 border and 2px 24px 2px 2px padding (26px left with an icon) and #0b5cab label; the 26px remove button sits at the right edge with a 14px #747474 close icon. Plain pill: border on the pill, padding-left 2px, #181818 label, 24px remove. Pill icon/avatar: 20px, absolutely placed 2px from the left; object icons keep radius 4, avatars are circles with 10px initials. Hover: pill bg #f3f3f3 and label #014486. Focus: 0 0 3px #0176d3 (--shadow-focus). Error pill: 20px #ba0517 error icon and a 700 #ba0517 label. Pill container (slds-pill_container): white, 1px #747474, radius 4, padding 2px, min-height 32px. Object colors: account #5867e8, user #107cad, contact #9602c7. Motion (from slds.css): pill action color transitions 0.1s linear; remove icon button border 0.15s linear; SLDS defines no transition for badges or the pill background, so those are static. Icons are official SLDS utility/standard icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. The .is-hover / .is-focus classes force states for the demo. Literal rgba(24,24,24,0.75) = SLDS --slds-g-color-neutral-10-opacity-75 (avatar initials text shadow), no token.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); width: 96px; flex: none; }
+
+  /* Badge */
+  .badge { display: inline-flex; align-items: center; padding: var(--space-xx-small) var(--space-x-small); border: var(--border-thin) solid transparent; border-radius: var(--radius-pill); background: var(--color-background); color: var(--color-text-default); font-size: var(--font-size-2); font-weight: var(--font-weight-bold); line-height: normal; white-space: nowrap; }
+  .badge.inverse { background: var(--color-theme-info); color: var(--color-text-inverse); }
+  .badge.lightest { background: var(--color-background-alt); border-color: var(--color-border-container); }
+  .badge.success { background: var(--color-theme-success); color: var(--color-text-inverse); }
+  .badge.warning { background: var(--color-theme-warning); color: var(--color-theme-warning-text); }
+  .badge.error { background: var(--color-theme-error); color: var(--color-text-inverse); }
+  .badge .icon.left { margin-right: var(--space-xx-small); }
+  .badge .icon.right { margin-left: var(--space-xx-small); }
+
+  /* Pill */
+  .pill { position: relative; display: inline-flex; align-items: center; max-width: 100%; height: 26px; background: var(--color-background-alt); border-radius: var(--radius-medium); color: var(--color-text-default); line-height: var(--line-height-text); white-space: nowrap; outline: 0; }
+  .pill:hover, .pill.is-hover { background: var(--color-background); }
+  .pill:focus-visible, .pill.is-focus { box-shadow: var(--shadow-focus); }
+  .pill.plain { border: var(--border-thin) solid var(--color-border-input); padding-left: var(--space-xxx-small); }
+  .pill__action { display: block; max-width: 100%; padding: var(--space-xxx-small) var(--space-large) var(--space-xxx-small) var(--space-xxx-small); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); color: var(--color-text-link); text-decoration: none; overflow: hidden; text-overflow: ellipsis; outline: 0; transition: color 0.1s linear; }
+  .pill:hover .pill__action, .pill.is-hover .pill__action { color: var(--color-brand-accessible-active); }
+  .pill__action:focus-visible, .pill__action.is-focus { box-shadow: var(--shadow-focus); }
+  .pill__icon + .pill__action { padding-left: 26px; }
+  .pill__label { overflow: hidden; text-overflow: ellipsis; }
+  .pill.plain .pill__label { display: block; }
+  .pill__icon { position: absolute; top: 50%; left: var(--space-xxx-small); transform: translateY(-50%); display: inline-flex; width: 20px; height: 20px; }
+  .pill__icon svg { width: 100%; height: 100%; fill: var(--color-text-inverse); }
+  .pill__icon.obj { border-radius: var(--radius-medium); }
+  .pill__icon.error svg { fill: var(--color-theme-error); }
+  .pill__avatar { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--radius-circle); color: var(--color-text-inverse); font-size: var(--font-size-1); line-height: 1; text-shadow: 0 0 1px rgba(24,24,24,0.75); text-decoration: none; }
+  .pill__remove { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; margin: 0; border: var(--border-thin) solid transparent; border-radius: var(--radius-small); background: transparent; color: var(--color-text-icon-default); cursor: pointer; outline: 0; transition: border 0.15s linear; }
+  .pill .pill__action + .pill__remove { position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
+  .pill.plain .pill__remove { width: 24px; height: 24px; border: 0; }
+  .pill__remove:hover, .pill__remove.is-hover { color: var(--color-brand-accessible-active); }
+  .pill__remove:focus-visible { box-shadow: var(--shadow-focus-ring); }
+  .pill.has-error .pill__label { color: var(--color-theme-error); font-weight: var(--font-weight-bold); }
+  .pill.truncated { max-width: 150px; }
+  .pills { display: flex; flex-wrap: wrap; gap: var(--space-xxx-small); }
+  .pill-container { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xxx-small); min-height: 32px; padding: var(--space-xxx-small); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); background: var(--color-background-alt); }
+  .obj-account { background: var(--palette-indigo-50); }
+  .obj-user { background: var(--palette-cloud-blue-50); }
+  .obj-contact { background: var(--palette-violet-40); }
+
+  /* In context */
+  .header { display: flex; align-items: center; gap: var(--space-small); }
+  .obj-icon { display: inline-flex; width: 32px; height: 32px; border-radius: var(--radius-medium); }
+  .obj-icon svg { width: 100%; height: 100%; fill: var(--color-text-inverse); }
+  .eyebrow { font-size: var(--font-size-2); color: var(--color-text-weak); }
+  .title { font-size: var(--font-size-6); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); display: flex; align-items: center; gap: var(--space-x-small); }
+  .form-label { display: block; font-size: var(--font-size-2); color: var(--color-text-weak); padding-top: var(--space-xx-small); margin-bottom: var(--space-xxx-small); }
+  .ctx { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-large); margin-top: var(--space-medium); }
+
+  @media (prefers-reduced-motion: reduce) { .pill__action, .pill__remove { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Badges</h2>
+  <div class="card">
+    <div class="row">
+      <span class="lbl">Themes</span>
+      <span class="badge">Default</span>
+      <span class="badge inverse">Inverse</span>
+      <span class="badge lightest">Lightest</span>
+      <span class="badge success">Success</span>
+      <span class="badge warning">Warning</span>
+      <span class="badge error">Error</span>
+    </div>
+    <div class="row">
+      <span class="lbl">With icon</span>
+      <span class="badge"><span class="icon left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M500 430v22c0 26-22 48-48 48H68a49 49 0 0 1-48-48v-22c0-58 68-94 132-122l6-3c5-2 10-2 15 1a155 155 0 0 0 172 0c5-3 10-3 15-1l6 3c66 28 134 63 134 122M260 20c66 0 119 59 119 132s-53 132-119 132-119-59-119-132S194 20 260 20"/></svg></span>Ana Ruiz</span>
+      <span class="badge inverse"><span class="icon left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M500 430v22c0 26-22 48-48 48H68a49 49 0 0 1-48-48v-22c0-58 68-94 132-122l6-3c5-2 10-2 15 1a155 155 0 0 0 172 0c5-3 10-3 15-1l6 3c66 28 134 63 134 122M260 20c66 0 119 59 119 132s-53 132-119 132-119-59-119-132S194 20 260 20"/></svg></span>Owner</span>
+      <span class="badge lightest"><span class="icon left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m0 121c17 0 30 13 30 30s-13 30-30 30-30-13-30-30 13-30 30-30m50 210c0 5-4 9-10 9h-80c-5 0-10-3-10-9v-20c0-5 4-11 10-11 5 0 10-3 10-9v-40c0-5-4-11-10-11-5 0-10-3-10-9v-20c0-5 4-11 10-11h60c5 0 10 5 10 11v80c0 5 4 9 10 9 5 0 10 5 10 11z"/></svg></span>Pending review</span>
+      <span class="badge success"><span class="icon left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m134 180L241 355c-6 6-16 6-22 0l-84-85c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l44 45a10 10 0 0 0 15 0l112-116c6-6 16-6 22 0l22 22c7 6 7 16 0 23"/></svg></span>Closed Won</span>
+      <span class="badge warning"><span class="icon left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M514 425 285 55a28 28 0 0 0-50 0L6 425c-14 23 0 55 25 55h458c25 0 40-32 25-55m-254-25c-17 0-30-13-30-30s13-30 30-30 30 13 30 30-13 30-30 30m30-90c0 6-4 10-10 10h-40c-6 0-10-4-10-10V180c0-6 4-10 10-10h40c6 0 10 4 10 10z"/></svg></span>At risk</span>
+      <span class="badge error">Overdue<span class="icon right" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20C128 20 20 128 20 260s108 240 240 240 240-108 240-240S392 20 260 20M80 260a180 180 0 0 1 284-147L113 364a176 176 0 0 1-33-104m180 180c-39 0-75-12-104-33l251-251a180 180 0 0 1-147 284"/></svg></span></span>
+    </div>
+  </div>
+
+  <h2>Pills</h2>
+  <div class="card">
+    <div class="row">
+      <span class="lbl">Link pill</span>
+      <span class="pill"><a href="#" class="pill__action" title="Northwind Traders"><span class="pill__label">Northwind Traders</span></a><button class="pill__remove" title="Remove" aria-label="Remove Northwind Traders"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+      <span class="pill plain" role="option" tabindex="0" aria-selected="true"><span class="pill__label" title="Prospecting">Prospecting</span><span class="pill__remove" title="Remove"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></span></span>
+      <span class="pill truncated"><a href="#" class="pill__action" title="Northwind Traders - 1,200 Handheld Scanners"><span class="pill__label">Northwind Traders - 1,200 Handheld Scanners</span></a><button class="pill__remove" title="Remove" aria-label="Remove"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+    </div>
+    <div class="row">
+      <span class="lbl">Icon / avatar</span>
+      <span class="pill"><span class="pill__icon"><abbr class="pill__avatar obj-user" title="Ana Ruiz">AR</abbr></span><a href="#" class="pill__action" title="Ana Ruiz"><span class="pill__label">Ana Ruiz</span></a><button class="pill__remove" title="Remove" aria-label="Remove Ana Ruiz"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+      <span class="pill"><span class="pill__icon"><abbr class="pill__avatar obj-contact" title="Marco Bianchi">MB</abbr></span><a href="#" class="pill__action" title="Marco Bianchi"><span class="pill__label">Marco Bianchi</span></a><button class="pill__remove" title="Remove" aria-label="Remove Marco Bianchi"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+      <span class="pill"><span class="pill__icon obj obj-account" title="Account"><svg viewBox="0 0 100 100" fill="#fff"><path d="M79 51.1c.1-2.1-1.4-2.7-2-2.7H55.2c-1.9 0-2.2 2-2.2 2.2V74h26zM64 67.9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm10 10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zM59 40.3V28.7c.1-2.1-1.4-2.7-2-2.7H23.2c-1.9 0-2.2 2-2.2 2.2V74h26V44.7s0-2.4 2.2-2.4h7.9c1.1 0 1.9-1.2 1.9-2M32 66.9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.3a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm11 30.7a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.3a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm11 0a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2z"/></svg></span><a href="#" class="pill__action" title="Northwind Traders"><span class="pill__label">Northwind Traders</span></a><button class="pill__remove" title="Remove" aria-label="Remove Northwind Traders"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+      <span class="pill has-error"><span class="pill__icon error" title="Error"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20C128 20 20 128 20 260s108 240 240 240 240-108 240-240S392 20 260 20M80 260a180 180 0 0 1 284-147L113 364a176 176 0 0 1-33-104m180 180c-39 0-75-12-104-33l251-251a180 180 0 0 1-147 284"/></svg></span><a href="#" class="pill__action" title="Invalid value"><span class="pill__label">Invalid value</span></a><button class="pill__remove" title="Remove" aria-label="Remove"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+    </div>
+    <div class="row">
+      <span class="lbl">States</span>
+      <span class="pill is-hover"><a href="#" class="pill__action" title="Hover"><span class="pill__label">Hover</span></a><button class="pill__remove" title="Remove" aria-label="Remove"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+      <span class="pill"><a href="#" class="pill__action is-focus" title="Focus"><span class="pill__label">Focus</span></a><button class="pill__remove" title="Remove" aria-label="Remove"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+      <span class="pill plain is-focus" tabindex="0"><span class="pill__label">Plain focus</span><span class="pill__remove" title="Remove"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></span></span>
+    </div>
+    <div class="row">
+      <span class="lbl">Listbox (2px)</span>
+      <div class="pills" role="listbox" aria-label="Selected stages" aria-orientation="horizontal">
+        <span class="pill plain" role="option" tabindex="0" aria-selected="true"><span class="pill__label">Prospecting</span><span class="pill__remove" title="Remove"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></span></span>
+        <span class="pill plain" role="option" tabindex="-1" aria-selected="true"><span class="pill__label">Qualification</span><span class="pill__remove" title="Remove"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></span></span>
+        <span class="pill plain" role="option" tabindex="-1" aria-selected="true"><span class="pill__label">Negotiation</span><span class="pill__remove" title="Remove"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></span></span>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <div class="header">
+      <span class="obj-icon obj-account" aria-hidden="true"><svg viewBox="0 0 100 100" fill="#fff"><path d="M79 51.1c.1-2.1-1.4-2.7-2-2.7H55.2c-1.9 0-2.2 2-2.2 2.2V74h26zM64 67.9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm10 10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zM59 40.3V28.7c.1-2.1-1.4-2.7-2-2.7H23.2c-1.9 0-2.2 2-2.2 2.2V74h26V44.7s0-2.4 2.2-2.4h7.9c1.1 0 1.9-1.2 1.9-2M32 66.9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.3a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm11 30.7a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.3a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm11 0a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2z"/></svg></span>
+      <div><div class="eyebrow">Account</div><div class="title">Northwind Traders <span class="badge success">Active</span> <span class="badge lightest">Key Account</span></div></div>
+    </div>
+    <div class="ctx">
+      <div>
+        <span class="form-label">Account Team</span>
+        <div class="pill-container">
+          <span class="pill"><span class="pill__icon"><abbr class="pill__avatar obj-user" title="Ana Ruiz">AR</abbr></span><a href="#" class="pill__action" title="Ana Ruiz"><span class="pill__label">Ana Ruiz</span></a><button class="pill__remove" title="Remove" aria-label="Remove Ana Ruiz"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+          <span class="pill"><span class="pill__icon"><abbr class="pill__avatar obj-user" title="Marco Bianchi">MB</abbr></span><a href="#" class="pill__action" title="Marco Bianchi"><span class="pill__label">Marco Bianchi</span></a><button class="pill__remove" title="Remove" aria-label="Remove Marco Bianchi"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span>
+        </div>
+      </div>
+      <div>
+        <span class="form-label">Open cases</span>
+        <div class="row"><span class="badge error">2 Escalated</span><span class="badge warning">1 Waiting</span><span class="badge">4 New</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

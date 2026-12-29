@@ -1,0 +1,146 @@
+<!doctype html>
+<!--
+component: button
+purpose: Salesforce Lightning (SLDS) buttons for neutral, brand, outline, destructive and success actions, icon buttons and button groups.
+variants: neutral, brand, outline-brand, destructive, text-destructive, success, base (link-style), with icon, icon-only border-filled and container, small icon, button group, disabled, hover, focus
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup and the shipped CSS. Buttons are 32px tall with 0 16px padding, 13px at a 30px line-height, 1px border and 4px radius. Neutral is white with a #747474 border and #0176d3 text (hover #f3f3f3 bg, #014486 text). Brand is #0176d3 (hover #014486, active #032d60). Destructive is #ba0517. Success is #45c65a with #181818 text (hover #2e844a with white text). Text-destructive is white with #8e030f text. Base is a borderless #0176d3 link button (hover #014486). Focus is a 0 0 0 2px #0b5cab ring. Disabled brand is #c9c9c9 with white text; disabled neutral is white with a #c9c9c9 border and text. In a button group the buttons overlap by 1px and only the outer corners are 4px. Icon buttons are 32×32 (small 24×24) with a 14px #747474 icon. Motion: only the border transitions (0.15s linear), as computed on SLDS brand and neutral buttons; background and text color change instantly, and base and icon buttons have no transition (computed `transition: all` with zero duration). Icons are official SLDS utility icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. The .is-hover / .is-focus classes force states for the demo. Literal values without a token: #45c65a success fill and #8e030f text-destructive color.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>button</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear; /* computed on SLDS brand/neutral buttons; background and color change instantly */
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+  .btn-outline { background: var(--color-background-alt); border-color: var(--color-brand-accessible); color: var(--color-brand-accessible); }
+  .btn-outline:hover, .btn-outline.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-destructive { background: var(--color-button-destructive); border-color: var(--color-button-destructive); color: var(--color-text-inverse); }
+  .btn-text-destructive { background: var(--color-background-alt); border-color: var(--color-border-input); color: #8e030f; }
+  .btn-success { background: #45c65a; border-color: var(--color-theme-success); color: var(--color-text-default); }
+  .btn-success:hover, .btn-success.is-hover { background: var(--color-theme-success); color: var(--color-text-inverse); }
+  .btn-base { padding: 0; border-color: transparent; color: var(--color-brand-accessible); transition: none; }
+  .btn-base:hover, .btn-base.is-hover { color: var(--color-brand-accessible-active); }
+
+  .btn:disabled { cursor: default; }
+  .btn-brand:disabled { background: var(--color-button-disabled); border-color: var(--color-button-disabled); color: var(--color-text-inverse); }
+  .btn-neutral:disabled, .btn-outline:disabled { background: var(--color-background-alt); border-color: var(--color-text-disabled); color: var(--color-text-disabled); }
+
+  .btn-icon { width: var(--size-control); padding: 0; color: var(--color-text-icon-default); transition: none; }
+  .btn-icon.btn-neutral { color: var(--color-text-icon-default); }
+  .btn-icon.btn-neutral:hover, .btn-icon.btn-neutral.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon-container { background: transparent; border-color: transparent; }
+  .btn-icon-container:hover, .btn-icon-container.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon.small { width: 24px; height: 24px; }
+  .btn-icon .icon { width: 14px; height: 14px; }
+
+  .group { display: inline-flex; }
+  .group .btn { border-radius: 0; }
+  .group .btn + .btn { margin-left: calc(var(--border-thin) * -1); }
+  .group .btn:first-child { border-radius: var(--radius-medium) 0 0 var(--radius-medium); }
+  .group .btn:last-child { border-radius: 0 var(--radius-medium) var(--radius-medium) 0; }
+  .group .btn:hover, .group .btn:focus-visible, .group .btn.is-focus { z-index: 1; }
+
+  .grid { display: grid; grid-template-columns: 96px repeat(4, max-content); gap: var(--space-small) var(--space-medium); align-items: center; }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); }
+
+  /* in context: record page header actions */
+  .header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-medium); }
+  .obj { display: flex; align-items: center; gap: var(--space-small); }
+  .obj-icon { width: 32px; height: 32px; border-radius: var(--radius-medium); background: var(--color-avatar-account); display: inline-flex; align-items: center; justify-content: center; }
+  .obj-icon svg { width: 24px; height: 24px; fill: var(--color-text-inverse); }
+  .eyebrow { font-size: var(--font-size-2); color: var(--color-text-weak); }
+  .title { font-size: var(--font-size-6); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); }
+
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Variants</h2>
+  <div class="card">
+    <div class="row">
+      <button class="btn btn-neutral">Neutral</button>
+      <button class="btn btn-brand">Brand</button>
+      <button class="btn btn-outline">Outline Brand</button>
+      <button class="btn btn-destructive">Destructive</button>
+      <button class="btn btn-text-destructive">Text Destructive</button>
+      <button class="btn btn-success">Success</button>
+      <button class="btn btn-base">Base</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-neutral"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M465 40h-30c-8 0-15 7-15 15v70c0 9-5 13-12 7l-10-10a210 210 0 1 0-12 309c7-6 7-16 1-22l-21-21c-5-5-14-6-20-1a152 152 0 0 1-172 14 152 152 0 0 1 77-281 150 150 0 0 1 118 58c3 8-4 12-13 12h-70c-8 0-15 7-15 15v31c0 8 6 14 14 14h183c7 0 13-6 13-13V55c-1-8-8-15-16-15"/></svg></span>Refresh</button>
+      <button class="btn btn-brand"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M300 290h165c8 0 15-7 15-15v-30c0-8-7-15-15-15H300c-6 0-10-4-10-10V55c0-8-7-15-15-15h-30c-8 0-15 7-15 15v165c0 6-4 10-10 10H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h165c6 0 10 4 10 10v165c0 8 7 15 15 15h30c8 0 15-7 15-15V300c0-6 4-10 10-10"/></svg></span>New</button>
+      <button class="btn btn-neutral">Download<span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M485 310h-30c-8 0-15 7-15 15v100c0 8-7 15-15 15H95c-8 0-15-7-15-15V325c0-8-7-15-15-15H35c-8 0-15 7-15 15v135a40 40 0 0 0 40 40h400a40 40 0 0 0 40-40V325c0-8-7-15-15-15m-235 66c6 6 15 6 21 0l135-135c6-6 6-15 0-21l-21-21c-6-6-15-6-21 0l-56 56c-6 6-17 2-17-7V35c-1-8-9-15-16-15h-30c-8 0-15 7-15 15v212c0 9-11 13-17 7l-56-56c-6-6-15-6-21 0l-21 22c-6 6-6 15 0 21z"/></svg></span></button>
+      <button class="btn btn-icon btn-neutral" aria-label="Settings"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M261 191c-39 0-70 31-70 70s31 70 70 70 70-31 70-70-31-70-70-70m210 133-37-31a195 195 0 0 0 0-68l37-31c12-10 16-28 8-42l-16-28a34 34 0 0 0-40-14l-46 17a168 168 0 0 0-59-34l-8-47c-3-16-17-25-33-25h-32c-16 0-30 9-33 25l-8 46a180 180 0 0 0-60 34l-46-17-11-2c-12 0-23 6-29 16l-16 28c-8 14-5 32 8 42l37 31a195 195 0 0 0 0 68l-37 31a34 34 0 0 0-8 42l16 28a34 34 0 0 0 40 14l46-17c18 16 38 27 59 34l8 48a33 33 0 0 0 33 27h32c16 0 30-12 33-28l8-48a170 170 0 0 0 62-37l43 17 12 2c12 0 23-6 29-16l15-26c9-11 5-29-7-39m-210 47c-61 0-110-49-110-110s49-110 110-110 110 49 110 110-49 110-110 110"/></svg></span></button>
+      <button class="btn btn-icon btn-neutral small" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+      <button class="btn btn-icon btn-icon-container" aria-label="Edit"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span></button>
+    </div>
+    <div class="row">
+      <div class="group" role="group" aria-label="Record actions">
+        <button class="btn btn-neutral">Refresh</button><button class="btn btn-neutral">Edit</button><button class="btn btn-neutral">Save</button>
+      </div>
+      <div class="group" role="group" aria-label="Edit with menu">
+        <button class="btn btn-neutral">Edit</button><button class="btn btn-neutral btn-icon" aria-label="More"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="card">
+    <div class="grid">
+      <span></span><span class="lbl">Neutral</span><span class="lbl">Brand</span><span class="lbl">Outline Brand</span><span class="lbl">Success</span>
+      <span class="lbl">Default</span>
+      <button class="btn btn-neutral">Button</button><button class="btn btn-brand">Button</button><button class="btn btn-outline">Button</button><button class="btn btn-success">Button</button>
+      <span class="lbl">Hover</span>
+      <button class="btn btn-neutral is-hover">Button</button><button class="btn btn-brand is-hover">Button</button><button class="btn btn-outline is-hover">Button</button><button class="btn btn-success is-hover">Button</button>
+      <span class="lbl">Focus</span>
+      <button class="btn btn-neutral is-focus">Button</button><button class="btn btn-brand is-focus">Button</button><button class="btn btn-outline is-focus">Button</button><button class="btn btn-success is-focus">Button</button>
+      <span class="lbl">Disabled</span>
+      <button class="btn btn-neutral" disabled>Button</button><button class="btn btn-brand" disabled>Button</button><button class="btn btn-outline" disabled>Button</button><span></span>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <div class="header">
+      <div class="obj">
+        <span class="obj-icon" aria-hidden="true"><svg viewBox="0 0 100 100" fill="#fff"><path d="M79 51.1c.1-2.1-1.4-2.7-2-2.7H55.2c-1.9 0-2.2 2-2.2 2.2V74h26zM64 67.9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm10 10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zM59 40.3V28.7c.1-2.1-1.4-2.7-2-2.7H23.2c-1.9 0-2.2 2-2.2 2.2V74h26V44.7s0-2.4 2.2-2.4h7.9c1.1 0 1.9-1.2 1.9-2M32 66.9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.3a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm11 30.7a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.3a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm0-10.2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2zm11 0a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2z"/></svg></span>
+        <div><div class="eyebrow">Account</div><div class="title">Northwind Traders</div></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-neutral">+ Follow</button>
+        <div class="group" role="group" aria-label="Account actions">
+          <button class="btn btn-neutral">New Contact</button><button class="btn btn-neutral">New Case</button><button class="btn btn-neutral">Edit</button><button class="btn btn-neutral btn-icon" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+component: toast
+purpose: Salesforce Lightning (SLDS) toast notifications (slds-notify_toast) in the four themes, with icon, title, details link and close button, stacked in the top-center notify container.
+variants: info, success, warning, error, title only, title with details and link, close default, close hover, close focus, notify container (top center), in context
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-notify_container > slds-notify slds-notify_toast slds-theme_*) and the shipped CSS. Toast is inline-flex, align center, min-width 480px, padding 12px 48px 12px 24px, radius 4, margin 8px, left-aligned text. Fills: info #747474, success #2e844a, error #ba0517 with white text; warning #dd7a01 with #181818 text and #444 icons. Icon: 24×24 utility icon, 12px right margin, top-aligned. Title is slds-text-heading_small, 16px/20px weight 400 (not bold); details 13px/19.5px. Links use currentColor, underlined, 1px transparent border and radius 4, no underline on hover. Close: 26×26 icon button (1px transparent border, radius 4) with a 24px X, absolutely placed 12px from the top and right; hover turns it rgba(255,255,255,.75) (warning: #444 to #747474); focus is the inset 2px white plus 4px #0b5cab ring. Container: fixed, full width, top 0, centered, z-index 10000 (shown here as a static frame). Motion: slds.css defines no transition or keyframes for toasts (Lightning's enter/exit motion lives in framework JS, not SLDS), so toasts are static here. Icons are official SLDS utility icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. Literal values without a token: rgba(255,255,255,.75) close hover. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); }
+
+  /* Notify container (slds-notify_container): fixed in the app, a static frame here */
+  .notify-container { width: 100%; text-align: center; z-index: 10000; }
+  .notify-container.is-fixed { position: fixed; top: 0; left: 0; }
+
+  /* Toast */
+  .toast {
+    position: relative; display: inline-flex; align-items: center; min-width: 480px; margin: var(--space-x-small);
+    padding: var(--space-small) var(--space-xx-large) var(--space-small) var(--space-large);
+    border-radius: var(--radius-medium); text-align: left; color: var(--color-text-inverse); background-color: var(--color-theme-info);
+  }
+  .toast.success { background-color: var(--color-theme-success); }
+  .toast.error { background-color: var(--color-theme-error); }
+  .toast.warning { background-color: var(--color-theme-warning); color: var(--color-theme-warning-text); }
+  .toast-icon { width: 24px; height: 24px; margin-right: var(--space-small); align-self: flex-start; }
+  .toast.warning .toast-icon { color: var(--color-text-weak); }
+  .toast-title { margin: 0; font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-regular); }
+  .toast-details { margin: 0; }
+  .toast a { color: currentColor; border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); text-decoration: underline; outline: none; }
+  .toast a:hover { text-decoration: none; }
+  .toast a:focus-visible { text-decoration: none; box-shadow: var(--shadow-focus); }
+  .toast-close {
+    position: absolute; top: var(--space-small); right: var(--space-small);
+    display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; cursor: pointer; outline: none;
+    background: transparent; border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); color: var(--color-text-inverse);
+    transition: color 0.15s linear;
+  }
+  .toast-close .icon { width: 24px; height: 24px; }
+  .toast-close:hover, .toast-close.is-hover { color: rgba(255,255,255,.75); }
+  .toast-close:focus-visible, .toast-close.is-focus { color: rgba(255,255,255,.75); box-shadow: var(--shadow-focus-inset); }
+  .toast.warning .toast-close { color: var(--color-text-weak); }
+  .toast.warning .toast-close:hover, .toast.warning .toast-close.is-hover { color: var(--color-text-icon-default); }
+
+  .stack { display: grid; justify-items: center; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-small); justify-items: center; }
+  .grid .toast { margin: var(--space-xx-small) 0; }
+
+  /* In context: app frame with a toast at top center */
+  .app { position: relative; overflow: hidden; border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); background: var(--color-background); height: 300px; }
+  .gheader { height: var(--size-header); background: var(--color-background-alt); box-shadow: var(--shadow-header); }
+  .ctxbar { height: var(--size-context-bar); background: var(--color-background-alt); border-bottom: 3px solid var(--color-brand-primary); display: flex; align-items: center; padding-left: var(--space-large); font-size: var(--font-size-5); }
+  .workspace { padding: var(--space-small); }
+  .page-card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .page-title { font-size: var(--font-size-6); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); }
+  .eyebrow { font-size: var(--font-size-2); color: var(--color-text-weak); }
+  .app .notify-container { position: absolute; top: var(--space-xx-large); left: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .toast-close { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Themes</h2>
+  <div class="card">
+    <div class="grid">
+      <div class="toast" role="status">
+        <span class="icon toast-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m0 121c17 0 30 13 30 30s-13 30-30 30-30-13-30-30 13-30 30-30m50 210c0 5-4 9-10 9h-80c-5 0-10-3-10-9v-20c0-5 4-11 10-11 5 0 10-3 10-9v-40c0-5-4-11-10-11-5 0-10-3-10-9v-20c0-5 4-11 10-11h60c5 0 10 5 10 11v80c0 5 4 9 10 9 5 0 10 5 10 11z"/></svg></span>
+        <div><h2 class="toast-title">3 leads were assigned to <a href="#">Ana Ruiz</a>.</h2></div>
+        <button class="toast-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      </div>
+      <div class="toast success" role="status">
+        <span class="icon toast-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m134 180L241 355c-6 6-16 6-22 0l-84-85c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l44 45a10 10 0 0 0 15 0l112-116c6-6 16-6 22 0l22 22c7 6 7 16 0 23"/></svg></span>
+        <div><h2 class="toast-title">Account <a href="#">Northwind Traders</a> was created.</h2></div>
+        <button class="toast-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      </div>
+      <div class="toast warning" role="status">
+        <span class="icon toast-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M514 425 285 55a28 28 0 0 0-50 0L6 425c-14 23 0 55 25 55h458c25 0 40-32 25-55m-254-25c-17 0-30-13-30-30s13-30 30-30 30 13 30 30-13 30-30 30m30-90c0 6-4 10-10 10h-40c-6 0-10-4-10-10V180c0-6 4-10 10-10h40c6 0 10 4 10 10z"/></svg></span>
+        <div><h2 class="toast-title">Your session expires in 5 minutes. <a href="#">Stay signed in</a></h2></div>
+        <button class="toast-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      </div>
+      <div class="toast error" role="alert">
+        <span class="icon toast-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20C128 20 20 128 20 260s108 240 240 240 240-108 240-240S392 20 260 20M80 260a180 180 0 0 1 284-147L113 364a176 176 0 0 1-33-104m180 180c-39 0-75-12-104-33l251-251a180 180 0 0 1-147 284"/></svg></span>
+        <div><h2 class="toast-title">The record couldn't be saved. <a href="#">Review errors</a></h2></div>
+        <button class="toast-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <h2>With details</h2>
+  <div class="card">
+    <div class="grid">
+      <div class="toast success" role="status">
+        <span class="icon toast-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m134 180L241 355c-6 6-16 6-22 0l-84-85c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l44 45a10 10 0 0 0 15 0l112-116c6-6 16-6 22 0l22 22c7 6 7 16 0 23"/></svg></span>
+        <div>
+          <h2 class="toast-title">Opportunity "Q3 Renewal" was saved.</h2>
+          <p class="toast-details">Stage moved to Negotiation. <a href="#">View opportunity</a></p>
+        </div>
+        <button class="toast-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      </div>
+      <div class="toast error" role="alert">
+        <span class="icon toast-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20C128 20 20 128 20 260s108 240 240 240 240-108 240-240S392 20 260 20M80 260a180 180 0 0 1 284-147L113 364a176 176 0 0 1-33-104m180 180c-39 0-75-12-104-33l251-251a180 180 0 0 1-147 284"/></svg></span>
+        <div>
+          <h2 class="toast-title">We hit a snag.</h2>
+          <p class="toast-details">Review the following fields: Close Date, Amount. <a href="#">Show details</a></p>
+        </div>
+        <button class="toast-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <h2>Close button states</h2>
+  <div class="card">
+    <div class="grid">
+      <div class="toast" role="status">
+        <span class="icon toast-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m0 121c17 0 30 13 30 30s-13 30-30 30-30-13-30-30 13-30 30-30m50 210c0 5-4 9-10 9h-80c-5 0-10-3-10-9v-20c0-5 4-11 10-11 5 0 10-3 10-9v-40c0-5-4-11-10-11-5 0-10-3-10-9v-20c0-5 4-11 10-11h60c5 0 10 5 10 11v80c0 5 4 9 10 9 5 0 10 5 10 11z"/></svg></span>
+        <div><h2 class="toast-title">Close: hover</h2></div>
+        <button class="toast-close is-hover" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      </div>
+      <div class="toast" role="status">
+        <span class="icon toast-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m0 121c17 0 30 13 30 30s-13 30-30 30-30-13-30-30 13-30 30-30m50 210c0 5-4 9-10 9h-80c-5 0-10-3-10-9v-20c0-5 4-11 10-11 5 0 10-3 10-9v-40c0-5-4-11-10-11-5 0-10-3-10-9v-20c0-5 4-11 10-11h60c5 0 10 5 10 11v80c0 5 4 9 10 9 5 0 10 5 10 11z"/></svg></span>
+        <div><h2 class="toast-title">Close: focus</h2></div>
+        <button class="toast-close is-focus" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="app">
+    <div class="gheader"></div>
+    <div class="ctxbar">Sales</div>
+    <div class="workspace">
+      <div class="page-card"><div class="eyebrow">Contact</div><div class="page-title">Ana Ruiz</div><div class="lbl">VP Operations · Northwind Traders</div></div>
+    </div>
+    <div class="notify-container">
+      <div class="toast success" role="status">
+        <span class="icon toast-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m134 180L241 355c-6 6-16 6-22 0l-84-85c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l44 45a10 10 0 0 0 15 0l112-116c6-6 16-6 22 0l22 22c7 6 7 16 0 23"/></svg></span>
+        <div>
+          <h2 class="toast-title">Contact "Ana Ruiz" was saved.</h2>
+          <p class="toast-details">Added to <a href="#">Northwind Traders</a>.</p>
+        </div>
+        <button class="toast-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

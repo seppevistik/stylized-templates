@@ -1,0 +1,237 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Salesforce Lightning (SLDS) checkboxes: single checkbox, checked, indeterminate, focus, disabled, error, checkbox group with legend, the add-style checkbox button and the checkbox button group.
+variants: unchecked, checked, indeterminate, focus, disabled, disabled checked, required error, checkbox group with legend, checkbox button (add button) unchecked and checked, checkbox button group, checkbox button group focus and disabled, in context record edit form
+notes: Measured with getComputedStyle (including ::after) on SLDS 2.26 blueprint markup (slds-checkbox, slds-checkbox_faux, slds-checkbox_add-button, slds-checkbox_button-group) rendered with the shipped CSS. Box 16×16, white, 1px #747474, radius 2, vertical-align middle, 8px before the 13px #444 label; hover does not change it. Checked: the box stays white and ::after draws the mark, 8×4 with 2px #0176d3 bottom and left borders, at 7px/7px, translate(-50%,-50%) rotate(-45deg). Indeterminate: ::after 8px wide with a 2px #0176d3 bottom border, translate(-50%,-50%). Focus: 0 0 0 2px #fff, 0 0 0 4px #0b5cab around the box. Disabled: #f3f3f3 box, #c9c9c9 border; a checked disabled mark is #939393. Error: 2px #ba0517 border, #ba0517 required * before the box and 12px #ba0517 help. Group legend: 12px 700 #444, padding-top 4px, margin-bottom 2px; items stack with no gap. Checkbox (add) button: 32×32, white, 1px #747474, radius 4, with a #0176d3 plus drawn by ::before (2×14) and ::after (14×2); checked: #014486 fill, transparent border, white check drawn by two 2px bars rotated 40deg. Checkbox button group: white, 1px #747474, radius 4; each label 13px/30px #0176d3 with 0 16px padding and a 1px #747474 separator; checked #0176d3 with white text (hover #014486); focus inset 2px white + 2px #0b5cab ring; disabled text #c9c9c9. Motion (from the shipped CSS): the box border and background-color transition over 0.1s linear. The check mark, indeterminate bar, add-button plus/check and button-group label fills have no transition or keyframes in SLDS, so they appear instantly. Reduced motion removes the transition. The #939393 disabled mark uses --palette-neutral-60; no raw literals. The .is-focus class forces focus for the demo; one line of JS sets the indeterminate property. In-context record form: section header 32px #f3f3f3 (16px/30px title, 14px #181818 chevron); docked footer #f3f3f3 with 8px 0 padding and a 0 -2px 2px rgba(0,0,0,0.16) shadow (a literal, no token).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+
+  /* Form element */
+  .fe { position: relative; min-width: 0; }
+  .fe-label { display: inline-block; padding-top: var(--space-xx-small); margin: 0 var(--space-x-small) 2px 0; color: var(--color-text-weak); font-size: var(--font-size-2); line-height: var(--line-height-text); }
+  .required { margin: 0 var(--space-xxx-small); color: var(--color-required); text-decoration: none; border: 0; cursor: help; }
+  .fe-control { position: relative; }
+  .fe-help { margin-top: 2px; font-size: var(--font-size-2); line-height: var(--line-height-text); }
+
+  /* In context: record edit form */
+  .section-title {
+    display: flex; align-items: center; width: 100%; height: var(--size-control); margin: 0 0 var(--space-x-small); padding: 0 var(--space-x-small);
+    background: var(--color-background); border: var(--border-thin) solid transparent; border-radius: var(--radius-medium);
+    color: var(--color-text-default); font-family: var(--font-family); font-size: var(--font-size-5); line-height: var(--line-height-button); font-weight: var(--font-weight-regular); text-align: left;
+  }
+  .section-title .icon { margin-right: var(--space-x-small); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-small) var(--space-small); margin-bottom: var(--space-medium); }
+  .form .fe { padding: 0 var(--space-xx-small); }
+  .docked-footer { display: flex; justify-content: center; gap: var(--space-xx-small); padding: var(--space-x-small) 0; margin: var(--space-medium) calc(var(--space-medium) * -1) calc(var(--space-medium) * -1); background: var(--color-background); box-shadow: 0 -2px 2px 0 rgba(0,0,0,0.16); border-radius: 0 0 var(--radius-medium) var(--radius-medium); }
+
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+
+  /* Checkbox */
+  .checkbox { display: block; }
+  .checkbox label { display: inline; cursor: pointer; }
+  .checkbox-label { color: var(--color-text-weak); font-size: var(--font-size-3); line-height: var(--line-height-text); }
+  .faux {
+    position: relative; display: inline-block; vertical-align: middle; width: var(--size-checkbox); height: var(--size-checkbox); margin-right: var(--space-x-small);
+    background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-small);
+    transition: border 0.1s linear, background-color 0.1s linear;
+  }
+  .checkbox input:checked + label .faux::after {
+    content: ""; position: absolute; top: 7px; left: 7px; width: 8px; height: 4px;
+    border-bottom: var(--border-thick) solid var(--color-brand-accessible); border-left: var(--border-thick) solid var(--color-brand-accessible);
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+  .checkbox input:indeterminate + label .faux::after {
+    content: ""; position: absolute; top: 7px; left: 7px; width: 8px; height: 2px;
+    border-bottom: var(--border-thick) solid var(--color-brand-accessible); transform: translate(-50%, -50%);
+  }
+  .checkbox input:focus-visible + label .faux, .checkbox .faux.is-focus { box-shadow: 0 0 0 2px var(--color-background-alt), 0 0 0 4px var(--color-border-focus); }
+  .checkbox input:disabled + label { cursor: default; }
+  .checkbox input:disabled + label .faux { background: var(--color-background); border-color: var(--color-border-container); }
+  .checkbox input:disabled:checked + label .faux::after { border-color: var(--palette-neutral-60); }
+  .has-error .faux { border: var(--border-thick) solid var(--color-theme-error); }
+  .has-error .fe-help { color: var(--color-theme-error); }
+  .checkbox .required { margin: 0 var(--space-xxx-small) 0 0; }
+
+  /* Group with legend */
+  fieldset.fe { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .legend { float: left; width: 100%; padding: var(--space-xx-small) 0 0; margin: 0 0 2px; color: var(--color-text-weak); font-size: var(--font-size-2); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); }
+  .legend + .fe-control { clear: left; }
+
+  /* Checkbox (add) button */
+  .add-button { display: inline-block; }
+  .add-faux {
+    position: relative; display: inline-block; width: var(--size-control); height: var(--size-control); cursor: pointer;
+    background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+  }
+  .add-faux::before, .add-faux::after { content: ""; position: absolute; background: var(--color-brand-accessible); }
+  .add-faux::before { top: 8px; left: 14px; width: 2px; height: 14px; }
+  .add-faux::after { top: 14px; left: 8px; width: 14px; height: 2px; }
+  .add-button input:checked + .add-faux { background: var(--color-brand-accessible-active); border-color: transparent; }
+  .add-button input:checked + .add-faux::before { top: 7px; left: 16.5px; width: 2px; height: 16px; background: var(--color-text-inverse); transform: rotate(40deg); }
+  .add-button input:checked + .add-faux::after { top: 16.5px; left: 5.5px; width: 9px; height: 2px; background: var(--color-text-inverse); transform: rotate(40deg); }
+  .add-button input:focus-visible + .add-faux, .add-faux.is-focus { box-shadow: var(--shadow-focus-ring); }
+
+  /* Checkbox button group */
+  .button-group { display: inline-flex; background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); }
+  .cb-button { display: flex; }
+  .cb-button + .cb-button { border-left: var(--border-thin) solid var(--color-border-input); }
+  .cb-button label {
+    display: block; padding: 0 var(--space-medium); cursor: pointer; color: var(--color-brand-accessible);
+    font-size: var(--font-size-3); line-height: var(--line-height-button); text-align: center;
+  }
+  .cb-button:first-child label { border-radius: var(--radius-medium) 0 0 var(--radius-medium); }
+  .cb-button:last-child label { border-radius: 0 var(--radius-medium) var(--radius-medium) 0; }
+  .cb-button input:checked + label { background: var(--color-brand-accessible); color: var(--color-text-inverse); }
+  .cb-button input:checked + label:hover, .cb-button input:checked + label.is-hover { background: var(--color-brand-accessible-active); }
+  .cb-button input:focus-visible + label, .cb-button label.is-focus { position: relative; z-index: 1; box-shadow: var(--shadow-focus-inset); }
+  .cb-button input:disabled + label { color: var(--color-text-disabled); cursor: default; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-medium) var(--space-large); align-items: start; }
+  .stack > * + * { margin-top: var(--space-x-small); }
+  .lbl { display: block; margin-bottom: var(--space-xx-small); color: var(--color-text-weak); font-size: var(--font-size-2); }
+  .input {
+    display: block; width: 100%; min-height: var(--size-control); margin: 0; padding: 0 var(--space-medium) 0 var(--space-small);
+    background: var(--color-background-alt); color: var(--color-text-default); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); outline: 0;
+  }
+  .input:focus { box-shadow: var(--shadow-focus-ring); }
+
+  @media (prefers-reduced-motion: reduce) { .faux, .btn { transition: none; } }
+</style>
+</head>
+<body>
+<h2>States</h2>
+  <div class="card">
+    <div class="grid3">
+      <div class="stack">
+        <div class="checkbox"><input class="sr" type="checkbox" id="c1"><label for="c1"><span class="faux"></span><span class="checkbox-label">Unchecked</span></label></div>
+        <div class="checkbox"><input class="sr" type="checkbox" id="c2" checked><label for="c2"><span class="faux"></span><span class="checkbox-label">Checked</span></label></div>
+        <div class="checkbox"><input class="sr" type="checkbox" id="c3" data-indeterminate><label for="c3"><span class="faux"></span><span class="checkbox-label">Indeterminate</span></label></div>
+      </div>
+      <div class="stack">
+        <div class="checkbox"><input class="sr" type="checkbox" id="c4"><label for="c4"><span class="faux is-focus"></span><span class="checkbox-label">Focus</span></label></div>
+        <div class="checkbox"><input class="sr" type="checkbox" id="c5" checked><label for="c5"><span class="faux is-focus"></span><span class="checkbox-label">Checked, focus</span></label></div>
+      </div>
+      <div class="stack">
+        <div class="checkbox"><input class="sr" type="checkbox" id="c6" disabled><label for="c6"><span class="faux"></span><span class="checkbox-label">Disabled</span></label></div>
+        <div class="checkbox"><input class="sr" type="checkbox" id="c7" disabled checked><label for="c7"><span class="faux"></span><span class="checkbox-label">Disabled, checked</span></label></div>
+      </div>
+      <div class="fe has-error">
+        <div class="checkbox"><abbr class="required" title="required">*</abbr><input class="sr" type="checkbox" id="c8" aria-describedby="c8-err" aria-invalid="true"><label for="c8"><span class="faux"></span><span class="checkbox-label">I accept the terms</span></label></div>
+        <div class="fe-help" id="c8-err">This field is required.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Group, checkbox button and button group</h2>
+  <div class="card">
+    <div class="grid3">
+      <fieldset class="fe">
+        <legend class="legend"><abbr class="required" title="required">*</abbr>Preferred Channels</legend>
+        <div class="fe-control">
+          <div class="checkbox"><input class="sr" type="checkbox" id="g1" checked><label for="g1"><span class="faux"></span><span class="checkbox-label">Email</span></label></div>
+          <div class="checkbox"><input class="sr" type="checkbox" id="g2"><label for="g2"><span class="faux"></span><span class="checkbox-label">Phone</span></label></div>
+          <div class="checkbox"><input class="sr" type="checkbox" id="g3" checked><label for="g3"><span class="faux"></span><span class="checkbox-label">SMS</span></label></div>
+        </div>
+      </fieldset>
+      <fieldset class="fe has-error">
+        <legend class="legend"><abbr class="required" title="required">*</abbr>Products (error)</legend>
+        <div class="fe-control">
+          <div class="checkbox"><input class="sr" type="checkbox" id="g4"><label for="g4"><span class="faux"></span><span class="checkbox-label">Analytics</span></label></div>
+          <div class="checkbox"><input class="sr" type="checkbox" id="g5"><label for="g5"><span class="faux"></span><span class="checkbox-label">Field Service</span></label></div>
+        </div>
+        <div class="fe-help">Select at least one product.</div>
+      </fieldset>
+      <div>
+        <span class="lbl">Checkbox button</span>
+        <div class="row">
+          <div class="add-button"><input class="sr" type="checkbox" id="a1"><label class="add-faux" for="a1"><span class="sr">Add Northwind Traders</span></label></div>
+          <div class="add-button"><input class="sr" type="checkbox" id="a2" checked><label class="add-faux" for="a2"><span class="sr">Add Ana Ruiz</span></label></div>
+          <div class="add-button"><input class="sr" type="checkbox" id="a3"><label class="add-faux is-focus" for="a3"><span class="sr">Add Marcus Lee</span></label></div>
+        </div>
+      </div>
+      <fieldset class="fe">
+        <legend class="legend">Meeting Days (button group)</legend>
+        <div class="fe-control">
+          <div class="button-group">
+            <span class="cb-button"><input class="sr" type="checkbox" id="d1"><label for="d1">Mon</label></span>
+            <span class="cb-button"><input class="sr" type="checkbox" id="d2" checked><label for="d2">Tue</label></span>
+            <span class="cb-button"><input class="sr" type="checkbox" id="d3" checked><label for="d3" class="is-hover">Wed</label></span>
+            <span class="cb-button"><input class="sr" type="checkbox" id="d4"><label for="d4" class="is-focus">Thu</label></span>
+            <span class="cb-button"><input class="sr" type="checkbox" id="d5" disabled><label for="d5">Fri</label></span>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <button class="section-title" type="button" aria-expanded="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span>Contact Preferences</button>
+    <div class="form">
+      <div class="fe">
+        <label class="fe-label" for="f1"><abbr class="required" title="required">*</abbr>Contact Name</label>
+        <div class="fe-control"><input id="f1" class="input" type="text" value="Ana Ruiz"></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f2">Email</label>
+        <div class="fe-control"><input id="f2" class="input" type="email" value="ana.ruiz@northwind.example"></div>
+      </div>
+      <fieldset class="fe">
+        <legend class="legend">Opt-outs</legend>
+        <div class="fe-control">
+          <div class="checkbox"><input class="sr" type="checkbox" id="f3"><label for="f3"><span class="faux"></span><span class="checkbox-label">Email Opt Out</span></label></div>
+          <div class="checkbox"><input class="sr" type="checkbox" id="f4" checked><label for="f4"><span class="faux"></span><span class="checkbox-label">Do Not Call</span></label></div>
+          <div class="checkbox"><input class="sr" type="checkbox" id="f5"><label for="f5"><span class="faux"></span><span class="checkbox-label">Fax Opt Out</span></label></div>
+        </div>
+      </fieldset>
+      <div class="fe">
+        <span class="fe-label">Status</span>
+        <div class="fe-control">
+          <div class="checkbox"><input class="sr" type="checkbox" id="f6" checked><label for="f6"><span class="faux"></span><span class="checkbox-label">Active</span></label></div>
+          <div class="checkbox"><input class="sr" type="checkbox" id="f7" disabled checked><label for="f7"><span class="faux"></span><span class="checkbox-label">Verified (system field)</span></label></div>
+        </div>
+      </div>
+    </div>
+    <div class="docked-footer">
+      <button class="btn btn-neutral" type="button">Cancel</button>
+      <button class="btn btn-brand" type="button">Save</button>
+    </div>
+  </div>
+  <script>document.querySelectorAll('[data-indeterminate]').forEach(function (el) { el.indeterminate = true; });</script>
+</body>
+</html>

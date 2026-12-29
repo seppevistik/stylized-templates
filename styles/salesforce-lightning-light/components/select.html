@@ -1,0 +1,242 @@
+<!doctype html>
+<!--
+component: select
+purpose: Salesforce Lightning (SLDS) picklist combobox: a read-only input with a down icon that opens a listbox dropdown, plus multi-select with pills, error and disabled states.
+variants: closed, placeholder, focus, open listbox, selected option with check, focused option, hovered option, multi-select with pills, error, disabled, in context record edit form
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-combobox_container, slds-combobox__input, slds-dropdown slds-dropdown_fluid slds-dropdown_length-5, slds-listbox__option_plain, slds-listbox_selection-group, slds-pill) rendered with the shipped CSS. Trigger: 32px input, padding 0 32px 0 12px, 1px #747474 border, radius 4, 13px/30px; focus adds 0 0 0 2px #0b5cab. The down icon is a 16px #747474 SVG inside a 14px box at right 12px, vertically centered on the box (so it sits 1px low, as in SLDS). Dropdown: white, 1px #747474 border, radius 4, padding 4px 0, margin-top 2px, shadow 0 2px 3px rgba(0,0,0,0.16), max-height 200px for length-5. Options: padding 8px 12px, 12px/18px #181818 (the shipped .slds-dropdown sets 12px; Lightning Experience pages may render picklist options at 13px, not confirmed). A 24px icon column centers a 16px #0176d3 check on the selected option, with 4px before the text. The focused option is #f3f3f3 with the inset 2px white + 2px #0b5cab ring; hover is #f3f3f3 only. Pills: 26px tall, white, 1px #747474, radius 4, padding-left 2px, 13px label, a 24×24 remove target (padding 4, radius 2) with a 14px #747474 close icon; hover #f3f3f3; 2px gaps. Motion (from the shipped CSS): the trigger transitions border and background-color over 0.1s linear (the focus ring box-shadow is not transitioned, so it appears instantly); the dropdown fades in and out with opacity and visibility over 0.1s linear (no translate or scale; note that the slds-dropdown-trigger_click variant also toggles display, so in SLDS itself the fade only plays for hover triggers); options, the check icon and pills have no transition and change instantly. Reduced motion removes all transitions. Error: #ba0517 border plus inset 1px shadow and 12px #ba0517 help. Disabled: #f3f3f3 bg, #c9c9c9 border, #747474 text. Icons are official SLDS utility icons (SLDS icons, CC BY-ND 4.0), unmodified, recolored only with a CSS fill. The .is-focus / .is-hover classes force states for the demo; the in-context picklist opens with a few lines of inline JS. In-context record form: section header 32px #f3f3f3 (16px/30px title, 14px #181818 chevron); docked footer #f3f3f3 with 8px 0 padding and a 0 -2px 2px rgba(0,0,0,0.16) shadow (a literal, no token).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Button (verbatim from button.html, subset) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-brand { background: var(--color-button-brand); border-color: var(--color-button-brand); color: var(--color-text-inverse); }
+  .btn-brand:hover, .btn-brand.is-hover { background: var(--color-button-brand-hover); border-color: var(--color-button-brand-hover); }
+  .btn-brand:active, .btn-brand.is-active { background: var(--color-button-brand-active); border-color: var(--color-button-brand-active); }
+
+  /* Form element */
+  .fe { position: relative; min-width: 0; }
+  .fe-label { display: inline-block; padding-top: var(--space-xx-small); margin: 0 var(--space-x-small) 2px 0; color: var(--color-text-weak); font-size: var(--font-size-2); line-height: var(--line-height-text); }
+  .required { margin: 0 var(--space-xxx-small); color: var(--color-required); text-decoration: none; border: 0; cursor: help; }
+  .fe-control { position: relative; }
+  .fe-help { margin-top: 2px; font-size: var(--font-size-2); line-height: var(--line-height-text); }
+
+  /* In context: record edit form */
+  .section-title {
+    display: flex; align-items: center; width: 100%; height: var(--size-control); margin: 0 0 var(--space-x-small); padding: 0 var(--space-x-small);
+    background: var(--color-background); border: var(--border-thin) solid transparent; border-radius: var(--radius-medium);
+    color: var(--color-text-default); font-family: var(--font-family); font-size: var(--font-size-5); line-height: var(--line-height-button); font-weight: var(--font-weight-regular); text-align: left;
+  }
+  .section-title .icon { margin-right: var(--space-x-small); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-small) var(--space-small); margin-bottom: var(--space-medium); }
+  .form .fe { padding: 0 var(--space-xx-small); }
+  .docked-footer { display: flex; justify-content: center; gap: var(--space-xx-small); padding: var(--space-x-small) 0; margin: var(--space-medium) calc(var(--space-medium) * -1) calc(var(--space-medium) * -1); background: var(--color-background); box-shadow: 0 -2px 2px 0 rgba(0,0,0,0.16); border-radius: 0 0 var(--radius-medium) var(--radius-medium); }
+
+  /* Combobox trigger */
+  .combobox { position: relative; }
+  .combobox-input {
+    position: relative; display: block; width: 100%; min-height: var(--size-control); margin: 0; padding: 0 var(--space-x-large) 0 var(--space-small);
+    background: var(--color-background-alt); color: var(--color-text-default); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); text-align: left; cursor: pointer; outline: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border 0.1s linear, background-color 0.1s linear;
+  }
+  .combobox-input.is-placeholder { color: var(--color-text-placeholder); }
+  .combobox-input:focus-visible, .combobox-input.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .combobox-icon { position: absolute; top: 50%; right: var(--space-small); width: 14px; height: 14px; margin-top: -7px; color: var(--color-text-icon-default); pointer-events: none; }
+  .combobox-icon svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+  .has-error .combobox-input { border-color: var(--color-theme-error); box-shadow: inset 0 0 0 var(--border-thin) var(--color-theme-error); }
+  .has-error .fe-help { color: var(--color-theme-error); }
+  .combobox-input:disabled { background: var(--color-background); border-color: var(--color-border-container); color: var(--color-text-placeholder); cursor: not-allowed; }
+
+  /* Listbox dropdown */
+  .dropdown {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 7; margin: 2px 0 0; padding: var(--space-xx-small) 0; max-height: 200px; overflow-y: auto;
+    background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); box-shadow: var(--shadow-drop);
+    font-size: var(--font-size-2); line-height: var(--line-height-text); list-style: none;
+  }
+  .dropdown { visibility: hidden; opacity: 0; transition: opacity 0.1s linear, visibility 0.1s linear; }
+  .combobox.is-open .dropdown { visibility: visible; opacity: 1; }
+  .option { display: flex; align-items: flex-start; padding: var(--space-x-small) var(--space-small); color: var(--color-text-default); cursor: pointer; }
+  .option:hover, .option.is-hover { background: var(--color-background-row-hover); }
+  .option.has-focus { background: var(--color-background-row-hover); box-shadow: var(--shadow-focus-inset); }
+  .option-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 16px; margin-right: var(--space-xx-small); color: var(--color-brand-accessible); }
+  .option-icon svg { width: 16px; height: 16px; fill: currentColor; }
+  .option:not(.is-selected) .option-icon svg { display: none; }
+  .option-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .demo-open { padding-bottom: 136px; }
+
+  /* Pills (multi-select selection group) */
+  .pills { display: flex; flex-wrap: wrap; margin: var(--space-x-small) 0 0; padding: 0 0 2px; list-style: none; }
+  .pills li { padding: 2px 2px 0 0; }
+  .pill {
+    display: inline-flex; align-items: center; min-height: 26px; padding: 0 0 0 2px; max-width: 100%;
+    background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+    color: var(--color-text-default); font-size: var(--font-size-3); line-height: var(--line-height-text);
+  }
+  .pill:hover, .pill.is-hover { background: var(--color-background-row-hover); }
+  .pill-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill-remove { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: var(--space-xx-small); margin: 0; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--color-text-icon-default); cursor: pointer; outline: 0; }
+  .pill-remove:hover { color: var(--color-brand-accessible-active); }
+  .pill-remove:focus-visible { box-shadow: var(--shadow-focus-ring); }
+
+  .grid3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-medium) var(--space-large); align-items: start; }
+  .input {
+    display: block; width: 100%; min-height: var(--size-control); margin: 0; padding: 0 var(--space-medium) 0 var(--space-small);
+    background: var(--color-background-alt); color: var(--color-text-default); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); outline: 0;
+  }
+  .input:focus { box-shadow: var(--shadow-focus-ring); }
+
+  @media (prefers-reduced-motion: reduce) { .combobox-input, .dropdown, .btn { transition: none; } }
+</style>
+</head>
+<body>
+<h2>Closed</h2>
+  <div class="card">
+    <div class="grid3">
+      <div class="fe">
+        <label class="fe-label" for="s1">Stage</label>
+        <div class="combobox"><button id="s1" class="combobox-input" type="button" aria-haspopup="listbox" aria-expanded="false">Qualification</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="s2"><abbr class="required" title="required">*</abbr>Lead Source (placeholder)</label>
+        <div class="combobox"><button id="s2" class="combobox-input is-placeholder" type="button" aria-haspopup="listbox" aria-expanded="false">Select an Option</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="s3">Industry (focus)</label>
+        <div class="combobox"><button id="s3" class="combobox-input is-focus" type="button" aria-haspopup="listbox" aria-expanded="false">Food &amp; Beverage</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></div>
+      </div>
+      <div class="fe has-error">
+        <label class="fe-label" for="s4"><abbr class="required" title="required">*</abbr>Type (error)</label>
+        <div class="combobox"><button id="s4" class="combobox-input is-placeholder" type="button" aria-haspopup="listbox" aria-expanded="false" aria-invalid="true" aria-describedby="s4-err">Select an Option</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></div>
+        <div class="fe-help" id="s4-err">Complete this field.</div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="s5">Rating (disabled)</label>
+        <div class="combobox"><button id="s5" class="combobox-input" type="button" disabled>Warm</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Open listbox and multi-select</h2>
+  <div class="card">
+    <div class="grid3 demo-open">
+      <div class="fe">
+        <label class="fe-label" for="o1">Stage (open)</label>
+        <div class="combobox is-open">
+          <button id="o1" class="combobox-input is-focus" type="button" aria-haspopup="listbox" aria-expanded="true">Qualification</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span>
+          <ul class="dropdown" role="listbox" aria-label="Stage">
+            <li class="option" role="option"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Prospecting</span></li>
+            <li class="option is-selected" role="option" aria-selected="true"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Qualification</span></li>
+            <li class="option has-focus" role="option"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Needs Analysis</span></li>
+            <li class="option is-hover" role="option"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Value Proposition</span></li>
+            <li class="option" role="option"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Id. Decision Makers</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="m1">Regions (multi-select, open)</label>
+        <div class="combobox is-open">
+          <button id="m1" class="combobox-input is-focus" type="button" aria-haspopup="listbox" aria-expanded="true">2 options selected</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span>
+          <ul class="dropdown" role="listbox" aria-label="Regions" aria-multiselectable="true">
+            <li class="option is-selected" role="option" aria-selected="true"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">North America</span></li>
+            <li class="option has-focus" role="option" aria-selected="false"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Latin America</span></li>
+            <li class="option is-selected" role="option" aria-selected="true"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">EMEA</span></li>
+            <li class="option" role="option" aria-selected="false"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">APAC</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="m2">Regions (multi-select, closed)</label>
+        <div class="combobox"><button id="m2" class="combobox-input" type="button" aria-haspopup="listbox" aria-expanded="false">3 options selected</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></div>
+        <ul class="pills" aria-label="Selected regions">
+          <li><span class="pill"><span class="pill-label">North America</span><button class="pill-remove" type="button" title="Remove North America"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span></li>
+          <li><span class="pill is-hover"><span class="pill-label">EMEA</span><button class="pill-remove" type="button" title="Remove EMEA"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span></li>
+          <li><span class="pill"><span class="pill-label">APAC</span><button class="pill-remove" type="button" title="Remove APAC"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m310 254 130-131c6-6 6-15 0-21l-20-21c-6-6-15-6-21 0L268 212a10 10 0 0 1-14 0L123 80c-6-6-15-6-21 0l-21 21c-6 6-6 15 0 21l131 131c4 4 4 10 0 14L80 399c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l131-131a10 10 0 0 1 14 0l131 131c6 6 15 6 21 0l21-21c6-6 6-15 0-21L310 268a10 10 0 0 1 0-14"/></svg></span></button></span></li>
+        </ul>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="m3">Product Interest (disabled)</label>
+        <div class="combobox"><button id="m3" class="combobox-input" type="button" disabled>Select an Option</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="card">
+    <button class="section-title" type="button" aria-expanded="true"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span>Opportunity Information</button>
+    <div class="form">
+      <div class="fe">
+        <label class="fe-label" for="f1"><abbr class="required" title="required">*</abbr>Opportunity Name</label>
+        <div class="fe-control"><input id="f1" class="input" type="text" value="Northwind Traders - Renewal"></div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f2"><abbr class="required" title="required">*</abbr>Stage</label>
+        <div class="combobox js-picklist">
+          <button id="f2" class="combobox-input" type="button" aria-haspopup="listbox" aria-expanded="false">Needs Analysis</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span>
+          <ul class="dropdown" role="listbox" aria-label="Stage">
+            <li class="option" role="option"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Qualification</span></li>
+            <li class="option is-selected" role="option" aria-selected="true"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Needs Analysis</span></li>
+            <li class="option" role="option"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Proposal/Price Quote</span></li>
+            <li class="option" role="option"><span class="option-icon"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span><span class="option-text">Closed Won</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="fe">
+        <label class="fe-label" for="f3">Type</label>
+        <div class="combobox"><button id="f3" class="combobox-input" type="button" aria-haspopup="listbox" aria-expanded="false">Existing Customer - Upgrade</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></div>
+      </div>
+      <div class="fe has-error">
+        <label class="fe-label" for="f4"><abbr class="required" title="required">*</abbr>Forecast Category</label>
+        <div class="combobox"><button id="f4" class="combobox-input is-placeholder" type="button" aria-haspopup="listbox" aria-expanded="false" aria-invalid="true" aria-describedby="f4-err">Select an Option</button><span class="combobox-icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></div>
+        <div class="fe-help" id="f4-err">Complete this field.</div>
+      </div>
+    </div>
+    <div class="docked-footer">
+      <button class="btn btn-neutral" type="button">Cancel</button>
+      <button class="btn btn-neutral" type="button">Save &amp; New</button>
+      <button class="btn btn-brand" type="button">Save</button>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.js-picklist').forEach(function (box) {
+      var btn = box.querySelector('.combobox-input');
+      btn.addEventListener('click', function () { var open = box.classList.toggle('is-open'); btn.setAttribute('aria-expanded', open); });
+      box.querySelectorAll('.option').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          box.querySelectorAll('.option').forEach(function (o) { o.classList.remove('is-selected'); o.removeAttribute('aria-selected'); });
+          opt.classList.add('is-selected'); opt.setAttribute('aria-selected', 'true');
+          btn.textContent = opt.textContent; box.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); btn.focus();
+        });
+      });
+      document.addEventListener('click', function (e) { if (!box.contains(e.target)) { box.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); } });
+    });
+  </script>
+</body>
+</html>

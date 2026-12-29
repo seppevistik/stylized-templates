@@ -1,0 +1,298 @@
+<!doctype html>
+<!--
+component: dropdown
+purpose: Salesforce Lightning (SLDS) menus (slds-dropdown) with headers, dividers, selectable items, icons and submenus, plus the button and icon-button menu triggers.
+variants: menu with header, divider, left icons, right icon, submenu indicator, disabled item; checkmark (selectable) menu; item hover and focus; error, warning and success items; nubbin top; triggers (neutral button with chevron, button group with menu, icon border-filled x-small / small / medium, icon-more); live open and close; in context (related list row actions)
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-dropdown-trigger_click.slds-is-open > slds-dropdown > slds-dropdown__list, slds-dropdown__header, slds-dropdown__item, slds-has-divider_top-space, slds-icon_selected, slds-dropdown_nubbin-top) and the shipped CSS. Menu: white, 1px #747474 border, radius 4, padding 4px 0, shadow 0 2px 3px rgba(0,0,0,.16), margin 2px 0, min-width 96px, max-width 320px (width max-content), z-index 7000; widths x-small 192, small 240, medium 320, large 400. Text is 12px/18px (the dropdown sets font-size .75rem; the listbox measures the same). Items: flex, space-between, padding 8px 12px (34px tall), #181818; hover #f3f3f3; focus #f3f3f3 plus inset 2px white and 4px #0b5cab; disabled #c9c9c9 text and icons. Header: 14px/21px 700, padding 8px 12px. Divider: 1px #c9c9c9 top border with 8px margin and 8px padding above. Item icons 16px #747474 with an 8px gap (12px before a right icon). Checkmark items keep a 16px check that is opacity 0 until selected. Error, warning and success items fill #ba0517 / #fe9339 / #2e844a (warning text stays #181818) and underline on hover or focus. Nubbin: 16px white square rotated 45deg, 8px above the menu, 24px from the left, with a -1px -1px rgba(0,0,0,.16) shadow on the ::after; the menu gets an 8px top margin. Triggers: neutral button with a 14px chevron 8px after the label; border-filled icon buttons are 20px (12px icon), 24px and 32px (14px icon), white with a #747474 border; icon-more is 40×32 with a 14px icon and an 8px chevron; hover #014486, focus 0 0 0 2px #0b5cab. Motion (from slds.css): the menu fades opacity 0→1 and visibility hidden→visible over 0.1s linear in both directions (slds-dropdown-trigger); the selected checkmark fades opacity over 0.05s ease. The live demo plays both. Icons are official SLDS utility icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. Literal values without a token: the -1px -1px rgba(0,0,0,.16) nubbin shadow, menu widths 96/192/240/320/400px. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dropdown</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); }
+
+  /* Button (from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+  .btn:focus-visible, .btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .btn-neutral { background: var(--color-background-alt); border-color: var(--color-border-input); color: var(--color-button-neutral-text); }
+  .btn-neutral:hover, .btn-neutral.is-hover { background: var(--color-button-neutral-hover); color: var(--color-brand-accessible-active); }
+  .btn-icon { width: var(--size-control); padding: 0; color: var(--color-text-icon-default); }
+  .btn-icon.btn-neutral { color: var(--color-text-icon-default); }
+  .btn-icon.btn-neutral:hover, .btn-icon.btn-neutral.is-hover { color: var(--color-brand-accessible-active); }
+  .btn-icon.small { width: 24px; height: 24px; }
+  .btn-icon .icon { width: 14px; height: 14px; }
+  .group { display: inline-flex; }
+  .group .btn { border-radius: 0; }
+  .group .btn + .btn, .group .btn + .trigger { margin-left: calc(var(--border-thin) * -1); }
+  .group > :first-child { border-radius: var(--radius-medium) 0 0 var(--radius-medium); }
+  .group > .trigger:last-child .btn { border-radius: 0 var(--radius-medium) var(--radius-medium) 0; }
+  .btn-icon.x-small { width: 20px; height: 20px; }
+  .btn-icon.x-small .icon { width: 12px; height: 12px; }
+  .btn-more { width: auto; padding: 0 var(--space-x-small); gap: 0; }
+  .btn-more .icon + .icon { width: 8px; height: 8px; }
+
+  /* Dropdown */
+  .trigger { position: relative; display: inline-block; }
+  .dropdown {
+    position: absolute; top: 100%; left: 0; z-index: 7000; min-width: 96px; max-width: 320px; width: max-content;
+    margin: var(--space-xxx-small) 0; padding: var(--space-xx-small) 0;
+    background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); box-shadow: var(--shadow-drop);
+    font-size: var(--font-size-2); line-height: var(--line-height-text); color: var(--color-text-default);
+    visibility: hidden; opacity: 0; transition: opacity var(--motion-duration-quickly) linear, visibility var(--motion-duration-quickly) linear;
+  }
+  .trigger.is-open .dropdown { visibility: visible; opacity: 1; }
+  .dropdown.right { left: auto; right: 0; }
+  .dropdown.x-small { width: 192px; max-width: 192px; }
+  .dropdown.small { width: 240px; max-width: 240px; }
+  .dropdown-list { list-style: none; margin: 0; padding: 0; }
+  .dropdown-header { padding: var(--space-x-small) var(--space-small); font-size: var(--font-size-4); line-height: var(--line-height-text); font-weight: var(--font-weight-bold); white-space: nowrap; }
+  .divider { border-top: var(--border-thin) solid var(--color-border-container); margin-top: var(--space-x-small); padding-top: var(--space-x-small); }
+  .dropdown-item > a {
+    position: relative; display: flex; justify-content: space-between; align-items: center; padding: var(--space-x-small) var(--space-small);
+    color: var(--color-text-default); text-decoration: none; cursor: pointer; outline: none; white-space: nowrap;
+  }
+  .dropdown-item > a > span { display: inline-flex; align-items: center; }
+  .dropdown-item > a:hover, .dropdown-item > a.is-hover { background: var(--color-background); }
+  .dropdown-item > a:focus-visible, .dropdown-item > a.is-focus { background: var(--color-background); box-shadow: var(--shadow-focus-inset); }
+  .dropdown-item .icon { width: 16px; height: 16px; color: var(--color-text-icon-default); }
+  .dropdown-item .icon-left { margin-right: var(--space-x-small); }
+  .dropdown-item .icon-right { margin-left: var(--space-small); }
+  .dropdown-item .icon-selected { opacity: 0; transition: opacity var(--motion-duration-immediately) ease; }
+  .dropdown-item.is-selected .icon-selected { opacity: 1; }
+  .dropdown-item > a[aria-disabled="true"] { color: var(--color-text-disabled); cursor: default; background: transparent; }
+  .dropdown-item > a[aria-disabled="true"] .icon { color: var(--color-text-disabled); }
+  .dropdown-item > a.has-error { background: var(--color-theme-error); color: var(--color-text-inverse); }
+  .dropdown-item > a.has-success { background: var(--color-theme-success); color: var(--color-text-inverse); }
+  .dropdown-item > a.has-warning { background: var(--palette-orange-70); }
+  .dropdown-item > a.has-error .icon, .dropdown-item > a.has-success .icon { color: var(--color-text-inverse); }
+  .dropdown-item > a.has-warning .icon { color: var(--color-text-weak); }
+  .dropdown-item > a.has-error:hover, .dropdown-item > a.has-success:hover, .dropdown-item > a.has-warning:hover { text-decoration: underline; }
+  .nubbin-top { margin-top: var(--space-x-small); }
+  .nubbin-top::before, .nubbin-top::after {
+    content: ""; position: absolute; top: calc(var(--space-x-small) * -1); left: var(--space-large); width: 16px; height: 16px;
+    background: var(--color-background-alt); transform: rotate(45deg);
+  }
+  .nubbin-top::after { box-shadow: -1px -1px 0 0 rgba(0,0,0,.16); z-index: -1; }
+  .nubbin-top::before { z-index: 1; }
+
+  /* Gallery: open menus get reserved space */
+  .gallery { display: grid; grid-template-columns: 200px 170px 210px 250px; gap: var(--space-x-large); align-items: start; }
+  .slot { position: relative; }
+  .slot .lbl { display: block; margin-bottom: var(--space-x-small); }
+
+  /* In context: related list */
+  .rcard { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); }
+  .rcard-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-small) var(--space-medium) 0; }
+  .rcard-title { display: flex; align-items: center; gap: var(--space-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  .obj-icon { width: 24px; height: 24px; border-radius: var(--radius-medium); background: var(--color-avatar-account); display: inline-flex; align-items: center; justify-content: center; color: var(--color-text-inverse); }
+  .obj-icon svg { width: 18px; height: 18px; fill: currentColor; }
+  .rcard-body { padding: var(--space-small) 0 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--color-background); color: var(--color-text-weak); font-weight: var(--font-weight-bold); text-align: left; padding: var(--space-xx-small) var(--space-x-small); border-top: var(--border-thin) solid var(--color-border-container); border-bottom: var(--border-thin) solid var(--color-border-container); line-height: var(--line-height-text); }
+  td { padding: var(--space-xx-small) var(--space-x-small); border-bottom: var(--border-thin) solid var(--color-border-container); height: var(--size-control); }
+  th:first-child, td:first-child { padding-left: var(--space-large); }
+  th:last-child, td:last-child { padding-right: var(--space-large); text-align: right; width: 48px; }
+  td a { color: var(--color-text-link); text-decoration: none; }
+  tbody tr:hover { background: var(--color-background-row-hover); }
+
+  @media (prefers-reduced-motion: reduce) { .btn, .dropdown, .dropdown-item .icon-selected { transition: none; } }
+</style>
+</head>
+<body>
+  <h2>Menus</h2>
+  <div class="card">
+    <div class="gallery">
+      <div class="slot" style="height:344px">
+        <span class="lbl">Header, icons, divider, submenu</span>
+        <div class="trigger is-open">
+          <button class="btn btn-neutral" aria-haspopup="true" aria-expanded="true">Actions<span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+          <div class="dropdown">
+            <ul class="dropdown-list" role="menu" aria-label="Actions">
+              <li class="dropdown-header" role="separator"><span>Record</span></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span><span class="icon icon-left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13M361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></span>Edit</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span><span class="icon icon-left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M273 376c-30-12-35-23-35-35s8-23 18-32a82 82 0 0 0 26-64c0-47-29-85-83-85s-83 38-83 85c0 25 8 49 26 64 10 9 18 20 18 32s-5 23-35 35c-44 18-86 38-87 76 2 26 22 48 47 48h230c25 0 45-22 45-47-1-38-43-59-87-77m172-186c0-74-61-135-135-135V20l-68 55c-3 3-2 8 1 11l67 54v-35c47 0 85 38 85 85h-35l55 68c3 3 8 3 11 0l54-68z"/></svg></span>Change Owner</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem" aria-haspopup="true"><span><span class="icon icon-left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M485 300h-30c-8 0-15 7-15 15v110c0 8-7 15-15 15H95c-8 0-15-7-15-15V215c0-8 7-15 15-15h40c8 0 15-7 15-15v-30c0-8-7-15-15-15H60a40 40 0 0 0-40 40v280a40 40 0 0 0 40 40h400a40 40 0 0 0 40-40V315c0-8-7-15-15-15M340 140c-100 0-191 89-199 194-1 8 6 16 15 16h30c8 0 14-6 15-13 7-75 71-137 149-137h16c9 0 13 11 7 17l-55 56c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l136-135c6-6 6-15 0-21L361 24c-6-6-15-6-21 0l-21 21c-6 6-7 15-1 21l56 56c6 6 2 17-7 17z"/></svg></span>Share</span><span class="icon icon-right" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m179 44 207 205c6 6 6 16 0 22L179 476c-6 6-16 6-22 0l-22-22c-6-6-6-16 0-22l163-161c6-6 6-16 0-22L136 88c-6-6-6-16 0-22l22-22c6-5 15-5 21 0"/></svg></span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span><span class="icon icon-left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M465 174H55a40 40 0 0 0-40 40v140a40 40 0 0 0 40 40h59v58a40 40 0 0 0 40 40h213a40 40 0 0 0 40-40v-58h59a40 40 0 0 0 40-40V214c-1-22-19-40-41-40M83 277a30 30 0 0 1-30-30c0-17 13-30 30-30s30 13 30 30a30 30 0 0 1-30 30m276 154c0 8-7 15-15 15H174c-8 0-15-7-15-15v-98c0-8 7-15 15-15h170c8 0 15 7 15 15zm46-320c0 8-7 15-15 15H128c-8 0-15-7-15-15V43c0-8 7-15 15-15h262c8 0 15 7 15 15z"/></svg></span>Printable View</span><span class="icon icon-right" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M487 20H296c-8 0-16 5-16 13v30c0 8 7 17 16 17h79c9 0 14 10 7 16L212 266c-6 6-6 15 0 21l21 21c6 6 15 6 21 0l170-170c6-6 16-2 16 7v79c0 8 8 17 16 17h29c8 0 15-9 15-17V34c0-9-5-14-13-14M363 255l-34 35q-9 9-9 21v114c0 8-7 15-15 15H95c-8 0-15-7-15-15V215c0-8 7-15 15-15h115c8 0 16-3 21-9l34-34c6-6 2-17-7-17H60a40 40 0 0 0-40 40v280a40 40 0 0 0 40 40h280a40 40 0 0 0 40-40V262c0-9-11-13-17-7"/></svg></span></a></li>
+              <li class="divider" role="separator"></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem" aria-disabled="true"><span><span class="icon icon-left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M249 301c6 6 15 6 21 0L496 91c4-8 3-21-13-21L36 71c-12 0-22 11-13 21zm251-128c0-10-12-16-20-9L303 327c-12 11-27 17-43 17s-31-6-43-16L41 164c-8-7-20-2-20 9-1-3-1 227-1 227a40 40 0 0 0 40 40h400a40 40 0 0 0 40-40z"/></svg></span>Send Email</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span><span class="icon icon-left" aria-hidden="true"><svg viewBox="0 0 52 52" fill="#fff"><path d="M45.5 10H33V6a4 4 0 0 0-4-4h-6a4 4 0 0 0-4 4v4H6.5c-.8 0-1.5.7-1.5 1.5v3c0 .8.7 1.5 1.5 1.5h39c.8 0 1.5-.7 1.5-1.5v-3c0-.8-.7-1.5-1.5-1.5M23 7c0-.6.4-1 1-1h4c.6 0 1 .4 1 1v3h-6zm18.5 13h-31c-.8 0-1.5.7-1.5 1.5V45a5 5 0 0 0 5 5h24a5 5 0 0 0 5-5V21.5c0-.8-.7-1.5-1.5-1.5M23 42c0 .6-.4 1-1 1h-2c-.6 0-1-.4-1-1V28c0-.6.4-1 1-1h2c.6 0 1 .4 1 1zm10 0c0 .6-.4 1-1 1h-2c-.6 0-1-.4-1-1V28c0-.6.4-1 1-1h2c.6 0 1 .4 1 1z"/></svg></span>Delete</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <span class="lbl">Checkmark (select one)</span>
+        <div class="trigger is-open">
+          <button class="btn btn-icon btn-neutral btn-more" aria-haspopup="true" aria-expanded="true" aria-label="Display as"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M465 20H55c-8 0-15 7-15 15v50c0 8 7 15 15 15h410c8 0 15-7 15-15V35c0-8-7-15-15-15M145 140H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15M145 240H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15M145 340H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15M145 440H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15"/></svg></span><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button>
+          <div class="dropdown">
+            <ul class="dropdown-list" role="menu" aria-label="Display as">
+              <li class="dropdown-header" role="separator"><span>Display as</span></li>
+              <li class="dropdown-item is-selected" role="presentation"><a href="#" role="menuitemcheckbox" aria-checked="true"><span><span class="icon icon-left icon-selected" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span>Table</span><span class="icon icon-right" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M465 20H55c-8 0-15 7-15 15v50c0 8 7 15 15 15h410c8 0 15-7 15-15V35c0-8-7-15-15-15M145 140H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15M145 240H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15M145 340H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15M145 440H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15m160 0h-90c-8 0-15 7-15 15v30c0 8 7 15 15 15h90c8 0 15-7 15-15v-30c0-8-7-15-15-15"/></svg></span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitemcheckbox" aria-checked="false"><span><span class="icon icon-left icon-selected" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span>Kanban</span><span class="icon icon-right" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M320 175c0-8-7-15-15-15h-90c-8 0-15 7-15 15v270c0 8 7 15 15 15h90c8 0 15-7 15-15zm-180 0c0-8-7-15-15-15H35c-8 0-15 7-15 15v310c0 8 7 15 15 15h90c8 0 15-7 15-15zm360 0c0-8-7-15-15-15h-90c-8 0-15 7-15 15v230c0 8 7 15 15 15h90c8 0 15-7 15-15zm0-140c0-8-7-15-15-15H35c-8 0-15 7-15 15v50c0 8 7 15 15 15h450c8 0 15-7 15-15z"/></svg></span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitemcheckbox" aria-checked="false"><span><span class="icon icon-left icon-selected" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span>Split View</span><span class="icon icon-right" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M485 40H215c-8 0-15 7-15 15v410c0 8 7 15 15 15h270c8 0 15-7 15-15V55c0-8-7-15-15-15m-340 0H35c-8 0-15 7-15 15v50c0 8 7 15 15 15h110c8 0 15-7 15-15V55c0-8-7-15-15-15m0 120H35c-8 0-15 7-15 15v50c0 8 7 15 15 15h110c8 0 15-7 15-15v-50c0-8-7-15-15-15m0 120H35c-8 0-15 7-15 15v50c0 8 7 15 15 15h110c8 0 15-7 15-15v-50c0-8-7-15-15-15m0 120H35c-8 0-15 7-15 15v50c0 8 7 15 15 15h110c8 0 15-7 15-15v-50c0-8-7-15-15-15"/></svg></span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <span class="lbl">Item states</span>
+        <div class="trigger is-open">
+          <button class="btn btn-neutral" aria-haspopup="true" aria-expanded="true">Sort by<span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+          <div class="dropdown x-small">
+            <ul class="dropdown-list" role="menu" aria-label="Sort by">
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Default</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem" class="is-hover"><span>Hover</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem" class="is-focus"><span>Focus</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem" aria-disabled="true"><span>Disabled</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem" class="has-error"><span><span class="icon icon-left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20C128 20 20 128 20 260s108 240 240 240 240-108 240-240S392 20 260 20M80 260a180 180 0 0 1 284-147L113 364a176 176 0 0 1-33-104m180 180c-39 0-75-12-104-33l251-251a180 180 0 0 1-147 284"/></svg></span>Error</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem" class="has-warning"><span><span class="icon icon-left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M514 425 285 55a28 28 0 0 0-50 0L6 425c-14 23 0 55 25 55h458c25 0 40-32 25-55m-254-25c-17 0-30-13-30-30s13-30 30-30 30 13 30 30-13 30-30 30m30-90c0 6-4 10-10 10h-40c-6 0-10-4-10-10V180c0-6 4-10 10-10h40c6 0 10 4 10 10z"/></svg></span>Warning</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem" class="has-success"><span><span class="icon icon-left" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20a240 240 0 1 0 0 480 240 240 0 1 0 0-480m134 180L241 355c-6 6-16 6-22 0l-84-85c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l44 45a10 10 0 0 0 15 0l112-116c6-6 16-6 22 0l22 22c7 6 7 16 0 23"/></svg></span>Success</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <span class="lbl">Nubbin top</span>
+        <div class="trigger is-open">
+          <button class="btn btn-icon btn-neutral" aria-haspopup="true" aria-expanded="true" aria-label="Recent items"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M260 20C128 20 20 128 20 260s108 240 240 240 240-108 240-240S392 20 260 20m0 420c-99 0-180-81-180-180S161 80 260 80s180 81 180 180-81 180-180 180m34-178c-3-3-4-7-4-11v-96c0-8-7-15-15-15h-30c-8 0-15 7-15 15v121c0 4 2 8 4 11l74 74c6 6 15 6 21 0l21-21c6-6 6-15 0-21z"/></svg></span></button>
+          <div class="dropdown nubbin-top small" style="left:-8px">
+            <ul class="dropdown-list" role="menu" aria-label="Recent items">
+              <li class="dropdown-header" role="separator"><span>Recent Items</span></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Northwind Traders</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Q3 Renewal</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Ana Ruiz</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Triggers (live: click to open, 0.1s linear fade)</h2>
+  <div class="card">
+    <div class="row">
+      <div class="trigger" data-menu>
+        <button class="btn btn-neutral" aria-haspopup="true" aria-expanded="false">Show More<span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+        <div class="dropdown">
+          <ul class="dropdown-list" role="menu">
+            <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Log a Call</span></a></li>
+            <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>New Task</span></a></li>
+            <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>New Event</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="group" role="group" aria-label="Account actions">
+        <button class="btn btn-neutral">Edit</button><button class="btn btn-neutral">New Case</button><div class="trigger" data-menu>
+          <button class="btn btn-icon btn-neutral" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+          <div class="dropdown right">
+            <ul class="dropdown-list" role="menu">
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Change Owner</span></a></li>
+              <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Delete</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="trigger" data-menu>
+        <button class="btn btn-icon btn-neutral btn-more" aria-haspopup="true" aria-expanded="false" aria-label="List view controls"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M261 191c-39 0-70 31-70 70s31 70 70 70 70-31 70-70-31-70-70-70m210 133-37-31a195 195 0 0 0 0-68l37-31c12-10 16-28 8-42l-16-28a34 34 0 0 0-40-14l-46 17a168 168 0 0 0-59-34l-8-47c-3-16-17-25-33-25h-32c-16 0-30 9-33 25l-8 46a180 180 0 0 0-60 34l-46-17-11-2c-12 0-23 6-29 16l-16 28c-8 14-5 32 8 42l37 31a195 195 0 0 0 0 68l-37 31a34 34 0 0 0-8 42l16 28a34 34 0 0 0 40 14l46-17c18 16 38 27 59 34l8 48a33 33 0 0 0 33 27h32c16 0 30-12 33-28l8-48a170 170 0 0 0 62-37l43 17 12 2c12 0 23-6 29-16l15-26c9-11 5-29-7-39m-210 47c-61 0-110-49-110-110s49-110 110-110 110 49 110 110-49 110-110 110"/></svg></span><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button>
+        <div class="dropdown">
+          <ul class="dropdown-list" role="menu">
+            <li class="dropdown-header" role="separator"><span>List View Controls</span></li>
+            <li class="dropdown-item is-selected" role="presentation"><a href="#" role="menuitemcheckbox" aria-checked="true" data-check><span><span class="icon icon-left icon-selected" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span>Pin This List</span></a></li>
+            <li class="dropdown-item" role="presentation"><a href="#" role="menuitemcheckbox" aria-checked="false" data-check><span><span class="icon icon-left icon-selected" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M191 425 26 259c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l124 125a10 10 0 0 0 15 0L452 95c6-6 16-6 22 0l22 22c6 6 6 16 0 22L213 425c-6 7-16 7-22 0"/></svg></span>Show Charts</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <span style="width:var(--space-medium)"></span>
+      <span class="lbl">Icon menus:</span>
+      <div class="trigger" data-menu>
+        <button class="btn btn-icon btn-neutral x-small" aria-haspopup="true" aria-expanded="false" aria-label="Row actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button>
+        <div class="dropdown">
+          <ul class="dropdown-list" role="menu">
+            <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Edit</span></a></li>
+            <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Delete</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <button class="btn btn-icon btn-neutral small" aria-haspopup="true" aria-label="More (small)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+      <button class="btn btn-icon btn-neutral" aria-haspopup="true" aria-label="More (medium)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+      <button class="btn btn-icon btn-neutral is-hover" aria-haspopup="true" aria-label="More (hover)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+      <button class="btn btn-icon btn-neutral is-focus" aria-haspopup="true" aria-label="More (focus)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button>
+    </div>
+    <div style="height:120px"></div>
+  </div>
+
+  <h2>In context</h2>
+  <article class="rcard">
+    <div class="rcard-header">
+      <div class="rcard-title"><span class="obj-icon" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="#fff"><path d="M740 290H260c-33 0-60 27-60 60v290c0 33 27 60 60 60h480c33 0 60-27 60-60V350c0-33-27-60-60-60M486 630H314c-19 0-34-21-34-41 1-30 32-48 65-63 23-10 26-19 26-29s-6-19-14-26a68 68 0 0 1-21-50c0-38 23-70 63-70s63 32 63 70c0 20-7 38-21 50-8 7-14 16-14 26s3 19 26 28c33 14 64 34 65 64 2 20-13 41-32 41m234-70c0 11-9 20-20 20h-90c-11 0-20-9-20-20v-30c0-11 9-20 20-20h90c11 0 20 9 20 20zm0-110c0 11-9 20-20 20H550c-11 0-20-9-20-20v-30c0-11 9-20 20-20h150c11 0 20 9 20 20z"/></svg></span>Contacts (3)</div>
+      <button class="btn btn-neutral">New</button>
+    </div>
+    <div class="rcard-body">
+      <table>
+        <thead><tr><th>Name</th><th>Title</th><th>Email</th><th><span class="lbl" style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
+        <tbody>
+          <tr><td><a href="#">Ana Ruiz</a></td><td>VP Operations</td><td>ana.ruiz@northwind.example</td><td>
+            <div class="trigger is-open">
+              <button class="btn btn-icon btn-neutral x-small" aria-haspopup="true" aria-expanded="true" aria-label="Show actions for Ana Ruiz"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button>
+              <div class="dropdown right" style="text-align:left">
+                <ul class="dropdown-list" role="menu">
+                  <li class="dropdown-item" role="presentation"><a href="#" role="menuitem" class="is-hover"><span>Edit</span></a></li>
+                  <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Delete</span></a></li>
+                  <li class="dropdown-item" role="presentation"><a href="#" role="menuitem"><span>Change Owner</span></a></li>
+                </ul>
+              </div>
+            </div>
+          </td></tr>
+          <tr><td><a href="#">Marcus Chen</a></td><td>Procurement Lead</td><td>m.chen@northwind.example</td><td><button class="btn btn-icon btn-neutral x-small" aria-haspopup="true" aria-label="Show actions for Marcus Chen"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></td></tr>
+          <tr><td><a href="#">Priya Natarajan</a></td><td>CFO</td><td>priya.n@northwind.example</td><td><button class="btn btn-icon btn-neutral x-small" aria-haspopup="true" aria-label="Show actions for Priya Natarajan"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></td></tr>
+        </tbody>
+      </table>
+      <div style="height:56px"></div>
+    </div>
+  </article>
+
+  <script>
+    (function () {
+      var menus = document.querySelectorAll('[data-menu]');
+      function closeAll(except) { menus.forEach(function (m) { if (m !== except) { m.classList.remove('is-open'); m.querySelector('button').setAttribute('aria-expanded', 'false'); } }); }
+      menus.forEach(function (m) {
+        var btn = m.querySelector('button');
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation(); var open = !m.classList.contains('is-open'); closeAll(m);
+          m.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open));
+        });
+        m.querySelectorAll('.dropdown a').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault(); e.stopPropagation();
+            if (a.hasAttribute('data-check')) { var li = a.parentElement, on = !li.classList.contains('is-selected'); li.classList.toggle('is-selected', on); a.setAttribute('aria-checked', String(on)); return; }
+            closeAll(); btn.focus();
+          });
+        });
+      });
+      document.addEventListener('click', function () { closeAll(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+    })();
+  </script>
+</body>
+</html>

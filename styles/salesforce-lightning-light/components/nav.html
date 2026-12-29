@@ -1,0 +1,273 @@
+<!doctype html>
+<!--
+component: nav
+purpose: Lightning Experience app frame: the 50px global header (logo, global search, global actions, avatar) over the 40px global navigation (context bar) with app launcher, app name and object tabs.
+variants: app frame, global header, global search default and focus, favorites default/hover/selected, global action icons default/hover/focus, notification badge, avatar hover, context bar item default/hover/active/focus, items with dropdown chevron, items with dividers, app launcher waffle hover
+notes: Measured with getComputedStyle on SLDS 2.26 blueprint markup (slds-global-header, slds-global-actions, slds-context-bar) and the shipped CSS. Global header: 50px white, padding 8px 0, shadow 0 2px 4px rgba(0,0,0,.07); items padding 0 16px; search flex 0 1 536px (min 440px), input 32px with 48px left padding, 14px search icon at 20px, #747474 border, radius 4, focus 0 0 0 2px #0b5cab. Global actions sit 4px apart: favorites is a 24px border icon pair (16px star, 14px chevron, border #919191, hover #5e5e5e, selected #014486 with a white star); add is a 20px #919191 filled square; help/setup/notifications are 24px container buttons with 20px icons in #919191 (hover #818181, active #5e5e5e); the badge is 16px #ba0517 with 10px white text at top/right -4px; the avatar is 32px with an 8px left margin and a 0 0 0 2px #818181 ring on hover. The app-launcher grid icon on the right is a pattern (same styling as help), not an SLDS blueprint element. Context bar: 40px white, 3px #1b96ff bottom border, padding-left 24px; waffle 32px button holding 21px of nine 5px #747474 dots; app name 18px/22.5px with 24px right padding; items are 37px with 0 12px labels at 13px, chevrons in a 0 8px 0 0 box (16px button, 14px #444 icon); hover and active fill rgba(21,137,238,.1); active adds a 3px #1b96ff ::before bar on top (left/right -1px); hover adds a 3px rgba(24,24,24,.75) soft-light ::after over the stripe; dividers are 1px #c9c9c9 (slds-context-bar__item_divider-left). Motion (all from slds.css): item background-color 0.25s cubic-bezier(.39,.575,.565,1); active item bkAnim 0.135s cubic-bezier(.39,.575,.565,1) both (white at 50% to the tint); active bar navBounceIn 0.15s cubic-bezier(.39,.575,.565,1) both (from translateY 20px, opacity 0); links color 0.1s linear; global action icons color 0.2s linear and click-icon 120ms cubic-bezier(1,1.9,.94,.98) on press (scale .94 to .98); favorites star transform 0.2s ease-out to scale 1.1 (origin 60% 40%) on hover, click-favorites-icon 600ms cubic-bezier(.46,.32,0,.98) when selected; notification bell 0.8s ease-in-out (rotate 15/-15/7/-5deg) and badge ding 0.8s ease-out (scale .5 to 1.5 to 1, origin 19px 0); avatar transform 80ms ease-out and box-shadow 0.1s linear; waffle dots background-color 100ms with staggered 50ms delays, hover throb 200ms alternate x2 to scale 1.5; search input border and background 0.1s linear. Buttons reuse the button.html .btn CSS. Literal values without a token: #919191, #818181 and #5e5e5e (global action icon grays), rgba(24,24,24,.75) hover overlay, #418fde, #ed8b00 and #ffb60f (waffle hover dots). The Northwind logo is an invented placeholder (no Salesforce logo). Icons are official SLDS utility icons (CC BY-ND 4.0), unmodified, recolored only with a CSS fill. Small inline JS toggles favorites, sets the active nav item on click and replays the bell; .is-hover / .is-focus / .is-active force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nav</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-large); background: var(--color-background); color: var(--color-text-default);
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-text); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-large) 0 var(--space-x-small); font-size: var(--font-size-5); line-height: var(--line-height-heading); font-weight: var(--font-weight-bold); }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); padding: var(--space-medium); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-x-small); }
+  .row + .row { margin-top: var(--space-small); }
+  .icon { display: inline-flex; width: 14px; height: 14px; flex: none; }
+  .icon svg { width: 100%; height: 100%; fill: currentColor; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  button { font-family: inherit; }
+  a { color: var(--color-text-link); text-decoration: none; transition: color 0.1s linear; }
+  .lbl { color: var(--color-text-weak); font-size: var(--font-size-2); }
+
+  /* App frame wrapper (demo) */
+  .frame { background: var(--color-background); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); overflow: hidden; }
+  .frame-body { height: 72px; padding: var(--space-small); }
+  .frame-body .ghost { height: 100%; background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-container); border-radius: var(--radius-medium); box-shadow: var(--shadow-card); }
+
+  /* Global header */
+  .gh { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: var(--size-header); padding: var(--space-x-small) 0; background: var(--color-background-alt); box-shadow: var(--shadow-header); }
+  .gh-item { padding: 0 var(--space-medium); }
+  .logo { display: flex; align-items: center; gap: var(--space-x-small); width: 200px; height: 40px; color: var(--color-text-default); font-size: var(--font-size-5); font-weight: var(--font-weight-bold); letter-spacing: -0.2px; }
+  .logo-mark { width: 32px; height: 32px; border-radius: var(--radius-medium); background: var(--color-brand-accessible); color: var(--color-text-inverse); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-5); }
+  .gh-search { flex: 0 1 536px; min-width: 440px; padding: 0; position: relative; }
+  .gh-search .icon { position: absolute; left: 20px; top: 50%; margin-top: -7px; color: var(--color-text-placeholder); pointer-events: none; }
+  .gh-search input {
+    width: 100%; height: var(--size-control); padding: 0 var(--space-medium) 0 var(--space-xx-large); margin: 0;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); color: var(--color-text-default);
+    background: var(--color-background-alt); border: var(--border-thin) solid var(--color-border-input); border-radius: var(--radius-medium); outline: none;
+    transition: border 0.1s linear, background-color 0.1s linear;
+  }
+  .gh-search input::placeholder { color: var(--color-text-placeholder); }
+  .gh-search input:focus, .gh-search input.is-focus { box-shadow: var(--shadow-focus-ring); }
+
+  .ga { display: flex; align-items: center; }
+  .ga-item { position: relative; margin: 0 var(--space-xx-small); display: flex; align-items: center; }
+  .ga-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; margin: 0; cursor: pointer; outline: none;
+    background: transparent; border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); color: #919191; transition: color 0.2s linear;
+  }
+  .ga-btn .icon { width: 20px; height: 20px; }
+  .ga-btn:hover, .ga-btn.is-hover { color: #818181; }
+  .ga-btn:active { color: #5e5e5e; animation: click-icon 120ms cubic-bezier(1, 1.9, 0.94, 0.98); }
+  .ga-btn:focus-visible, .ga-btn.is-focus { box-shadow: var(--shadow-focus-ring); color: #818181; }
+  .ga-task { width: 20px; height: 20px; top: -1px; background: #919191; color: var(--color-text-inverse); }
+  .ga-task .icon { width: 16px; height: 16px; }
+  .ga-task:hover, .ga-task.is-hover { background: #818181; color: var(--color-text-inverse); }
+  .ga-task:active { background: #5e5e5e; color: var(--color-text-inverse); }
+  .fav { display: inline-flex; margin-right: var(--space-x-small); }
+  .fav .ga-btn { border-color: #919191; transition: border 0.15s linear, color 0.2s linear; }
+  .fav .ga-btn:hover, .fav .ga-btn.is-hover { border-color: #5e5e5e; color: #919191; }
+  .fav-star { border-radius: var(--radius-medium) 0 0 var(--radius-medium); }
+  .fav-star .icon { width: 16px; height: 16px; transition: transform 0.2s ease-out; transform-origin: 60% 40%; }
+  .fav-star:hover .icon, .fav-star.is-hover .icon { transform: scale(1.1); }
+  .fav-star.is-selected, .fav-star.is-selected:hover { background: var(--color-brand-accessible-active); border-color: var(--color-brand-accessible-active); color: var(--color-text-inverse); }
+  .fav-star.is-selected .icon { animation: click-favorites-icon 600ms cubic-bezier(0.46, 0.32, 0, 0.98); }
+  .fav-more { margin-left: calc(var(--border-thin) * -1); padding: 0 var(--space-xxx-small); border-radius: 0 var(--radius-medium) var(--radius-medium) 0; }
+  .fav-more .icon { width: 14px; height: 14px; }
+  .ga-bell.ringing { animation: bell 0.8s ease-in-out; }
+  .badge {
+    position: absolute; top: calc(var(--space-xx-small) * -1); right: calc(var(--space-xx-small) * -1); display: inline-flex; align-items: center; justify-content: center;
+    min-width: 16px; height: 16px; padding: 0 var(--space-xxx-small); border-radius: var(--radius-pill); background: var(--color-theme-error); color: var(--color-text-inverse);
+    font-size: var(--font-size-1); line-height: 15px; pointer-events: none; transform-origin: 19px 0;
+  }
+  .badge.ding { animation: ding 0.8s ease-out; }
+  .avatar-btn {
+    margin-left: var(--space-x-small); padding: 0; border: 0; border-radius: var(--radius-circle); background: transparent; cursor: pointer; outline: none;
+    box-shadow: #818181 0 0 0 0; transition: transform 80ms ease-out, box-shadow 0.1s linear;
+  }
+  .avatar-btn:hover, .avatar-btn.is-hover { box-shadow: #818181 0 0 0 2px; }
+  .avatar-btn:focus-visible, .avatar-btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .avatar { display: flex; align-items: center; justify-content: center; width: var(--size-avatar); height: var(--size-avatar); border-radius: var(--radius-circle); background: var(--palette-cloud-blue-50); color: var(--color-text-inverse); font-size: var(--font-size-4); line-height: var(--line-height-reset); }
+
+  /* Context bar (global navigation) */
+  .cb { position: relative; display: flex; height: var(--size-context-bar); padding-left: var(--space-large); background: var(--color-background-alt); border-bottom: 3px solid var(--color-brand-primary); color: var(--color-text-default); }
+  .cb-primary { display: flex; flex-shrink: 0; }
+  .cb-secondary { display: flex; flex: 1 1 0%; min-width: 0; }
+  .cb-secondary ul { display: flex; }
+  .cb-launch { display: flex; align-items: center; padding: 0 var(--space-x-small); }
+  .waffle-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--size-control); height: var(--size-control); margin: 0 var(--space-xx-small) 0 calc(var(--space-x-small) * -1); padding: 0; border: 0; border-radius: var(--radius-medium); background: transparent; cursor: pointer; outline: none; }
+  .waffle-btn:focus-visible, .waffle-btn.is-focus { box-shadow: var(--shadow-focus-ring); }
+  .waffle { position: relative; display: block; width: 21px; height: 21px; }
+  .waffle i { position: absolute; width: 5px; height: 5px; border-radius: var(--radius-circle); background: var(--palette-neutral-50); transition: background-color 100ms; }
+  .waffle i:nth-child(1) { top: 0; left: 0; transition-delay: 200ms; }
+  .waffle i:nth-child(2) { top: 0; left: 8px; transition-delay: 150ms; }
+  .waffle i:nth-child(3) { top: 0; right: 0; transition-delay: 100ms; }
+  .waffle i:nth-child(4) { top: 8px; left: 0; transition-delay: 150ms; }
+  .waffle i:nth-child(5) { top: 8px; left: 8px; transition-delay: 100ms; }
+  .waffle i:nth-child(6) { top: 8px; right: 0; transition-delay: 50ms; }
+  .waffle i:nth-child(7) { bottom: 0; left: 0; transition-delay: 100ms; }
+  .waffle i:nth-child(8) { bottom: 0; left: 8px; transition-delay: 50ms; }
+  .waffle i:nth-child(9) { bottom: 0; right: 0; transition-delay: 0ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i { animation: waffle-throb 200ms alternate 2; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:nth-child(-n+3) { background: #418fde; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(4), :nth-child(5), :nth-child(7)) { background: #ed8b00; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(6), :nth-child(8), :nth-child(9)) { background: #ffb60f; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:nth-child(1) { transition-delay: 0ms; animation-delay: 0ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(2), :nth-child(4)) { transition-delay: 50ms; animation-delay: 50ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(3), :nth-child(5), :nth-child(7)) { transition-delay: 100ms; animation-delay: 100ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:is(:nth-child(6), :nth-child(8)) { transition-delay: 150ms; animation-delay: 150ms; }
+  .waffle-btn:is(:hover, :focus-visible, .is-hover) i:nth-child(9) { transition-delay: 200ms; animation-delay: 200ms; }
+  .app-name { display: flex; align-items: center; padding: 0 var(--space-large) 0 0; font-size: var(--font-size-6); line-height: var(--line-height-heading); white-space: nowrap; }
+
+  .cb-item { position: relative; display: flex; align-items: stretch; max-width: 240px; white-space: nowrap; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.39, 0.575, 0.565, 1); }
+  .cb-item:hover, .cb-item.is-hover, .cb-item.is-active { background-color: var(--color-context-bar-active); }
+  .cb-item:hover::after, .cb-item.is-hover::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: rgba(24, 24, 24, 0.75); mix-blend-mode: soft-light; }
+  .cb-item.is-active { animation: bkAnim 0.135s cubic-bezier(0.39, 0.575, 0.565, 1) both; }
+  .cb-item.is-active::before { content: ""; position: absolute; top: 0; left: -1px; right: -1px; height: 3px; background: var(--color-brand-primary); animation: navBounceIn 0.15s cubic-bezier(0.39, 0.575, 0.565, 1) both; }
+  .cb-item.divider { border-left: var(--border-thin) solid var(--color-border-container); }
+  .cb-link { position: relative; z-index: 1; display: flex; align-items: center; flex-grow: 1; min-width: 0; padding: 0 var(--space-small); color: inherit; font-size: var(--font-size-3); }
+  .cb-link:hover { color: inherit; }
+  .cb-link:focus-visible, .cb-link.is-focus { outline: 1px auto var(--color-border-focus); outline-offset: -6px; }
+  .cb-chev { display: flex; align-items: center; padding: 0 var(--space-x-small) 0 0; flex-shrink: 0; }
+  .cb-chev button { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-text-weak); cursor: pointer; outline: none; }
+  .cb-chev button:focus-visible, .cb-chev button.is-focus { box-shadow: var(--shadow-focus); }
+
+  /* states grid */
+  .states { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-medium); }
+  .states .cb { padding-left: var(--space-x-small); }
+  .ga-states { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-large); }
+  .ga-states > div { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-x-small); }
+  .ga-states .ga { min-height: 32px; }
+
+  /* Buttons (verbatim from button.html) */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-x-small);
+    height: var(--size-control); padding: 0 var(--space-medium); margin: 0; white-space: nowrap; cursor: pointer; outline: none; text-decoration: none;
+    font-family: var(--font-family); font-size: var(--font-size-3); line-height: var(--line-height-button); font-weight: var(--font-weight-regular);
+    border: var(--border-thin) solid transparent; border-radius: var(--radius-medium); background: transparent; color: var(--color-button-neutral-text);
+    transition: border 0.15s linear, background-color 0.15s linear, color 0.15s linear;
+  }
+
+  @keyframes bkAnim { 50% { background-color: var(--color-background-alt); } 100% { background-color: var(--color-context-bar-active); } }
+  @keyframes navBounceIn { 0% { transform: translate3d(0, 20px, 0); opacity: 0; } 20% { opacity: 0; } 90% { transform: translate3d(0, 1px, 0); } 100% { transform: translate3d(0, 0, 0); } }
+  @keyframes click-icon { 25% { transform: scale(0.94, 0.94); } 100% { transform: scale(0.98, 0.98); } }
+  @keyframes click-favorites-icon { 25% { transform: scale(0.85, 0.85) rotate(15deg); } 75% { transform: scale(1.2, 1.2) rotate(0deg); } 100% { transform: scale(1, 1) rotate(0deg); } }
+  @keyframes bell { 45% { transform: rotate(15deg); } 57% { transform: rotate(-15deg); } 70% { transform: rotate(7deg); } 77% { transform: rotate(-5deg); } }
+  @keyframes ding { 75% { transform: scale(0.5, 0.5); } 85% { transform: scale(1.5, 1.5); } 100% { transform: scale(1, 1); } }
+  @keyframes waffle-throb { to { transform: scale(1.5); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <h2>App frame</h2>
+  <div class="frame">
+    <header class="gh">
+      <div class="gh-item"><div class="logo"><span class="logo-mark" aria-hidden="true">N</span>Northwind</div></div>
+      <div class="gh-item gh-search">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M496 453 362 320a189 189 0 1 0-340-92 190 190 0 0 0 298 135l133 133a14 14 0 0 0 21 0l21-21a17 17 0 0 0 1-22M210 338a129 129 0 1 1 130-130 129 129 0 0 1-130 130"/></svg></span>
+        <input type="search" placeholder="Search..." aria-label="Search">
+      </div>
+      <div class="gh-item">
+        <ul class="ga">
+          <li class="ga-item"><div class="fav" role="group" aria-label="Favorites"><button class="ga-btn fav-star js-fav" aria-pressed="false" aria-label="Toggle favorite"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m274 31 46 150c2 6 8 9 14 9h150c15 0 21 20 9 29l-122 90c-5 4-7 11-5 17l58 154c4 14-11 26-23 17l-131-98c-5-4-12-4-18 0l-132 98c-12 9-28-3-23-17l56-154c2-6 0-13-5-17L26 219c-12-9-5-29 9-29h150c7 0 12-2 14-9l47-151c4-14 24-13 28 1"/></svg></span></button><button class="ga-btn fav-more" aria-label="View favorites"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></div></li>
+          <li class="ga-item"><button class="ga-btn ga-task" aria-label="Global actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M300 290h165c8 0 15-7 15-15v-30c0-8-7-15-15-15H300c-6 0-10-4-10-10V55c0-8-7-15-15-15h-30c-8 0-15 7-15 15v165c0 6-4 10-10 10H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h165c6 0 10 4 10 10v165c0 8 7 15 15 15h30c8 0 15-7 15-15V300c0-6 4-10 10-10"/></svg></span></button></li>
+          <li class="ga-item"><button class="ga-btn" aria-label="App launcher"><span class="icon" aria-hidden="true"><svg viewBox="0 0 52 52" fill="#fff"><path d="M13 4H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3m0 32H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3m0-16H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3M29 4h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3m0 32h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3m0-16h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3M45 4h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3m0 32h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3m0-16h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3"/></svg></span></button></li>
+          <li class="ga-item"><button class="ga-btn" aria-label="Help"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M284 380h-50c-8 0-14-6-14-14v-15c0-42 27-80 67-94a80 80 0 0 0-24-155c-22-1-43 7-59 22a70.4 70.4 0 0 0-23 44c-1 6-7 11-15 11h-50c-9 0-16-7-15-16 4-38 21-72 48-99 32-30 73-46 117-45 83 3 151 71 154 154 3 70-40 133-105 157-9 4-15 11-15 20v15c0 9-8 15-16 15m16 105c0 8-7 15-15 15h-50c-8 0-15-7-15-15v-50c0-8 7-15 15-15h50c8 0 15 7 15 15z"/></svg></span></button></li>
+          <li class="ga-item"><button class="ga-btn" aria-label="Setup"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m468 324-37-31a195 195 0 0 0 0-68l37-31c12-10 16-28 8-42l-16-29a34 34 0 0 0-40-14l-45 17a173 173 0 0 0-58-34l-8-47c-3-16-17-25-33-25h-32c-16 0-30 9-33 25l-8 46c-22 7-41 19-59 34l-44-17-11-2c-12 0-23 6-29 16l-16 28c-8 14-5 32 8 42l37 31a195 195 0 0 0 0 68l-37 31a34 34 0 0 0-8 42l16 30a34 34 0 0 0 40 14l45-17c18 16 38 27 58 34l8 48a33 33 0 0 0 33 27h32c16 0 30-12 33-28l8-48c23-8 43-20 61-37l42 17 12 2c12 0 23-6 29-16l15-26c8-12 4-30-8-40m-207 47a110 110 0 0 1-109-110 109 109 0 1 1 218 0 110 110 0 0 1-109 110m29-191h-46c-7 0-13 4-15 10l-28 72c-2 5 2 11 8 11h47l-17 60c-2 6 5 9 9 5l71-83c5-5 1-13-6-13h-35l31-49c3-5-1-12-7-12h-12z"/></svg></span></button></li>
+          <li class="ga-item"><button class="ga-btn ga-bell js-bell ringing" aria-label="2 new notifications"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M460 330h-5a35 35 0 0 1-35-35V180A160 160 0 0 0 252 20c-86 4-152 78-152 165v111c0 19-16 34-35 34h-5c-22 0-40 19-40 41v15c0 7 7 14 15 14h450c8 0 15-7 15-15v-15a40 40 0 0 0-40-40M309 440h-98a10 10 0 0 0-10 12c5 28 30 48 59 48s54-21 59-48a10 10 0 0 0-10-12"/></svg></span></button><span class="badge ding js-badge" aria-hidden="true">2</span></li>
+          <li class="ga-item"><button class="avatar-btn" aria-label="View profile"><span class="avatar">AR</span></button></li>
+        </ul>
+      </div>
+    </header>
+    <div class="cb js-cb">
+      <div class="cb-primary">
+        <div class="cb-launch"><button class="waffle-btn" aria-label="App Launcher"><span class="waffle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></div>
+        <span class="app-name">Sales</span>
+      </div>
+      <nav class="cb-secondary" aria-label="Global">
+        <ul>
+          <li class="cb-item"><a href="#" class="cb-link">Home</a></li>
+          <li class="cb-item is-active"><a href="#" class="cb-link" aria-current="page">Opportunities</a><div class="cb-chev"><button aria-label="Opportunities list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+          <li class="cb-item"><a href="#" class="cb-link">Leads</a><div class="cb-chev"><button aria-label="Leads list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+          <li class="cb-item"><a href="#" class="cb-link">Accounts</a><div class="cb-chev"><button aria-label="Accounts list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+          <li class="cb-item"><a href="#" class="cb-link">Contacts</a><div class="cb-chev"><button aria-label="Contacts list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+          <li class="cb-item"><a href="#" class="cb-link">Reports</a><div class="cb-chev"><button aria-label="Reports list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+          <li class="cb-item"><a href="#" class="cb-link">Dashboards</a><div class="cb-chev"><button aria-label="Dashboards list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="frame-body"><div class="ghost"></div></div>
+  </div>
+
+  <h2>Navigation item states</h2>
+  <div class="card">
+    <div class="states">
+      <div><div class="lbl">Default</div><div class="cb"><ul style="display:flex"><li class="cb-item"><a href="#" class="cb-link">Accounts</a><div class="cb-chev"><button aria-label="Accounts list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li></ul></div></div>
+      <div><div class="lbl">Hover</div><div class="cb"><ul style="display:flex"><li class="cb-item is-hover"><a href="#" class="cb-link">Accounts</a><div class="cb-chev"><button aria-label="Accounts list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li></ul></div></div>
+      <div><div class="lbl">Active</div><div class="cb"><ul style="display:flex"><li class="cb-item is-active"><a href="#" class="cb-link">Accounts</a><div class="cb-chev"><button aria-label="Accounts list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li></ul></div></div>
+      <div><div class="lbl">Focus</div><div class="cb"><ul style="display:flex"><li class="cb-item"><a href="#" class="cb-link is-focus">Accounts</a><div class="cb-chev"><button class="is-focus" aria-label="Accounts list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li></ul></div></div>
+    </div>
+    <div class="row" style="margin-top:var(--space-medium)"><span class="lbl">With dividers</span></div>
+    <div class="cb" style="margin-top:var(--space-x-small)">
+      <div class="cb-primary"><div class="cb-launch"><button class="waffle-btn is-hover" aria-label="App Launcher"><span class="waffle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></div><span class="app-name">Service</span></div>
+      <nav class="cb-secondary" aria-label="Service">
+        <ul>
+          <li class="cb-item divider"><a href="#" class="cb-link">Home</a></li>
+          <li class="cb-item divider"><a href="#" class="cb-link">Cases</a><div class="cb-chev"><button aria-label="Cases list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+          <li class="cb-item divider is-active"><a href="#" class="cb-link">Contacts</a><div class="cb-chev"><button aria-label="Contacts list"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M476 178 271 385c-6 6-16 6-22 0L44 178c-6-6-6-16 0-22l22-22c6-6 16-6 22 0l161 163c6 6 16 6 22 0l161-162c6-6 16-6 22 0l22 22c5 6 5 15 0 21"/></svg></span></button></div></li>
+          <li class="cb-item divider"><a href="#" class="cb-link">Knowledge</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <h2>Global actions</h2>
+  <div class="card">
+    <div class="ga-states">
+      <div><span class="lbl">Search focus</span><div class="gh-search" style="flex:none;width:320px;min-width:0"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M496 453 362 320a189 189 0 1 0-340-92 190 190 0 0 0 298 135l133 133a14 14 0 0 0 21 0l21-21a17 17 0 0 0 1-22M210 338a129 129 0 1 1 130-130 129 129 0 0 1-130 130"/></svg></span><input class="is-focus" type="search" placeholder="Search..." aria-label="Search"></div></div>
+      <div><span class="lbl">Favorites: default, hover, selected</span>
+        <ul class="ga">
+          <li class="ga-item"><div class="fav"><button class="ga-btn fav-star" aria-label="Toggle favorite"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m274 31 46 150c2 6 8 9 14 9h150c15 0 21 20 9 29l-122 90c-5 4-7 11-5 17l58 154c4 14-11 26-23 17l-131-98c-5-4-12-4-18 0l-132 98c-12 9-28-3-23-17l56-154c2-6 0-13-5-17L26 219c-12-9-5-29 9-29h150c7 0 12-2 14-9l47-151c4-14 24-13 28 1"/></svg></span></button><button class="ga-btn fav-more" aria-label="View favorites"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></div></li>
+          <li class="ga-item"><div class="fav"><button class="ga-btn fav-star is-hover" aria-label="Toggle favorite"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m274 31 46 150c2 6 8 9 14 9h150c15 0 21 20 9 29l-122 90c-5 4-7 11-5 17l58 154c4 14-11 26-23 17l-131-98c-5-4-12-4-18 0l-132 98c-12 9-28-3-23-17l56-154c2-6 0-13-5-17L26 219c-12-9-5-29 9-29h150c7 0 12-2 14-9l47-151c4-14 24-13 28 1"/></svg></span></button><button class="ga-btn fav-more is-hover" aria-label="View favorites"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></div></li>
+          <li class="ga-item"><div class="fav"><button class="ga-btn fav-star is-selected" aria-pressed="true" aria-label="Remove favorite"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m274 31 46 150c2 6 8 9 14 9h150c15 0 21 20 9 29l-122 90c-5 4-7 11-5 17l58 154c4 14-11 26-23 17l-131-98c-5-4-12-4-18 0l-132 98c-12 9-28-3-23-17l56-154c2-6 0-13-5-17L26 219c-12-9-5-29 9-29h150c7 0 12-2 14-9l47-151c4-14 24-13 28 1"/></svg></span></button><button class="ga-btn fav-more" aria-label="View favorites"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M83 140h354c10 0 17 13 9 22L273 374c-6 8-19 8-25 0L73 162c-7-9-1-22 10-22"/></svg></span></button></div></li>
+        </ul>
+      </div>
+      <div><span class="lbl">Icon: default, hover, focus</span>
+        <ul class="ga">
+          <li class="ga-item"><button class="ga-btn" aria-label="Setup"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m468 324-37-31a195 195 0 0 0 0-68l37-31c12-10 16-28 8-42l-16-29a34 34 0 0 0-40-14l-45 17a173 173 0 0 0-58-34l-8-47c-3-16-17-25-33-25h-32c-16 0-30 9-33 25l-8 46c-22 7-41 19-59 34l-44-17-11-2c-12 0-23 6-29 16l-16 28c-8 14-5 32 8 42l37 31a195 195 0 0 0 0 68l-37 31a34 34 0 0 0-8 42l16 30a34 34 0 0 0 40 14l45-17c18 16 38 27 58 34l8 48a33 33 0 0 0 33 27h32c16 0 30-12 33-28l8-48c23-8 43-20 61-37l42 17 12 2c12 0 23-6 29-16l15-26c8-12 4-30-8-40m-207 47a110 110 0 0 1-109-110 109 109 0 1 1 218 0 110 110 0 0 1-109 110m29-191h-46c-7 0-13 4-15 10l-28 72c-2 5 2 11 8 11h47l-17 60c-2 6 5 9 9 5l71-83c5-5 1-13-6-13h-35l31-49c3-5-1-12-7-12h-12z"/></svg></span></button></li>
+          <li class="ga-item"><button class="ga-btn is-hover" aria-label="Setup"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m468 324-37-31a195 195 0 0 0 0-68l37-31c12-10 16-28 8-42l-16-29a34 34 0 0 0-40-14l-45 17a173 173 0 0 0-58-34l-8-47c-3-16-17-25-33-25h-32c-16 0-30 9-33 25l-8 46c-22 7-41 19-59 34l-44-17-11-2c-12 0-23 6-29 16l-16 28c-8 14-5 32 8 42l37 31a195 195 0 0 0 0 68l-37 31a34 34 0 0 0-8 42l16 30a34 34 0 0 0 40 14l45-17c18 16 38 27 58 34l8 48a33 33 0 0 0 33 27h32c16 0 30-12 33-28l8-48c23-8 43-20 61-37l42 17 12 2c12 0 23-6 29-16l15-26c8-12 4-30-8-40m-207 47a110 110 0 0 1-109-110 109 109 0 1 1 218 0 110 110 0 0 1-109 110m29-191h-46c-7 0-13 4-15 10l-28 72c-2 5 2 11 8 11h47l-17 60c-2 6 5 9 9 5l71-83c5-5 1-13-6-13h-35l31-49c3-5-1-12-7-12h-12z"/></svg></span></button></li>
+          <li class="ga-item"><button class="ga-btn is-focus" aria-label="Setup"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="m468 324-37-31a195 195 0 0 0 0-68l37-31c12-10 16-28 8-42l-16-29a34 34 0 0 0-40-14l-45 17a173 173 0 0 0-58-34l-8-47c-3-16-17-25-33-25h-32c-16 0-30 9-33 25l-8 46c-22 7-41 19-59 34l-44-17-11-2c-12 0-23 6-29 16l-16 28c-8 14-5 32 8 42l37 31a195 195 0 0 0 0 68l-37 31a34 34 0 0 0-8 42l16 30a34 34 0 0 0 40 14l45-17c18 16 38 27 58 34l8 48a33 33 0 0 0 33 27h32c16 0 30-12 33-28l8-48c23-8 43-20 61-37l42 17 12 2c12 0 23-6 29-16l15-26c8-12 4-30-8-40m-207 47a110 110 0 0 1-109-110 109 109 0 1 1 218 0 110 110 0 0 1-109 110m29-191h-46c-7 0-13 4-15 10l-28 72c-2 5 2 11 8 11h47l-17 60c-2 6 5 9 9 5l71-83c5-5 1-13-6-13h-35l31-49c3-5-1-12-7-12h-12z"/></svg></span></button></li>
+          <li class="ga-item"><button class="ga-btn ga-task is-hover" aria-label="Global actions"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M300 290h165c8 0 15-7 15-15v-30c0-8-7-15-15-15H300c-6 0-10-4-10-10V55c0-8-7-15-15-15h-30c-8 0-15 7-15 15v165c0 6-4 10-10 10H55c-8 0-15 7-15 15v30c0 8 7 15 15 15h165c6 0 10 4 10 10v165c0 8 7 15 15 15h30c8 0 15-7 15-15V300c0-6 4-10 10-10"/></svg></span></button></li>
+        </ul>
+      </div>
+      <div><span class="lbl">Notifications, avatar: default, hover</span>
+        <ul class="ga">
+          <li class="ga-item"><button class="ga-btn" aria-label="Notifications"><span class="icon" aria-hidden="true"><svg viewBox="0 0 520 520" fill="#fff"><path d="M460 330h-5a35 35 0 0 1-35-35V180A160 160 0 0 0 252 20c-86 4-152 78-152 165v111c0 19-16 34-35 34h-5c-22 0-40 19-40 41v15c0 7 7 14 15 14h450c8 0 15-7 15-15v-15a40 40 0 0 0-40-40M309 440h-98a10 10 0 0 0-10 12c5 28 30 48 59 48s54-21 59-48a10 10 0 0 0-10-12"/></svg></span></button><span class="badge" aria-hidden="true">9</span></li>
+          <li class="ga-item"><button class="avatar-btn" aria-label="View profile"><span class="avatar">MB</span></button></li>
+          <li class="ga-item"><button class="avatar-btn is-hover" aria-label="View profile"><span class="avatar">KS</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+<script>
+  document.querySelectorAll('.js-fav').forEach(function (b) {
+    b.addEventListener('click', function () { var on = b.classList.toggle('is-selected'); b.setAttribute('aria-pressed', on); });
+  });
+  document.querySelectorAll('.js-cb .cb-item').forEach(function (li) {
+    li.addEventListener('click', function (e) {
+      e.preventDefault();
+      li.parentNode.querySelectorAll('.cb-item').forEach(function (x) { x.classList.remove('is-active'); });
+      li.classList.add('is-active');
+    });
+  });
+  var bell = document.querySelector('.js-bell'), badge = document.querySelector('.js-badge');
+  bell.addEventListener('click', function () {
+    [bell, badge].forEach(function (el, i) { var c = i ? 'ding' : 'ringing'; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); });
+  });
+</script>
+</body>
+</html>
