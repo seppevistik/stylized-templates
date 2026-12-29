@@ -1,0 +1,78 @@
+<!doctype html>
+<!--
+component: notification
+purpose: Pill toast with a round emoji/icon well, uppercase title and short message, framed by an animated gradient border.
+variants: brand, success, warning, danger
+notes: Adapted from Uiverse.io (MIT) by Gianluks90 (funny-impala-78); dark surface and brand gradient instead of white + rainbow.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>notification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-12);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: var(--space-12);
+  }
+  .demo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+
+  .toast {
+    --bw: var(--border-ring);
+    --ring: linear-gradient(75deg, var(--color-violet), var(--color-indigo), var(--color-cyan), var(--color-violet));
+    display: flex; align-items: center; gap: var(--space-4);
+    width: 300px;
+    padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3);
+    border: var(--bw) solid transparent;
+    border-radius: 25px;
+    /* surface fills the padding box; the ring gradient shows through the transparent border */
+    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, var(--ring) border-box;
+    background-size: 100% 100%, 300% 300%;
+    animation: shift 4s ease alternate infinite;
+  }
+  @keyframes shift { 0%, 100% { background-position: 0 0, 0% 50%; } 50% { background-position: 0 0, 100% 50%; } }
+  .well {
+    flex: none;
+    display: grid; place-items: center;
+    width: 40px; height: 40px;
+    border-radius: var(--radius-round);
+    background: var(--color-surface-raised);
+    font-size: var(--font-size-lg);
+  }
+  .title { font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: 0.02em; }
+  .msg { font-size: var(--font-size-sm); color: var(--color-muted); }
+  .success { --ring: linear-gradient(75deg, var(--color-success), var(--color-cyan), var(--color-success)); }
+  .warning { --ring: linear-gradient(75deg, var(--color-warning), #ddf505, var(--color-warning)); }
+  .danger { --ring: linear-gradient(75deg, var(--color-danger), var(--color-magenta), var(--color-violet), var(--color-danger)); }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } }
+</style>
+</head>
+<body>
+  <div class="demo">
+    <div class="toast" role="status"><div class="well" aria-hidden="true">💜</div><div><div class="title">Congratulations!</div><div class="msg">You've reached a new level!</div></div></div>
+    <span class="label">brand</span>
+  </div>
+  <div class="demo">
+    <div class="toast success" role="status"><div class="well" aria-hidden="true">✅</div><div><div class="title">Saved</div><div class="msg">Your component is live.</div></div></div>
+    <span class="label">success</span>
+  </div>
+  <div class="demo">
+    <div class="toast warning" role="status"><div class="well" aria-hidden="true">⚡</div><div><div class="title">Heads up</div><div class="msg">Draft expires in 2 days.</div></div></div>
+    <span class="label">warning</span>
+  </div>
+  <div class="demo">
+    <div class="toast danger" role="alert"><div class="well" aria-hidden="true">🔥</div><div><div class="title">Upload failed</div><div class="msg">File is larger than 2 MB.</div></div></div>
+    <span class="label">danger</span>
+  </div>
+</body>
+</html>

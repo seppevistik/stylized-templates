@@ -1,0 +1,88 @@
+/* Mirror of tokens.json. Every token needs a matching custom property: --<group>-<name>. */
+:root {
+  --color-background: #212121;
+  --color-surface: #2c2c2c;
+  --color-surface-raised: #3c3c3c;
+  --color-surface-sunken: #111111;
+  --color-text: #ffffff;
+  --color-muted: #bdbdbd;
+  --color-subtle: #8a8a8a;
+  --color-border: #3e3e3e;
+  --color-violet: #af40ff;
+  --color-indigo: #5b42f3;
+  --color-cyan: #00ddeb;
+  --color-magenta: #ff0099;
+  --color-deep-indigo: #3023ae;
+  --color-lilac: #bd76f6;
+  --color-lilac-light: #f3b0ff;
+  --color-plum: #8a38cd;
+  --color-plum-deep: #4c067b;
+  --color-glow-pink: #e499ff;
+  --color-glow-periwinkle: #b499ff;
+  --color-ink: #180a22;
+  --color-on-accent: #ffffff;
+  --color-success: #29dbbc;
+  --color-warning: #ff9f0e;
+  --color-danger: #e440bb;
+
+  --gradient-brand: linear-gradient(144deg, var(--color-violet), var(--color-indigo) 50%, var(--color-cyan));
+  --gradient-blob: linear-gradient(48deg, var(--color-deep-indigo), var(--color-magenta));
+  --gradient-tooltip: linear-gradient(135deg, #a940fd, #5b46e8);
+  --gradient-rim: linear-gradient(0deg, var(--color-plum), var(--color-lilac-light));
+  --gradient-rainbow: conic-gradient(#488cfb, #29dbbc, #ddf505, #ff9f0e, #e440bb, #655adc, #488cfb);
+
+  --font-body: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 800;
+
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 32px;
+  --font-size-3xl: 48px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 17px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+  --radius-blob: 35% 30% 75% 30% / 49% 30% 70% 51%;
+
+  --shadow-card: 0 4px 16px 4px #00000026;
+  --shadow-extrude: -3px 3px 0 1px #4c067b, -4px 4px 4px 1px #4c067b, -12px 12px 12px 4px #3f135c80, -18px 18px 16px 8px #3f135c1a;
+  --shadow-extrude-flat: 0 6px 0 #4c067b, 0 8px 4px #4c067b;
+  --shadow-inner-glow: inset 0 5px 25px 0 #af40ff, inset 0 10px 15px 0 #5b42f3, inset 0 5px 25px 0 #00ddeb;
+  --shadow-glow: 0 0 24px #af40ff66;
+
+  --blur-glass: 10px;
+  --blur-halo: 25px;
+  --blur-aura: 45px;
+
+  --border-hairline: 1px;
+  --border-ring: 3px;
+  --border-thick: 4px;
+
+  --motion-duration-fast: 200ms;
+  --motion-duration-base: 350ms;
+  --motion-duration-slow: 900ms;
+  --motion-duration-loop: 2s;
+  --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-out: cubic-bezier(0, 0, 0.58, 1);
+}

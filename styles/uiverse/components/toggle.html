@@ -1,0 +1,92 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: Pill switches; a gradient knob slides across, and a sun/moon theme switch turns the knob into a crescent.
+variants: off, on, theme-light, theme-dark, disabled
+notes: Theme switch adapted from Uiverse.io (MIT) by satyamchaudharydev (shy-earwig-18), recoloured to brand tokens.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-12);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+
+  .switch {
+    --w: 3.5em; --h: 2em; --knob: 1.4em; --off: 0.3em;
+    position: relative; display: block;
+    width: var(--w); height: var(--h);
+    font-size: 20px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0;
+    border-radius: 30px;
+    background: var(--color-surface-raised);
+    cursor: pointer;
+    transition: background var(--motion-duration-base) ease;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    left: var(--off); top: 50%;
+    width: var(--knob); height: var(--knob);
+    transform: translateY(-50%);
+    border-radius: var(--radius-xl);
+    background: var(--color-muted);
+    transition: all var(--motion-duration-base) ease;
+  }
+  .switch input:checked + .slider { background: var(--color-ink); box-shadow: var(--shadow-glow); }
+  .switch input:checked + .slider::before { left: calc(100% - var(--knob) - var(--off)); background: var(--gradient-brand); }
+  .switch input:focus-visible + .slider { outline: 2px solid var(--color-cyan); outline-offset: 3px; }
+  .switch input:disabled + .slider { opacity: 0.35; cursor: not-allowed; }
+
+  /* theme switch */
+  .theme .slider { background: #f4f4f5; }
+  .theme .slider::before { background: linear-gradient(40deg, var(--color-magenta), var(--color-warning) 70%); }
+  .theme input:checked + .slider { background: #303136; box-shadow: none; }
+  .theme input:checked + .slider::before {
+    background: #303136;
+    box-shadow: inset -3px -2px 5px -2px #8983f7, inset -10px -4px 0 0 #a3dafb;
+  }
+</style>
+</head>
+<body>
+  <div class="demo">
+    <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+    <span class="label">off</span>
+  </div>
+  <div class="demo">
+    <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+    <span class="label">on</span>
+  </div>
+  <div class="demo">
+    <label class="switch theme"><input type="checkbox"><span class="slider"></span></label>
+    <span class="label">theme-light</span>
+  </div>
+  <div class="demo">
+    <label class="switch theme"><input type="checkbox" checked><span class="slider"></span></label>
+    <span class="label">theme-dark</span>
+  </div>
+  <div class="demo">
+    <label class="switch"><input type="checkbox" checked disabled><span class="slider"></span></label>
+    <span class="label">disabled</span>
+  </div>
+</body>
+</html>

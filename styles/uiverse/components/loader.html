@@ -1,0 +1,87 @@
+<!doctype html>
+<!--
+component: loader
+purpose: Loading indicators: hopping pastel dots over a blurred aura, a gradient spinner ring, and a gradient progress bar.
+variants: hopping-dots, gradient-ring, progress-bar
+notes: Dots adapted from Uiverse.io (MIT) by EddyBel (jolly-monkey-87). Provide role="status" + visually-hidden text in real use.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-16) var(--space-12);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-16);
+  }
+  .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); min-width: 140px; }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* hopping-dots */
+  .dots { position: relative; display: flex; gap: 0.3em; font-size: 20px; }
+  .dots::before {
+    content: "";
+    position: absolute; left: 0; top: 0;
+    width: 100%; height: 2em;
+    filter: blur(var(--blur-aura));
+    background-color: var(--color-glow-pink);
+    background-image: radial-gradient(at 52% 57%, hsl(11 83% 72%) 0, transparent 50%), radial-gradient(at 37% 57%, hsl(175 78% 66%) 0, transparent 50%);
+  }
+  .dots i {
+    width: 0.6em; height: 0.6em;
+    border-radius: var(--radius-round);
+    background: var(--color-glow-periwinkle);
+    animation: hop var(--motion-duration-loop) infinite;
+  }
+  .dots i:nth-child(2n) { background: var(--color-glow-pink); animation-delay: 300ms; }
+  .dots i:nth-child(3n) { animation-delay: 600ms; }
+  @keyframes hop {
+    0%, 50%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-15px) scale(0.5); }
+    75% { transform: translateY(5px) scale(0.9); }
+  }
+
+  /* gradient-ring */
+  .ring {
+    width: 56px; height: 56px;
+    border-radius: var(--radius-round);
+    background: conic-gradient(from 0deg, transparent 10%, var(--color-violet), var(--color-indigo), var(--color-cyan));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+    filter: drop-shadow(0 0 8px #af40ff80);
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { rotate: 360deg; } }
+
+  /* progress-bar */
+  .bar { width: 200px; height: 10px; border-radius: var(--radius-pill); background: var(--color-surface-raised); overflow: hidden; }
+  .bar span { display: block; width: 62%; height: 100%; border-radius: inherit; background: var(--gradient-brand); box-shadow: var(--shadow-glow); }
+</style>
+</head>
+<body>
+  <div class="demo">
+    <div class="dots" role="status"><i></i><i></i><i></i><i></i><i></i><span class="sr">Loading</span></div>
+    <span class="label">hopping-dots</span>
+  </div>
+  <div class="demo">
+    <div class="ring" role="status"><span class="sr">Loading</span></div>
+    <span class="label">gradient-ring</span>
+  </div>
+  <div class="demo">
+    <div class="bar" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+    <span class="label">progress-bar</span>
+  </div>
+</body>
+</html>

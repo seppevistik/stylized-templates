@@ -1,0 +1,99 @@
+<!doctype html>
+<!--
+component: radio-group
+purpose: Segmented single-choice control; native radios render their own label text and the checked one fills with the brand gradient.
+variants: segmented, segmented-pill, vertical-dots
+notes: Segmented control adapted from Uiverse.io (MIT) by Shoh2008 (popular-octopus-59), recoloured. Label text comes from the input's label attribute via ::before.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio-group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-12);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+
+  .seg {
+    display: inline-flex;
+    padding: var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-raised);
+    box-shadow: inset 0 0 0 3px #23212d4d, 0 0 0 3px #b9b9b94d;
+  }
+  .seg input {
+    appearance: none;
+    margin: 0;
+    padding: 6px var(--space-4);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-muted);
+    font: var(--font-weight-semibold) var(--font-size-sm) var(--font-body);
+    cursor: pointer;
+    transition: all 100ms linear;
+  }
+  .seg input::before { content: attr(label); }
+  .seg input:hover:not(:checked) { color: var(--color-text); }
+  .seg input:checked {
+    background: var(--gradient-brand);
+    color: var(--color-on-accent);
+    box-shadow: 0 1px 1px #0000002e;
+  }
+  .seg input:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
+  .seg.pill, .seg.pill input { border-radius: var(--radius-pill); }
+
+  .dots { display: flex; flex-direction: column; gap: var(--space-4); }
+  .dot { display: flex; align-items: center; gap: var(--space-3); font-weight: var(--font-weight-semibold); letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-muted); cursor: pointer; }
+  .dot input {
+    appearance: none; margin: 0;
+    width: 22px; height: 22px;
+    border-radius: var(--radius-round);
+    background: var(--color-surface-raised);
+    transition: all var(--motion-duration-fast) ease;
+    cursor: pointer;
+  }
+  .dot input:checked { background: var(--gradient-brand); box-shadow: var(--shadow-glow); }
+  .dot:has(input:checked) { color: var(--color-text); }
+</style>
+</head>
+<body>
+  <div class="demo">
+    <div class="seg" role="radiogroup">
+      <input type="radio" name="a" label="Yes" checked aria-label="Yes">
+      <input type="radio" name="a" label="No" aria-label="No">
+      <input type="radio" name="a" label="Maybe later" aria-label="Maybe later">
+    </div>
+    <span class="label">segmented</span>
+  </div>
+  <div class="demo">
+    <div class="seg pill" role="radiogroup">
+      <input type="radio" name="b" label="HTML" aria-label="HTML">
+      <input type="radio" name="b" label="React" checked aria-label="React">
+      <input type="radio" name="b" label="Vue" aria-label="Vue">
+    </div>
+    <span class="label">segmented-pill</span>
+  </div>
+  <div class="demo">
+    <div class="dots" role="radiogroup">
+      <label class="dot"><input type="radio" name="c">Air</label>
+      <label class="dot"><input type="radio" name="c" checked>Earth</label>
+      <label class="dot"><input type="radio" name="c">Water</label>
+    </div>
+    <span class="label">vertical-dots</span>
+  </div>
+</body>
+</html>

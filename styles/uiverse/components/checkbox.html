@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: Round gradient checkbox; unchecked is a faint translucent disc, checked fills with the brand gradient.
+variants: unchecked, checked, with-label, small, disabled
+notes: Adapted from Uiverse.io (MIT) by MikeAndrewDesigner (jolly-gecko-33). Size scales with font-size (disc is 1.6em).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-12);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+
+  .check { display: inline-flex; align-items: center; gap: 0.4em; font-size: 30px; cursor: pointer; user-select: none; }
+  .check input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .check .mark {
+    position: relative;
+    flex: none;
+    width: 1.6em; height: 1.6em;
+    border-radius: var(--radius-round);
+    background: #ffeded38;
+    opacity: 0.4;
+    transition: all var(--motion-duration-fast) ease;
+  }
+  .check input:checked ~ .mark { background: var(--gradient-brand); opacity: 0.9; }
+  .check .mark::after {
+    content: "";
+    position: absolute;
+    left: 0.61em; top: 0.43em;
+    width: 0.25em; height: 0.5em;
+    border: solid var(--color-on-accent);
+    border-width: 0 0.15em 0.15em 0;
+    transform: rotate(45deg);
+    display: none;
+  }
+  .check input:checked ~ .mark::after { display: block; }
+  .check input:focus-visible ~ .mark { outline: 2px solid var(--color-cyan); outline-offset: 3px; }
+  .check .text { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
+  .check.sm { font-size: 18px; }
+  .check input:disabled ~ .mark, .check input:disabled ~ .text { opacity: 0.25; cursor: not-allowed; }
+</style>
+</head>
+<body>
+  <div class="demo">
+    <label class="check"><input type="checkbox"><span class="mark"></span></label>
+    <span class="label">unchecked</span>
+  </div>
+  <div class="demo">
+    <label class="check"><input type="checkbox" checked><span class="mark"></span></label>
+    <span class="label">checked</span>
+  </div>
+  <div class="demo">
+    <label class="check"><input type="checkbox" checked><span class="mark"></span><span class="text">Remember me</span></label>
+    <span class="label">with-label</span>
+  </div>
+  <div class="demo">
+    <label class="check sm"><input type="checkbox" checked><span class="mark"></span><span class="text">Small</span></label>
+    <span class="label">small</span>
+  </div>
+  <div class="demo">
+    <label class="check"><input type="checkbox" checked disabled><span class="mark"></span></label>
+    <span class="label">disabled</span>
+  </div>
+</body>
+</html>

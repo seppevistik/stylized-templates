@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T15:26:27.341Z",
+  "generated": "2026-12-29T09:03:24.241Z",
   "styles": [
     {
       "slug": "atlassian-light",
@@ -3598,6 +3598,182 @@
           ],
           "path": "styles/torvany/components/tooltip.html",
           "preview": "styles/torvany/previews/tooltip.png"
+        }
+      ]
+    },
+    {
+      "slug": "uiverse",
+      "name": "Uiverse",
+      "description": "Playful dark showcase style from the Uiverse.io community, with a violet-indigo-cyan signature gradient, glowing halos, floating blobs, pill shapes and hover micro-animations.",
+      "tags": [
+        "dark",
+        "gradient",
+        "glow",
+        "playful",
+        "animated",
+        "community",
+        "glassmorphism"
+      ],
+      "mood": [
+        "playful",
+        "vibrant",
+        "energetic",
+        "creative"
+      ],
+      "use_cases": [
+        "landing page",
+        "portfolio",
+        "creative tool",
+        "component showcase",
+        "onboarding",
+        "game ui"
+      ],
+      "color_scheme": "dark",
+      "fonts": [
+        "Poppins",
+        "JetBrains Mono"
+      ],
+      "source": {
+        "type": "url",
+        "ref": "https://uiverse.io/ (components taken from the MIT-licensed uiverse-io/galaxy repo; the site itself blocks automated capture)",
+        "captured": "2026-12-29"
+      },
+      "paths": {
+        "style": "styles/uiverse/STYLE.md",
+        "tokens": "styles/uiverse/tokens.json",
+        "tokens_css": "styles/uiverse/tokens.css",
+        "preview": "styles/uiverse/preview.png",
+        "brief": "styles/uiverse/BRIEF.md"
+      },
+      "components": [
+        {
+          "name": "button",
+          "purpose": "Playful call-to-action buttons; the brand gradient fill is the default, the others are showpieces.",
+          "variants": [
+            "gradient",
+            "gradient-icon",
+            "extruded-3d",
+            "gradient-border",
+            "glow-ghost",
+            "disabled"
+          ],
+          "path": "styles/uiverse/components/button.html",
+          "preview": "styles/uiverse/previews/button.png"
+        },
+        {
+          "name": "card",
+          "purpose": "Showcase cards: frosted glass panel with floating gradient blobs, and a dark tile wrapped in a spinning glow border.",
+          "variants": [
+            "glass-blob",
+            "glow-border",
+            "plain"
+          ],
+          "path": "styles/uiverse/components/card.html",
+          "preview": "styles/uiverse/previews/card.png"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "Round gradient checkbox; unchecked is a faint translucent disc, checked fills with the brand gradient.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "with-label",
+            "small",
+            "disabled"
+          ],
+          "path": "styles/uiverse/components/checkbox.html",
+          "preview": "styles/uiverse/previews/checkbox.png"
+        },
+        {
+          "name": "input",
+          "purpose": "Text fields: plain dark pill, gradient-ring search, and a glass field card floating on a blurred colour aura.",
+          "variants": [
+            "pill",
+            "pill-focus",
+            "gradient-search",
+            "aura-field"
+          ],
+          "path": "styles/uiverse/components/input.html",
+          "preview": "styles/uiverse/previews/input.png"
+        },
+        {
+          "name": "loader",
+          "purpose": "Loading indicators: hopping pastel dots over a blurred aura, a gradient spinner ring, and a gradient progress bar.",
+          "variants": [
+            "hopping-dots",
+            "gradient-ring",
+            "progress-bar"
+          ],
+          "path": "styles/uiverse/components/loader.html",
+          "preview": "styles/uiverse/previews/loader.png"
+        },
+        {
+          "name": "login-form",
+          "purpose": "Compact sign-in card: big bold heading, pill inputs, full-width gradient submit that flips to dark on hover, gradient-text link.",
+          "variants": [
+            "default",
+            "with-error"
+          ],
+          "path": "styles/uiverse/components/login-form.html",
+          "preview": "styles/uiverse/previews/login-form.png"
+        },
+        {
+          "name": "notification",
+          "purpose": "Pill toast with a round emoji/icon well, uppercase title and short message, framed by an animated gradient border.",
+          "variants": [
+            "brand",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "path": "styles/uiverse/components/notification.html",
+          "preview": "styles/uiverse/previews/notification.png"
+        },
+        {
+          "name": "pattern",
+          "purpose": "Pure-CSS background patterns for hero sections and empty states.",
+          "variants": [
+            "waves",
+            "dot-grid",
+            "aurora"
+          ],
+          "path": "styles/uiverse/components/pattern.html",
+          "preview": "styles/uiverse/previews/pattern.png"
+        },
+        {
+          "name": "radio-group",
+          "purpose": "Segmented single-choice control; native radios render their own label text and the checked one fills with the brand gradient.",
+          "variants": [
+            "segmented",
+            "segmented-pill",
+            "vertical-dots"
+          ],
+          "path": "styles/uiverse/components/radio-group.html",
+          "preview": "styles/uiverse/previews/radio-group.png"
+        },
+        {
+          "name": "toggle",
+          "purpose": "Pill switches; a gradient knob slides across, and a sun/moon theme switch turns the knob into a crescent.",
+          "variants": [
+            "off",
+            "on",
+            "theme-light",
+            "theme-dark",
+            "disabled"
+          ],
+          "path": "styles/uiverse/components/toggle.html",
+          "preview": "styles/uiverse/previews/toggle.png"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "Bubble that scales up from the trigger's centre on hover/focus, with a rotated-square arrow.",
+          "variants": [
+            "top",
+            "bottom",
+            "gradient-bubble"
+          ],
+          "path": "styles/uiverse/components/tooltip.html",
+          "preview": "styles/uiverse/previews/tooltip.png"
         }
       ]
     },

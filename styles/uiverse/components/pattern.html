@@ -1,0 +1,58 @@
+<!doctype html>
+<!--
+component: pattern
+purpose: Pure-CSS background patterns for hero sections and empty states.
+variants: waves, dot-grid, aurora
+notes: Waves adapted from Uiverse.io (MIT) by MikeAndrewDesigner (fuzzy-duck-40). All tile via --s; no images.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pattern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-12);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-8);
+  }
+  .demo { display: flex; flex-direction: column; gap: var(--space-4); }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+  .tile { height: 240px; border-radius: var(--radius-lg); overflow: hidden; }
+
+  .waves {
+    --s: 60px; --c1: var(--color-ink); --c2: var(--color-indigo);
+    --g: radial-gradient(25% 25% at 25% 25%, var(--c1) 99%, #0000 101%);
+    background:
+      var(--g) var(--s) var(--s) / calc(2 * var(--s)) calc(2 * var(--s)),
+      var(--g) 0 0 / calc(2 * var(--s)) calc(2 * var(--s)),
+      radial-gradient(50% 50%, var(--c2) 98%, #0000) 0 0 / var(--s) var(--s),
+      repeating-conic-gradient(var(--c2) 0 50%, var(--c1) 0 100%) calc(0.5 * var(--s)) 0 / calc(2 * var(--s)) var(--s);
+  }
+  .dot-grid {
+    --s: 24px;
+    background: radial-gradient(circle, #ffffff33 1.5px, transparent 1.6px) 0 0 / var(--s) var(--s), var(--color-surface);
+  }
+  .aurora {
+    background:
+      radial-gradient(at 20% 20%, #af40ff99 0, transparent 50%),
+      radial-gradient(at 80% 30%, #00ddeb80 0, transparent 50%),
+      radial-gradient(at 50% 90%, #ff009980 0, transparent 50%),
+      var(--color-ink);
+  }
+</style>
+</head>
+<body>
+  <div class="demo"><div class="tile waves"></div><span class="label">waves</span></div>
+  <div class="demo"><div class="tile dot-grid"></div><span class="label">dot-grid</span></div>
+  <div class="demo"><div class="tile aurora"></div><span class="label">aurora</span></div>
+</body>
+</html>

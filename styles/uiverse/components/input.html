@@ -1,0 +1,121 @@
+<!doctype html>
+<!--
+component: input
+purpose: Text fields: plain dark pill, gradient-ring search, and a glass field card floating on a blurred colour aura.
+variants: pill, pill-focus, gradient-search, aura-field
+notes: Adapted from Uiverse.io (MIT) by MikeAndrewDesigner (pink-duck-8), vinodjangid07 (modern-tiger-48), EddyBel (itchy-squid-77); recoloured for the dark canvas.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-12);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+
+  /* pill */
+  .field {
+    width: 240px;
+    padding: 13px 18px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    font: var(--font-size-md) var(--font-body);
+    outline: none;
+    transition: box-shadow var(--motion-duration-fast) ease;
+  }
+  .field::placeholder { color: var(--color-subtle); }
+  .field:focus, .field.is-focus { box-shadow: 0 0 0 2px var(--color-indigo), var(--shadow-glow); }
+
+  /* gradient-search */
+  .ring {
+    display: flex; align-items: center; justify-content: center;
+    width: 240px; height: 50px;
+    border-radius: 30px;
+    background: var(--gradient-brand);
+    box-shadow: var(--shadow-glow);
+  }
+  .ring input {
+    width: calc(100% - 10px); height: 40px;
+    padding: 0 var(--space-4);
+    border: 0; border-radius: 30px;
+    background: var(--color-background);
+    color: var(--color-text);
+    caret-color: var(--color-cyan);
+    letter-spacing: 0.8px;
+    font: var(--font-size-sm) var(--font-body);
+    outline: none;
+  }
+  .ring input::placeholder { color: var(--color-subtle); }
+
+  /* aura-field */
+  .aura {
+    position: relative;
+    isolation: isolate;
+    display: flex; flex-direction: column; gap: 6px;
+    width: 220px;
+    padding: 15px;
+    border-radius: var(--radius-xl);
+    background: #ffffff4d;
+  }
+  .aura::before {
+    content: "";
+    position: absolute; inset: 0;
+    z-index: -1;
+    border-radius: var(--radius-xl);
+    filter: blur(var(--blur-halo));
+    background-color: var(--color-glow-pink);
+    background-image: radial-gradient(at 47% 69%, hsl(17 62% 65%) 0, transparent 50%), radial-gradient(at 9% 32%, hsl(222 75% 60%) 0, transparent 50%);
+  }
+  .aura label { margin-left: 0.4em; color: #000; text-transform: uppercase; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+  .aura input {
+    padding: 0.6em 0.9em;
+    border: 0; border-radius: var(--radius-xl);
+    background: #fff; color: #000;
+    font: var(--font-size-sm) var(--font-body);
+    outline: none;
+    transition: background var(--motion-duration-base), color var(--motion-duration-base);
+  }
+  .aura input:hover, .aura input:focus { background: #000; color: #fff; }
+  .aura p { margin: 0; text-align: center; font-size: 10px; font-weight: var(--font-weight-semibold); color: #00000080; }
+</style>
+</head>
+<body>
+  <div class="demo">
+    <input class="field" placeholder="Email" aria-label="Email">
+    <span class="label">pill</span>
+  </div>
+  <div class="demo">
+    <input class="field is-focus" value="hello@uiverse.io" aria-label="Email">
+    <span class="label">pill-focus</span>
+  </div>
+  <div class="demo">
+    <div class="ring"><input placeholder="Search.." aria-label="Search"></div>
+    <span class="label">gradient-search</span>
+  </div>
+  <div class="demo">
+    <div class="aura">
+      <label for="u">Username</label>
+      <input id="u" placeholder="Enter your username">
+      <p>What do you want to call yourself?</p>
+    </div>
+    <span class="label">aura-field</span>
+  </div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: Bubble that scales up from the trigger's centre on hover/focus, with a rotated-square arrow.
+variants: top, bottom, gradient-bubble
+notes: Adapted from Uiverse.io (MIT) by Siyu1017 (giant-catfish-51). Demo forces the open state with .is-open so it shows in screenshots; real use relies on :hover/:focus-within.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-16) var(--space-12);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-16);
+  }
+  .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+
+  .tip-wrap { position: relative; width: fit-content; font-size: 17px; --gap: 0.5rem; --tip-bg: #303030; }
+  .trigger {
+    display: inline-block;
+    padding: 0.7em 1.8em;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--gradient-tooltip);
+    color: var(--color-on-accent);
+    font: var(--font-weight-semibold) 1em var(--font-body);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+  }
+  .tip {
+    position: absolute;
+    left: 50%; top: calc(-1 * var(--gap));
+    padding: 0.3em 0.6em;
+    border-radius: var(--radius-sm);
+    background: var(--tip-bg);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(0) scale(0);
+    transition: all var(--motion-duration-fast);
+  }
+  .tip::before {
+    content: "";
+    position: absolute; left: 50%; bottom: -0.2em;
+    width: 0.6em; height: 0.6em;
+    transform: translate(-50%) rotate(45deg);
+    border-bottom-right-radius: 3px;
+    background: inherit;
+  }
+  .tip-wrap:hover .tip, .tip-wrap:focus-within .tip, .tip-wrap.is-open .tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-100%) scale(1);
+  }
+  .bottom .tip { top: auto; bottom: calc(-1 * var(--gap)); }
+  .bottom .tip::before { bottom: auto; top: -0.2em; }
+  .bottom:hover .tip, .bottom:focus-within .tip, .bottom.is-open .tip { transform: translateX(-50%) translateY(100%) scale(1); }
+  .grad .tip { background: var(--gradient-brand); }
+  .grad .tip::before { background: var(--color-indigo); }
+</style>
+</head>
+<body>
+  <div class="demo">
+    <span class="tip-wrap is-open"><span class="tip" role="tooltip">Uiverse.io</span><button class="trigger">Tooltip</button></span>
+    <span class="label">top</span>
+  </div>
+  <div class="demo">
+    <span class="tip-wrap bottom is-open"><span class="tip" role="tooltip">Below the trigger</span><button class="trigger">Tooltip</button></span>
+    <span class="label">bottom</span>
+  </div>
+  <div class="demo">
+    <span class="tip-wrap grad is-open"><span class="tip" role="tooltip">Gradient bubble</span><button class="trigger">Tooltip</button></span>
+    <span class="label">gradient-bubble</span>
+  </div>
+</body>
+</html>

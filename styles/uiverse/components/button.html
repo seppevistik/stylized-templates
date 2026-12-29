@@ -1,0 +1,165 @@
+<!doctype html>
+<!--
+component: button
+purpose: Playful call-to-action buttons; the brand gradient fill is the default, the others are showpieces.
+variants: gradient, gradient-icon, extruded-3d, gradient-border, glow-ghost, disabled
+notes: Adapted from Uiverse.io (MIT) by McHaXYT (evil-parrot-13), Cobp (horrible-bird-48), ShadowShahriar (nervous-goat-3), Bodyhc (splendid-chicken-97). Use at most one showpiece variant per view.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-12);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); min-width: 180px; }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+
+  /* gradient (default) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 10px var(--space-4);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--gradient-brand);
+    color: var(--color-on-accent);
+    font: var(--font-weight-semibold) var(--font-size-md)/1.5 var(--font-body);
+    cursor: pointer;
+    transition: box-shadow var(--motion-duration-base) linear;
+  }
+  .btn:hover { box-shadow: var(--shadow-inner-glow); }
+  .btn:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 3px; }
+  .btn svg { width: 1.25em; height: 1.25em; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+  /* extruded-3d */
+  .btn-3d {
+    display: flex;
+    padding: 2px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--gradient-rim);
+    color: var(--color-on-accent);
+    box-shadow: var(--shadow-extrude);
+    transform: rotate(-15deg);
+    transform-origin: left;
+    overflow: hidden;
+    cursor: pointer;
+    font: var(--font-weight-semibold) var(--font-size-lg) var(--font-body);
+    transition: all var(--motion-duration-base) ease;
+  }
+  .btn-3d .face {
+    display: flex; align-items: center; gap: 0.4rem;
+    padding: var(--space-4);
+    border-radius: 10px;
+    background: var(--color-lilac);
+    box-shadow: inset 3px -4px 8px #7724b980, inset 0 -2px 2px #7724b980;
+    transition: background var(--motion-duration-base) ease;
+  }
+  .btn-3d:hover { transform: rotate(0deg); box-shadow: var(--shadow-extrude-flat); }
+  .btn-3d:active { transform: translateY(4px); box-shadow: 0 4px 4px var(--color-plum-deep); }
+  .btn-3d:active .face { background: #9c5fce; }
+
+  /* gradient-border */
+  .btn-ring {
+    --ring: var(--border-thick);
+    position: relative;
+    padding: 1em 2em;
+    border: 0;
+    border-radius: 15px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: 500 var(--font-size-lg) var(--font-body);
+    cursor: pointer;
+    isolation: isolate;
+  }
+  .btn-ring::after {
+    content: "";
+    position: absolute; inset: 0;
+    padding: var(--ring);
+    border-radius: inherit;
+    background: var(--gradient-rainbow);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    animation: hue 500ms linear infinite paused;
+  }
+  .btn-ring:hover::after { animation-play-state: running; }
+  .btn-ring:active { --ring: 5px; }
+  @keyframes hue { to { filter: hue-rotate(1turn); } }
+
+  /* glow-ghost */
+  .btn-ghost {
+    position: relative;
+    padding: 15px 30px;
+    border: var(--border-hairline) solid #725ac1;
+    border-radius: 30px;
+    background: transparent;
+    color: var(--color-text);
+    font: var(--font-weight-bold) 20px var(--font-body);
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-ghost::before {
+    content: "";
+    position: absolute; top: 20%; left: 20%;
+    width: 40px; height: 40px;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-round);
+    background: #725ac1;
+    filter: blur(5px);
+    z-index: -1;
+    transition: width var(--motion-duration-slow) ease-out, height var(--motion-duration-slow) ease-out, border-radius var(--motion-duration-slow) ease-out;
+  }
+  .btn-ghost:hover::before { width: 300px; height: 200px; border-radius: var(--radius-xl); }
+</style>
+</head>
+<body>
+  <div class="demo">
+    <button class="btn">Get started</button>
+    <span class="label">gradient</span>
+  </div>
+  <div class="demo">
+    <button class="btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v-7m0 0V5m0 7H5m7 0h7"/></svg>
+      Create
+    </button>
+    <span class="label">gradient-icon</span>
+  </div>
+  <div class="demo" style="padding-top: var(--space-8)">
+    <button class="btn-3d"><span class="face">Join Today
+      <svg width="1.2em" height="1.2em" viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M42 24H6m24-12l12 12l-12 12"/></svg>
+    </span></button>
+    <span class="label">extruded-3d</span>
+  </div>
+  <div class="demo">
+    <button class="btn-ring">Hover me!</button>
+    <span class="label">gradient-border</span>
+  </div>
+  <div class="demo">
+    <button class="btn-ghost">Button</button>
+    <span class="label">glow-ghost</span>
+  </div>
+  <div class="demo">
+    <button class="btn" disabled>Disabled</button>
+    <span class="label">disabled</span>
+  </div>
+</body>
+</html>

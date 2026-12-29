@@ -1,0 +1,111 @@
+<!doctype html>
+<!--
+component: card
+purpose: Showcase cards: frosted glass panel with floating gradient blobs, and a dark tile wrapped in a spinning glow border.
+variants: glass-blob, glow-border, plain
+notes: Adapted from Uiverse.io (MIT) by Pranali9922 (honest-grasshopper-12) and yariklnv (dangerous-donkey-85); content added. Blobs and halo are decorative (aria-hidden).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--space-16);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-16);
+  }
+  .demo { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); }
+  .label { font: var(--font-size-xs) var(--font-mono); color: var(--color-subtle); }
+  h3 { margin: 0 0 var(--space-2); font: var(--font-weight-semibold) var(--font-size-lg) var(--font-heading); }
+  p { margin: 0; font-size: var(--font-size-sm); line-height: 1.6; color: var(--color-muted); }
+
+  /* glass-blob */
+  .glass { position: relative; width: 240px; height: 240px; cursor: pointer; transition: transform var(--motion-duration-fast); }
+  .glass:hover { transform: scale(1.04) rotate(1deg); }
+  .glass .blob {
+    position: absolute;
+    width: 100px; height: 100px;
+    border-radius: var(--radius-blob);
+    background: var(--gradient-blob);
+    animation: up var(--motion-duration-loop) ease-in infinite alternate-reverse;
+  }
+  .glass .blob:nth-child(1) { top: -25px; left: -25px; }
+  .glass .blob:nth-child(2) { bottom: -25px; right: -25px; animation-name: down; }
+  .glass .inner {
+    position: relative;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: var(--space-6);
+    border-radius: var(--radius-sm);
+    background: #ffffff0d;
+    box-shadow: 0 0 10px #00000040;
+    backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+  }
+  @keyframes up { to { transform: translateY(-10px); } }
+  @keyframes down { to { transform: translateY(10px); } }
+
+  /* glow-border */
+  .glow { position: relative; width: 240px; padding: 3px; border-radius: var(--radius-xl); background: var(--gradient-brand); isolation: isolate; }
+  .glow::before {
+    content: "";
+    position: absolute; inset: 0;
+    z-index: -1;
+    border-radius: 100px;
+    background: var(--gradient-brand);
+    filter: blur(var(--blur-halo));
+    scale: 1.05;
+    animation: spin 4s linear infinite;
+  }
+  .glow .content { padding: var(--space-6); border-radius: 17px; background: var(--color-surface-sunken); }
+  @keyframes spin { to { rotate: 360deg; } }
+
+  /* plain */
+  .plain { width: 240px; padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+  .tag { display: inline-block; margin-bottom: var(--space-3); padding: 2px var(--space-3); border-radius: var(--radius-pill); background: var(--gradient-tooltip); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } }
+</style>
+</head>
+<body>
+  <div class="demo">
+    <div class="glass">
+      <div class="blob" aria-hidden="true"></div>
+      <div class="blob" aria-hidden="true"></div>
+      <div class="inner">
+        <h3>Glass card</h3>
+        <p>Frosted panel floating over two drifting blobs.</p>
+      </div>
+    </div>
+    <span class="label">glass-blob</span>
+  </div>
+  <div class="demo">
+    <div class="glow">
+      <div class="content">
+        <h3>Glow border</h3>
+        <p>Gradient rim with a blurred halo that rotates behind it.</p>
+      </div>
+    </div>
+    <span class="label">glow-border</span>
+  </div>
+  <div class="demo">
+    <div class="plain">
+      <span class="tag">New</span>
+      <h3>Plain card</h3>
+      <p>Surface panel for dense content. No glow.</p>
+    </div>
+    <span class="label">plain</span>
+  </div>
+</body>
+</html>

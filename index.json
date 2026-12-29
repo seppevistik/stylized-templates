@@ -295,6 +295,37 @@
       "preview": "styles/torvany/preview.png"
     },
     {
+      "slug": "uiverse",
+      "name": "Uiverse",
+      "description": "Playful dark showcase style from the Uiverse.io community, with a violet-indigo-cyan signature gradient, glowing halos, floating blobs, pill shapes and hover micro-animations.",
+      "tags": [
+        "dark",
+        "gradient",
+        "glow",
+        "playful",
+        "animated",
+        "community",
+        "glassmorphism"
+      ],
+      "mood": [
+        "playful",
+        "vibrant",
+        "energetic",
+        "creative"
+      ],
+      "use_cases": [
+        "landing page",
+        "portfolio",
+        "creative tool",
+        "component showcase",
+        "onboarding",
+        "game ui"
+      ],
+      "color_scheme": "dark",
+      "brief": "styles/uiverse/BRIEF.md",
+      "preview": "styles/uiverse/preview.png"
+    },
+    {
       "slug": "wise-light",
       "name": "Wise Light",
       "description": "Friendly fintech UI in Wise's personal light theme, with a white canvas, bright-green pill buttons with forest-green text, heavy uppercase display type, generous 16–32px radii, and soft decelerating slide motion.",
