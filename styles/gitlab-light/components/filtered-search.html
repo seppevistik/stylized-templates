@@ -1,0 +1,235 @@
+<!doctype html>
+<!--
+component: filtered-search
+purpose: GitLab Pajamas filtered search bar (GlFilteredSearch inside GlSearchBoxByClick) with type/operator/value tokens, a free-text term, the search input, history dropdown toggle, clear button and search button.
+variants: empty with placeholder, with tokens, token hover, editing a token value, free-text term, clear button, search button, history toggle
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-filtered-search-*, .gl-token*, .gl-search-box-by-click*, .input-group). The scrollable container is a white box with an inset 1px #8a8888 ring (no CSS border), radius 8px, padding 4px 32px 4px 12px; it loses its left radius after the history toggle and its right radius before the search button. Items are 24px tall with 2px side padding (first item 0). A token is three .gl-token segments, 24px tall with 12px/16px text: type (bg #ecebea, 4px left radius, padding 4px 8px), operator (bg #ecebea, square, padding 4px 8px) and value (bg #dcdbd9, 4px right radius, padding-left 8px), separated by 2px. Hover (gl-filtered-search-token-hover) darkens them to #dcdbd9 / #dcdbd9 / #c1bfbe; GitLab ships no transition on tokens. The value holds a 16px avatar (4px gap) and a 24px tertiary close button (transparent, color inherit, margin-left 4px). The term input is transparent with no border or outline, 24px tall, min-width 15rem (240px, literal: no token); an active value segment uses the same input. History toggle and search button are default GlButtons with bg #fff and a #8a8888 border; the history toggle is padded 12px/8px with a 4px gap before its chevron. The clear button is a 24px tertiary icon button at top 4px, right 32px (right .25rem + 2rem with a search button; margin-right 4px), z-index 3. GitLab ships no focus style for the container itself. Motion: buttons color, background-color, border-color, box-shadow 200ms cubic-bezier(.22,.61,.36,1), disabled under prefers-reduced-motion. Icons are @gitlab/svgs (MIT). The .is-hover class forces token hover for the demo; demo JS removes tokens via their close button and clears everything with the clear button.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>filtered-search</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* GlButton (default, tertiary, small, icon) */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; outline: none; fill: currentColor;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); z-index: 3; }
+  .btn-default:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-default:active { background-color: var(--color-button-default-primary-background-color-active); border-color: var(--color-button-default-primary-border-color-active); }
+  .btn-default-tertiary { background-color: var(--color-button-default-tertiary-background-color-default); border-color: var(--color-button-default-tertiary-border-color-default); color: var(--color-button-default-tertiary-foreground-color-default); }
+  .btn-default-tertiary:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .btn-default-tertiary:active { background-color: var(--color-button-default-tertiary-background-color-active); }
+  .gl-button.btn-sm { min-height: var(--space-6); min-width: var(--space-6); padding: 0 var(--space-3); }
+  .gl-button.btn-icon { padding-left: 0; padding-right: 0; }
+  .gl-new-dropdown-chevron { margin-left: var(--space-2); }
+
+  /* GlSearchBoxByClick input group */
+  .gl-search-box-by-click { position: relative; display: flex; align-items: stretch; width: 100%; font-size: var(--font-size-300); }
+  .input-group-prepend, .input-group-append { display: flex; }
+  .input-group-prepend { margin-right: -1px; }
+  .input-group-append { margin-left: -1px; }
+  .gl-search-box-by-click .gl-search-box-by-click-history > .gl-button { border-top-right-radius: 0; border-bottom-right-radius: 0; padding-left: var(--space-4); padding-right: var(--space-3); }
+  .gl-search-box-by-click-history > .gl-button, .gl-search-box-by-click-search-button.gl-button { background-color: var(--color-control-background-color-default); border-color: var(--color-control-border-color-default); }
+  .gl-search-box-by-click-history > .gl-button:hover, .gl-search-box-by-click-search-button.gl-button:hover { background-color: var(--color-button-default-primary-background-color-hover); }
+  .input-group-append > .gl-button { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .gl-search-box-by-click-clear-button { position: absolute; top: var(--space-2); right: var(--space-2); margin-right: var(--space-2); z-index: 3; }
+  .gl-search-box-by-click-with-search-button .gl-search-box-by-click-clear-button { right: var(--space-7); }
+  .gl-clear-icon-button { background-color: transparent; border-style: none; cursor: pointer; color: var(--color-button-default-tertiary-foreground-color-default); }
+  .gl-clear-icon-button:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .gl-clear-icon-button:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-clear-icon-button[hidden] { display: none; }
+
+  /* GlFilteredSearch */
+  .gl-filtered-search-scrollable-container {
+    display: flex; align-items: center; flex-grow: 1; flex-basis: 0; overflow: hidden; min-width: 0;
+    padding: var(--space-2) var(--space-7) var(--space-2) var(--space-4);
+    background-color: var(--color-control-background-color-default); border: 0; border-radius: var(--radius-control);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-default);
+  }
+  .input-group-prepend + .gl-filtered-search-scrollable-container { border-top-left-radius: var(--radius-none); border-bottom-left-radius: var(--radius-none); }
+  .gl-filtered-search-scrollable-container-with-search-button { border-top-right-radius: var(--radius-none); border-bottom-right-radius: var(--radius-none); }
+  .gl-filtered-search-scrollable { display: flex; width: 100%; overflow-y: auto; }
+  .gl-filtered-search-item { display: flex; padding-left: var(--space-1); padding-right: var(--space-1); }
+  .gl-filtered-search-item:first-child { padding-left: 0; }
+  .gl-filtered-search-last-item { flex-grow: 1; height: var(--space-6); min-width: var(--space-12); padding: 0 0 0 var(--space-1); }
+  .gl-filtered-search-last-item .gl-filtered-search-term-value { display: flex; align-items: center; width: 100%; height: 100%; }
+  .gl-filtered-search-term-input, .gl-filtered-search-token-segment-input {
+    height: var(--space-6); min-width: 240px; width: 100%; padding: 0; border: 0; background-color: transparent;
+    outline: 2px solid transparent; outline-offset: 2px;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); color: var(--color-text-color-default);
+  }
+  .gl-filtered-search-term-input::placeholder { color: var(--color-control-placeholder-color); }
+  .gl-filtered-search-term .gl-filtered-search-term-token { display: inline-flex; align-items: center; height: var(--space-6); cursor: text; white-space: nowrap; }
+
+  .gl-filtered-search-token { display: inline-flex; height: var(--space-6); white-space: nowrap; cursor: pointer; }
+  .gl-filtered-search-token.gl-filtered-search-token-active { cursor: default; }
+  .gl-filtered-search-token-segment { display: inline-flex; align-items: center; height: var(--space-6); white-space: nowrap; cursor: pointer; }
+  .gl-filtered-search-token-segment.gl-filtered-search-token-segment-active { cursor: default; }
+
+  /* GlToken */
+  .gl-token { display: inline-flex; flex-direction: column; justify-content: center; padding-left: var(--space-3);
+    background-color: var(--color-token-background-color); color: var(--color-token-foreground-color); border-radius: var(--radius-token); }
+  .gl-token.gl-token-view-only { padding: var(--space-2) var(--space-3); }
+  .gl-token-content { display: flex; align-items: center; color: inherit; font-size: var(--font-size-100); line-height: var(--font-line-height-16); }
+  .gl-token-content > .gl-avatar:first-child { margin-right: var(--space-2); }
+  .gl-token-close.gl-button { background-color: transparent; color: inherit; margin-left: var(--space-2); }
+  .gl-token.gl-filtered-search-token-type { background-color: var(--color-filtered-search-token-type-background-color-default); border-top-right-radius: var(--radius-none); border-bottom-right-radius: var(--radius-none); height: var(--space-6); margin-right: var(--space-1); padding: var(--space-2) var(--space-3); }
+  .gl-token.gl-filtered-search-token-operator { background-color: var(--color-filtered-search-token-operator-background-color-default); border-radius: var(--radius-none); height: var(--space-6); margin-right: var(--space-1); }
+  .gl-token.gl-filtered-search-token-data { background-color: var(--color-filtered-search-token-data-background-color-default); border-top-left-radius: var(--radius-none); border-bottom-left-radius: var(--radius-none); border-top-right-radius: var(--radius-token); border-bottom-right-radius: var(--radius-token); height: var(--space-6); }
+  .gl-token.gl-filtered-search-token-data .gl-filtered-search-token-data-content { display: inline-flex; }
+  .gl-filtered-search-token-hover:hover .gl-filtered-search-token-type, .gl-filtered-search-token-hover.is-hover .gl-filtered-search-token-type { background-color: var(--color-filtered-search-token-type-background-color-hover); }
+  .gl-filtered-search-token-hover:hover .gl-filtered-search-token-operator, .gl-filtered-search-token-hover.is-hover .gl-filtered-search-token-operator { background-color: var(--color-filtered-search-token-operator-background-color-hover); }
+  .gl-filtered-search-token-hover:hover .gl-filtered-search-token-data, .gl-filtered-search-token-hover.is-hover .gl-filtered-search-token-data { background-color: var(--color-filtered-search-token-data-background-color-hover); }
+
+  /* GlAvatar s16 fallback */
+  .gl-avatar { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; overflow: hidden; line-height: 1;
+    outline: var(--border-width) solid var(--color-avatar-border-color-default); outline-offset: -1px; }
+  .gl-avatar-s16 { width: var(--space-5); height: var(--space-5); font-size: var(--font-size-100); }
+  .gl-avatar-circle { border-radius: var(--radius-full); }
+  .gl-avatar-identicon-bg4 { background-color: var(--color-avatar-fallback-background-color-blue); color: var(--color-avatar-fallback-text-color-blue); }
+  .gl-avatar-identicon-bg5 { background-color: var(--color-avatar-fallback-background-color-green); color: var(--color-avatar-fallback-text-color-green); }
+
+  .demo + .demo { margin-top: var(--space-5); }
+  .caption { margin: 0 0 var(--space-3); font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); }
+  .results { margin-top: var(--space-4); color: var(--color-text-color-subtle); font-size: var(--font-size-300); line-height: var(--font-line-height-16); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Filtered search</h2>
+
+  <div class="demo">
+    <p class="caption">Empty</p>
+    <div class="gl-search-box-by-click gl-search-box-by-click-with-search-button" role="search">
+      <div class="input-group-prepend gl-search-box-by-click-history">
+        <button class="gl-button btn-default btn-icon" type="button" aria-label="Recent searches"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.806.665A8 8 0 1 1 .612 11.07a.75.75 0 1 1 1.385-.575A6.5 6.5 0 1 0 2.523 4.5H4.25a.75.75 0 0 1 0 1.5H0V1.75a.75.75 0 0 1 1.5 0v1.586A8 8 0 0 1 4.806.666zM8 3a.75.75 0 0 1 .75.75v3.94l2.034 2.034a.75.75 0 1 1-1.06 1.06L7.47 8.53l-.22-.22V3.75A.75.75 0 0 1 8 3z"/></svg></span><span class="gl-icon gl-new-dropdown-chevron"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span></button>
+      </div>
+      <div class="gl-filtered-search-scrollable-container gl-filtered-search-scrollable-container-with-search-button">
+        <div class="gl-filtered-search-scrollable">
+          <div class="gl-filtered-search-item gl-filtered-search-last-item gl-filtered-search-term">
+            <div class="gl-filtered-search-term-value"><input class="gl-filtered-search-term-input" type="text" placeholder="Search or filter results…" aria-label="Search or filter results"></div>
+          </div>
+        </div>
+      </div>
+      <div class="input-group-append">
+        <button class="gl-button btn-default btn-icon gl-search-box-by-click-search-button" type="button" aria-label="Search"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zm-.82 4.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04z"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo">
+    <p class="caption">With tokens (type, operator, value), a free-text term and the clear button. Click a token's close button or clear to remove.</p>
+    <div class="gl-search-box-by-click gl-search-box-by-click-with-search-button" role="search" id="fs">
+      <div class="input-group-prepend gl-search-box-by-click-history">
+        <button class="gl-button btn-default btn-icon" type="button" aria-label="Recent searches"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.806.665A8 8 0 1 1 .612 11.07a.75.75 0 1 1 1.385-.575A6.5 6.5 0 1 0 2.523 4.5H4.25a.75.75 0 0 1 0 1.5H0V1.75a.75.75 0 0 1 1.5 0v1.586A8 8 0 0 1 4.806.666zM8 3a.75.75 0 0 1 .75.75v3.94l2.034 2.034a.75.75 0 1 1-1.06 1.06L7.47 8.53l-.22-.22V3.75A.75.75 0 0 1 8 3z"/></svg></span><span class="gl-icon gl-new-dropdown-chevron"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span></button>
+      </div>
+      <div class="gl-filtered-search-scrollable-container gl-filtered-search-scrollable-container-with-search-button">
+        <div class="gl-filtered-search-scrollable" id="fs-items">
+          <div class="gl-filtered-search-item gl-filtered-search-token gl-filtered-search-token-hover">
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-type"><span class="gl-token-content">Author</span></div></div>
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-operator"><span class="gl-token-content">=</span></div></div>
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-filtered-search-token-data"><span class="gl-token-content"><span class="gl-filtered-search-token-data-content"><span class="gl-avatar gl-avatar-s16 gl-avatar-circle gl-avatar-identicon-bg4" aria-hidden="true">N</span>Nadia Torres</span><button class="gl-button btn-default-tertiary btn-sm btn-icon gl-token-close js-remove" type="button" aria-label="Remove author"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button></span></div></div>
+          </div>
+          <div class="gl-filtered-search-item gl-filtered-search-token gl-filtered-search-token-hover is-hover">
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-type"><span class="gl-token-content">Label</span></div></div>
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-operator"><span class="gl-token-content">!=</span></div></div>
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-filtered-search-token-data"><span class="gl-token-content"><span class="gl-filtered-search-token-data-content">~flaky-test</span><button class="gl-button btn-default-tertiary btn-sm btn-icon gl-token-close js-remove" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button></span></div></div>
+          </div>
+          <div class="gl-filtered-search-item gl-filtered-search-token gl-filtered-search-token-hover">
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-type"><span class="gl-token-content">Milestone</span></div></div>
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-operator"><span class="gl-token-content">=</span></div></div>
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-filtered-search-token-data"><span class="gl-token-content"><span class="gl-filtered-search-token-data-content">%17.8</span><button class="gl-button btn-default-tertiary btn-sm btn-icon gl-token-close js-remove" type="button" aria-label="Remove milestone"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button></span></div></div>
+          </div>
+          <div class="gl-filtered-search-item gl-filtered-search-term">
+            <span class="gl-filtered-search-term-token">runner cache</span>
+          </div>
+          <div class="gl-filtered-search-item gl-filtered-search-last-item gl-filtered-search-term">
+            <div class="gl-filtered-search-term-value"><input class="gl-filtered-search-term-input" type="text" aria-label="Search or filter results" id="fs-input"></div>
+          </div>
+        </div>
+      </div>
+      <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-clear-icon-button gl-search-box-by-click-clear-button" type="button" aria-label="Clear" id="fs-clear"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06z"/></svg></span></button>
+      <div class="input-group-append">
+        <button class="gl-button btn-default btn-icon gl-search-box-by-click-search-button" type="button" aria-label="Search"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zm-.82 4.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04z"/></svg></span></button>
+      </div>
+    </div>
+    <p class="results" id="fs-results">Showing 14 open merge requests in atlas-api</p>
+  </div>
+
+  <div class="demo">
+    <p class="caption">Editing a token value (active segment input)</p>
+    <div class="gl-search-box-by-click gl-search-box-by-click-with-search-button" role="search">
+      <div class="input-group-prepend gl-search-box-by-click-history">
+        <button class="gl-button btn-default btn-icon" type="button" aria-label="Recent searches"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.806.665A8 8 0 1 1 .612 11.07a.75.75 0 1 1 1.385-.575A6.5 6.5 0 1 0 2.523 4.5H4.25a.75.75 0 0 1 0 1.5H0V1.75a.75.75 0 0 1 1.5 0v1.586A8 8 0 0 1 4.806.666zM8 3a.75.75 0 0 1 .75.75v3.94l2.034 2.034a.75.75 0 1 1-1.06 1.06L7.47 8.53l-.22-.22V3.75A.75.75 0 0 1 8 3z"/></svg></span><span class="gl-icon gl-new-dropdown-chevron"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span></button>
+      </div>
+      <div class="gl-filtered-search-scrollable-container gl-filtered-search-scrollable-container-with-search-button">
+        <div class="gl-filtered-search-scrollable">
+          <div class="gl-filtered-search-item gl-filtered-search-token gl-filtered-search-token-hover">
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-type"><span class="gl-token-content">Status</span></div></div>
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-operator"><span class="gl-token-content">=</span></div></div>
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-filtered-search-token-data"><span class="gl-token-content"><span class="gl-filtered-search-token-data-content">failed</span><button class="gl-button btn-default-tertiary btn-sm btn-icon gl-token-close" type="button" aria-label="Remove status"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button></span></div></div>
+          </div>
+          <div class="gl-filtered-search-item gl-filtered-search-token gl-filtered-search-token-active">
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-type"><span class="gl-token-content">Assignee</span></div></div>
+            <div class="gl-filtered-search-token-segment"><div class="gl-token gl-token-view-only gl-filtered-search-token-operator"><span class="gl-token-content">=</span></div></div>
+            <div class="gl-filtered-search-token-segment gl-filtered-search-token-segment-active"><input class="gl-filtered-search-token-segment-input" type="text" value="Omar" aria-label="Assignee value"></div>
+          </div>
+        </div>
+      </div>
+      <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-clear-icon-button gl-search-box-by-click-clear-button" type="button" aria-label="Clear"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06z"/></svg></span></button>
+      <div class="input-group-append">
+        <button class="gl-button btn-default btn-icon gl-search-box-by-click-search-button" type="button" aria-label="Search"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zm-.82 4.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04z"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Demo only: remove tokens and clear the search.
+    const items = document.getElementById('fs-items'), clear = document.getElementById('fs-clear'), input = document.getElementById('fs-input');
+    const results = document.getElementById('fs-results');
+    const sync = () => {
+      const filled = items.querySelectorAll('.gl-filtered-search-token, .gl-filtered-search-term-token').length > 0 || input.value;
+      clear.hidden = !filled;
+      input.placeholder = filled ? '' : 'Search or filter results…';
+      results.textContent = filled ? 'Showing 14 open merge requests in atlas-api' : 'Showing 128 open merge requests in atlas-api';
+    };
+    items.addEventListener('click', (e) => {
+      const btn = e.target.closest('.js-remove');
+      if (btn) { btn.closest('.gl-filtered-search-item').remove(); sync(); }
+    });
+    clear.addEventListener('click', () => {
+      items.querySelectorAll('.gl-filtered-search-token, .gl-filtered-search-term:not(.gl-filtered-search-last-item)').forEach((n) => n.remove());
+      input.value = ''; sync(); input.focus();
+    });
+    input.addEventListener('input', sync);
+  </script>
+</body>
+</html>

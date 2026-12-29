@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T11:31:42.063Z",
+  "generated": "2026-12-29T11:58:59.227Z",
   "styles": [
     {
       "slug": "ant-design-light",
@@ -2519,6 +2519,482 @@
           ],
           "path": "styles/github-light/components/tooltip.html",
           "preview": "styles/github-light/previews/tooltip.png"
+        }
+      ]
+    },
+    {
+      "slug": "gitlab-light",
+      "name": "GitLab (Pajamas) Light",
+      "description": "GitLab's Pajamas design system in light mode. Warm neutral grays, near-black confirm buttons, 8px-rounded controls drawn with inset rings, pastel status badges, a blue focus ring, and GitLab Sans at a dense 14px base.",
+      "tags": [
+        "saas",
+        "devtools",
+        "design-system",
+        "enterprise",
+        "dense",
+        "neutral",
+        "pajamas"
+      ],
+      "mood": [
+        "practical",
+        "calm",
+        "technical",
+        "utilitarian"
+      ],
+      "use_cases": [
+        "developer tools",
+        "ci/cd dashboard",
+        "issue tracker",
+        "code review",
+        "admin console",
+        "internal tools"
+      ],
+      "color_scheme": "light",
+      "fonts": [
+        "GitLab Sans",
+        "GitLab Mono"
+      ],
+      "source": {
+        "type": "manual",
+        "ref": "GitLab UI / Pajamas (@gitlab/ui 147.1.1 shipped CSS :root variables and component CSS, @gitlab/svgs icons, @gitlab/fonts). Values measured from rendered GitLab UI markup.",
+        "captured": "2026-12-29"
+      },
+      "paths": {
+        "style": "styles/gitlab-light/STYLE.md",
+        "tokens": "styles/gitlab-light/tokens.json",
+        "tokens_css": "styles/gitlab-light/tokens.css",
+        "preview": "styles/gitlab-light/preview.png",
+        "brief": "styles/gitlab-light/BRIEF.md"
+      },
+      "components": [
+        {
+          "name": "alert",
+          "purpose": "GitLab Pajamas alerts (GlAlert) for info, success, warning, danger and neutral (tip) messages, with titles, action buttons, dismiss and sticky positioning.",
+          "variants": [
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "neutral (tip)",
+            "with title",
+            "with actions",
+            "dismissible",
+            "not dismissible",
+            "sticky"
+          ],
+          "path": "styles/gitlab-light/components/alert.html",
+          "preview": "styles/gitlab-light/previews/alert.png"
+        },
+        {
+          "name": "avatar",
+          "purpose": "GitLab Pajamas avatars (GlAvatar) for users (circle) and projects or groups (square), with identicon fallbacks, labeled avatars and an overlapping avatar stack.",
+          "variants": [
+            "identicon fallback (6 colors",
+            "bg1-bg7)",
+            "image",
+            "circle (user)",
+            "square (project/group)",
+            "sizes 16/24/32/48/64/96",
+            "labeled",
+            "labeled inline",
+            "link hover",
+            "focus",
+            "avatars inline stack md and lg with overflow badge"
+          ],
+          "path": "styles/gitlab-light/components/avatar.html",
+          "preview": "styles/gitlab-light/previews/avatar.png"
+        },
+        {
+          "name": "badge",
+          "purpose": "GitLab Pajamas badges (GlBadge) for status, counts and metadata, including CI/CD pipeline status badges with status icons.",
+          "variants": [
+            "neutral",
+            "muted",
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "tier",
+            "with icon",
+            "icon-only",
+            "pipeline status (passed",
+            "failed",
+            "running",
+            "pending",
+            "manual",
+            "canceled",
+            "skipped)",
+            "link badge hover/active/focus",
+            "in button",
+            "in tab",
+            "sizes"
+          ],
+          "path": "styles/gitlab-light/components/badge.html",
+          "preview": "styles/gitlab-light/previews/badge.png"
+        },
+        {
+          "name": "breadcrumb",
+          "purpose": "GitLab Pajamas breadcrumbs (GlBreadcrumb) for group, project and page paths, with avatar tiles on group and project items and a collapsed overflow dropdown.",
+          "variants": [
+            "small (default)",
+            "medium",
+            "with avatars",
+            "current page",
+            "hover",
+            "focus",
+            "collapsed overflow dropdown",
+            "with copy-path button"
+          ],
+          "path": "styles/gitlab-light/components/breadcrumb.html",
+          "preview": "styles/gitlab-light/previews/breadcrumb.png"
+        },
+        {
+          "name": "button",
+          "purpose": "GitLab Pajamas buttons (GlButton) for confirm, default, danger and tertiary actions, plus selected, link, icon, count and loading buttons.",
+          "variants": [
+            "confirm",
+            "default",
+            "danger",
+            "confirm-secondary",
+            "danger-secondary",
+            "default-tertiary",
+            "confirm-tertiary",
+            "danger-tertiary",
+            "selected",
+            "link",
+            "icon-only",
+            "with icon",
+            "with count",
+            "small",
+            "medium",
+            "loading",
+            "disabled",
+            "hover",
+            "active",
+            "focus",
+            "button group"
+          ],
+          "path": "styles/gitlab-light/components/button.html",
+          "preview": "styles/gitlab-light/previews/button.png"
+        },
+        {
+          "name": "card",
+          "purpose": "GitLab Pajamas card (GlCard: .gl-card shell with .gl-card-header, an inset white .gl-card-body panel and .gl-card-footer).",
+          "variants": [
+            "basic (body only)",
+            "with header",
+            "header with actions",
+            "with footer",
+            "with list",
+            "high-contrast borders"
+          ],
+          "path": "styles/gitlab-light/components/card.html",
+          "preview": "styles/gitlab-light/previews/card.png"
+        },
+        {
+          "name": "checkbox",
+          "purpose": "GitLab Pajamas checkboxes (GlFormCheckbox, Bootstrap custom-control) with checked, indeterminate, disabled and help-text variants, plus a select-all group.",
+          "variants": [
+            "unchecked",
+            "checked",
+            "indeterminate",
+            "hover",
+            "focus",
+            "disabled",
+            "disabled checked",
+            "disabled indeterminate",
+            "with help text",
+            "group with select all",
+            "inline"
+          ],
+          "path": "styles/gitlab-light/components/checkbox.html",
+          "preview": "styles/gitlab-light/previews/checkbox.png"
+        },
+        {
+          "name": "dropdown",
+          "purpose": "GitLab Pajamas dropdowns (GlCollapsibleListbox and GlDisclosureDropdown on GlBaseDropdown): toggle button, floating panel with arrow, search, group headers, selected checks, dividers, danger items and a footer.",
+          "variants": [
+            "listbox with check",
+            "searchable listbox",
+            "header",
+            "grouped options",
+            "footer action",
+            "disclosure with icons",
+            "bordered group divider",
+            "danger item",
+            "disabled item",
+            "hover",
+            "highlighted (keyboard focus)",
+            "live toggle"
+          ],
+          "path": "styles/gitlab-light/components/dropdown.html",
+          "preview": "styles/gitlab-light/previews/dropdown.png"
+        },
+        {
+          "name": "filtered-search",
+          "purpose": "GitLab Pajamas filtered search bar (GlFilteredSearch inside GlSearchBoxByClick) with type/operator/value tokens, a free-text term, the search input, history dropdown toggle, clear button and search button.",
+          "variants": [
+            "empty with placeholder",
+            "with tokens",
+            "token hover",
+            "editing a token value",
+            "free-text term",
+            "clear button",
+            "search button",
+            "history toggle"
+          ],
+          "path": "styles/gitlab-light/components/filtered-search.html",
+          "preview": "styles/gitlab-light/previews/filtered-search.png"
+        },
+        {
+          "name": "input",
+          "purpose": "GitLab Pajamas text inputs (GlFormInput) inside GlFormGroup with label, description, help text and invalid feedback, plus the search box (GlSearchBoxByType), input group and width sizes.",
+          "variants": [
+            "default",
+            "hover",
+            "focus",
+            "error",
+            "disabled",
+            "readonly",
+            "with label and help text",
+            "optional label",
+            "label description",
+            "search box",
+            "search box loading",
+            "input group prepend/append",
+            "sizes xs/sm/md/lg/xl"
+          ],
+          "path": "styles/gitlab-light/components/input.html",
+          "preview": "styles/gitlab-light/previews/input.png"
+        },
+        {
+          "name": "label",
+          "purpose": "GitLab Pajamas labels (GlLabel) for issues and merge requests: standard labels on light or dark colors, scoped key::value labels, and removable labels.",
+          "variants": [
+            "standard light background",
+            "standard dark background",
+            "scoped",
+            "scoped removable",
+            "removable",
+            "link hover",
+            "focus",
+            "close hover",
+            "in issue row"
+          ],
+          "path": "styles/gitlab-light/components/label.html",
+          "preview": "styles/gitlab-light/previews/label.png"
+        },
+        {
+          "name": "loading",
+          "purpose": "GitLab Pajamas loading indicators: GlLoadingIcon spinner (sm, md, lg, xl; dark and light), the dots loader (sm, md, lg, xl), and GlSkeletonLoader with its animated SVG shimmer.",
+          "variants": [
+            "spinner sm",
+            "spinner md",
+            "spinner lg",
+            "spinner xl",
+            "spinner dark",
+            "spinner light (on dark)",
+            "dots loader sm",
+            "dots md",
+            "dots lg",
+            "dots xl",
+            "skeleton default lines",
+            "skeleton equal-width lines",
+            "custom skeleton shape",
+            "in context"
+          ],
+          "path": "styles/gitlab-light/components/loading.html",
+          "preview": "styles/gitlab-light/previews/loading.png"
+        },
+        {
+          "name": "modal",
+          "purpose": "GitLab Pajamas modal (GlModal on BootstrapVue b-modal) with header, close button, body and footer actions over the overlay backdrop, plus a live trigger that plays the real fade and slide.",
+          "variants": [
+            "confirm modal",
+            "danger modal",
+            "header with close",
+            "body",
+            "footer actions",
+            "backdrop",
+            "static open",
+            "live open/close with fade and slide"
+          ],
+          "path": "styles/gitlab-light/components/modal.html",
+          "preview": "styles/gitlab-light/previews/modal.png"
+        },
+        {
+          "name": "pagination",
+          "purpose": "GitLab Pajamas pagination (GlPagination) for issue, merge request and pipeline lists, plus keyset (previous/next only) pagination.",
+          "variants": [
+            "prev/next with labels",
+            "numbered pages",
+            "active",
+            "ellipsis",
+            "disabled prev/next",
+            "hover",
+            "focus",
+            "compact icon-only",
+            "keyset pagination",
+            "interactive"
+          ],
+          "path": "styles/gitlab-light/components/pagination.html",
+          "preview": "styles/gitlab-light/previews/pagination.png"
+        },
+        {
+          "name": "progress",
+          "purpose": "GitLab Pajamas progress bar (GlProgressBar: .progress.gl-progress-bar with a scaled .gl-progress indicator) plus the Bootstrap striped and animated progress bar.",
+          "variants": [
+            "default",
+            "primary/info",
+            "success",
+            "warning",
+            "danger",
+            "heights",
+            "live value change",
+            "striped",
+            "striped animated",
+            "in context (milestone",
+            "runner usage)"
+          ],
+          "path": "styles/gitlab-light/components/progress.html",
+          "preview": "styles/gitlab-light/previews/progress.png"
+        },
+        {
+          "name": "radio",
+          "purpose": "GitLab Pajamas radio buttons (GlFormRadio / GlFormRadioGroup, Bootstrap custom-control) for single choice, stacked or inline, with help text.",
+          "variants": [
+            "unselected",
+            "selected",
+            "hover",
+            "focus",
+            "disabled",
+            "disabled selected",
+            "with help text",
+            "stacked group",
+            "inline group"
+          ],
+          "path": "styles/gitlab-light/components/radio.html",
+          "preview": "styles/gitlab-light/previews/radio.png"
+        },
+        {
+          "name": "select",
+          "purpose": "GitLab Pajamas native select (GlFormSelect) with its masked chevron, inside GlFormGroup with label, help text and invalid feedback.",
+          "variants": [
+            "default",
+            "hover",
+            "focus",
+            "error",
+            "disabled",
+            "with label and help text",
+            "sizes sm/md/lg"
+          ],
+          "path": "styles/gitlab-light/components/select.html",
+          "preview": "styles/gitlab-light/previews/select.png"
+        },
+        {
+          "name": "sidebar",
+          "purpose": "GitLab \"super sidebar\" left navigation built from GlNavItem (.gl-nav-item) and the nav-item tokens: context switcher, pinned items, collapsible sections with chevrons, count badges and a selected item.",
+          "variants": [
+            "context switcher",
+            "pinned section",
+            "collapsible section (expanded",
+            "collapsed)",
+            "section item",
+            "sub-item",
+            "selected with left indicator",
+            "hover",
+            "count badge",
+            "collapse animation"
+          ],
+          "path": "styles/gitlab-light/components/sidebar.html",
+          "preview": "styles/gitlab-light/previews/sidebar.png"
+        },
+        {
+          "name": "table",
+          "purpose": "GitLab Pajamas table (GlTable, table.gl-table) shown as a CI/CD pipelines list with status badges, sortable headers, hover rows and row actions.",
+          "variants": [
+            "default",
+            "sortable header (sorted descending",
+            "sortable on hover)",
+            "hover row",
+            "table-sm",
+            "status badges (passed",
+            "failed",
+            "running",
+            "pending",
+            "canceled",
+            "skipped)",
+            "row action buttons"
+          ],
+          "path": "styles/gitlab-light/components/table.html",
+          "preview": "styles/gitlab-light/previews/table.png"
+        },
+        {
+          "name": "tabs",
+          "purpose": "GitLab Pajamas tabs (GlTabs) for switching views on merge request, issue and pipeline pages, with counter badges, an animated active indicator and scrollable overflow.",
+          "variants": [
+            "default",
+            "with counter badges",
+            "active",
+            "hover",
+            "focus",
+            "disabled",
+            "scrollable with fade buttons",
+            "justified panels",
+            "in page header"
+          ],
+          "path": "styles/gitlab-light/components/tabs.html",
+          "preview": "styles/gitlab-light/previews/tabs.png"
+        },
+        {
+          "name": "toast",
+          "purpose": "GitLab Pajamas toast (GlToast on BootstrapVue b-toaster) with message, action link and close button, stacked bottom-left, plus a live trigger with the real fade in, auto-hide and fade out.",
+          "variants": [
+            "message only",
+            "with action",
+            "with close",
+            "long message",
+            "stacked toaster",
+            "live enter and exit"
+          ],
+          "path": "styles/gitlab-light/components/toast.html",
+          "preview": "styles/gitlab-light/previews/toast.png"
+        },
+        {
+          "name": "toggle",
+          "purpose": "GitLab Pajamas toggle switch (GlToggle) with label positions, help text, loading and disabled states, and a live click-to-toggle knob animation.",
+          "variants": [
+            "off",
+            "on",
+            "hover",
+            "focus",
+            "loading",
+            "disabled off",
+            "disabled on",
+            "label top",
+            "label left",
+            "label hidden",
+            "with description",
+            "with help text"
+          ],
+          "path": "styles/gitlab-light/components/toggle.html",
+          "preview": "styles/gitlab-light/previews/toggle.png"
+        },
+        {
+          "name": "tooltip",
+          "purpose": "GitLab Pajamas tooltip (GlTooltip, popover-based): dark 12px label with a rotated-square arrow on the top, bottom, left or right side, fading in on hover and focus.",
+          "variants": [
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "long text wrap",
+            "on icon button",
+            "on truncated text",
+            "live hover/focus fade"
+          ],
+          "path": "styles/gitlab-light/components/tooltip.html",
+          "preview": "styles/gitlab-light/previews/tooltip.png"
         }
       ]
     },

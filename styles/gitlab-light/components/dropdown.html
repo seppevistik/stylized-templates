@@ -1,0 +1,258 @@
+<!doctype html>
+<!--
+component: dropdown
+purpose: GitLab Pajamas dropdowns (GlCollapsibleListbox and GlDisclosureDropdown on GlBaseDropdown): toggle button, floating panel with arrow, search, group headers, selected checks, dividers, danger items and a footer.
+variants: listbox with check, searchable listbox, header, grouped options, footer action, disclosure with icons, bordered group divider, danger item, disabled item, hover, highlighted (keyboard focus), live toggle
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-new-dropdown*, .gl-listbox-search, .gl-listbox-footer) and component templates. Panel is white, radius 8px (--radius-dropdown), no border, elevated with filter --shadow-tooltip-drop; fixed width is !gl-w-31 = 15.5rem (248px literal; no token), offset 8px below the toggle, z-index 1000 (literal). The 8px arrow square sits 4px above the panel, rotated 45deg. Inner max-height 19.5rem (312px literal) for listboxes; disclosure panels have no max-height. Contents list has 4px vertical padding. Items sit in 4px side gutters with 2px vertical margin (0 on first/last); item content is padded 0 8px with radius 4px, 14px/16px, and the text wrapper adds 8px top/bottom (32px rows). Listbox items reserve a 16px check icon (8px right margin; top-aligned with an 8px top margin when the option has secondary text, --color-dropdown-option-indicator-color-selected-default) that is invisible when unselected. Disclosure item icons are 16px with a 4px right margin. Hover bg --color-dropdown-option-background-color-unselected-hover (rgba(5,5,6,.06)); active rgba(5,5,6,.16); selected bg #ecebea, selected hover #dcdbd9. Keyboard highlight uses the inset focus ring (inset 0 0 0 2px #1f73ca, inset 0 0 0 3px #fff). Danger items use --color-action-danger-*. Search: 14px/16px input on rgba(5,5,6,.02), padding 12px 28px 12px 36px (28px and 36px literal; no token), 12px search-sm icon at left 12px in --color-icon-color-subtle, bottom divider. Header: min-height 40px, padding 8px 12px, 12px weight-600 strong text, bottom divider. Group labels: 12px weight-600 strong text, padding 8px 12px 4px (line-height 16px assumed); groups after the first get a top divider with 2px padding and 4px margin (listbox) or 4px padding and margin (disclosure bordered group). Footer: top divider, padding 4px, 4px gap. Divider color --color-dropdown-divider-color (#dcdbd9). Motion: the panel has no transition; GitLab toggles display (`display:none` to `!gl-block`) so it opens and closes instantly. Item content transitions background-color 100ms and box-shadow 200ms cubic-bezier(.22,.61,.36,1) (--motion-ease-gl). Transitions are disabled under prefers-reduced-motion. The .is-hover / .is-highlighted classes force states for the demo; the toggles are live (click, Escape and outside click close; listbox options select on click). Icons are @gitlab/svgs (MIT).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dropdown</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: 0 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .demos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
+  .demo { min-height: 470px; }
+  .help { margin-top: var(--space-5); color: var(--color-text-color-subtle); }
+
+  /* GlButton (subset, from button.html) */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; text-decoration: none; outline: none;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-button .gl-button-icon { margin-right: var(--space-2); }
+  .gl-button.btn-sm { min-height: var(--space-6); min-width: var(--space-6); padding: 0 var(--space-3); }
+  .btn-default:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-default:active { background-color: var(--color-button-default-primary-background-color-active); border-color: var(--color-button-default-primary-border-color-active); }
+  .btn-default-tertiary { background-color: var(--color-button-default-tertiary-background-color-default); border-color: var(--color-button-default-tertiary-border-color-default); color: var(--color-button-default-tertiary-foreground-color-default); }
+  .btn-default-tertiary:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .btn-default-tertiary:active { background-color: var(--color-button-default-tertiary-background-color-active); }
+
+  /* GlBaseDropdown */
+  .gl-new-dropdown { position: relative; display: inline-flex; vertical-align: middle; }
+  .gl-new-dropdown .gl-new-dropdown-toggle.gl-button { padding-right: var(--space-3); }
+  .gl-new-dropdown .gl-new-dropdown-toggle .gl-button-text { display: inline-flex; align-items: center; }
+  .gl-new-dropdown .gl-new-dropdown-button-text { margin-right: auto; overflow: hidden; text-overflow: ellipsis; }
+  .gl-new-dropdown .gl-button .gl-button-icon.gl-new-dropdown-chevron { margin-left: var(--space-2); margin-right: 0; }
+  .gl-new-dropdown-container { position: absolute; left: 0; top: 100%; }
+  .gl-new-dropdown-panel {
+    display: none; position: absolute; left: 0; top: var(--space-3); z-index: 1000; width: 248px;
+    background-color: var(--color-dropdown-background-color); border-radius: var(--radius-dropdown); filter: var(--shadow-tooltip-drop);
+  }
+  .gl-new-dropdown-panel.is-open { display: block; }
+  .gl-new-dropdown-arrow {
+    position: absolute; top: calc(var(--space-2) * -1); left: var(--space-6); width: var(--space-3); height: var(--space-3); transform: rotate(45deg);
+    background: var(--color-dropdown-background-color); border-bottom: var(--border-width) solid var(--color-dropdown-background-color); border-right: var(--border-width) solid var(--color-dropdown-background-color);
+  }
+  .gl-new-dropdown-inner { position: relative; display: flex; flex-direction: column; max-height: 312px; }
+  .gl-disclosure-dropdown .gl-new-dropdown-inner { max-height: none; }
+  .gl-new-dropdown-contents { flex-grow: 1; margin: 0; padding: var(--space-2) 0; list-style: none; overflow-y: auto; position: relative; }
+  .gl-new-dropdown-contents ul { list-style: none; margin: 0; padding: 0; }
+
+  /* items */
+  .gl-new-dropdown-item { cursor: pointer; margin: var(--space-1) 0; padding: 0 var(--space-2); outline: none; }
+  .gl-new-dropdown-item:first-child { margin-top: 0; }
+  .gl-new-dropdown-item:last-child { margin-bottom: 0; }
+  .gl-new-dropdown-item .gl-new-dropdown-item-content {
+    position: relative; display: flex; align-items: center; width: 100%; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-default);
+    background-color: var(--color-dropdown-option-background-color-unselected-default); color: var(--color-dropdown-option-text-color-default);
+    font: inherit; font-size: var(--font-size-300); font-weight: var(--font-weight-normal); line-height: var(--font-line-height-16); text-align: left; text-decoration: none; white-space: normal;
+    transition: background-color var(--motion-duration-dropdown-item) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-new-dropdown-item:not(.disabled):hover .gl-new-dropdown-item-content, .gl-new-dropdown-item.is-hover .gl-new-dropdown-item-content { background-color: var(--color-dropdown-option-background-color-unselected-hover); color: var(--color-dropdown-option-text-color-hover); }
+  .gl-new-dropdown-item:not(.disabled):active .gl-new-dropdown-item-content { background-color: var(--color-dropdown-option-background-color-unselected-active); color: var(--color-dropdown-option-text-color-active); }
+  .gl-new-dropdown-item[aria-selected="true"] .gl-new-dropdown-item-content { background-color: var(--color-dropdown-option-background-color-selected-default); }
+  .gl-new-dropdown-item[aria-selected="true"]:not(.disabled):hover .gl-new-dropdown-item-content { background-color: var(--color-dropdown-option-background-color-selected-hover); }
+  .gl-new-dropdown-item[aria-selected="true"]:not(.disabled):hover .gl-new-dropdown-item-check-icon { color: var(--color-dropdown-option-indicator-color-selected-hover); }
+  .gl-new-dropdown-item[aria-selected="true"]:not(.disabled):active .gl-new-dropdown-item-content { background-color: var(--color-dropdown-option-background-color-selected-active); }
+  .gl-new-dropdown-item:not(.disabled):focus-visible .gl-new-dropdown-item-content,
+  .gl-new-dropdown-item.gl-new-dropdown-item-highlighted .gl-new-dropdown-item-content {
+    z-index: 1; background-color: var(--color-dropdown-option-background-color-unselected-hover);
+    box-shadow: inset 0 0 0 2px var(--color-focus-ring-outer-color), inset 0 0 0 3px var(--color-focus-ring-inner-color), inset 0 0 0 1px var(--color-focus-ring-inner-color);
+  }
+  .gl-new-dropdown-item.disabled { cursor: not-allowed; user-select: none; }
+  .gl-new-dropdown-item.disabled .gl-new-dropdown-item-content { color: var(--color-text-color-disabled); pointer-events: none; }
+  .gl-new-dropdown-item .gl-new-dropdown-item-check-icon { flex-shrink: 0; margin-right: var(--space-3); color: var(--color-dropdown-option-indicator-color-selected-default); }
+  .gl-new-dropdown-item:not([aria-selected="true"]) .gl-new-dropdown-item-check-icon { visibility: hidden; }
+  .gl-new-dropdown-item .gl-new-dropdown-item-check-icon.check-top { margin-top: var(--space-3); align-self: flex-start; }
+  .gl-new-dropdown-item .gl-new-dropdown-item-icon { display: inline-block; flex-shrink: 0; width: var(--space-5); height: var(--space-5); margin-right: var(--space-2); }
+  .gl-new-dropdown-item .gl-new-dropdown-item-icon .gl-icon { vertical-align: -3px; }
+  .gl-new-dropdown-item .gl-new-dropdown-item-text-wrapper { display: block; flex-grow: 1; min-width: 0; padding: var(--space-3) 0; }
+  .gl-new-dropdown-item.gl-new-dropdown-item-danger .gl-new-dropdown-item-content { background-color: var(--color-action-danger-background-color-default); color: var(--color-action-danger-foreground-color-default); }
+  .gl-new-dropdown-item.gl-new-dropdown-item-danger:hover .gl-new-dropdown-item-content { background-color: var(--color-action-danger-background-color-hover); color: var(--color-action-danger-foreground-color-hover); }
+  .gl-new-dropdown-item.gl-new-dropdown-item-danger:active .gl-new-dropdown-item-content { background-color: var(--color-action-danger-background-color-active); color: var(--color-action-danger-foreground-color-active); }
+  .secondary { display: block; margin-top: var(--space-1); color: var(--color-text-color-subtle); font-size: var(--font-size-100); line-height: var(--font-line-height-16); }
+
+  /* header, search, groups, footer */
+  .listbox-header { display: flex; align-items: center; flex-shrink: 0; min-height: var(--space-8); padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--color-dropdown-divider-color); }
+  .listbox-header-text { flex-grow: 1; padding-right: var(--space-2); color: var(--color-text-color-strong); font-size: var(--font-size-100); line-height: var(--font-line-height-16); font-weight: var(--font-weight-bold); }
+  .listbox-header .gl-button { padding: 0 var(--space-2); font-size: var(--font-size-100); }
+  .search-wrap { flex-shrink: 0; border-bottom: var(--border-width) solid var(--color-dropdown-divider-color); }
+  .gl-listbox-search { position: relative; }
+  .gl-listbox-search .gl-listbox-search-input {
+    width: 100%; height: auto; padding: var(--space-4) 28px var(--space-4) 36px; border: 0; border-radius: 0; outline: none;
+    background-color: var(--color-dropdown-search-background-color); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16);
+  }
+  .gl-listbox-search .gl-listbox-search-input::placeholder { color: var(--color-control-placeholder-color); }
+  .gl-listbox-search .gl-listbox-search-input::-webkit-search-cancel-button { display: none; }
+  .gl-listbox-search .gl-listbox-search-input:focus-visible { box-shadow: inset 0 0 0 2px var(--color-focus-ring-outer-color), inset 0 0 0 3px var(--color-focus-ring-inner-color), inset 0 0 0 1px var(--color-focus-ring-inner-color); }
+  .gl-listbox-search.gl-listbox-topmost .gl-listbox-search-input { border-top-left-radius: calc(var(--radius-dropdown) - 1px); border-top-right-radius: calc(var(--radius-dropdown) - 1px); }
+  .gl-listbox-search .gl-listbox-search-icon { position: absolute; left: var(--space-4); top: calc(50% - 6px); width: var(--space-4); height: var(--space-4); color: var(--color-icon-color-subtle); }
+  .group-label { padding: var(--space-3) 0 var(--space-2) var(--space-4); color: var(--color-text-color-strong); font-size: var(--font-size-100); line-height: var(--font-line-height-16); font-weight: var(--font-weight-bold); }
+  .gl-listbox-group + .gl-listbox-group { margin-top: var(--space-2); padding-top: var(--space-1); border-top: var(--border-width) solid var(--color-dropdown-divider-color); }
+  .gl-disclosure-group.bordered { margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--color-dropdown-divider-color); }
+  .gl-disclosure-group .group-label { padding: var(--space-2) 0 var(--space-2) var(--space-4); }
+  .gl-listbox-footer { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); border-top: var(--border-width) solid var(--color-dropdown-divider-color); }
+  .gl-listbox-footer .gl-button { justify-content: flex-start; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button, .gl-new-dropdown-item .gl-new-dropdown-item-content { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="demos">
+    <div class="demo">
+      <h2>Listbox: search, groups, footer</h2>
+      <div class="gl-new-dropdown gl-collapsible-listbox">
+        <button class="gl-button btn-default gl-new-dropdown-toggle" type="button" aria-haspopup="listbox" aria-expanded="true" data-toggle>
+          <span class="gl-button-text"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="gl-new-dropdown-button-text">main</span></span>
+          <span class="gl-icon gl-button-icon gl-new-dropdown-chevron"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span>
+        </button>
+        <div class="gl-new-dropdown-container">
+          <div class="gl-new-dropdown-panel is-open">
+            <div class="gl-new-dropdown-arrow"></div>
+            <div class="gl-new-dropdown-inner">
+              <div class="search-wrap"><div class="gl-listbox-search gl-listbox-topmost">
+                <span class="gl-icon gl-listbox-search-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.5 5.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-.393 3.668a4.5 4.5 0 1 1 1.06-1.06l2.613 2.612a.75.75 0 1 1-1.06 1.06L8.107 9.168z"/></svg></span>
+                <input class="gl-listbox-search-input" type="search" placeholder="Search branches and tags" aria-label="Search branches and tags">
+              </div></div>
+              <ul class="gl-new-dropdown-contents" role="listbox" aria-label="Branches and tags">
+                <ul class="gl-listbox-group" role="group">
+                  <li class="group-label" role="presentation">Branches</li>
+                  <li class="gl-new-dropdown-item" role="option" aria-selected="true"><span class="gl-new-dropdown-item-content"><span class="gl-icon gl-new-dropdown-item-check-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.78 4.62a.75.75 0 0 1 0 1.06l-6.097 6.097a.75.75 0 0 1-1.069-.009L3.211 9.284a.75.75 0 1 1 1.078-1.043l1.873 1.936L11.72 4.62a.75.75 0 0 1 1.06 0z"/></svg></span><span class="gl-new-dropdown-item-text-wrapper">main</span></span></li>
+                  <li class="gl-new-dropdown-item is-hover" role="option" aria-selected="false"><span class="gl-new-dropdown-item-content"><span class="gl-icon gl-new-dropdown-item-check-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.78 4.62a.75.75 0 0 1 0 1.06l-6.097 6.097a.75.75 0 0 1-1.069-.009L3.211 9.284a.75.75 0 1 1 1.078-1.043l1.873 1.936L11.72 4.62a.75.75 0 0 1 1.06 0z"/></svg></span><span class="gl-new-dropdown-item-text-wrapper">feature/runner-cache-keys</span></span></li>
+                </ul>
+                <ul class="gl-listbox-group" role="group">
+                  <li class="group-label" role="presentation">Tags</li>
+                  <li class="gl-new-dropdown-item" role="option" aria-selected="false"><span class="gl-new-dropdown-item-content"><span class="gl-icon gl-new-dropdown-item-check-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.78 4.62a.75.75 0 0 1 0 1.06l-6.097 6.097a.75.75 0 0 1-1.069-.009L3.211 9.284a.75.75 0 1 1 1.078-1.043l1.873 1.936L11.72 4.62a.75.75 0 0 1 1.06 0z"/></svg></span><span class="gl-new-dropdown-item-text-wrapper">v4.2.0</span></span></li>
+                  <li class="gl-new-dropdown-item" role="option" aria-selected="false"><span class="gl-new-dropdown-item-content"><span class="gl-icon gl-new-dropdown-item-check-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.78 4.62a.75.75 0 0 1 0 1.06l-6.097 6.097a.75.75 0 0 1-1.069-.009L3.211 9.284a.75.75 0 1 1 1.078-1.043l1.873 1.936L11.72 4.62a.75.75 0 0 1 1.06 0z"/></svg></span><span class="gl-new-dropdown-item-text-wrapper">v4.1.3</span></span></li>
+                </ul>
+              </ul>
+              <div class="gl-listbox-footer">
+                <button class="gl-button btn-default-tertiary btn-sm" type="button">Create branch</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <h2>Disclosure: icons, divider, danger</h2>
+      <div class="gl-new-dropdown gl-disclosure-dropdown">
+        <button class="gl-button btn-default gl-new-dropdown-toggle" type="button" aria-haspopup="menu" aria-expanded="true" data-toggle>
+          <span class="gl-button-text"><span class="gl-new-dropdown-button-text">Issue actions</span></span>
+          <span class="gl-icon gl-button-icon gl-new-dropdown-chevron"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span>
+        </button>
+        <div class="gl-new-dropdown-container">
+          <div class="gl-new-dropdown-panel is-open">
+            <div class="gl-new-dropdown-arrow"></div>
+            <div class="gl-new-dropdown-inner">
+              <ul class="gl-new-dropdown-contents" role="menu" aria-label="Issue actions">
+                <li class="gl-disclosure-group">
+                  <ul>
+                    <li class="gl-new-dropdown-item" role="menuitem"><a class="gl-new-dropdown-item-content" href="#"><span class="gl-new-dropdown-item-text-wrapper"><span class="gl-new-dropdown-item-icon"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M2.5 13.5v-1.879l7.28-7.28 1.88 1.879-7.28 7.28H2.5zm10.22-8.341l.805-.805a.5.5 0 0 0 0-.708l-1.171-1.171a.5.5 0 0 0-.708 0l-.805.805 1.879 1.88zM1 13.5V11l9.586-9.586a2 2 0 0 1 2.828 0l1.172 1.172a2 2 0 0 1 0 2.828L5 15H1v-1.5z"/></svg></span></span>Edit issue</span></a></li>
+                    <li class="gl-new-dropdown-item is-hover" role="menuitem"><button class="gl-new-dropdown-item-content" type="button"><span class="gl-new-dropdown-item-text-wrapper"><span class="gl-new-dropdown-item-icon"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 9.5H2.5v-7h7V4H11V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2V9.5zm9.5 4h-7v-7h7v7zM5 6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6z"/></svg></span></span>Copy reference</span></button></li>
+                    <li class="gl-new-dropdown-item" role="menuitem"><button class="gl-new-dropdown-item-content" type="button"><span class="gl-new-dropdown-item-text-wrapper"><span class="gl-new-dropdown-item-icon"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.929 3.132a2.078 2.078 0 1 1 2.94 2.94l-.65.648a.75.75 0 0 0 1.061 1.06l.649-.648a3.579 3.579 0 0 0-5.06-5.06L6.218 4.72a3.578 3.578 0 0 0 0 5.06.75.75 0 0 0 1.061-1.06 2.078 2.078 0 0 1 0-2.94L9.93 3.132zm-.15 3.086a.75.75 0 0 0-1.057 1.064c.816.81.818 2.13.004 2.942l-2.654 2.647a2.08 2.08 0 0 1-2.94-2.944l.647-.647a.75.75 0 0 0-1.06-1.06l-.648.647a3.58 3.58 0 0 0 5.06 5.066l2.654-2.647a3.575 3.575 0 0 0-.007-5.068z"/></svg></span></span>Copy issue email address</span></button></li>
+                  </ul>
+                </li>
+                <li class="gl-disclosure-group bordered">
+                  <div class="group-label">Status</div>
+                  <ul>
+                    <li class="gl-new-dropdown-item" role="menuitem"><button class="gl-new-dropdown-item-content" type="button"><span class="gl-new-dropdown-item-text-wrapper"><span class="gl-new-dropdown-item-icon"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 5a4 4 0 1 1 8 0v1h1a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h1V5zm6.5 0v1h-5V5a2.5 2.5 0 0 1 5 0zm-7 2.5v6h9v-6h-9zM9 12V9H7v3h2z"/></svg></span></span>Lock discussion</span></button></li>
+                    <li class="gl-new-dropdown-item disabled" role="menuitem" aria-disabled="true"><button class="gl-new-dropdown-item-content" type="button" disabled><span class="gl-new-dropdown-item-text-wrapper"><span class="gl-new-dropdown-item-icon"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM3.75 7.25a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5h-8.5z"/></svg></span></span>Close issue</span></button></li>
+                  </ul>
+                </li>
+                <li class="gl-disclosure-group bordered">
+                  <ul>
+                    <li class="gl-new-dropdown-item gl-new-dropdown-item-danger" role="menuitem"><button class="gl-new-dropdown-item-content" type="button"><span class="gl-new-dropdown-item-text-wrapper"><span class="gl-new-dropdown-item-icon"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.75 3V1.5h4.5V3h-4.5zm-1.5 0V1a1 1 0 0 1 1-1h5.5a1 1 0 0 1 1 1v2h2.5a.75.75 0 0 1 0 1.5h-.365l-.743 9.653A2 2 0 0 1 11.148 16H4.852a2 2 0 0 1-1.994-1.847L2.115 4.5H1.75a.75.75 0 0 1 0-1.5h2.5zm-.63 1.5h8.76l-.734 9.538a.5.5 0 0 1-.498.462H4.852a.5.5 0 0 1-.498-.462L3.62 4.5z"/></svg></span></span>Delete issue</span></button></li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <h2>Listbox: header, secondary text, highlight</h2>
+      <div class="gl-new-dropdown gl-collapsible-listbox">
+        <button class="gl-button btn-default gl-new-dropdown-toggle" type="button" aria-haspopup="listbox" aria-expanded="true" data-toggle>
+          <span class="gl-button-text"><span class="gl-new-dropdown-button-text">Assignee: Priya Raman</span></span>
+          <span class="gl-icon gl-button-icon gl-new-dropdown-chevron"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span>
+        </button>
+        <div class="gl-new-dropdown-container">
+          <div class="gl-new-dropdown-panel is-open">
+            <div class="gl-new-dropdown-arrow"></div>
+            <div class="gl-new-dropdown-inner">
+              <div class="listbox-header"><div class="listbox-header-text">Assign to</div><button class="gl-button btn-default-tertiary btn-sm" type="button">Unassign</button></div>
+              <ul class="gl-new-dropdown-contents" role="listbox" aria-label="Assignee">
+                <li class="gl-new-dropdown-item" role="option" aria-selected="false"><span class="gl-new-dropdown-item-content"><span class="gl-icon gl-new-dropdown-item-check-icon check-top"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.78 4.62a.75.75 0 0 1 0 1.06l-6.097 6.097a.75.75 0 0 1-1.069-.009L3.211 9.284a.75.75 0 1 1 1.078-1.043l1.873 1.936L11.72 4.62a.75.75 0 0 1 1.06 0z"/></svg></span><span class="gl-new-dropdown-item-text-wrapper"><span>Nadia Torres<span class="secondary">@nadia.torres</span></span></span></span></li>
+                <li class="gl-new-dropdown-item" role="option" aria-selected="true"><span class="gl-new-dropdown-item-content"><span class="gl-icon gl-new-dropdown-item-check-icon check-top"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.78 4.62a.75.75 0 0 1 0 1.06l-6.097 6.097a.75.75 0 0 1-1.069-.009L3.211 9.284a.75.75 0 1 1 1.078-1.043l1.873 1.936L11.72 4.62a.75.75 0 0 1 1.06 0z"/></svg></span><span class="gl-new-dropdown-item-text-wrapper"><span>Priya Raman<span class="secondary">@praman</span></span></span></span></li>
+                <li class="gl-new-dropdown-item gl-new-dropdown-item-highlighted" role="option" aria-selected="false"><span class="gl-new-dropdown-item-content"><span class="gl-icon gl-new-dropdown-item-check-icon check-top"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.78 4.62a.75.75 0 0 1 0 1.06l-6.097 6.097a.75.75 0 0 1-1.069-.009L3.211 9.284a.75.75 0 1 1 1.078-1.043l1.873 1.936L11.72 4.62a.75.75 0 0 1 1.06 0z"/></svg></span><span class="gl-new-dropdown-item-text-wrapper"><span>Omar Haddad<span class="secondary">@ohaddad</span></span></span></span></li>
+                <li class="gl-new-dropdown-item" role="option" aria-selected="false"><span class="gl-new-dropdown-item-content"><span class="gl-icon gl-new-dropdown-item-check-icon check-top"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.78 4.62a.75.75 0 0 1 0 1.06l-6.097 6.097a.75.75 0 0 1-1.069-.009L3.211 9.284a.75.75 0 1 1 1.078-1.043l1.873 1.936L11.72 4.62a.75.75 0 0 1 1.06 0z"/></svg></span><span class="gl-new-dropdown-item-text-wrapper"><span>Lena Kowalski<span class="secondary">@lkowalski</span></span></span></span></li>
+                <li class="gl-new-dropdown-item disabled" role="option" aria-selected="false" aria-disabled="true"><span class="gl-new-dropdown-item-content"><span class="gl-icon gl-new-dropdown-item-check-icon check-top"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.78 4.62a.75.75 0 0 1 0 1.06l-6.097 6.097a.75.75 0 0 1-1.069-.009L3.211 9.284a.75.75 0 1 1 1.078-1.043l1.873 1.936L11.72 4.62a.75.75 0 0 1 1.06 0z"/></svg></span><span class="gl-new-dropdown-item-text-wrapper"><span>Tomás Ibarra<span class="secondary">Blocked user</span></span></span></span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="help">Toggles are live: the panel shows and hides instantly (display toggle, no transition), as in GitLab. Item hover background transitions over 100ms.</p>
+
+  <script>
+    // Demo only: GlBaseDropdown toggles the panel with display (no transition). Listbox options select on click.
+    const toggles = [...document.querySelectorAll('[data-toggle]')];
+    const panelOf = t => t.parentElement.querySelector('.gl-new-dropdown-panel');
+    function setOpen(t, open) { panelOf(t).classList.toggle('is-open', open); t.setAttribute('aria-expanded', String(open)); }
+    toggles.forEach(t => t.addEventListener('click', e => { e.stopPropagation(); setOpen(t, !panelOf(t).classList.contains('is-open')); }));
+    document.addEventListener('click', e => { toggles.forEach(t => { if (!t.parentElement.contains(e.target)) setOpen(t, false); }); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') toggles.forEach(t => setOpen(t, false)); });
+    document.querySelectorAll('[role="listbox"]').forEach(lb => {
+      lb.addEventListener('click', e => {
+        const item = e.target.closest('[role="option"]'); if (!item || item.classList.contains('disabled')) return;
+        lb.querySelectorAll('[role="option"]').forEach(o => o.setAttribute('aria-selected', String(o === item)));
+        const dd = lb.closest('.gl-new-dropdown'); const label = dd.querySelector('.gl-new-dropdown-button-text');
+        const w = item.querySelector('.gl-new-dropdown-item-text-wrapper'); const name = (w.firstElementChild ? w.firstElementChild.firstChild : w).textContent.trim();
+        label.textContent = label.textContent.startsWith('Assignee') ? 'Assignee: ' + name : name;
+      });
+    });
+    document.querySelectorAll('.is-hover, .gl-new-dropdown-item-highlighted').forEach(i => i.addEventListener('mouseleave', () => i.classList.remove('is-hover', 'gl-new-dropdown-item-highlighted'), { once: true }));
+  </script>
+</body>
+</html>

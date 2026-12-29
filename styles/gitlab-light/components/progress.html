@@ -1,0 +1,158 @@
+<!doctype html>
+<!--
+component: progress
+purpose: GitLab Pajamas progress bar (GlProgressBar: .progress.gl-progress-bar with a scaled .gl-progress indicator) plus the Bootstrap striped and animated progress bar.
+variants: default, primary/info, success, warning, danger, heights, live value change, striped, striped animated, in context (milestone, runner usage)
+notes: Values from @gitlab/ui 147.1.1. Track: .progress is 16px (1rem) tall, overflow hidden, line-height 0, font-size 12px; .gl-progress-bar makes it pill-shaped (radius 9999px) with bg #c1bfbe (--color-progress-bar-track-color). Indicator .gl-progress is full width with transform-origin left and is sized with transform scaleX(value/max); fills are #28272d default, #1f73ca info/primary, #0d8070 success, #c74816 warning, #de1d4b danger (--color-progress-bar-indicator-color-*). Motion: .gl-progress transform 600ms cubic-bezier(.22,.61,.36,1) (--motion-duration-progress, --motion-ease-gl). The Bootstrap .progress-bar animates width 600ms ease. .progress-bar-striped uses a 45deg gradient of rgba(255,255,255,.15) (literal, no token) at 16px (1rem) background-size, and .progress-bar-animated runs @keyframes progress-bar-stripes (background-position 1rem 0 to 0 0) 1s linear infinite (--motion-duration-stripes). Bootstrap's #007bff bar fill is replaced by the indicator tokens. The 8px and 4px heights are demo values for GlProgressBar's height prop (it has no fixed sizes). The +/- buttons change the value so the transition runs live. All transitions and the stripe animation are disabled under prefers-reduced-motion. Demo layout literals (not GitLab values): 120px label column, 48px value column, 720px/1000px max widths.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>progress</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* Bootstrap .progress track + GlProgressBar */
+  .progress { display: flex; overflow: hidden; height: var(--space-5); line-height: 0; font-size: var(--font-size-100); background-color: var(--color-progress-bar-track-color); border-radius: var(--radius-md); }
+  .gl-progress-bar { background-color: var(--color-progress-bar-track-color); border-radius: var(--radius-full); }
+  .gl-progress { display: flex; flex-direction: column; justify-content: center; overflow: hidden; text-align: center; white-space: nowrap; width: 100%;
+    transform-origin: left; transition: transform var(--motion-duration-progress) var(--motion-ease-gl); }
+  .gl-progress-bar-default { background-color: var(--color-progress-bar-indicator-color-default); }
+  .gl-progress-bar-info, .gl-progress-bar-primary { background-color: var(--color-progress-bar-indicator-color-info); }
+  .gl-progress-bar-success { background-color: var(--color-progress-bar-indicator-color-success); }
+  .gl-progress-bar-warning { background-color: var(--color-progress-bar-indicator-color-warning); }
+  .gl-progress-bar-danger { background-color: var(--color-progress-bar-indicator-color-danger); }
+
+  /* Bootstrap .progress-bar (width based), striped + animated */
+  .progress-bar { display: flex; flex-direction: column; justify-content: center; overflow: hidden; text-align: center; white-space: nowrap;
+    color: var(--color-neutral-0); background-color: var(--color-progress-bar-indicator-color-default); transition: width var(--motion-duration-progress) ease; }
+  .progress-bar-striped { background-image: linear-gradient(45deg, rgba(255,255,255,.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.15) 50%, rgba(255,255,255,.15) 75%, transparent 75%, transparent); background-size: var(--space-5) var(--space-5); }
+  .progress-bar-animated { animation: progress-bar-stripes var(--motion-duration-stripes) linear infinite; }
+  @keyframes progress-bar-stripes { 0% { background-position: var(--space-5) 0; } to { background-position: 0 0; } }
+
+  /* demo layout */
+  .stack { display: grid; gap: var(--space-4); max-width: 720px; }
+  .item { display: grid; grid-template-columns: 120px 1fr 48px; align-items: center; gap: var(--space-4); }
+  .item .name { color: var(--color-text-color-subtle); }
+  .item .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--color-text-color-subtle); }
+  .h8 { height: var(--space-3); }
+  .h4 { height: var(--space-2); }
+  .panel { max-width: 720px; display: grid; gap: var(--space-3); }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+  .panel-head strong { color: var(--color-text-color-heading); font-weight: var(--font-weight-heading); }
+  .subtle { color: var(--color-text-color-subtle); }
+  .mono { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); max-width: 1000px; }
+  .meta { display: flex; gap: var(--space-4); color: var(--color-text-color-subtle); }
+  .meta span { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+  /* GlButton (subset of button.html) */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; outline: none;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); }
+  .btn-default:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-default:active { background-color: var(--color-button-default-primary-background-color-active); border-color: var(--color-button-default-primary-border-color-active); }
+  .btn-confirm { background-color: var(--color-button-confirm-primary-background-color-default); border-color: var(--color-button-confirm-primary-border-color-default); color: var(--color-button-confirm-primary-foreground-color-default); }
+  .btn-confirm:hover { background-color: var(--color-button-confirm-primary-background-color-hover); }
+  .btn-confirm:active { background-color: var(--color-button-confirm-primary-background-color-active); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-progress, .progress-bar, .gl-button { transition: none; }
+    .progress-bar-animated { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Variants</h2>
+  <div class="stack">
+    <div class="item"><span class="name">default</span><div class="progress gl-progress-bar" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-default" style="transform: scaleX(.72)"></div></div><span class="pct">72%</span></div>
+    <div class="item"><span class="name">primary / info</span><div class="progress gl-progress-bar" role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-primary" style="transform: scaleX(.45)"></div></div><span class="pct">45%</span></div>
+    <div class="item"><span class="name">success</span><div class="progress gl-progress-bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-success" style="transform: scaleX(1)"></div></div><span class="pct">100%</span></div>
+    <div class="item"><span class="name">warning</span><div class="progress gl-progress-bar" role="progressbar" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-warning" style="transform: scaleX(.84)"></div></div><span class="pct">84%</span></div>
+    <div class="item"><span class="name">danger</span><div class="progress gl-progress-bar" role="progressbar" aria-valuenow="96" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-danger" style="transform: scaleX(.96)"></div></div><span class="pct">96%</span></div>
+  </div>
+
+  <h2>Heights and live value</h2>
+  <div class="stack">
+    <div class="item"><span class="name">16px (default)</span><div class="progress gl-progress-bar" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-default js-live" style="transform: scaleX(.3)"></div></div><span class="pct js-live-pct">30%</span></div>
+    <div class="item"><span class="name">8px</span><div class="progress gl-progress-bar h8" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-info js-live" style="transform: scaleX(.3)"></div></div><span class="pct js-live-pct">30%</span></div>
+    <div class="item"><span class="name">4px</span><div class="progress gl-progress-bar h4" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-success js-live" style="transform: scaleX(.3)"></div></div><span class="pct js-live-pct">30%</span></div>
+  </div>
+  <div class="row" style="margin-top: var(--space-4)">
+    <button class="gl-button btn-default" type="button" id="dec">−25%</button>
+    <button class="gl-button btn-confirm" type="button" id="inc">+25%</button>
+  </div>
+
+  <h2>Striped and animated (Bootstrap .progress-bar, width transition)</h2>
+  <div class="stack">
+    <div class="item"><span class="name">striped</span><div class="progress gl-progress-bar" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar progress-bar-striped" style="width: 60%"></div></div><span class="pct">60%</span></div>
+    <div class="item"><span class="name">animated</span><div class="progress gl-progress-bar" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar progress-bar-striped progress-bar-animated js-stripe" style="width: 40%; background-color: var(--color-progress-bar-indicator-color-info)"></div></div><span class="pct js-stripe-pct">40%</span></div>
+  </div>
+  <div class="row" style="margin-top: var(--space-4)">
+    <button class="gl-button btn-default" type="button" id="stripe">Advance upload</button>
+  </div>
+
+  <h2>In context</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="panel-head"><strong>Milestone 17.4</strong><span class="subtle">68% complete</span></div>
+      <div class="progress gl-progress-bar h8" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-success" style="transform: scaleX(.68)"></div></div>
+      <div class="meta"><span><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 2.5h6a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5zM1 3a2 2 0 0 1 2-2h6a2 2 0 0 1 1.97 1.658l2.913 1.516a1.75 1.75 0 0 1 .744 2.36l-3.878 7.45a.753.753 0 0 1-.098.145c-.36.526-.965.871-1.651.871H3a2 2 0 0 1-2-2V3zm10 7.254l2.297-4.413a.25.25 0 0 0-.106-.337L11 4.364v5.89z"/></svg></span>34 of 50 issues closed</span><span><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.75 3.75a.75.75 0 0 0-1.5 0v4.56l.22.22 2.254 2.254a.75.75 0 1 0 1.06-1.06L8.75 7.689V3.75z"/></svg></span>6 days left</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><strong>Compute minutes</strong><span class="subtle">4,820 / 5,000</span></div>
+      <div class="progress gl-progress-bar h8" role="progressbar" aria-valuenow="96" aria-valuemin="0" aria-valuemax="100"><div class="gl-progress gl-progress-bar-danger" style="transform: scaleX(.964)"></div></div>
+      <div class="meta"><span><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.272 3.864a4.5 4.5 0 1 0-.1 8.314.75.75 0 1 0-.557-1.393 3 3 0 1 1 .066-5.543.75.75 0 1 0 .59-1.378zM11.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 1.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM6 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></span><span class="mono">infra/terraform-modules</span> used 2,140</span></div>
+    </div>
+  </div>
+
+  <script>
+    // Demo only: step the GlProgressBar value so the 600ms transform transition runs.
+    let value = 30;
+    const set = (v) => {
+      value = Math.max(0, Math.min(100, v));
+      document.querySelectorAll('.js-live').forEach((el) => {
+        el.style.transform = 'scaleX(' + value / 100 + ')';
+        el.parentElement.setAttribute('aria-valuenow', value);
+      });
+      document.querySelectorAll('.js-live-pct').forEach((el) => { el.textContent = value + '%'; });
+    };
+    document.getElementById('inc').addEventListener('click', () => set(value + 25 > 100 ? 100 : value + 25));
+    document.getElementById('dec').addEventListener('click', () => set(value - 25));
+    // Demo only: advance the striped bar so the 600ms width transition runs.
+    let stripe = 40;
+    document.getElementById('stripe').addEventListener('click', () => {
+      stripe = stripe >= 100 ? 10 : Math.min(100, stripe + 20);
+      const bar = document.querySelector('.js-stripe');
+      bar.style.width = stripe + '%';
+      bar.parentElement.setAttribute('aria-valuenow', stripe);
+      document.querySelector('.js-stripe-pct').textContent = stripe + '%';
+    });
+  </script>
+</body>
+</html>

@@ -158,6 +158,37 @@
       "preview": "styles/github-light/preview.png"
     },
     {
+      "slug": "gitlab-light",
+      "name": "GitLab (Pajamas) Light",
+      "description": "GitLab's Pajamas design system in light mode. Warm neutral grays, near-black confirm buttons, 8px-rounded controls drawn with inset rings, pastel status badges, a blue focus ring, and GitLab Sans at a dense 14px base.",
+      "tags": [
+        "saas",
+        "devtools",
+        "design-system",
+        "enterprise",
+        "dense",
+        "neutral",
+        "pajamas"
+      ],
+      "mood": [
+        "practical",
+        "calm",
+        "technical",
+        "utilitarian"
+      ],
+      "use_cases": [
+        "developer tools",
+        "ci/cd dashboard",
+        "issue tracker",
+        "code review",
+        "admin console",
+        "internal tools"
+      ],
+      "color_scheme": "light",
+      "brief": "styles/gitlab-light/BRIEF.md",
+      "preview": "styles/gitlab-light/preview.png"
+    },
+    {
       "slug": "grok-dark",
       "name": "Grok Dark",
       "description": "Near-black, monochrome AI chat interface with hairline borders, pill-shaped composer, and quiet high-contrast type.",

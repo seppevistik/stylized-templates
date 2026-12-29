@@ -1,0 +1,187 @@
+<!doctype html>
+<!--
+component: tabs
+purpose: GitLab Pajamas tabs (GlTabs) for switching views on merge request, issue and pipeline pages, with counter badges, an animated active indicator and scrollable overflow.
+variants: default, with counter badges, active, hover, focus, disabled, scrollable with fade buttons, justified panels, in page header
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-tabs-wrapper, .gl-tab-nav-item, .gl-tab-counter-badge, .gl-scrollable-tabs-nav, .gl-tabs-fade). Tabs use no-nav-style (no Bootstrap nav-tabs border or radius). The wrapper has a 1px #dcdbd9 bottom border. Items: 14px/16px, padding 16px 12px, 1px transparent border, action-neutral colors (text #28272d, hover bg rgba(5,5,6,.06), active bg rgba(5,5,6,.16)). The indicator is a ::before with a 2px border-bottom sitting 1px below the item (bottom/left/right -1px). At rest it is transparent and translated 0 2px; on hover it turns #c1bfbe (--color-border-color-strong) and slides to 0; the active tab is weight 600 with a #050408 indicator. The indicator color --gl-tab-selected-indicator-color-default is missing from tokens.css, so --color-neutral-1000 (same value #050408) is used. Counter badges are neutral gl-badges with a 4px left margin and -2px vertical margin, inheriting the tab weight. Focus-visible: radius 4px plus the focus ring (0 0 0 1px #fff, 0 0 0 3px #1f73ca); the active indicator then spans left/right 0 with 0 0 2px 2px corners. Disabled text is #8a8888. Scrollable tabs do not wrap, hide overflow and show 40px fade overlays (gradient to white at 33%) holding chevron buttons. Motion: item box-shadow and background-color 200ms cubic-bezier(.22,.61,.36,1), border-radius 100ms; indicator border-bottom and translate 200ms cubic-bezier(.22,.61,.36,1) (--motion-duration-tab, --motion-ease-gl). Click any tab to see the indicator slide out of the old tab and into the new one (demo JS). The scroll buttons jump to either end. Panels switch instantly, as GlTabs does by default. Disabled under prefers-reduced-motion. Icons are @gitlab/svgs (MIT). The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabs</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* GlBadge (counter) */
+  .gl-badge {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    padding: var(--space-1) var(--space-2-5); border-radius: var(--radius-full);
+    font-size: var(--font-size-sm); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal); white-space: nowrap;
+  }
+  .gl-badge.badge-neutral { background-color: var(--color-badge-neutral-background-color-default); color: var(--color-badge-neutral-text-color-default); }
+
+  /* GlTabs */
+  .nav { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding-left: 0; }
+  .gl-tabs-wrapper { position: relative; display: flex; flex-wrap: wrap; border-bottom: var(--border-width) solid var(--color-border-color-default); }
+  .gl-tabs-nav { flex-grow: 1; }
+  .gl-tab-nav-item {
+    position: relative; display: flex; justify-content: center; align-items: center; height: 100%; cursor: pointer; user-select: none;
+    padding: var(--space-5) var(--space-4); font-size: var(--font-size-base); line-height: var(--font-line-height-16); text-decoration: none; outline: none;
+    background-color: var(--color-action-neutral-background-color-default); color: var(--color-action-neutral-foreground-color-default);
+    border: var(--border-width) solid var(--color-action-neutral-border-color-default);
+    transition: box-shadow var(--motion-duration-tab) var(--motion-ease-gl), background-color var(--motion-duration-tab) var(--motion-ease-gl),
+      border-radius var(--motion-duration-dropdown-item) var(--motion-ease-gl);
+  }
+  .gl-tab-nav-item::before {
+    content: ""; position: absolute; bottom: -1px; left: -1px; right: -1px;
+    border-bottom: var(--border-width-focus) solid var(--color-border-color-transparent); translate: 0 2px;
+    transition: border-bottom var(--motion-duration-tab) var(--motion-ease-gl), translate var(--motion-duration-tab) var(--motion-ease-gl);
+  }
+  .gl-tab-nav-item:hover, .gl-tab-nav-item.is-hover { background-color: var(--color-action-neutral-background-color-hover); border-color: var(--color-action-neutral-border-color-hover); color: var(--color-action-neutral-foreground-color-hover); }
+  .gl-tab-nav-item:hover:not(.gl-tab-nav-item-active)::before, .gl-tab-nav-item.is-hover:not(.gl-tab-nav-item-active)::before { border-bottom-color: var(--color-border-color-strong); translate: 0; }
+  .gl-tab-nav-item:active { background-color: var(--color-action-neutral-background-color-active); border-color: var(--color-action-neutral-border-color-active); color: var(--color-action-neutral-foreground-color-active); }
+  .gl-tab-nav-item:focus-visible, .gl-tab-nav-item.is-focus { border-radius: var(--radius-default); box-shadow: var(--shadow-focus); }
+  .gl-tab-nav-item-active { font-weight: var(--font-weight-bold); z-index: 1; }
+  .gl-tab-nav-item-active::before { border-bottom-color: var(--color-neutral-1000); translate: 0; }
+  .gl-tab-nav-item-active:focus-visible, .gl-tab-nav-item-active.is-focus { box-shadow: inset 0 0 0 1px var(--color-action-neutral-border-color-active), var(--shadow-focus); }
+  .gl-tab-nav-item-active:focus-visible::before, .gl-tab-nav-item-active.is-focus::before { left: 0; right: 0; border-radius: 0 0 2px 2px; }
+  .gl-tab-nav-item.disabled { color: var(--color-action-disabled-foreground-color); cursor: not-allowed; }
+  .gl-tab-nav-item.disabled:hover { background-color: var(--color-action-neutral-background-color-default); }
+  .gl-tab-nav-item.disabled:hover::before { border-bottom-color: var(--color-border-color-transparent); translate: 0 2px; }
+  .gl-tab-nav-item > .gl-tab-counter-badge { margin-left: var(--space-2); font-weight: inherit; margin-top: calc(var(--space-1) * -1); margin-bottom: calc(var(--space-1) * -1); }
+  .gl-tab-content { padding: var(--space-3) 0; color: var(--color-text-color-default); font-size: var(--font-size-base); line-height: var(--font-line-height-16); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* GlScrollableTabs */
+  .gl-scrollable-tabs-nav { position: relative; flex-wrap: nowrap; overflow: hidden; }
+  .gl-scrollable-tabs-nav > .nav-item { flex-shrink: 0; }
+  .gl-tabs-fade { position: absolute; top: var(--space-0); bottom: var(--space-0); z-index: 2; display: flex; width: var(--space-8); padding: var(--space-2); }
+  .gl-tabs-fade[hidden] { display: none; }
+  .gl-tabs-fade-left { left: var(--space-0); background-image: linear-gradient(to left, #fff0, var(--color-background-color-default) 33%); }
+  .gl-tabs-fade-right { right: var(--space-0); justify-content: flex-end; background-image: linear-gradient(to right, #fff0, var(--color-background-color-default) 33%); }
+  .gl-tabs-fade-icon-button {
+    height: 100%; padding: var(--space-0); cursor: pointer; display: inline-flex; align-items: center;
+    background-color: var(--color-action-neutral-background-color-default); color: var(--color-action-neutral-foreground-color-default);
+    border: var(--border-width) solid var(--color-action-neutral-border-color-default);
+  }
+  .gl-tabs-fade-icon-button:hover { background-color: var(--color-action-neutral-background-color-hover); }
+  .gl-tabs-fade-icon-button:active { background-color: var(--color-action-neutral-background-color-active); }
+
+  /* demo content */
+  .panel-text { padding: var(--space-3) 0; color: var(--color-text-color-subtle); }
+  .demo-list { margin: 0; padding: 0; list-style: none; max-width: 880px; }
+  .demo-list li { display: flex; justify-content: space-between; padding: var(--space-4) 0; border-bottom: var(--border-width) solid var(--color-border-color-default); }
+  .demo-list .t { color: var(--color-text-color-heading); font-weight: var(--font-weight-bold); }
+  .demo-list .m { color: var(--color-text-color-subtle); font-size: var(--font-size-100); line-height: var(--font-line-height-16); }
+  .mono { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-tab-nav-item, .gl-tab-nav-item::before { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Tabs with counts (click to switch)</h2>
+  <div class="gl-tabs" data-tabs>
+    <div class="gl-tabs-wrapper">
+      <ul class="nav gl-tabs-nav" role="tablist">
+        <li class="nav-item" role="presentation"><a class="nav-link gl-tab-nav-item gl-tab-nav-item-active" role="tab" aria-selected="true" href="#" data-pane="p-overview">Overview<span class="gl-badge badge-neutral gl-tab-counter-badge">8</span></a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link gl-tab-nav-item" role="tab" aria-selected="false" href="#" data-pane="p-commits">Commits<span class="gl-badge badge-neutral gl-tab-counter-badge">4</span></a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link gl-tab-nav-item" role="tab" aria-selected="false" href="#" data-pane="p-pipelines">Pipelines<span class="gl-badge badge-neutral gl-tab-counter-badge">2</span></a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link gl-tab-nav-item" role="tab" aria-selected="false" href="#" data-pane="p-changes">Changes<span class="gl-badge badge-neutral gl-tab-counter-badge">12</span></a></li>
+      </ul>
+    </div>
+    <div class="tab-content gl-tab-content">
+      <div class="tab-pane active" id="p-overview"><div class="panel-text">8 comments and 3 approvals on <span class="mono">ci/tf-plugin-cache</span>.</div></div>
+      <div class="tab-pane" id="p-commits">
+        <ul class="demo-list">
+          <li><span class="t">Cache provider plugins in .terraform.d</span><span class="m"><span class="mono">a1f9c3e2</span> · Nadia Torres</span></li>
+          <li><span class="t">Add cache key based on lockfile hash</span><span class="m"><span class="mono">7b02de41</span> · Nadia Torres</span></li>
+        </ul>
+      </div>
+      <div class="tab-pane" id="p-pipelines"><div class="panel-text">Pipeline #20481 passed in 6m 12s on runner <span class="mono">shared-linux-04</span>.</div></div>
+      <div class="tab-pane" id="p-changes"><div class="panel-text">12 files changed, 148 additions, 37 deletions.</div></div>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="gl-tabs">
+    <div class="gl-tabs-wrapper">
+      <ul class="nav gl-tabs-nav" role="tablist">
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item gl-tab-nav-item-active" role="tab" href="#">Active</a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item" role="tab" href="#">Default</a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item is-hover" role="tab" href="#">Hover</a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item is-focus" role="tab" href="#">Focus</a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item disabled" role="tab" aria-disabled="true" href="#">Disabled</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Scrollable</h2>
+  <div class="gl-tabs" data-tabs style="max-width: 560px">
+    <div class="gl-tabs-wrapper">
+      <div class="gl-tabs-fade gl-tabs-fade-left" hidden><button class="gl-tabs-fade-icon-button" type="button" aria-label="Scroll left" data-scroll="left"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0z"/></svg></span></button></div>
+      <ul class="nav gl-tabs-nav gl-scrollable-tabs-nav" role="tablist">
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item gl-tab-nav-item-active" role="tab" href="#">All<span class="gl-badge badge-neutral gl-tab-counter-badge">1,242</span></a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item" role="tab" href="#">Open<span class="gl-badge badge-neutral gl-tab-counter-badge">38</span></a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item" role="tab" href="#">Closed<span class="gl-badge badge-neutral gl-tab-counter-badge">1,204</span></a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item" role="tab" href="#">Assigned to me<span class="gl-badge badge-neutral gl-tab-counter-badge">6</span></a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item" role="tab" href="#">Review requests<span class="gl-badge badge-neutral gl-tab-counter-badge">3</span></a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item" role="tab" href="#">Milestone 17.8</a></li>
+      </ul>
+      <div class="gl-tabs-fade gl-tabs-fade-right"><button class="gl-tabs-fade-icon-button" type="button" aria-label="Scroll right" data-scroll="right"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></button></div>
+    </div>
+  </div>
+
+  <h2>Pipelines page</h2>
+  <div class="gl-tabs" data-tabs>
+    <div class="gl-tabs-wrapper">
+      <ul class="nav gl-tabs-nav" role="tablist">
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item gl-tab-nav-item-active" role="tab" href="#">All<span class="gl-badge badge-neutral gl-tab-counter-badge">20,481</span></a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item" role="tab" href="#">Finished</a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item" role="tab" href="#">Branches</a></li>
+        <li class="nav-item"><a class="nav-link gl-tab-nav-item" role="tab" href="#">Tags</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Demo only: switch tabs so the ::before indicator animates; scroll buttons for scrollable tabs.
+    document.querySelectorAll('[data-tabs]').forEach((tabs) => {
+      const items = tabs.querySelectorAll('.gl-tab-nav-item');
+      items.forEach((item) => item.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (item.classList.contains('disabled')) return;
+        items.forEach((i) => { i.classList.remove('gl-tab-nav-item-active'); i.setAttribute('aria-selected', 'false'); });
+        item.classList.add('gl-tab-nav-item-active'); item.setAttribute('aria-selected', 'true');
+        const pane = item.dataset.pane;
+        if (pane) tabs.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === pane));
+      }));
+      const nav = tabs.querySelector('.gl-scrollable-tabs-nav');
+      if (!nav) return;
+      const left = tabs.querySelector('.gl-tabs-fade-left'), right = tabs.querySelector('.gl-tabs-fade-right');
+      const update = () => { left.hidden = nav.scrollLeft <= 0; right.hidden = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 1; };
+      tabs.querySelector('[data-scroll="left"]').addEventListener('click', () => { nav.scrollLeft = 0; update(); });
+      tabs.querySelector('[data-scroll="right"]').addEventListener('click', () => { nav.scrollLeft = nav.scrollWidth; update(); });
+      update();
+    });
+    document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  </script>
+</body>
+</html>

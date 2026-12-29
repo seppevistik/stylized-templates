@@ -1,0 +1,205 @@
+<!doctype html>
+<!--
+component: badge
+purpose: GitLab Pajamas badges (GlBadge) for status, counts and metadata, including CI/CD pipeline status badges with status icons.
+variants: neutral, muted, info, success, warning, danger, tier, with icon, icon-only, pipeline status (passed, failed, running, pending, manual, canceled, skipped), link badge hover/active/focus, in button, in tab, sizes
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-badge, .badge-pill). Pill (radius 9999px), padding 2px 6px, 12px/16px text at weight 400, 4px gap, giving a 20px-tall badge. Icons are 16px and use the variant icon color. Colors are the badge triplet tokens (bg / text / icon). Link badges (a.gl-badge) on hover get the hover bg and text plus an inset 1px ring in the variant border-hover color; active uses the active bg and text plus the focus ring; focus-visible uses the focus ring 0 0 0 1px #fff, 0 0 0 3px #1f73ca. The shipped focus tokens (--gl-badge-*-focus) equal the hover values and are not in tokens.css, so the hover tokens are used. The muted variant is not in the shipped component CSS; it is built from the --color-badge-muted-* tokens the same way as the others. GlBadge 147 ships no size modifiers: the only size change is inside a button (.gl-button .gl-badge, padding 0 4px), shown under Sizes, and the -2px vertical margin inside tabs and dropdown items. Icon-only badges use padding 2px (no shipped rule; derived so the badge is a 20px circle). Motion: color, background-color, border-color and box-shadow transition over 200ms cubic-bezier(.22,.61,.36,1) (--motion-duration-button, --motion-ease-gl); icons inherit the transition. Disabled under prefers-reduced-motion. Icons are @gitlab/svgs (MIT). The .is-hover / .is-active / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .caption { font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); min-width: 88px; }
+
+  /* GlBadge */
+  .gl-badge {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    padding: var(--space-1) var(--space-2-5); border-radius: var(--radius-full);
+    font-family: var(--font-family-regular); font-size: var(--font-size-sm); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; text-decoration: none; outline: none;
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-badge .gl-badge-icon { flex-shrink: 0; width: var(--space-5); height: var(--space-5); }
+  .gl-badge .gl-badge-content { display: flex; justify-content: center; min-width: var(--space-3); }
+  .gl-badge.badge-icon-only { padding: var(--space-1); }
+  a.gl-badge { cursor: pointer; }
+  a.gl-badge.disabled { cursor: not-allowed; }
+  .gl-badge.badge-neutral { background-color: var(--color-badge-neutral-background-color-default); color: var(--color-badge-neutral-text-color-default); }
+  .gl-badge.badge-neutral .gl-badge-icon { color: var(--color-badge-neutral-icon-color-default); transition: inherit; }
+  a.gl-badge.badge-neutral:not(.disabled):hover, a.gl-badge.badge-neutral.is-hover { background-color: var(--color-badge-neutral-background-color-hover); box-shadow: inset 0 0 0 1px var(--color-badge-neutral-border-color-hover); color: var(--color-badge-neutral-text-color-hover); text-decoration-line: none; }
+  a.gl-badge.badge-neutral:not(.disabled):hover .gl-badge-icon, a.gl-badge.badge-neutral.is-hover .gl-badge-icon, a.gl-badge.badge-neutral:not(.disabled):focus-visible .gl-badge-icon, a.gl-badge.badge-neutral.is-focus .gl-badge-icon { color: var(--color-badge-neutral-icon-color-hover); }
+  a.gl-badge.badge-neutral:not(.disabled):focus-visible, a.gl-badge.badge-neutral.is-focus { background-color: var(--color-badge-neutral-background-color-hover); color: var(--color-badge-neutral-text-color-hover); }
+  a.gl-badge.badge-neutral:not(.disabled):active, a.gl-badge.badge-neutral.is-active { background-color: var(--color-badge-neutral-background-color-active); color: var(--color-badge-neutral-text-color-active); }
+  a.gl-badge.badge-neutral:not(.disabled):active .gl-badge-icon, a.gl-badge.badge-neutral.is-active .gl-badge-icon { color: var(--color-badge-neutral-icon-color-active); }
+  .gl-badge.badge-muted { background-color: var(--color-badge-muted-background-color-default); color: var(--color-badge-muted-text-color-default); }
+  .gl-badge.badge-muted .gl-badge-icon { color: var(--color-badge-muted-icon-color-default); transition: inherit; }
+  a.gl-badge.badge-muted:not(.disabled):hover, a.gl-badge.badge-muted.is-hover { background-color: var(--color-badge-muted-background-color-hover); box-shadow: inset 0 0 0 1px var(--color-badge-muted-border-color-hover); color: var(--color-badge-muted-text-color-hover); text-decoration-line: none; }
+  a.gl-badge.badge-muted:not(.disabled):hover .gl-badge-icon, a.gl-badge.badge-muted.is-hover .gl-badge-icon, a.gl-badge.badge-muted:not(.disabled):focus-visible .gl-badge-icon, a.gl-badge.badge-muted.is-focus .gl-badge-icon { color: var(--color-badge-muted-icon-color-hover); }
+  a.gl-badge.badge-muted:not(.disabled):focus-visible, a.gl-badge.badge-muted.is-focus { background-color: var(--color-badge-muted-background-color-hover); color: var(--color-badge-muted-text-color-hover); }
+  a.gl-badge.badge-muted:not(.disabled):active, a.gl-badge.badge-muted.is-active { background-color: var(--color-badge-muted-background-color-active); color: var(--color-badge-muted-text-color-active); }
+  a.gl-badge.badge-muted:not(.disabled):active .gl-badge-icon, a.gl-badge.badge-muted.is-active .gl-badge-icon { color: var(--color-badge-muted-icon-color-active); }
+  .gl-badge.badge-info { background-color: var(--color-badge-info-background-color-default); color: var(--color-badge-info-text-color-default); }
+  .gl-badge.badge-info .gl-badge-icon { color: var(--color-badge-info-icon-color-default); transition: inherit; }
+  a.gl-badge.badge-info:not(.disabled):hover, a.gl-badge.badge-info.is-hover { background-color: var(--color-badge-info-background-color-hover); box-shadow: inset 0 0 0 1px var(--color-badge-info-border-color-hover); color: var(--color-badge-info-text-color-hover); text-decoration-line: none; }
+  a.gl-badge.badge-info:not(.disabled):hover .gl-badge-icon, a.gl-badge.badge-info.is-hover .gl-badge-icon, a.gl-badge.badge-info:not(.disabled):focus-visible .gl-badge-icon, a.gl-badge.badge-info.is-focus .gl-badge-icon { color: var(--color-badge-info-icon-color-hover); }
+  a.gl-badge.badge-info:not(.disabled):focus-visible, a.gl-badge.badge-info.is-focus { background-color: var(--color-badge-info-background-color-hover); color: var(--color-badge-info-text-color-hover); }
+  a.gl-badge.badge-info:not(.disabled):active, a.gl-badge.badge-info.is-active { background-color: var(--color-badge-info-background-color-active); color: var(--color-badge-info-text-color-active); }
+  a.gl-badge.badge-info:not(.disabled):active .gl-badge-icon, a.gl-badge.badge-info.is-active .gl-badge-icon { color: var(--color-badge-info-icon-color-active); }
+  .gl-badge.badge-success { background-color: var(--color-badge-success-background-color-default); color: var(--color-badge-success-text-color-default); }
+  .gl-badge.badge-success .gl-badge-icon { color: var(--color-badge-success-icon-color-default); transition: inherit; }
+  a.gl-badge.badge-success:not(.disabled):hover, a.gl-badge.badge-success.is-hover { background-color: var(--color-badge-success-background-color-hover); box-shadow: inset 0 0 0 1px var(--color-badge-success-border-color-hover); color: var(--color-badge-success-text-color-hover); text-decoration-line: none; }
+  a.gl-badge.badge-success:not(.disabled):hover .gl-badge-icon, a.gl-badge.badge-success.is-hover .gl-badge-icon, a.gl-badge.badge-success:not(.disabled):focus-visible .gl-badge-icon, a.gl-badge.badge-success.is-focus .gl-badge-icon { color: var(--color-badge-success-icon-color-hover); }
+  a.gl-badge.badge-success:not(.disabled):focus-visible, a.gl-badge.badge-success.is-focus { background-color: var(--color-badge-success-background-color-hover); color: var(--color-badge-success-text-color-hover); }
+  a.gl-badge.badge-success:not(.disabled):active, a.gl-badge.badge-success.is-active { background-color: var(--color-badge-success-background-color-active); color: var(--color-badge-success-text-color-active); }
+  a.gl-badge.badge-success:not(.disabled):active .gl-badge-icon, a.gl-badge.badge-success.is-active .gl-badge-icon { color: var(--color-badge-success-icon-color-active); }
+  .gl-badge.badge-warning { background-color: var(--color-badge-warning-background-color-default); color: var(--color-badge-warning-text-color-default); }
+  .gl-badge.badge-warning .gl-badge-icon { color: var(--color-badge-warning-icon-color-default); transition: inherit; }
+  a.gl-badge.badge-warning:not(.disabled):hover, a.gl-badge.badge-warning.is-hover { background-color: var(--color-badge-warning-background-color-hover); box-shadow: inset 0 0 0 1px var(--color-badge-warning-border-color-hover); color: var(--color-badge-warning-text-color-hover); text-decoration-line: none; }
+  a.gl-badge.badge-warning:not(.disabled):hover .gl-badge-icon, a.gl-badge.badge-warning.is-hover .gl-badge-icon, a.gl-badge.badge-warning:not(.disabled):focus-visible .gl-badge-icon, a.gl-badge.badge-warning.is-focus .gl-badge-icon { color: var(--color-badge-warning-icon-color-hover); }
+  a.gl-badge.badge-warning:not(.disabled):focus-visible, a.gl-badge.badge-warning.is-focus { background-color: var(--color-badge-warning-background-color-hover); color: var(--color-badge-warning-text-color-hover); }
+  a.gl-badge.badge-warning:not(.disabled):active, a.gl-badge.badge-warning.is-active { background-color: var(--color-badge-warning-background-color-active); color: var(--color-badge-warning-text-color-active); }
+  a.gl-badge.badge-warning:not(.disabled):active .gl-badge-icon, a.gl-badge.badge-warning.is-active .gl-badge-icon { color: var(--color-badge-warning-icon-color-active); }
+  .gl-badge.badge-danger { background-color: var(--color-badge-danger-background-color-default); color: var(--color-badge-danger-text-color-default); }
+  .gl-badge.badge-danger .gl-badge-icon { color: var(--color-badge-danger-icon-color-default); transition: inherit; }
+  a.gl-badge.badge-danger:not(.disabled):hover, a.gl-badge.badge-danger.is-hover { background-color: var(--color-badge-danger-background-color-hover); box-shadow: inset 0 0 0 1px var(--color-badge-danger-border-color-hover); color: var(--color-badge-danger-text-color-hover); text-decoration-line: none; }
+  a.gl-badge.badge-danger:not(.disabled):hover .gl-badge-icon, a.gl-badge.badge-danger.is-hover .gl-badge-icon, a.gl-badge.badge-danger:not(.disabled):focus-visible .gl-badge-icon, a.gl-badge.badge-danger.is-focus .gl-badge-icon { color: var(--color-badge-danger-icon-color-hover); }
+  a.gl-badge.badge-danger:not(.disabled):focus-visible, a.gl-badge.badge-danger.is-focus { background-color: var(--color-badge-danger-background-color-hover); color: var(--color-badge-danger-text-color-hover); }
+  a.gl-badge.badge-danger:not(.disabled):active, a.gl-badge.badge-danger.is-active { background-color: var(--color-badge-danger-background-color-active); color: var(--color-badge-danger-text-color-active); }
+  a.gl-badge.badge-danger:not(.disabled):active .gl-badge-icon, a.gl-badge.badge-danger.is-active .gl-badge-icon { color: var(--color-badge-danger-icon-color-active); }
+  .gl-badge.badge-tier { background-color: var(--color-badge-tier-background-color-default); color: var(--color-badge-tier-text-color-default); }
+  .gl-badge.badge-tier .gl-badge-icon { color: var(--color-badge-tier-icon-color-default); transition: inherit; }
+  a.gl-badge.badge-tier:not(.disabled):hover, a.gl-badge.badge-tier.is-hover { background-color: var(--color-badge-tier-background-color-hover); box-shadow: inset 0 0 0 1px var(--color-badge-tier-border-color-hover); color: var(--color-badge-tier-text-color-hover); text-decoration-line: none; }
+  a.gl-badge.badge-tier:not(.disabled):hover .gl-badge-icon, a.gl-badge.badge-tier.is-hover .gl-badge-icon, a.gl-badge.badge-tier:not(.disabled):focus-visible .gl-badge-icon, a.gl-badge.badge-tier.is-focus .gl-badge-icon { color: var(--color-badge-tier-icon-color-hover); }
+  a.gl-badge.badge-tier:not(.disabled):focus-visible, a.gl-badge.badge-tier.is-focus { background-color: var(--color-badge-tier-background-color-hover); color: var(--color-badge-tier-text-color-hover); }
+  a.gl-badge.badge-tier:not(.disabled):active, a.gl-badge.badge-tier.is-active { background-color: var(--color-badge-tier-background-color-active); color: var(--color-badge-tier-text-color-active); }
+  a.gl-badge.badge-tier:not(.disabled):active .gl-badge-icon, a.gl-badge.badge-tier.is-active .gl-badge-icon { color: var(--color-badge-tier-icon-color-active); }
+  a.gl-badge:not(.disabled):focus-visible, a.gl-badge.is-focus,
+  a.gl-badge:not(.disabled):active, a.gl-badge.is-active { box-shadow: var(--shadow-focus); outline: none; }
+
+  /* Context: badge inside a button and inside a tab */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    cursor: pointer; border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: background-color var(--motion-duration-button) var(--motion-ease-gl), border-color var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .gl-button .gl-badge { padding: var(--space-0) var(--space-2); }
+  .mini-tab { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-4); line-height: var(--font-line-height-16); color: var(--color-action-neutral-foreground-color-default); box-shadow: inset 0 -2px 0 var(--color-neutral-1000); font-weight: var(--font-weight-bold); }
+  .mini-tab .gl-badge { margin: calc(var(--space-1) * -1) 0; font-weight: inherit; }
+
+  /* Context: merge request list row */
+  .mr-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-5); padding: var(--space-4) 0; border-bottom: var(--border-width) solid var(--color-border-color-default); max-width: 880px; }
+  .mr-row:first-child { border-top: var(--border-width) solid var(--color-border-color-default); }
+  .mr-title { color: var(--color-text-color-heading); font-weight: var(--font-weight-bold); }
+  .mr-meta { margin-top: var(--space-2); display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); }
+  .mono { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-badge, .gl-badge .gl-badge-icon, .gl-button { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Variants</h2>
+  <div class="row">
+    <span class="gl-badge badge-neutral">Neutral</span>
+    <span class="gl-badge badge-muted">Muted</span>
+    <span class="gl-badge badge-info">Info</span>
+    <span class="gl-badge badge-success">Success</span>
+    <span class="gl-badge badge-warning">Warning</span>
+    <span class="gl-badge badge-danger">Danger</span>
+    <span class="gl-badge badge-tier">Tier</span>
+  </div>
+  <div class="row">
+    <span class="gl-badge badge-neutral"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="gl-badge-content">main</span></span>
+    <span class="gl-badge badge-muted"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.5 4.5v-2h13v2h-13zM1 6a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6zm1.5 0v7.5h11V6h-11zM4 8.75A.75.75 0 0 1 4.75 8h6.5a.75.75 0 0 1 0 1.5h-6.5A.75.75 0 0 1 4 8.75z"/></svg></span><span class="gl-badge-content">Archived</span></span>
+    <span class="gl-badge badge-info"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-9.75 2.5a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5h-1V7H7a.75.75 0 0 0 0 1.5h.25v2h-1zM8 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg></span><span class="gl-badge-content">Draft</span></span>
+    <span class="gl-badge badge-success"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.5 3.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-.044 2.31a2.5 2.5 0 1 0-1.706.076v4.228a2.501 2.501 0 1 0 1.5 0V8.373a5.735 5.735 0 0 0 3.86 1.864 2.501 2.501 0 1 0 .01-1.504 4.254 4.254 0 0 1-3.664-2.922zM11.5 10.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-6 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="gl-badge-content">Merged</span></span>
+    <span class="gl-badge badge-warning"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.429 2.746a.5.5 0 0 0-.858 0L1.58 12.743a.5.5 0 0 0 .429.757h11.984a.5.5 0 0 0 .43-.757L8.428 2.746zm-2.144-.77C7.06.68 8.939.68 9.715 1.975l5.993 9.996c.799 1.333-.161 3.028-1.716 3.028H2.008C.453 15-.507 13.305.292 11.972l5.993-9.997zM9 11.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-.25-5.75a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 1.5 0v-3z"/></svg></span><span class="gl-badge-content">Needs attention</span></span>
+    <span class="gl-badge badge-danger"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM3.75 7.25a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5h-8.5z"/></svg></span><span class="gl-badge-content">Closed</span></span>
+    <span class="gl-badge badge-tier"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 10.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM14 6a5.997 5.997 0 0 1-2.886 5.13l.58 3.185L12 16l-1.623-.544L8 14.66l-2.377.796L4 16l.306-1.684.58-3.187A6 6 0 1 1 14 6zm-7.748 6h3.496l.322 1.772-1.594-.534-.476-.16-.476.16-1.594.534L6.252 12zM9.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></span><span class="gl-badge-content">Premium</span></span>
+  </div>
+
+  <h2>Pipeline status</h2>
+  <div class="row">
+    <a class="gl-badge badge-success" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M9.866 12.095l-1.95-1.95a.462.462 0 0 0-.647.01l-.964.964a.46.46 0 0 0-.01.646l3.013 3.014a.787.787 0 0 0 1.106.008l.425-.425 4.854-4.853a.462.462 0 0 0 .002-.659l-.964-.964a.468.468 0 0 0-.658.002l-4.207 4.207z"/></svg></span><span class="gl-badge-content">Passed</span></a>
+    <a class="gl-badge badge-danger" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M11 9.38L8.798 7.178a.455.455 0 0 0-.65.006l-.964.965a.462.462 0 0 0-.006.65L9.38 11l-2.202 2.202a.455.455 0 0 0 .006.65l.965.964a.462.462 0 0 0 .65.006L11 12.62l2.202 2.202a.455.455 0 0 0 .65-.006l.964-.965a.462.462 0 0 0 .006-.65L12.62 11l2.202-2.202a.455.455 0 0 0-.006-.65l-.965-.964a.462.462 0 0 0-.65-.006L11 9.38z"/></svg></span><span class="gl-badge-content">Failed</span></a>
+    <a class="gl-badge badge-info" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M11 4.714c3.457 0 6.286 2.829 6.286 6.286 0 3.457-2.829 6.286-6.286 6.286-2.043 0-3.929-1.1-5.186-2.672L11 11V4.714"/></svg></span><span class="gl-badge-content">Running</span></a>
+    <a class="gl-badge badge-warning" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M7.386 8.329c0-.315.157-.472.471-.472h1.414c.315 0 .472.157.472.472v5.342c0 .315-.157.472-.472.472H7.857c-.314 0-.471-.157-.471-.472V8.33m4.714 0c0-.315.157-.472.471-.472h1.415c.314 0 .471.157.471.472v5.342c0 .315-.157.472-.471.472H12.57c-.314 0-.471-.157-.471-.472V8.33"/></svg></span><span class="gl-badge-content">Pending</span></a>
+    <a class="gl-badge badge-neutral" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M16.5 11.99v-1.98l-1.238-.206c-.068-.273-.206-.546-.412-.956l.756-1.025-1.444-1.435-1.03.752a3.686 3.686 0 0 0-.963-.41L12.03 5.5h-1.994l-.206 1.23c-.343.068-.618.205-.962.41l-1.031-.752-1.444 1.435.687 1.025c-.206.341-.275.615-.412.956L5.5 9.941v1.981l1.237.205c.07.342.207.615.413.957l-.688 1.025 1.444 1.434 1.032-.683c.274.137.618.274.962.41l.206 1.23h2.063l.206-1.23c.344-.068.619-.205.963-.41l1.03.752 1.444-1.435-.756-1.025c.207-.341.344-.683.413-.956l1.031-.205zM11 13.017c-1.169 0-2.063-.889-2.063-2.05 0-1.162.894-2.05 2.063-2.05s2.063.888 2.063 2.05c0 1.161-.894 2.05-2.063 2.05z"/></svg></span><span class="gl-badge-content">Manual</span></a>
+    <a class="gl-badge badge-neutral" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M8.171 5.971l7.7 7.7a.76.76 0 0 1 0 1.1l-1.1 1.1a.76.76 0 0 1-1.1 0l-7.7-7.7a.76.76 0 0 1 0-1.1l1.1-1.1a.76.76 0 0 1 1.1 0"/></svg></span><span class="gl-badge-content">Canceled</span></a>
+    <a class="gl-badge badge-neutral" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M14.072 11.063l-2.82 2.82a.46.46 0 0 0-.001.652l.495.495a.457.457 0 0 0 .653-.001l3.7-3.7a.46.46 0 0 0 .001-.653l-.196-.196a.453.453 0 0 0-.03-.033l-3.479-3.479a.464.464 0 0 0-.654.007l-.548.548a.463.463 0 0 0-.007.654l2.886 2.886z"/><path d="M10.08 11.063l-2.819 2.82a.46.46 0 0 0-.002.652l.496.495a.457.457 0 0 0 .652-.001l3.7-3.7a.46.46 0 0 0 .002-.653l-.196-.196a.453.453 0 0 0-.03-.033l-3.48-3.479a.464.464 0 0 0-.653.007l-.548.548a.463.463 0 0 0-.007.654l2.886 2.886z"/></svg></span><span class="gl-badge-content">Skipped</span></a>
+  </div>
+  <div class="row">
+    <span class="caption">Icon only</span>
+    <a class="gl-badge badge-success badge-icon-only" href="#" aria-label="Passed"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M9.866 12.095l-1.95-1.95a.462.462 0 0 0-.647.01l-.964.964a.46.46 0 0 0-.01.646l3.013 3.014a.787.787 0 0 0 1.106.008l.425-.425 4.854-4.853a.462.462 0 0 0 .002-.659l-.964-.964a.468.468 0 0 0-.658.002l-4.207 4.207z"/></svg></span></a>
+    <a class="gl-badge badge-danger badge-icon-only" href="#" aria-label="Failed"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M11 9.38L8.798 7.178a.455.455 0 0 0-.65.006l-.964.965a.462.462 0 0 0-.006.65L9.38 11l-2.202 2.202a.455.455 0 0 0 .006.65l.965.964a.462.462 0 0 0 .65.006L11 12.62l2.202 2.202a.455.455 0 0 0 .65-.006l.964-.965a.462.462 0 0 0 .006-.65L12.62 11l2.202-2.202a.455.455 0 0 0-.006-.65l-.965-.964a.462.462 0 0 0-.65-.006L11 9.38z"/></svg></span></a>
+    <a class="gl-badge badge-info badge-icon-only" href="#" aria-label="Running"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M11 4.714c3.457 0 6.286 2.829 6.286 6.286 0 3.457-2.829 6.286-6.286 6.286-2.043 0-3.929-1.1-5.186-2.672L11 11V4.714"/></svg></span></a>
+    <a class="gl-badge badge-warning badge-icon-only" href="#" aria-label="Pending"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M7.386 8.329c0-.315.157-.472.471-.472h1.414c.315 0 .472.157.472.472v5.342c0 .315-.157.472-.472.472H7.857c-.314 0-.471-.157-.471-.472V8.33m4.714 0c0-.315.157-.472.471-.472h1.415c.314 0 .471.157.471.472v5.342c0 .315-.157.472-.471.472H12.57c-.314 0-.471-.157-.471-.472V8.33"/></svg></span></a>
+    <span class="gl-badge badge-neutral badge-icon-only" aria-label="Locked"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 5a4 4 0 1 1 8 0v1h1a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h1V5zm6.5 0v1h-5V5a2.5 2.5 0 0 1 5 0zm-7 2.5v6h9v-6h-9zM9 12V9H7v3h2z"/></svg></span></span>
+    <span class="gl-badge badge-tier badge-icon-only" aria-label="Ultimate"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 10.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM14 6a5.997 5.997 0 0 1-2.886 5.13l.58 3.185L12 16l-1.623-.544L8 14.66l-2.377.796L4 16l.306-1.684.58-3.187A6 6 0 1 1 14 6zm-7.748 6h3.496l.322 1.772-1.594-.534-.476-.16-.476.16-1.594.534L6.252 12zM9.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></span></span>
+  </div>
+
+  <h2>Link badge states</h2>
+  <div class="row">
+    <span class="caption">Info</span>
+    <a class="gl-badge badge-info" href="#">Default</a>
+    <a class="gl-badge badge-info is-hover" href="#">Hover</a>
+    <a class="gl-badge badge-info is-active" href="#">Active</a>
+    <a class="gl-badge badge-info is-focus" href="#">Focus</a>
+    <span class="caption" style="margin-left: var(--space-6)">Success</span>
+    <a class="gl-badge badge-success" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M9.866 12.095l-1.95-1.95a.462.462 0 0 0-.647.01l-.964.964a.46.46 0 0 0-.01.646l3.013 3.014a.787.787 0 0 0 1.106.008l.425-.425 4.854-4.853a.462.462 0 0 0 .002-.659l-.964-.964a.468.468 0 0 0-.658.002l-4.207 4.207z"/></svg></span>Default</a>
+    <a class="gl-badge badge-success is-hover" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M9.866 12.095l-1.95-1.95a.462.462 0 0 0-.647.01l-.964.964a.46.46 0 0 0-.01.646l3.013 3.014a.787.787 0 0 0 1.106.008l.425-.425 4.854-4.853a.462.462 0 0 0 .002-.659l-.964-.964a.468.468 0 0 0-.658.002l-4.207 4.207z"/></svg></span>Hover</a>
+    <a class="gl-badge badge-success is-active" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M9.866 12.095l-1.95-1.95a.462.462 0 0 0-.647.01l-.964.964a.46.46 0 0 0-.01.646l3.013 3.014a.787.787 0 0 0 1.106.008l.425-.425 4.854-4.853a.462.462 0 0 0 .002-.659l-.964-.964a.468.468 0 0 0-.658.002l-4.207 4.207z"/></svg></span>Active</a>
+  </div>
+
+  <h2>Sizes and context</h2>
+  <div class="row">
+    <span class="caption">Default 20px</span>
+    <span class="gl-badge badge-neutral">1,204</span>
+    <span class="caption" style="margin-left: var(--space-6)">In button</span>
+    <button class="gl-button" type="button">Open issues <span class="gl-badge badge-neutral">38</span></button>
+    <span class="caption" style="margin-left: var(--space-6)">In tab</span>
+    <span class="mini-tab">Merge requests <span class="gl-badge badge-neutral">12</span></span>
+  </div>
+  <div style="margin-top: var(--space-5)">
+    <div class="mr-row">
+      <div>
+        <div class="mr-title">Cache Terraform provider plugins between pipeline runs</div>
+        <div class="mr-meta"><span>!482 · opened 2 days ago by Nadia Torres</span><span class="gl-badge badge-neutral"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="mono">ci/tf-plugin-cache</span></span><span class="gl-badge badge-info">Draft</span></div>
+      </div>
+      <a class="gl-badge badge-success" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M9.866 12.095l-1.95-1.95a.462.462 0 0 0-.647.01l-.964.964a.46.46 0 0 0-.01.646l3.013 3.014a.787.787 0 0 0 1.106.008l.425-.425 4.854-4.853a.462.462 0 0 0 .002-.659l-.964-.964a.468.468 0 0 0-.658.002l-4.207 4.207z"/></svg></span>Passed</a>
+    </div>
+    <div class="mr-row">
+      <div>
+        <div class="mr-title">Rotate runner registration tokens for atlas-api</div>
+        <div class="mr-meta"><span>!479 · opened 4 days ago by Omar Haddad</span><span class="gl-badge badge-warning">Needs review</span><span class="gl-badge badge-tier">Ultimate</span></div>
+      </div>
+      <a class="gl-badge badge-danger" href="#"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M11 9.38L8.798 7.178a.455.455 0 0 0-.65.006l-.964.965a.462.462 0 0 0-.006.65L9.38 11l-2.202 2.202a.455.455 0 0 0 .006.65l.965.964a.462.462 0 0 0 .65.006L11 12.62l2.202 2.202a.455.455 0 0 0 .65-.006l.964-.965a.462.462 0 0 0 .006-.65L12.62 11l2.202-2.202a.455.455 0 0 0-.006-.65l-.965-.964a.462.462 0 0 0-.65-.006L11 9.38z"/></svg></span>Failed</a>
+    </div>
+  </div>
+</body>
+</html>

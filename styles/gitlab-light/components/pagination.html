@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+component: pagination
+purpose: GitLab Pajamas pagination (GlPagination) for issue, merge request and pipeline lists, plus keyset (previous/next only) pagination.
+variants: prev/next with labels, numbered pages, active, ellipsis, disabled prev/next, hover, focus, compact icon-only, keyset pagination, interactive
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-pagination*, .gl-keyset-pagination). Text is 14px with 16px line-height and no wrapping. Items: min-width 32px, padding 8px, 1px transparent border, 8px radius (--radius-action), action-neutral colors (text #28272d, hover bg rgba(5,5,6,.06), pressed rgba(5,5,6,.16)). The active page uses the action-selected colors (bg/border #3a383d, white text; hover #18171d, pressed #050408). Disabled items (ellipsis, unavailable prev/next) are transparent with #8a8888 text. Focus ring 0 0 0 1px #fff, 0 0 0 3px #1f73ca. The 4px gap between chevron and label on prev/next is derived from the spacing scale (GitLab sets it with utility classes). Keyset pagination is a pair of default gl-buttons with their own 8px radius and 0 8px padding; the 8px gap between them is a spacing-scale value. Motion: color, background-color, border-color and box-shadow 200ms cubic-bezier(.22,.61,.36,1) (--motion-duration-button, --motion-ease-gl). Under prefers-reduced-motion the transitions are removed. The interactive example re-renders pages on click (demo JS); the window of 2 pages around the current page with first/last and ellipses is a demo choice. Icons are @gitlab/svgs (MIT). The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pagination</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
+  .row + .row { margin-top: var(--space-4); }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .caption { font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); min-width: 120px; }
+
+  /* GlPagination */
+  .gl-pagination { font-size: var(--font-size-base); text-wrap: nowrap; }
+  .gl-pagination ul { display: flex; margin: var(--space-0); padding-left: var(--space-0); list-style-type: none; border-radius: var(--radius-action); }
+  .gl-pagination a, .gl-pagination-item { color: var(--color-action-neutral-foreground-color-default); }
+  .gl-pagination-item {
+    display: flex; justify-content: center; align-items: center; gap: var(--space-2); min-width: var(--space-7); padding: var(--space-3);
+    line-height: var(--font-line-height-16); text-align: center; text-decoration-line: none; cursor: pointer; outline: none;
+    background-color: var(--color-action-neutral-background-color-default); border: var(--border-width) solid var(--color-action-neutral-border-color-default); border-radius: var(--radius-action);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-pagination-item:hover, .gl-pagination-item.is-hover { background-color: var(--color-action-neutral-background-color-hover); border-color: var(--color-action-neutral-border-color-hover); color: var(--color-action-neutral-foreground-color-hover); text-decoration-line: none; }
+  .gl-pagination-item:active { background-color: var(--color-action-neutral-background-color-active); border-color: var(--color-action-neutral-border-color-active); color: var(--color-action-neutral-foreground-color-active); }
+  .gl-pagination-item:focus-visible, .gl-pagination-item.is-focus { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-pagination-item:not(.disabled).active { background-color: var(--color-action-selected-background-color-default); border-color: var(--color-action-selected-border-color-default); color: var(--color-action-selected-foreground-color-default); }
+  .gl-pagination-item:not(.disabled).active:hover, .gl-pagination-item:not(.disabled).active.is-hover { background-color: var(--color-action-selected-background-color-hover); border-color: var(--color-action-selected-border-color-hover); color: var(--color-action-selected-foreground-color-hover); }
+  .gl-pagination-item:not(.disabled).active:active { background-color: var(--color-action-selected-background-color-active); border-color: var(--color-action-selected-border-color-active); color: var(--color-action-selected-foreground-color-active); }
+  .gl-pagination .disabled .gl-pagination-item { background-color: initial; border-color: var(--color-border-color-transparent); color: var(--color-action-disabled-foreground-color); cursor: default; pointer-events: none; }
+
+  /* GlKeysetPagination (default buttons) */
+  .gl-keyset-pagination { display: inline-flex; gap: var(--space-3); }
+  .gl-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: var(--space-7); padding: 0 var(--space-3); margin: 0; cursor: pointer; outline: none;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-action);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .gl-button:active { background-color: var(--color-button-default-primary-background-color-active); border-color: var(--color-button-default-primary-border-color-active); }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); }
+  .gl-button[disabled] { background-color: var(--color-button-disabled-background-color); border-color: var(--color-button-disabled-border-color); color: var(--color-button-disabled-foreground-color); cursor: not-allowed; }
+
+  /* list context */
+  .list { max-width: 960px; }
+  .list-row { display: flex; justify-content: space-between; padding: var(--space-4) 0; border-bottom: var(--border-width) solid var(--color-border-color-default); }
+  .list-row:first-child { border-top: var(--border-width) solid var(--color-border-color-default); }
+  .list-row .t { color: var(--color-text-color-heading); font-weight: var(--font-weight-bold); }
+  .list-row .m { color: var(--color-text-color-subtle); font-size: var(--font-size-100); line-height: var(--font-line-height-16); }
+  .list-foot { display: flex; justify-content: center; margin-top: var(--space-5); }
+  .mono { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-pagination-item, .gl-button { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Numbered pages</h2>
+  <div class="row">
+    <span class="caption">Middle page</span>
+    <nav class="gl-pagination" aria-label="Pagination">
+      <ul>
+        <li class="page-item"><a class="gl-pagination-item" href="#" aria-label="Go to previous page"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0z"/></svg></span><span>Previous</span></a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">1</a></li>
+        <li class="page-item disabled"><span class="gl-pagination-item" aria-hidden="true">…</span></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">7</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">8</a></li>
+        <li class="page-item"><a class="gl-pagination-item active" href="#" aria-current="page">9</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">10</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">11</a></li>
+        <li class="page-item disabled"><span class="gl-pagination-item" aria-hidden="true">…</span></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">42</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#" aria-label="Go to next page"><span>Next</span><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="row">
+    <span class="caption">First page (prev disabled)</span>
+    <nav class="gl-pagination" aria-label="Pagination">
+      <ul>
+        <li class="page-item disabled"><span class="gl-pagination-item" aria-disabled="true"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0z"/></svg></span><span>Previous</span></span></li>
+        <li class="page-item"><a class="gl-pagination-item active" href="#" aria-current="page">1</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">2</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">3</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">4</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">5</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#" aria-label="Go to next page"><span>Next</span><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="row">
+    <span class="caption">Last page (next disabled)</span>
+    <nav class="gl-pagination" aria-label="Pagination">
+      <ul>
+        <li class="page-item"><a class="gl-pagination-item" href="#" aria-label="Go to previous page"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0z"/></svg></span><span>Previous</span></a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">1</a></li>
+        <li class="page-item disabled"><span class="gl-pagination-item" aria-hidden="true">…</span></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">40</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">41</a></li>
+        <li class="page-item"><a class="gl-pagination-item active" href="#" aria-current="page">42</a></li>
+        <li class="page-item disabled"><span class="gl-pagination-item" aria-disabled="true"><span>Next</span><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></span></li>
+      </ul>
+    </nav>
+  </div>
+
+  <h2>States, compact and keyset</h2>
+  <div class="row">
+    <span class="caption">States</span>
+    <nav class="gl-pagination" aria-label="States">
+      <ul>
+        <li class="page-item"><a class="gl-pagination-item" href="#">2</a></li>
+        <li class="page-item"><a class="gl-pagination-item is-hover" href="#">3</a></li>
+        <li class="page-item"><a class="gl-pagination-item active" href="#">4</a></li>
+        <li class="page-item"><a class="gl-pagination-item active is-hover" href="#">5</a></li>
+        <li class="page-item"><a class="gl-pagination-item is-focus" href="#">6</a></li>
+      </ul>
+    </nav>
+    <span class="caption" style="min-width: 0; margin-left: var(--space-5)">Compact</span>
+    <nav class="gl-pagination" aria-label="Compact">
+      <ul>
+        <li class="page-item"><a class="gl-pagination-item" href="#" aria-label="Go to previous page"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0z"/></svg></span></a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">1</a></li>
+        <li class="page-item"><a class="gl-pagination-item active" href="#">2</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#">3</a></li>
+        <li class="page-item"><a class="gl-pagination-item" href="#" aria-label="Go to next page"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></a></li>
+      </ul>
+    </nav>
+    <span class="caption" style="min-width: 0; margin-left: var(--space-5)">Keyset</span>
+    <div class="gl-keyset-pagination">
+      <button class="gl-button" type="button" disabled><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0z"/></svg></span>Previous</button>
+      <button class="gl-button" type="button">Next<span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></button>
+    </div>
+  </div>
+
+  <h2>Interactive (click a page)</h2>
+  <div class="list">
+    <div class="list-row"><span class="t">Pipeline #20481 · <span class="mono">main</span></span><span class="m">passed · 6m 12s · Nadia Torres</span></div>
+    <div class="list-row"><span class="t">Pipeline #20477 · <span class="mono">ci/tf-plugin-cache</span></span><span class="m">failed · 2m 48s · Omar Haddad</span></div>
+    <div class="list-row"><span class="t">Pipeline #20470 · <span class="mono">release/17-8</span></span><span class="m">passed · 11m 03s · Priya Raman</span></div>
+    <div class="list-foot"><nav class="gl-pagination" aria-label="Pipelines pagination" id="live"><ul></ul></nav></div>
+  </div>
+
+  <template id="icon-left"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0z"/></svg></template>
+  <template id="icon-right"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></template>
+  <script>
+    // Demo only: re-render a 20-page pagination around the current page.
+    const total = 20; let current = 6;
+    const ul = document.querySelector('#live ul');
+    const left = document.getElementById('icon-left').innerHTML, right = document.getElementById('icon-right').innerHTML;
+    function item(html, page, opts = {}) {
+      const li = document.createElement('li'); li.className = 'page-item' + (opts.disabled ? ' disabled' : '');
+      const el = document.createElement(opts.disabled ? 'span' : 'a');
+      el.className = 'gl-pagination-item' + (opts.active ? ' active' : ''); el.innerHTML = html;
+      if (!opts.disabled) { el.href = '#'; el.addEventListener('click', (e) => { e.preventDefault(); current = page; render(); ul.querySelector('[data-page="' + page + '"]')?.focus(); }); el.dataset.page = page; }
+      if (opts.active) el.setAttribute('aria-current', 'page');
+      li.appendChild(el); return li;
+    }
+    function render() {
+      ul.innerHTML = '';
+      ul.appendChild(item('<span class="gl-icon">' + left + '</span><span>Previous</span>', current - 1, { disabled: current === 1 }));
+      const pages = new Set([1, total]);
+      for (let p = current - 2; p <= current + 2; p++) if (p >= 1 && p <= total) pages.add(p);
+      let prev = 0;
+      [...pages].sort((a, b) => a - b).forEach((p) => {
+        if (p - prev > 1) ul.appendChild(item('…', null, { disabled: true }));
+        ul.appendChild(item(String(p), p, { active: p === current }));
+        prev = p;
+      });
+      ul.appendChild(item('<span>Next</span><span class="gl-icon">' + right + '</span>', current + 1, { disabled: current === total }));
+    }
+    render();
+    document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  </script>
+</body>
+</html>

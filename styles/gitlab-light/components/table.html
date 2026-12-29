@@ -1,0 +1,216 @@
+<!doctype html>
+<!--
+component: table
+purpose: GitLab Pajamas table (GlTable, table.gl-table) shown as a CI/CD pipelines list with status badges, sortable headers, hover rows and row actions.
+variants: default, sortable header (sorted descending, sortable on hover), hover row, table-sm, status badges (passed, failed, running, pending, canceled, skipped), row action buttons
+notes: Values from @gitlab/ui 147.1.1 table.gl-table. Transparent table bg, no outer border. Every td/th has a 1px solid #dcdbd9 bottom border, 16px padding (8px with .table-sm), 14px/16px text at weight 400, color #3a383d and vertical-align top. thead th is weight 600 in #18171d. The sort icon wrapper has a 4px left margin and the sort icon is #18171d (--gl-table-sorting-icon-color, not in tokens.css, so --color-text-color-heading, same value). Unsorted sortable columns hide the icon and show it on th:hover (display:flex); sorted headers keep padding-right 16px. GlTable draws the sort indicator as an up/down arrow glyph; here it is the @gitlab/svgs arrow-up / arrow-down icon (16px). .table-hover rows get bg #0505060f (--gl-table-row-background-color-hover, not in tokens.css, so --color-action-neutral-background-color-hover, same value). Rows have no hover transition in GitLab UI (instant). Focus-visible rows use the 0 0 0 1px #fff, 0 0 0 3px #1f73ca ring. Status badges are GlBadge pills (12px/16px, padding 2px 6px, 4px icon gap) with @gitlab/svgs status_*_borderless icons; badge color transition 200ms cubic-bezier(.22,.61,.36,1). Row actions reuse the button.html GlButton classes (200ms --motion-ease-gl). Avatars are GlAvatar s24 circle identicons. Transitions are disabled under prefers-reduced-motion. The .is-hover classes force states for the demo. Icons are @gitlab/svgs (MIT).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  a { color: var(--color-text-color-link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* GlTable */
+  table.gl-table { width: 100%; border-collapse: collapse; background-color: transparent; color: var(--color-text-color-default); }
+  table.gl-table tr td, table.gl-table tr th {
+    background-color: transparent; border: 0; border-bottom: var(--border-width) solid var(--color-border-color-default);
+    color: var(--color-text-color-default); font-size: var(--font-size-base); font-weight: var(--font-weight-normal); line-height: var(--font-line-height-16);
+    padding: var(--space-5); vertical-align: top; text-align: left;
+  }
+  table.gl-table tr:focus-visible { box-shadow: var(--shadow-focus); outline: none; position: relative; z-index: 1; }
+  table.gl-table.table-sm tr td, table.gl-table.table-sm tr th { padding: var(--space-3); }
+  table.gl-table thead tr th { color: var(--color-text-color-heading); font-weight: var(--font-weight-bold); }
+  table.gl-table thead tr th[aria-sort] { cursor: pointer; user-select: none; }
+  table.gl-table .th-inner { display: flex; align-items: center; }
+  table.gl-table thead tr th.gl-table-th-align-right { text-align: right; }
+  table.gl-table thead tr th.gl-table-th-align-right > .th-inner { flex-direction: row-reverse; }
+  table.gl-table thead tr th .gl-table-th-sort-icon-wrapper { display: flex; justify-content: center; width: 16px; margin-left: var(--space-2); }
+  table.gl-table thead tr th.gl-table-th-align-right > .th-inner .gl-table-th-sort-icon-wrapper { margin-left: var(--space-0); margin-right: var(--space-2); }
+  table.gl-table thead tr th [name=sort-icon] { color: var(--color-text-color-heading); user-select: none; }
+  table.gl-table thead tr th [name=sort-icon].is-hidden { display: none; }
+  table.gl-table thead th:hover [name=sort-icon], table.gl-table thead th.is-hover [name=sort-icon] { display: flex !important; }
+  table.gl-table.table-hover tbody tr:hover, table.gl-table.table-hover tbody tr.is-hover { background-color: var(--color-action-neutral-background-color-hover); }
+  table.gl-table td.align-right { text-align: right; }
+
+  /* cell content */
+  .mono { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+  .cell-stack { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+  .meta { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text-color-subtle); }
+  .meta .gl-icon { color: var(--color-icon-color-subtle); }
+  .meta-row { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  .subtle { color: var(--color-text-color-subtle); }
+  .strong-link { font-weight: var(--font-weight-bold); }
+
+  /* GlBadge */
+  .gl-badge { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-1) var(--space-2-5); border-radius: var(--radius-full);
+    font-size: var(--font-size-sm); font-weight: var(--font-weight-normal); line-height: var(--font-line-height-16); white-space: nowrap;
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl), border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl); }
+  .gl-badge .gl-badge-icon { width: 16px; height: 16px; }
+  .badge-neutral { background-color: var(--color-badge-neutral-background-color-default); color: var(--color-badge-neutral-text-color-default); }
+  .badge-neutral .gl-badge-icon { color: var(--color-badge-neutral-icon-color-default); }
+  .badge-info { background-color: var(--color-badge-info-background-color-default); color: var(--color-badge-info-text-color-default); }
+  .badge-info .gl-badge-icon { color: var(--color-badge-info-icon-color-default); }
+  .badge-success { background-color: var(--color-badge-success-background-color-default); color: var(--color-badge-success-text-color-default); }
+  .badge-success .gl-badge-icon { color: var(--color-badge-success-icon-color-default); }
+  .badge-warning { background-color: var(--color-badge-warning-background-color-default); color: var(--color-badge-warning-text-color-default); }
+  .badge-warning .gl-badge-icon { color: var(--color-badge-warning-icon-color-default); }
+  .badge-danger { background-color: var(--color-badge-danger-background-color-default); color: var(--color-badge-danger-text-color-default); }
+  .badge-danger .gl-badge-icon { color: var(--color-badge-danger-icon-color-default); }
+
+  /* GlAvatar s24 identicon */
+  .gl-avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; line-height: 1;
+    outline: var(--border-width) solid var(--color-avatar-border-color-default); outline-offset: -1px; }
+  .gl-avatar-s24 { width: var(--space-6); height: var(--space-6); font-size: var(--font-size-400); border-radius: var(--radius-avatar-square); }
+  .gl-avatar-circle { border-radius: var(--radius-full); }
+  .bg1 { background-color: var(--color-avatar-fallback-background-color-red); color: var(--color-avatar-fallback-text-color-red); }
+  .bg2 { background-color: var(--color-avatar-fallback-background-color-purple); color: var(--color-avatar-fallback-text-color-purple); }
+  .bg4 { background-color: var(--color-avatar-fallback-background-color-blue); color: var(--color-avatar-fallback-text-color-blue); }
+  .bg5 { background-color: var(--color-avatar-fallback-background-color-green); color: var(--color-avatar-fallback-text-color-green); }
+  .bg6 { background-color: var(--color-avatar-fallback-background-color-orange); color: var(--color-avatar-fallback-text-color-orange); }
+  .user { display: inline-flex; align-items: center; gap: var(--space-3); }
+
+  /* GlButton (subset of button.html) */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; text-decoration: none; outline: none;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); }
+  .gl-button .gl-button-icon { margin-right: var(--space-2); }
+  .gl-button.btn-sm { min-height: var(--space-6); min-width: var(--space-6); padding: 0 var(--space-3); }
+  .btn-default:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-default:active { background-color: var(--color-button-default-primary-background-color-active); border-color: var(--color-button-default-primary-border-color-active); }
+  .btn-default-tertiary { background-color: var(--color-button-default-tertiary-background-color-default); border-color: var(--color-button-default-tertiary-border-color-default); color: var(--color-button-default-tertiary-foreground-color-default); }
+  .btn-default-tertiary:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .btn-default-tertiary:active { background-color: var(--color-button-default-tertiary-background-color-active); }
+  .btn-icon { padding-left: 0; padding-right: 0; }
+  .btn-icon .gl-button-icon { margin-right: 0; }
+  .actions { display: inline-flex; gap: var(--space-3); justify-content: flex-end; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button, .gl-badge { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Pipelines (sortable, hover rows)</h2>
+  <table class="gl-table table-hover" aria-label="Pipelines">
+    <thead>
+      <tr>
+        <th scope="col" style="width: 140px">Status</th>
+        <th scope="col" aria-sort="descending"><div class="th-inner">Pipeline<div class="gl-table-th-sort-icon-wrapper"><span name="sort-icon" class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.72 10.159a.75.75 0 1 1 1.06 1.06l-3.25 3.25L8 15l-.53-.53-3.25-3.25a.75.75 0 0 1 1.06-1.061l1.97 1.97V1.75a.75.75 0 1 1 1.5 0v10.379l1.97-1.97z"/></svg></span></div></div></th>
+        <th scope="col">Created by</th>
+        <th scope="col" aria-sort="none" class="is-hover"><div class="th-inner">Duration<div class="gl-table-th-sort-icon-wrapper"><span name="sort-icon" class="gl-icon is-hidden"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.72 5.841a.75.75 0 1 0 1.06-1.06L8.53 1.53 8 1l-.53.53-3.25 3.25a.75.75 0 0 0 1.06 1.061l1.97-1.97V14.25a.75.75 0 0 0 1.5 0V3.871l1.97 1.97z"/></svg></span></div></div></th>
+        <th scope="col" aria-sort="none"><div class="th-inner">Created<div class="gl-table-th-sort-icon-wrapper"><span name="sort-icon" class="gl-icon is-hidden"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.72 5.841a.75.75 0 1 0 1.06-1.06L8.53 1.53 8 1l-.53.53-3.25 3.25a.75.75 0 0 0 1.06 1.061l1.97-1.97V14.25a.75.75 0 0 0 1.5 0V3.871l1.97 1.97z"/></svg></span></div></div></th>
+        <th scope="col" class="gl-table-th-align-right" aria-label="Actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr tabindex="0">
+        <td><span class="gl-badge badge-success"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M9.866 12.095l-1.95-1.95a.462.462 0 0 0-.647.01l-.964.964a.46.46 0 0 0-.01.646l3.013 3.014a.787.787 0 0 0 1.106.008l.425-.425 4.854-4.853a.462.462 0 0 0 .002-.659l-.964-.964a.468.468 0 0 0-.658.002l-4.207 4.207z"/></svg></span>Passed</span></td>
+        <td><div class="cell-stack">
+          <a href="#" class="strong-link">Update runner cache keys for monorepo jobs</a>
+          <div class="meta-row"><span class="meta">#48213</span><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="mono">main</span></span><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 12c1.953 0 3.579-1.4 3.93-3.25h3.32a.75.75 0 0 0 0-1.5h-3.32a4.001 4.001 0 0 0-7.86 0H.75a.75.75 0 0 0 0 1.5h3.32A4.001 4.001 0 0 0 8 12z"/></svg></span><a href="#" class="mono">8f3c2a1d</a></span></div>
+        </div></td>
+        <td><span class="user"><span class="gl-avatar gl-avatar-s24 gl-avatar-circle bg4">N</span>Nadia Torres</span></td>
+        <td><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.75 3.75a.75.75 0 0 0-1.5 0v4.56l.22.22 2.254 2.254a.75.75 0 1 0 1.06-1.06L8.75 7.689V3.75z"/></svg></span>00:06:42</span></td>
+        <td class="subtle">12 minutes ago</td>
+        <td class="align-right"><div class="actions">
+          <button class="gl-button btn-default btn-icon" type="button" aria-label="Download artifacts"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.78 7.159a.75.75 0 0 0-1.06 0l-1.97 1.97V1.75a.75.75 0 0 0-1.5 0v7.379l-1.97-1.97a.75.75 0 0 0-1.06 1.06l3.25 3.25L8 12l.53-.53 3.25-3.25a.75.75 0 0 0 0-1.061zM2.5 9.75a.75.75 0 0 0-1.5 0V13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.75a.75.75 0 0 0-1.5 0V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V9.75z"/></svg></span></button>
+          <button class="gl-button btn-default btn-icon" type="button" aria-label="Retry"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.32.029a8 8 0 0 1 7.18 3.307V1.75a.75.75 0 0 1 1.5 0V6h-4.25a.75.75 0 0 1 0-1.5h1.727A6.5 6.5 0 0 0 1.694 6.424.75.75 0 1 1 .239 6.06 8 8 0 0 1 7.319.03zm-3.4 14.852A8 8 0 0 0 15.76 9.94a.75.75 0 0 0-1.455-.364A6.5 6.5 0 0 1 2.523 11.5H4.25a.75.75 0 0 0 0-1.5H0v4.25a.75.75 0 0 0 1.5 0v-1.586a8 8 0 0 0 2.42 2.217z"/></svg></span></button>
+        </div></td>
+      </tr>
+      <tr class="is-hover">
+        <td><span class="gl-badge badge-danger"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M11 9.38L8.798 7.178a.455.455 0 0 0-.65.006l-.964.965a.462.462 0 0 0-.006.65L9.38 11l-2.202 2.202a.455.455 0 0 0 .006.65l.965.964a.462.462 0 0 0 .65.006L11 12.62l2.202 2.202a.455.455 0 0 0 .65-.006l.964-.965a.462.462 0 0 0 .006-.65L12.62 11l2.202-2.202a.455.455 0 0 0-.006-.65l-.965-.964a.462.462 0 0 0-.65-.006L11 9.38z"/></svg></span>Failed</span></td>
+        <td><div class="cell-stack">
+          <a href="#" class="strong-link">Add rate limiting to webhook endpoints</a>
+          <div class="meta-row"><span class="meta">#48209</span><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="mono">feat/webhook-throttle</span></span><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 12c1.953 0 3.579-1.4 3.93-3.25h3.32a.75.75 0 0 0 0-1.5h-3.32a4.001 4.001 0 0 0-7.86 0H.75a.75.75 0 0 0 0 1.5h3.32A4.001 4.001 0 0 0 8 12z"/></svg></span><a href="#" class="mono">c41e90b7</a></span></div>
+        </div></td>
+        <td><span class="user"><span class="gl-avatar gl-avatar-s24 gl-avatar-circle bg2">O</span>Omar Haddad</span></td>
+        <td><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.75 3.75a.75.75 0 0 0-1.5 0v4.56l.22.22 2.254 2.254a.75.75 0 1 0 1.06-1.06L8.75 7.689V3.75z"/></svg></span>00:03:15</span></td>
+        <td class="subtle">38 minutes ago</td>
+        <td class="align-right"><div class="actions">
+          <button class="gl-button btn-default btn-icon" type="button" aria-label="Download artifacts"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.78 7.159a.75.75 0 0 0-1.06 0l-1.97 1.97V1.75a.75.75 0 0 0-1.5 0v7.379l-1.97-1.97a.75.75 0 0 0-1.06 1.06l3.25 3.25L8 12l.53-.53 3.25-3.25a.75.75 0 0 0 0-1.061zM2.5 9.75a.75.75 0 0 0-1.5 0V13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.75a.75.75 0 0 0-1.5 0V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V9.75z"/></svg></span></button>
+          <button class="gl-button btn-default btn-icon" type="button" aria-label="Retry"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.32.029a8 8 0 0 1 7.18 3.307V1.75a.75.75 0 0 1 1.5 0V6h-4.25a.75.75 0 0 1 0-1.5h1.727A6.5 6.5 0 0 0 1.694 6.424.75.75 0 1 1 .239 6.06 8 8 0 0 1 7.319.03zm-3.4 14.852A8 8 0 0 0 15.76 9.94a.75.75 0 0 0-1.455-.364A6.5 6.5 0 0 1 2.523 11.5H4.25a.75.75 0 0 0 0-1.5H0v4.25a.75.75 0 0 0 1.5 0v-1.586a8 8 0 0 0 2.42 2.217z"/></svg></span></button>
+        </div></td>
+      </tr>
+      <tr>
+        <td><span class="gl-badge badge-info"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M11 4.714c3.457 0 6.286 2.829 6.286 6.286 0 3.457-2.829 6.286-6.286 6.286-2.043 0-3.929-1.1-5.186-2.672L11 11V4.714"/></svg></span>Running</span></td>
+        <td><div class="cell-stack">
+          <a href="#" class="strong-link">Migrate terraform state to remote backend</a>
+          <div class="meta-row"><span class="meta">#48207</span><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="mono">infra/remote-state</span></span><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 12c1.953 0 3.579-1.4 3.93-3.25h3.32a.75.75 0 0 0 0-1.5h-3.32a4.001 4.001 0 0 0-7.86 0H.75a.75.75 0 0 0 0 1.5h3.32A4.001 4.001 0 0 0 8 12z"/></svg></span><a href="#" class="mono">5b7d01ee</a></span></div>
+        </div></td>
+        <td><span class="user"><span class="gl-avatar gl-avatar-s24 gl-avatar-circle bg5">L</span>Lena Kowalski</span></td>
+        <td><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.75 3.75a.75.75 0 0 0-1.5 0v4.56l.22.22 2.254 2.254a.75.75 0 1 0 1.06-1.06L8.75 7.689V3.75z"/></svg></span>00:01:58</span></td>
+        <td class="subtle">1 hour ago</td>
+        <td class="align-right"><div class="actions">
+          <button class="gl-button btn-default btn-icon" type="button" aria-label="Cancel"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.035 13.096a6.5 6.5 0 0 1-9.131-9.131l9.131 9.131zm1.061-1.06L3.965 2.903a6.5 6.5 0 0 1 9.131 9.131zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0z"/></svg></span></button>
+        </div></td>
+      </tr>
+      <tr>
+        <td><span class="gl-badge badge-warning"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M7.386 8.329c0-.315.157-.472.471-.472h1.414c.315 0 .472.157.472.472v5.342c0 .315-.157.472-.472.472H7.857c-.314 0-.471-.157-.471-.472V8.33m4.714 0c0-.315.157-.472.471-.472h1.415c.314 0 .471.157.471.472v5.342c0 .315-.157.472-.471.472H12.57c-.314 0-.471-.157-.471-.472V8.33"/></svg></span>Pending</span></td>
+        <td><div class="cell-stack">
+          <a href="#" class="strong-link">Bump orbit-web to Node 22</a>
+          <div class="meta-row"><span class="meta">#48204</span><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="mono">chore/node-22</span></span><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 12c1.953 0 3.579-1.4 3.93-3.25h3.32a.75.75 0 0 0 0-1.5h-3.32a4.001 4.001 0 0 0-7.86 0H.75a.75.75 0 0 0 0 1.5h3.32A4.001 4.001 0 0 0 8 12z"/></svg></span><a href="#" class="mono">a09f6c33</a></span></div>
+        </div></td>
+        <td><span class="user"><span class="gl-avatar gl-avatar-s24 gl-avatar-circle bg6">P</span>Priya Raman</span></td>
+        <td class="subtle">Queued</td>
+        <td class="subtle">2 hours ago</td>
+        <td class="align-right"><div class="actions">
+          <button class="gl-button btn-default btn-icon" type="button" aria-label="Cancel"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.035 13.096a6.5 6.5 0 0 1-9.131-9.131l9.131 9.131zm1.061-1.06L3.965 2.903a6.5 6.5 0 0 1 9.131 9.131zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0z"/></svg></span></button>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Small (table-sm): jobs</h2>
+  <div class="split">
+    <table class="gl-table table-sm table-hover" aria-label="Jobs">
+      <thead>
+        <tr><th scope="col">Status</th><th scope="col">Job</th><th scope="col">Stage</th><th scope="col" class="gl-table-th-align-right" aria-sort="ascending"><div class="th-inner">Duration<div class="gl-table-th-sort-icon-wrapper"><span name="sort-icon" class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.72 5.841a.75.75 0 1 0 1.06-1.06L8.53 1.53 8 1l-.53.53-3.25 3.25a.75.75 0 0 0 1.06 1.061l1.97-1.97V14.25a.75.75 0 0 0 1.5 0V3.871l1.97 1.97z"/></svg></span></div></div></th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="gl-badge badge-success"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M9.866 12.095l-1.95-1.95a.462.462 0 0 0-.647.01l-.964.964a.46.46 0 0 0-.01.646l3.013 3.014a.787.787 0 0 0 1.106.008l.425-.425 4.854-4.853a.462.462 0 0 0 .002-.659l-.964-.964a.468.468 0 0 0-.658.002l-4.207 4.207z"/></svg></span>Passed</span></td><td><a href="#" class="mono">lint:eslint</a></td><td>test</td><td class="align-right">00:00:48</td></tr>
+        <tr><td><span class="gl-badge badge-neutral"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M14.072 11.063l-2.82 2.82a.46.46 0 0 0-.001.652l.495.495a.457.457 0 0 0 .653-.001l3.7-3.7a.46.46 0 0 0 .001-.653l-.196-.196a.453.453 0 0 0-.03-.033l-3.479-3.479a.464.464 0 0 0-.654.007l-.548.548a.463.463 0 0 0-.007.654l2.886 2.886z"/><path d="M10.08 11.063l-2.819 2.82a.46.46 0 0 0-.002.652l.496.495a.457.457 0 0 0 .652-.001l3.7-3.7a.46.46 0 0 0 .002-.653l-.196-.196a.453.453 0 0 0-.03-.033l-3.48-3.479a.464.464 0 0 0-.653.007l-.548.548a.463.463 0 0 0-.007.654l2.886 2.886z"/></svg></span>Skipped</span></td><td><a href="#" class="mono">deploy:review</a></td><td>deploy</td><td class="align-right">—</td></tr>
+        <tr><td><span class="gl-badge badge-neutral"><span class="gl-icon gl-badge-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 22 22"><path d="M8.171 5.971l7.7 7.7a.76.76 0 0 1 0 1.1l-1.1 1.1a.76.76 0 0 1-1.1 0l-7.7-7.7a.76.76 0 0 1 0-1.1l1.1-1.1a.76.76 0 0 1 1.1 0"/></svg></span>Canceled</span></td><td><a href="#" class="mono">e2e:chrome</a></td><td>test</td><td class="align-right">00:02:11</td></tr>
+      </tbody>
+    </table>
+    <table class="gl-table table-sm" aria-label="Runners">
+      <thead>
+        <tr><th scope="col">Runner</th><th scope="col">Owner</th><th scope="col" class="gl-table-th-align-right">Jobs</th><th scope="col" class="gl-table-th-align-right"></th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="mono">runner-linux-x64-01</span></td><td><span class="user"><span class="gl-avatar gl-avatar-s24 gl-avatar-circle bg1">T</span>Tomás Ibarra</span></td><td class="align-right">1,284</td><td class="align-right"><button class="gl-button btn-default-tertiary btn-sm btn-icon" type="button" aria-label="More actions"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M8 12a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm2-4a2 2 0 1 0-4 0 2 2 0 0 0 4 0z"/></svg></span></button></td></tr>
+        <tr><td><span class="mono">runner-arm64-02</span></td><td><span class="user"><span class="gl-avatar gl-avatar-s24 gl-avatar-circle bg5">L</span>Lena Kowalski</span></td><td class="align-right">612</td><td class="align-right"><button class="gl-button btn-default-tertiary btn-sm btn-icon" type="button" aria-label="More actions"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M8 12a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm2-4a2 2 0 1 0-4 0 2 2 0 0 0 4 0z"/></svg></span></button></td></tr>
+        <tr><td><span class="mono">runner-macos-03</span></td><td><span class="user"><span class="gl-avatar gl-avatar-s24 gl-avatar-circle bg2">O</span>Omar Haddad</span></td><td class="align-right">97</td><td class="align-right"><button class="gl-button btn-default-tertiary btn-sm btn-icon" type="button" aria-label="More actions"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M8 12a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm2-4a2 2 0 1 0-4 0 2 2 0 0 0 4 0z"/></svg></span></button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

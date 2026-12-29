@@ -1,0 +1,146 @@
+<!doctype html>
+<!--
+component: tooltip
+purpose: GitLab Pajamas tooltip (GlTooltip, popover-based): dark 12px label with a rotated-square arrow on the top, bottom, left or right side, fading in on hover and focus.
+variants: top, bottom, left, right, long text wrap, on icon button, on truncated text, live hover/focus fade
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-tooltip, .gl-tooltip:where([popover]), .gl-tooltip[data-side], .gl-tooltip-arrow, .gl-tooltip .tooltip-inner). Text 12px (--font-size-100) with 16px line-height, weight 400, centred, white on --color-feedback-strong-background-color (#3a383d), radius 8px (--radius-feedback), padding 8px 12px, max-width 200px (literal; no token), elevation filter --shadow-tooltip-drop. The tooltip box carries a 4.0022px pad on the side facing the trigger (4px, --space-2); the arrow is a 5.66px square (literal) rotated 45deg in the same fill, placed 1.172px (literal) from that edge and centred on the trigger. Motion: opacity 0 to 1 over 150ms linear (`transition: opacity .15s linear, display allow-discrete .15s`), both on show and hide; this demo uses visibility for the discrete part. `.gl-tooltip-no-fade` disables it. The fade is disabled under prefers-reduced-motion. Static examples are forced open with .is-open for the screenshot; the "Live" row shows tooltips on hover and keyboard focus. Icons are @gitlab/svgs (MIT).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .help { color: var(--color-text-color-subtle); }
+
+  /* GlButton (subset, from button.html) */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; text-decoration: none; outline: none;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-button .gl-button-icon { margin-right: var(--space-2); }
+  .btn-default:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-default-tertiary { background-color: var(--color-button-default-tertiary-background-color-default); border-color: var(--color-button-default-tertiary-border-color-default); color: var(--color-button-default-tertiary-foreground-color-default); }
+  .btn-default-tertiary:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .btn-icon { padding-left: 0; padding-right: 0; }
+  .btn-icon .gl-button-icon { margin-right: 0; }
+
+  /* GlTooltip */
+  .gl-tooltip {
+    position: absolute; z-index: 1; width: max-content; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; overflow-wrap: break-word;
+    font-size: var(--font-size-100); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity var(--motion-duration-tooltip) var(--motion-linear), visibility 0s linear var(--motion-duration-tooltip);
+  }
+  .gl-tooltip.is-open, .tt:hover > .gl-tooltip, .tt:focus-within > .gl-tooltip { opacity: 1; visibility: visible; transition: opacity var(--motion-duration-tooltip) var(--motion-linear), visibility 0s; }
+  .gl-tooltip.gl-tooltip-no-fade { transition: none; }
+  .gl-tooltip .tooltip-inner {
+    display: block; max-width: 200px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-feedback);
+    background: var(--color-feedback-strong-background-color); color: var(--color-feedback-strong-text-color); filter: var(--shadow-tooltip-drop);
+    font-weight: var(--font-weight-normal); line-height: var(--font-line-height-16); text-align: center;
+  }
+  .gl-tooltip .gl-tooltip-arrow { position: absolute; z-index: 1; width: 5.66px; height: 5.66px; transform: rotate(45deg); background: var(--color-feedback-strong-background-color); }
+  .gl-tooltip[data-side="top"] { padding-bottom: var(--space-2); bottom: 100%; left: 50%; translate: -50% 0; }
+  .gl-tooltip[data-side="top"] .gl-tooltip-arrow { bottom: 1.172px; left: calc(50% - 2.83px); }
+  .gl-tooltip[data-side="bottom"] { padding-top: var(--space-2); top: 100%; left: 50%; translate: -50% 0; }
+  .gl-tooltip[data-side="bottom"] .gl-tooltip-arrow { top: 1.172px; left: calc(50% - 2.83px); }
+  .gl-tooltip[data-side="right"] { padding-left: var(--space-2); left: 100%; top: 50%; translate: 0 -50%; }
+  .gl-tooltip[data-side="right"] .gl-tooltip-arrow { left: 1.172px; top: calc(50% - 2.83px); }
+  .gl-tooltip[data-side="left"] { padding-right: var(--space-2); right: 100%; top: 50%; translate: 0 -50%; }
+  .gl-tooltip[data-side="left"] .gl-tooltip-arrow { right: 1.172px; top: calc(50% - 2.83px); }
+
+  /* demo layout */
+  .tt { position: relative; display: inline-flex; }
+  .placements { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
+  .cell { display: flex; align-items: center; justify-content: center; height: 136px; border: var(--border-width) dashed var(--color-border-color-default); border-radius: var(--radius-card); background: var(--color-background-color-subtle); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); min-height: 96px; }
+  .truncate { display: inline-block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: var(--color-text-color-link); font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+  .sha { font-family: var(--font-family-monospace); font-size: var(--font-size-200); color: var(--color-text-color-default); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button, .gl-tooltip, .gl-tooltip.is-open, .tt:hover > .gl-tooltip, .tt:focus-within > .gl-tooltip { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Placements</h2>
+  <div class="placements">
+    <div class="cell"><span class="tt">
+      <button class="gl-button btn-default" type="button">Top</button>
+      <span class="gl-tooltip is-open" data-side="top" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Run pipeline</span></span>
+    </span></div>
+    <div class="cell"><span class="tt">
+      <button class="gl-button btn-default" type="button">Bottom</button>
+      <span class="gl-tooltip is-open" data-side="bottom" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Retry job</span></span>
+    </span></div>
+    <div class="cell"><span class="tt">
+      <span class="gl-tooltip is-open" data-side="left" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Copy SHA</span></span>
+      <button class="gl-button btn-default" type="button">Left</button>
+    </span></div>
+    <div class="cell"><span class="tt">
+      <button class="gl-button btn-default" type="button">Right</button>
+      <span class="gl-tooltip is-open" data-side="right" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Pin issue</span></span>
+    </span></div>
+  </div>
+
+  <h2>Long text and icon buttons</h2>
+  <div class="row" style="min-height: 120px; padding-top: var(--space-11); padding-left: var(--space-12);">
+    <span class="tt">
+      <span class="sha">4f2c1a9e</span>
+      <span class="gl-tooltip is-open" data-side="top" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Update pipeline cache keys for arm64 runners. Authored by Lena Kowalski 2 hours ago</span></span>
+    </span>
+    <span style="width: var(--space-12)"></span>
+    <span class="tt">
+      <button class="gl-button btn-default-tertiary btn-icon" type="button" aria-label="Edit"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M2.5 13.5v-1.879l7.28-7.28 1.88 1.879-7.28 7.28H2.5zm10.22-8.341l.805-.805a.5.5 0 0 0 0-.708l-1.171-1.171a.5.5 0 0 0-.708 0l-.805.805 1.879 1.88zM1 13.5V11l9.586-9.586a2 2 0 0 1 2.828 0l1.172 1.172a2 2 0 0 1 0 2.828L5 15H1v-1.5z"/></svg></span></button>
+      <span class="gl-tooltip is-open" data-side="top" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Edit</span></span>
+    </span>
+    <span style="width: var(--space-9)"></span>
+    <span class="tt">
+      <button class="gl-button btn-default-tertiary btn-icon" type="button" aria-label="Pipeline passed"><span class="gl-icon gl-button-icon" style="color: var(--color-icon-color-success)"><svg aria-hidden="true" focusable="false" viewBox="0 0 14 14"><path d="M7 0a7 7 0 1 1 0 14A7 7 0 0 1 7 0zm0 1a6 6 0 1 0 0 12A6 6 0 0 0 7 1z"/><path d="M6.278 7.697L5.045 6.464a.296.296 0 0 0-.42-.002l-.613.614a.298.298 0 0 0 .002.42l1.91 1.909a.5.5 0 0 0 .703.005l.265-.265L9.997 6.04a.291.291 0 0 0-.009-.408l-.614-.614a.29.29 0 0 0-.408-.009L6.278 7.697z"/></svg></span></button>
+      <span class="gl-tooltip is-open" data-side="top" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Pipeline: passed</span></span>
+    </span>
+  </div>
+
+  <h2>Live: hover or focus (opacity 150ms linear)</h2>
+  <div class="row">
+    <span class="tt">
+      <button class="gl-button btn-default-tertiary btn-icon" type="button" aria-label="Notifications" aria-describedby="tt-1"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 1a1 1 0 0 0-1 1v.1A5.002 5.002 0 0 0 3 7v4l-1.205 1.328c-.583.643-.127 1.672.74 1.672h3.733a2 2 0 0 0 3.464 0h3.733c.867 0 1.323-1.03.74-1.672L13 11V7a5.002 5.002 0 0 0-4-4.9V2a1 1 0 0 0-1-1zM4.5 11.58l-.39.428-.446.492h8.672l-.447-.492-.389-.429V7a3.5 3.5 0 1 0-7 0v4.58z"/></svg></span></button>
+      <span class="gl-tooltip" id="tt-1" data-side="bottom" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Notifications</span></span>
+    </span>
+    <span class="tt">
+      <button class="gl-button btn-default-tertiary btn-icon" type="button" aria-label="Todo" aria-describedby="tt-2"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 13.5a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5h9.25a.75.75 0 0 0 0-1.5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.75a.75.75 0 0 0-1.5 0V13a.5.5 0 0 1-.5.5H3zm12.78-8.82a.75.75 0 0 0-1.06-1.06L9.162 9.177 7.289 7.241a.75.75 0 1 0-1.078 1.043l2.403 2.484a.75.75 0 0 0 1.07.01L15.78 4.68z"/></svg></span></button>
+      <span class="gl-tooltip" id="tt-2" data-side="top" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Mark as done</span></span>
+    </span>
+    <span class="tt">
+      <button class="gl-button btn-default" type="button" aria-describedby="tt-3"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.32.029a8 8 0 0 1 7.18 3.307V1.75a.75.75 0 0 1 1.5 0V6h-4.25a.75.75 0 0 1 0-1.5h1.727A6.5 6.5 0 0 0 1.694 6.424.75.75 0 1 1 .239 6.06 8 8 0 0 1 7.319.03zm-3.4 14.852A8 8 0 0 0 15.76 9.94a.75.75 0 0 0-1.455-.364A6.5 6.5 0 0 1 2.523 11.5H4.25a.75.75 0 0 0 0-1.5H0v4.25a.75.75 0 0 0 1.5 0v-1.586a8 8 0 0 0 2.42 2.217z"/></svg></span>Retry</button>
+      <span class="gl-tooltip" id="tt-3" data-side="right" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">Retry failed jobs in pipeline #18342</span></span>
+    </span>
+    <span class="tt" tabindex="0" aria-describedby="tt-4">
+      <span class="truncate">infra/terraform-modules/modules/runner-fleet/variables.tf</span>
+      <span class="gl-tooltip" id="tt-4" data-side="bottom" role="tooltip"><span class="gl-tooltip-arrow"></span><span class="tooltip-inner">infra/terraform-modules/modules/runner-fleet/variables.tf</span></span>
+    </span>
+    <span class="help">Hover or tab to each trigger.</span>
+  </div>
+</body>
+</html>

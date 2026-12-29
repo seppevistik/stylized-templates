@@ -1,0 +1,193 @@
+<!doctype html>
+<!--
+component: toast
+purpose: GitLab Pajamas toast (GlToast on BootstrapVue b-toaster) with message, action link and close button, stacked bottom-left, plus a live trigger with the real fade in, auto-hide and fade out.
+variants: message only, with action, with close, long message, stacked toaster, live enter and exit
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.b-toaster, .b-toaster-bottom-left .b-toaster-slot, .b-toast, .gl-toast, .toast-body, .toast-header, .gl-toast-action, .gl-toast-close-button). The toast is dark: bg --color-feedback-strong-background-color (#3a383d), white text, radius 8px (--radius-feedback), --shadow-md, padding 16px 24px, 14px/16px, flex with space-between. The body text uses --gl-font-weight-300 (300; literal, no token). The header (action + close) is ordered after the body. The action is --color-feedback-strong-link-color (#64a7e9), weight 600, padding 8px, 16px left margin. The close button is GitLab's CloseButton (tertiary small icon button) with color inherit and a 16px left margin. The toaster slot sits bottom-left with a 24px inset and a 12px gap, max-width 36.625rem (586px literal; no token), z-index 1100 (literal). Motion: the toast has Bootstrap .fade (opacity 150ms linear, `.gl-toast.fade:not(.show){opacity:0}`); the .b-toast wrapper gets `transition: all 200ms cubic-bezier(.22,.61,.36,1)` (shipped for Firefox) and in other browsers the slot uses a view transition (`::view-transition-group(gl-toast)` 200ms ease-gl), which this demo uses when available so the stack reflows smoothly. Auto-hide after 5000ms (BootstrapVue/GlToast default autoHideDelay). Transitions and view transitions are disabled under prefers-reduced-motion. The static toasts are drawn in a contained frame for the screenshot. Icons are @gitlab/svgs (MIT).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toast</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .help { color: var(--color-text-color-subtle); }
+
+  /* GlButton (subset, from button.html) */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; text-decoration: none; outline: none;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-button .gl-button-icon { margin-right: var(--space-2); }
+  .gl-button.btn-sm { min-height: var(--space-6); min-width: var(--space-6); padding: 0 var(--space-3); }
+  .btn-default:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-confirm { background-color: var(--color-button-confirm-primary-background-color-default); border-color: var(--color-button-confirm-primary-border-color-default); color: var(--color-button-confirm-primary-foreground-color-default); }
+  .btn-confirm:hover { background-color: var(--color-button-confirm-primary-background-color-hover); border-color: var(--color-button-confirm-primary-border-color-hover); }
+  .btn-default-tertiary { background-color: var(--color-button-default-tertiary-background-color-default); border-color: var(--color-button-default-tertiary-border-color-default); color: var(--color-button-default-tertiary-foreground-color-default); }
+  .btn-default-tertiary:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .btn-default-tertiary:active { background-color: var(--color-button-default-tertiary-background-color-active); }
+  .btn-icon { padding-left: 0; padding-right: 0; }
+  .btn-icon .gl-button-icon { margin-right: 0; }
+
+  /* Bootstrap .fade */
+  .fade { transition: opacity var(--motion-duration-fade) var(--motion-linear); }
+  .fade:not(.show) { opacity: 0; }
+
+  /* b-toaster bottom-left */
+  .b-toaster { z-index: 1100; }
+  .b-toaster.b-toaster-bottom-left { position: fixed; left: 0; right: 0; bottom: 0; height: 0; margin: 0; padding: 0; overflow: visible; }
+  .b-toaster.b-toaster-bottom-left .b-toaster-slot {
+    view-transition-name: gl-toast; position: absolute; bottom: var(--space-6); left: var(--space-6); right: auto; width: auto; max-width: 586px;
+    display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0;
+  }
+  ::view-transition-group(gl-toast) { animation-duration: var(--motion-duration-toast); animation-timing-function: var(--motion-ease-gl); }
+  .b-toaster .b-toast { position: relative; display: block; max-width: 586px; transition: all var(--motion-duration-toast) var(--motion-ease-gl); }
+  .b-toaster .gl-toast {
+    display: flex; align-items: center; justify-content: space-between; opacity: 1;
+    padding: var(--space-5) var(--space-6); border-radius: var(--radius-feedback); box-shadow: var(--shadow-md);
+    background-color: var(--color-feedback-strong-background-color); color: var(--color-feedback-strong-text-color);
+    font-size: var(--font-size-300); line-height: var(--font-line-height-16);
+  }
+  .b-toaster .gl-toast.fade:not(.show) { opacity: 0; }
+  .b-toaster .toast-body { display: block; order: 1; padding-right: var(--space-3); font-weight: 300; }
+  .b-toaster .toast-header { display: flex; align-items: center; order: 2; }
+  .b-toaster .gl-toast-action {
+    margin: 0 0 0 var(--space-5); padding: var(--space-3); cursor: pointer; white-space: nowrap; text-transform: none; text-decoration: none;
+    color: var(--color-feedback-strong-link-color); font-size: var(--font-size-300); font-weight: var(--font-weight-bold);
+  }
+  .b-toaster .gl-toast-action:hover { text-decoration: underline; }
+  .b-toaster .gl-toast-close-button { margin-left: var(--space-5); color: inherit !important; }
+
+  /* demo frame: contained toaster for the screenshot */
+  .frame { position: relative; height: 300px; overflow: hidden; border: var(--border-width) solid var(--color-border-color-default); border-radius: var(--radius-card); background: var(--color-background-color-subtle); }
+  .frame .b-toaster.b-toaster-bottom-left { position: absolute; }
+  .frame .b-toaster.b-toaster-bottom-left .b-toaster-slot { view-transition-name: none; }
+  .frame .page { padding: var(--space-5) var(--space-6); color: var(--color-text-color-subtle); }
+  .frame .page h3 { margin: 0 0 var(--space-2); font-size: var(--font-size-500); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  .single { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
+  .single .b-toaster { position: static; height: auto; }
+  .single .b-toaster-slot { view-transition-name: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button, .fade, .b-toaster .b-toast { transition: none; }
+    ::view-transition-group(gl-toast) { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Toaster (bottom-left stack, 24px inset, 12px gap)</h2>
+  <div class="frame">
+    <div class="page" aria-hidden="true">
+      <h3>orbit-web / Merge requests</h3>
+      <div>!482 Update pipeline cache keys</div>
+    </div>
+    <div class="b-toaster b-toaster-bottom-left">
+      <div class="b-toaster-slot">
+        <div class="b-toast" role="status" aria-live="polite" aria-atomic="true">
+          <div class="toast gl-toast fade show">
+            <header class="toast-header">
+              <a class="gl-toast-action" href="#">Undo</a>
+              <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-toast-close-button" type="button" aria-label="Close"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+            </header>
+            <div class="toast-body">Branch feature/runner-cache-keys deleted</div>
+          </div>
+        </div>
+        <div class="b-toast" role="status" aria-live="polite" aria-atomic="true">
+          <div class="toast gl-toast fade show">
+            <header class="toast-header">
+              <a class="gl-toast-action" href="#">View pipeline</a>
+              <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-toast-close-button" type="button" aria-label="Close"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+            </header>
+            <div class="toast-body">Pipeline #18342 started on main</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Variants</h2>
+  <div class="single">
+    <div class="b-toaster"><div class="b-toaster-slot" style="position: static; display: flex; flex-direction: column; gap: var(--space-4); max-width: 586px">
+      <div class="b-toast"><div class="toast gl-toast fade show">
+        <header class="toast-header">
+          <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-toast-close-button" type="button" aria-label="Close"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+        </header>
+        <div class="toast-body">Copied commit SHA to clipboard</div>
+      </div></div>
+      <div class="b-toast"><div class="toast gl-toast fade show">
+        <header class="toast-header">
+          <a class="gl-toast-action" href="#">Open issue</a>
+          <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-toast-close-button" type="button" aria-label="Close"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+        </header>
+        <div class="toast-body">Issue #1207 "Runner fails to fetch cache on arm64 hosts" was assigned to Priya Raman and moved to milestone atlas-api 4.2</div>
+      </div></div>
+    </div></div>
+  </div>
+
+  <h2>Live: enter, auto-hide and exit</h2>
+  <div class="row">
+    <button class="gl-button btn-confirm" type="button" id="add-toast">Show toast</button>
+    <span class="help">Fades in bottom-left (opacity 150ms linear, stack reflow 200ms ease-gl) and hides after 5s.</span>
+  </div>
+
+  <div class="b-toaster b-toaster-bottom-left" id="toaster"><div class="b-toaster-slot" id="toaster-slot"></div></div>
+
+  <script>
+    // Demo only: BootstrapVue toast lifecycle (insert hidden, add .show, auto-hide after 5000ms, remove .show, then remove node).
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const slot = document.getElementById('toaster-slot');
+    const closeIcon = document.querySelector('.gl-toast-close-button').innerHTML;
+    const messages = [
+      ['Merge request !482 merged into main', 'View'],
+      ['Runner #31 paused', 'Undo'],
+      ['Label "priority::1" added to 4 issues', 'Undo'],
+      ['Pipeline #18343 retried', 'View pipeline'],
+    ];
+    let n = 0;
+    function withTransition(fn) {
+      if (!reduced && document.startViewTransition) document.startViewTransition(fn); else fn();
+    }
+    function hide(wrap) {
+      if (wrap.dataset.hiding) return; wrap.dataset.hiding = '1';
+      const t = wrap.querySelector('.gl-toast'); t.classList.remove('show');
+      setTimeout(() => withTransition(() => wrap.remove()), reduced ? 0 : 150);
+    }
+    document.getElementById('add-toast').addEventListener('click', () => {
+      const [msg, action] = messages[n++ % messages.length];
+      const wrap = document.createElement('div');
+      wrap.className = 'b-toast'; wrap.setAttribute('role', 'status'); wrap.setAttribute('aria-live', 'polite');
+      wrap.innerHTML = '<div class="toast gl-toast fade"><header class="toast-header"><a class="gl-toast-action" href="#">' + action +
+        '</a><button class="gl-button btn-default-tertiary btn-sm btn-icon gl-toast-close-button" type="button" aria-label="Close">' + closeIcon +
+        '</button></header><div class="toast-body">' + msg + '</div></div>';
+      wrap.querySelector('.gl-toast-close-button').addEventListener('click', () => hide(wrap));
+      wrap.querySelector('.gl-toast-action').addEventListener('click', e => { e.preventDefault(); hide(wrap); });
+      withTransition(() => slot.appendChild(wrap));
+      requestAnimationFrame(() => requestAnimationFrame(() => wrap.querySelector('.gl-toast').classList.add('show')));
+      setTimeout(() => hide(wrap), 5000);
+    });
+  </script>
+</body>
+</html>

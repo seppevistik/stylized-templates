@@ -1,0 +1,204 @@
+<!doctype html>
+<!--
+component: input
+purpose: GitLab Pajamas text inputs (GlFormInput) inside GlFormGroup with label, description, help text and invalid feedback, plus the search box (GlSearchBoxByType), input group and width sizes.
+variants: default, hover, focus, error, disabled, readonly, with label and help text, optional label, label description, search box, search box loading, input group prepend/append, sizes xs/sm/md/lg/xl
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-form-input, .gl-form-group, .gl-search-box-by-type, .input-group-text). Inputs have no CSS border; the ring is box-shadow inset 0 0 0 1px #8a8888 (hover #646163, error #de1d4b, disabled #dcdbd9 on #f7f7f5 with #8a8888 text). Padding 8px 12px, 14px text with 16px line-height (32px total), radius 8px, placeholder #747273. Focus is inset 0 0 0 1px #28272d plus the 0 0 0 1px #fff, 0 0 0 3px #1f73ca ring. Readonly (non-disabled :read-only) uses bg rgba(5,5,6,.02) with no ring. Labels are 14px/16px weight 600 in #18171d with 8px padding-bottom; label description and help text are #646163; help text and invalid feedback sit 8px below the control at 14px/16px; feedback is #c52042. Search box is 32px tall with padding-left 1.75rem (28px, literal: no token) and padding-right 32px; the 16px search icon sits at left 8px, right icons at right 4px, the clear button is a 24px tertiary icon button. Input-group text uses bg #f7f7f5 with a real 1px #8a8888 border, 8px outer radius, padding 6px 12px (Bootstrap .375rem .75rem, literal 6px = --space-2-5). Width classes are max-widths 5rem/10rem/15rem/20rem/35rem (80px uses --space-12; 160px, 240px, 320px, 560px are literal: no tokens). Motion: border-color and box-shadow 150ms ease-in-out (Bootstrap .form-control); clear button 200ms cubic-bezier(.22,.61,.36,1); loading spinner gl-spin 600ms linear infinite. All disabled under prefers-reduced-motion. Icons are @gitlab/svgs (MIT). The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>input</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5); }
+  .row > * { flex: 1 1 0; min-width: 0; }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* GlFormGroup */
+  .gl-form-group { margin: 0 0 var(--space-5); border: 0; padding: 0; min-width: 0; }
+  .gl-form-group .col-form-label { display: block; margin: 0; padding: 0 0 var(--space-3); color: var(--color-text-color-strong); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-bold); }
+  .gl-form-group .col-form-label > .label-description { display: block; color: var(--color-text-color-subtle); margin-top: var(--space-2); }
+  .gl-form-group .label-description, .gl-form-group .optional-label { font-weight: var(--font-weight-normal); }
+  .gl-form-group .optional-label { color: var(--color-text-color-subtle); }
+  .gl-form-group .form-text, .gl-form-group .invalid-feedback { display: block; margin-top: var(--space-3); font-size: var(--font-size-300); line-height: var(--font-line-height-16); }
+  .gl-form-group .text-muted { color: var(--color-text-color-subtle); }
+  .gl-form-group .invalid-feedback { display: none; color: var(--color-control-text-color-error); }
+  .gl-form-input.is-invalid ~ .invalid-feedback { display: block; }
+
+  /* GlFormInput */
+  .gl-form-input {
+    display: block; width: 100%; margin: 0; appearance: none;
+    padding: var(--space-3) var(--space-4); height: auto;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    color: var(--color-text-color-default); background: var(--color-control-background-color-default);
+    border: 0; border-radius: var(--radius-control);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-default);
+    transition: border-color var(--motion-duration-control) var(--motion-ease-in-out), box-shadow var(--motion-duration-control) var(--motion-ease-in-out);
+  }
+  .gl-form-input::placeholder { color: var(--color-control-placeholder-color); opacity: 1; }
+  .gl-form-input:hover, .gl-form-input.is-hover { box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-hover); }
+  .gl-form-input:focus-visible, .gl-form-input.is-focus { outline: none; background: var(--color-control-background-color-default); color: var(--color-text-color-default);
+    box-shadow: var(--shadow-control-inset-focus), var(--shadow-focus); }
+  .gl-form-input.is-invalid { box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-error); }
+  .gl-form-input.is-invalid:focus-visible { box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-error), var(--shadow-focus); }
+  .gl-form-input:disabled { background: var(--color-control-background-color-disabled); box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-disabled); color: var(--color-text-color-disabled); cursor: not-allowed; }
+  .gl-form-input:not(:disabled):read-only { background: var(--color-control-background-color-readonly); box-shadow: none; }
+  .gl-form-input.gl-mono { font-family: var(--font-family-monospace); }
+
+  .gl-form-input-xs { max-width: var(--space-12); }
+  .gl-form-input-sm { max-width: 160px; }
+  .gl-form-input-md { max-width: 240px; }
+  .gl-form-input-lg { max-width: 320px; }
+  .gl-form-input-xl { max-width: 560px; }
+  .sizes { display: flex; flex-direction: column; gap: var(--space-3); }
+
+  /* Input group */
+  .input-group { position: relative; display: flex; align-items: stretch; width: 100%; }
+  .input-group > .gl-form-input { flex: 1 1 auto; width: 1%; min-width: 0; }
+  .input-group > .gl-form-input:focus-visible, .input-group > .gl-form-input.is-focus { z-index: 3; }
+  .input-group-prepend, .input-group-append { display: flex; }
+  .input-group-prepend { margin-right: -1px; }
+  .input-group-append { margin-left: -1px; }
+  .input-group-text {
+    display: flex; align-items: center; margin: 0; padding: var(--space-2-5) var(--space-4); white-space: nowrap;
+    font-size: var(--font-size-300); line-height: var(--font-line-height-16); color: var(--color-text-color-default);
+    background-color: var(--color-control-background-color-concatenation);
+    border: var(--border-width) solid var(--color-control-border-color-default); border-radius: var(--radius-control);
+  }
+  .input-group > .input-group-prepend > .input-group-text { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .input-group > .input-group-append > .input-group-text { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .input-group > .gl-form-input:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .input-group > .gl-form-input:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+  /* GlSearchBoxByType */
+  .gl-search-box-by-type { position: relative; display: flex; }
+  .gl-search-box-by-type-search-icon { position: absolute; left: var(--space-3); top: calc(50% - 8px); width: var(--space-5); color: var(--color-icon-color-subtle); }
+  .gl-search-box-by-type-input.gl-form-input { height: var(--space-7); padding-left: 1.75rem; padding-right: var(--space-7); }
+  .gl-search-box-by-type-input::-webkit-search-cancel-button { display: none; }
+  .gl-search-box-by-type-right-icons { position: absolute; right: var(--space-2); height: 100%; display: flex; align-items: center; line-height: 0; }
+  .gl-search-box-by-type-loading-icon { margin-right: var(--space-2); }
+
+  /* Clear button: GlClearIconButton (small tertiary icon GlButton) */
+  .gl-clear-icon-button {
+    position: relative; z-index: 3; display: inline-flex; align-items: center; justify-content: center;
+    min-width: var(--space-6); min-height: var(--space-6); padding: 0; margin: 0; cursor: pointer;
+    border: var(--border-width) solid transparent; border-radius: var(--radius-button);
+    background-color: var(--color-button-default-tertiary-background-color-default); color: var(--color-button-default-tertiary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-clear-icon-button:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .gl-clear-icon-button:active { background-color: var(--color-button-default-tertiary-background-color-active); }
+  .gl-clear-icon-button:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+
+  .gl-spinner { display: inline-flex; flex: none; width: 16px; height: 16px; border-radius: var(--radius-full); border: 2px solid var(--color-spinner-track-color-default); border-top-color: var(--color-spinner-segment-color-default);
+    transform-origin: 50% 50% calc(var(--space-3) + 2px); animation: gl-spin var(--motion-duration-spinner) linear infinite; }
+  @keyframes gl-spin { to { transform: rotate(1turn); } }
+
+  .caption { margin: 0 0 var(--space-3); font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-form-input, .gl-clear-icon-button { transition: none; }
+    .gl-spinner { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Form group</h2>
+  <div class="row">
+    <div>
+      <div class="gl-form-group">
+        <label class="col-form-label" for="mr-title">Title</label>
+        <input class="gl-form-input" id="mr-title" type="text" value="Draft: Update pipeline cache keys">
+        <small class="form-text text-muted">Start the title with Draft: to prevent the merge request from being merged.</small>
+      </div>
+      <div class="gl-form-group">
+        <label class="col-form-label" for="branch">Source branch <span class="optional-label">(optional)</span></label>
+        <input class="gl-form-input gl-mono" id="branch" type="text" placeholder="feature/runner-autoscaling">
+      </div>
+    </div>
+    <div>
+      <div class="gl-form-group">
+        <label class="col-form-label" for="project-path">Project slug<span class="label-description">Must be unique within the infra group.</span></label>
+        <input class="gl-form-input is-invalid" id="project-path" type="text" value="atlas-api" aria-invalid="true">
+        <div class="invalid-feedback">A project with this path already exists.</div>
+      </div>
+      <div class="gl-form-group">
+        <label class="col-form-label" for="milestone">Milestone</label>
+        <input class="gl-form-input" id="milestone" type="text" placeholder="Search milestones">
+        <small class="form-text text-muted">Issues added to a milestone appear on its burndown chart.</small>
+      </div>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="row">
+    <div><p class="caption">Default</p><input class="gl-form-input" type="text" placeholder="Search or filter results"></div>
+    <div><p class="caption">Hover</p><input class="gl-form-input is-hover" type="text" value="orbit-web"></div>
+    <div><p class="caption">Focus</p><input class="gl-form-input is-focus" type="text" value="infra/terraform-modules"></div>
+  </div>
+  <div class="row" style="margin-top: var(--space-5)">
+    <div><p class="caption">Error</p><input class="gl-form-input is-invalid" type="text" value="v17.8.0-rc1!"></div>
+    <div><p class="caption">Disabled</p><input class="gl-form-input" type="text" value="main" disabled></div>
+    <div><p class="caption">Readonly</p><input class="gl-form-input gl-mono" type="text" value="a1b2c3d4e5f6" readonly></div>
+  </div>
+
+  <h2>Search box and input group</h2>
+  <div class="row">
+    <div class="gl-search-box-by-type">
+      <span class="gl-icon gl-search-box-by-type-search-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zm-.82 4.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04z"/></svg></span>
+      <input class="gl-form-input gl-search-box-by-type-input" type="search" placeholder="Search" value="runner" aria-label="Search" id="sb">
+      <div class="gl-search-box-by-type-right-icons">
+        <button class="gl-clear-icon-button gl-search-box-by-type-clear" type="button" aria-label="Clear" id="sb-clear"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06z"/></svg></span></button>
+      </div>
+    </div>
+    <div class="gl-search-box-by-type">
+      <span class="gl-icon gl-search-box-by-type-search-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zm-.82 4.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04z"/></svg></span>
+      <input class="gl-form-input gl-search-box-by-type-input" type="search" value="deploy" aria-label="Search">
+      <div class="gl-search-box-by-type-right-icons">
+        <span class="gl-spinner gl-search-box-by-type-loading-icon" aria-label="Loading"></span>
+        <button class="gl-clear-icon-button gl-search-box-by-type-clear" type="button" aria-label="Clear"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM4.22 4.22a.75.75 0 0 1 1.06 0L8 6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06L9.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L8 9.06l-2.72 2.72a.75.75 0 0 1-1.06-1.06L6.94 8 4.22 5.28a.75.75 0 0 1 0-1.06z"/></svg></span></button>
+      </div>
+    </div>
+    <div class="input-group">
+      <div class="input-group-prepend"><span class="input-group-text">https://gitlab.example.com/</span></div>
+      <input class="gl-form-input" type="text" value="infra" aria-label="Group URL">
+    </div>
+    <div class="input-group">
+      <input class="gl-form-input" type="text" value="30" aria-label="Timeout">
+      <div class="input-group-append"><span class="input-group-text">minutes</span></div>
+    </div>
+  </div>
+
+  <h2>Sizes</h2>
+  <div class="sizes">
+    <input class="gl-form-input gl-form-input-xs" type="text" value="42" aria-label="xs">
+    <input class="gl-form-input gl-form-input-sm" type="text" value="v17.8" aria-label="sm">
+    <input class="gl-form-input gl-form-input-md" type="text" value="Nadia Torres" aria-label="md">
+    <input class="gl-form-input gl-form-input-lg" type="text" value="Fix flaky runner spec" aria-label="lg">
+    <input class="gl-form-input gl-form-input-xl" type="text" value="Resolve deprecated cache keys in .gitlab-ci.yml" aria-label="xl">
+  </div>
+
+  <script>
+    // Demo only: the clear button empties the search box and hides itself.
+    const sb = document.getElementById('sb'), clear = document.getElementById('sb-clear');
+    const sync = () => { clear.style.visibility = sb.value ? 'visible' : 'hidden'; };
+    clear.addEventListener('click', () => { sb.value = ''; sync(); sb.focus(); });
+    sb.addEventListener('input', sync);
+  </script>
+</body>
+</html>

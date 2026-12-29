@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+component: radio
+purpose: GitLab Pajamas radio buttons (GlFormRadio / GlFormRadioGroup, Bootstrap custom-control) for single choice, stacked or inline, with help text.
+variants: unselected, selected, hover, focus, disabled, disabled selected, with help text, stacked group, inline group
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-form-radio.custom-control, .custom-control-label, .custom-radio, .gl-form-radio-group). The control has padding-left 16px; label::before is a 16px circle (50% radius, --radius-full) at left -16px, top 0, with a 1px solid #8a8888 border on white (hover #646163). Selected fill and border are #3a383d (hover and focus #18171d; GitLab's --gl-control-*-selected-focus resolves to #18171d, so the selected-hover tokens are used). The dot is label::after, a 16x16 box filled #fff and masked (centered, no-repeat) by GitLab's inline 6x6 circle SVG. Disabled: label #8a8888, ring #dcdbd9; disabled selected fill #8a8888 with a #fff dot. Focus: border #28272d (--color-neutral-900; --gl-control-border-color-focus has no direct token) plus 0 0 0 1px #fff, 0 0 0 3px #1f73ca. Label 14px/16px, padding-left 8px, margin-bottom 8px; help text #646163 14px/16px, margin-top 4px; group legend 14px/16px weight 600 #18171d with 8px padding-bottom. Inline radios are inline-flex with a 16px right margin. The hidden input is 16x20px (Bootstrap 1.25rem height, literal 20px: no spacing token). Motion: background-color, border-color, box-shadow 150ms ease-in-out on the circle, disabled under prefers-reduced-motion. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radio</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+  .col { flex: 1 1 0; min-width: 0; }
+
+  /* GlFormGroup legend */
+  .gl-form-group { margin: 0 0 var(--space-5); border: 0; padding: 0; min-width: 0; }
+  .gl-form-group legend { display: block; margin: 0; padding: 0 0 var(--space-3); border-bottom: 0; color: var(--color-text-color-strong); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-bold); }
+  .gl-form-radio-group { font-size: var(--font-size-300); line-height: var(--font-line-height-16); }
+
+  /* GlFormRadio */
+  .gl-form-radio { color: var(--color-text-color-default); font-size: var(--font-size-300); line-height: var(--font-line-height-16); }
+  .custom-control { position: relative; z-index: 1; display: block; min-height: var(--space-6); padding-left: var(--space-5); print-color-adjust: exact; }
+  .custom-control-inline { display: inline-flex; margin-right: var(--space-5); }
+  .custom-control-input { position: absolute; left: 0; z-index: -1; width: var(--space-5); height: 20px; opacity: 0; margin: 0; }
+  .custom-control-label { position: relative; display: inline-block; vertical-align: top; margin: 0 0 var(--space-3); padding-left: var(--space-3); cursor: pointer; color: var(--color-text-color-default); }
+  .custom-control-label::before, .custom-control-label::after { content: ""; position: absolute; display: block; left: calc(var(--space-5) * -1); top: 0; width: var(--space-5); height: var(--space-5); }
+  .custom-control-label::before {
+    pointer-events: none; background-color: var(--color-control-background-color-default);
+    border: var(--border-width) solid var(--color-control-border-color-default); border-radius: var(--radius-full);
+    transition: background-color var(--motion-duration-control) var(--motion-ease-in-out), border-color var(--motion-duration-control) var(--motion-ease-in-out), box-shadow var(--motion-duration-control) var(--motion-ease-in-out);
+  }
+  .custom-control-input:not(:disabled):hover ~ .custom-control-label::before,
+  .custom-control-input.is-hover ~ .custom-control-label::before { border-color: var(--color-control-border-color-hover); }
+  .custom-control-input:not(:disabled):focus-visible ~ .custom-control-label::before,
+  .custom-control-input.is-focus ~ .custom-control-label::before { border-color: var(--color-neutral-900); box-shadow: var(--shadow-focus); outline: none; }
+
+  .custom-control-input:checked ~ .custom-control-label::before { background-color: var(--color-control-background-color-selected-default); border-color: var(--color-control-border-color-selected-default); }
+  .custom-control-input:not(:disabled):checked:hover ~ .custom-control-label::before,
+  .custom-control-input:not(:disabled):checked ~ .custom-control-label:hover::before,
+  .custom-control-input:not(:disabled):checked.is-hover ~ .custom-control-label::before,
+  .custom-control-input:not(:disabled):focus-visible:checked ~ .custom-control-label::before,
+  .custom-control-input:not(:disabled).is-focus:checked ~ .custom-control-label::before { background-color: var(--color-control-background-color-selected-hover); border-color: var(--color-control-border-color-selected-hover); }
+
+  .custom-control-input:checked ~ .custom-control-label::after {
+    background-color: var(--color-control-indicator-color-selected);
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='6' height='6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='3' cy='3' r='3' fill='%23fff'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='6' height='6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='3' cy='3' r='3' fill='%23fff'/%3E%3C/svg%3E");
+    -webkit-mask-position: center center; mask-position: center center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
+
+  .custom-control-input:disabled ~ .custom-control-label,
+  .custom-control-input:disabled ~ .custom-control-label > .help-text { color: var(--color-text-color-disabled); cursor: not-allowed; }
+  .custom-control-input:disabled ~ .custom-control-label::before { background-color: var(--color-control-background-color-default); border-color: var(--color-control-border-color-disabled); }
+  .custom-control-input:checked:disabled ~ .custom-control-label::before { background-color: var(--color-control-background-color-selected-disabled); border-color: var(--color-control-border-color-selected-disabled); }
+  .custom-control-input:checked:disabled ~ .custom-control-label::after { background-color: var(--color-control-indicator-color-disabled); }
+
+  .gl-form-radio .help-text { display: block; margin: var(--space-2) 0 0; color: var(--color-text-color-subtle); font-size: var(--font-size-300); line-height: var(--font-line-height-16); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .custom-control-label::before { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>States</h2>
+  <div class="row">
+    <div class="col">
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="s1" id="r1"><label class="custom-control-label" for="r1">Unselected</label></div>
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="s2" id="r2" checked><label class="custom-control-label" for="r2">Selected</label></div>
+    </div>
+    <div class="col">
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input is-hover" type="radio" name="s3" id="r3"><label class="custom-control-label" for="r3">Hover</label></div>
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input is-focus" type="radio" name="s4" id="r4"><label class="custom-control-label" for="r4">Focus</label></div>
+    </div>
+    <div class="col">
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input is-focus" type="radio" name="s5" id="r5" checked><label class="custom-control-label" for="r5">Focus selected</label></div>
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input is-hover" type="radio" name="s6" id="r6" checked><label class="custom-control-label" for="r6">Hover selected</label></div>
+    </div>
+    <div class="col">
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="s7" id="r7" disabled><label class="custom-control-label" for="r7">Disabled</label></div>
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="s8" id="r8" disabled checked><label class="custom-control-label" for="r8">Disabled selected</label></div>
+    </div>
+  </div>
+
+  <h2>Group with help text</h2>
+  <div class="row">
+    <fieldset class="gl-form-group gl-form-radio-group col">
+      <legend>Merge method</legend>
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="merge" id="m1" checked><label class="custom-control-label" for="m1">Merge commit<p class="help-text">Every merge creates a merge commit.</p></label></div>
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="merge" id="m2"><label class="custom-control-label" for="m2">Merge commit with semi-linear history<p class="help-text">Merging is only allowed when the source branch is up to date with its target.</p></label></div>
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="merge" id="m3"><label class="custom-control-label" for="m3">Fast-forward merge<p class="help-text">No merge commits are created; the target branch is fast-forwarded.</p></label></div>
+      <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="merge" id="m4" disabled><label class="custom-control-label" for="m4">Rebase and merge<p class="help-text">Available on the Premium tier.</p></label></div>
+    </fieldset>
+    <div class="col">
+      <fieldset class="gl-form-group gl-form-radio-group">
+        <legend>Visibility level</legend>
+        <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="vis" id="v1"><label class="custom-control-label" for="v1">Private</label></div>
+        <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="vis" id="v2" checked><label class="custom-control-label" for="v2">Internal</label></div>
+        <div class="custom-control custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="vis" id="v3"><label class="custom-control-label" for="v3">Public</label></div>
+      </fieldset>
+      <fieldset class="gl-form-group gl-form-radio-group">
+        <legend>Pipeline status (inline)</legend>
+        <div class="custom-control custom-control-inline custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="st" id="p1" checked><label class="custom-control-label" for="p1">All</label></div>
+        <div class="custom-control custom-control-inline custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="st" id="p2"><label class="custom-control-label" for="p2">Running</label></div>
+        <div class="custom-control custom-control-inline custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="st" id="p3"><label class="custom-control-label" for="p3">Failed</label></div>
+        <div class="custom-control custom-control-inline custom-radio gl-form-radio"><input class="custom-control-input" type="radio" name="st" id="p4"><label class="custom-control-label" for="p4">Passed</label></div>
+      </fieldset>
+    </div>
+  </div>
+</body>
+</html>

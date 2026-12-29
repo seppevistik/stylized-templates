@@ -1,0 +1,186 @@
+<!doctype html>
+<!--
+component: label
+purpose: GitLab Pajamas labels (GlLabel) for issues and merge requests: standard labels on light or dark colors, scoped key::value labels, and removable labels.
+variants: standard light background, standard dark background, scoped, scoped removable, removable, link hover, focus, close hover, in issue row
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-label*). A 20px pill: radius 12px (--radius-xl), 12px/16px text, segments padded 2px 6px. Each label sets its own color through the per-instance custom properties --label-background-color and --label-inset-border (inline style, as GlLabel does); they are component inputs, not tokens. The demo label colors (#009966, #6699cc, #dc143c, #330066, #36454f, #f7e7ce, #e6e6fa, #eee600, #8fbc8f, #ed9121, #cd5b45) are literal user-chosen label colors from GitLab's default label palette. Text color comes from the background: .gl-label-text-dark (light bg) uses --color-label-light-text-color #18171d, .gl-label-text-light (dark bg) uses --color-label-dark-text-color #fff. Scoped labels draw a 2px inset ring in the label color; the key segment is filled with the label color and the value segment is white with #18171d text (padding 2px 8px 2px 4px). The close button is a 14px round gl-button with padding 0 and margins -3px / 3px (literal 3px, .1875rem, no spacing token; scoped uses -6px left). The close-xs icon is scaled to the 14px button (no shipped icon size rule). Close hover fills the button with the text color and turns the icon the label color. Focus ring (link focus-visible): inset 0 0 0 1px label color, 0 0 0 1px #fff, 0 0 0 3px #1f73ca. Hovering the link underlines the text. Motion: the close button is a gl-button, so background-color, color and box-shadow transition over 200ms cubic-bezier(.22,.61,.36,1) (--motion-duration-button, --motion-ease-gl); disabled under prefers-reduced-motion. Clicking a close button removes the label (demo JS). Icons are @gitlab/svgs (MIT). The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>label</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .caption { font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); min-width: 120px; }
+
+  /* GlLabel */
+  .gl-label {
+    position: relative; display: inline-flex; align-items: center; max-width: 100%; overflow: hidden;
+    background-color: var(--color-background-color-default); border-radius: var(--radius-xl);
+    box-shadow: var(--label-inset-border) !important;
+    font-size: var(--font-size-sm); line-height: var(--font-line-height-16);
+  }
+  .gl-label:not(.gl-label-scoped) { background-color: var(--label-background-color); }
+  .gl-label:has(:first-child:focus-visible), .gl-label.is-focus {
+    box-shadow: inset 0 0 0 1px var(--label-background-color, var(--color-background-color-default)), var(--shadow-focus) !important; outline: none !important;
+  }
+  .gl-label .gl-label-link { display: flex; max-width: 100%; overflow: hidden; color: inherit; font-weight: var(--font-weight-normal); text-decoration: none; outline: none; }
+  .gl-label .gl-label-link:hover .gl-label-text, .gl-label .gl-label-link:hover .gl-label-text-scoped,
+  .gl-label .gl-label-link:focus-visible .gl-label-text, .gl-label .gl-label-link:focus-visible .gl-label-text-scoped,
+  .gl-label.is-hover .gl-label-text, .gl-label.is-hover .gl-label-text-scoped { text-decoration: underline; }
+  .gl-label .gl-label-text, .gl-label .gl-label-text-scoped {
+    display: inline-block; max-width: 100%; min-width: 0; padding: var(--space-1) var(--space-2-5);
+    overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; vertical-align: top; white-space: nowrap;
+  }
+  .gl-label-scoped .gl-label-text { background-color: var(--label-background-color); }
+  .gl-label-scoped .gl-label-text-scoped { color: var(--color-label-scoped-text-color); padding-left: var(--space-2); padding-right: var(--space-3); }
+
+  /* close button (a reset gl-button) */
+  .gl-label > .gl-label-close.gl-button {
+    display: flex; align-items: center; justify-content: center; flex: none; cursor: pointer;
+    width: 14px; height: 14px; min-height: auto; min-width: auto; padding: var(--space-0);
+    margin-left: -3px; margin-right: 3px; border: 0; border-radius: var(--radius-full); box-shadow: none; outline: none;
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-label > .gl-label-close.gl-button .gl-icon { width: 100%; height: 100%; }
+  .gl-label > .gl-label-close.gl-button:focus-visible, .gl-label > .gl-label-close.gl-button:active { box-shadow: var(--shadow-focus); outline: none; }
+
+  .gl-label-text-dark { color: var(--color-label-light-text-color); }
+  .gl-label-text-dark .gl-label-close.gl-button { background-color: var(--color-label-light-button-background-color-default); color: var(--color-label-light-button-icon-color-default); }
+  .gl-label-text-dark .gl-label-close.gl-button:hover, .gl-label-text-dark .gl-label-close.gl-button:focus-visible, .gl-label-text-dark .gl-label-close.gl-button.is-hover {
+    background-color: var(--color-label-light-button-background-color-hover); color: var(--label-background-color);
+  }
+  .gl-label-text-light { color: var(--color-label-dark-text-color); }
+  .gl-label-text-light .gl-label-close.gl-button { background-color: var(--color-label-dark-button-background-color-default); color: var(--color-label-dark-button-icon-color-default); }
+  .gl-label-text-light .gl-label-close.gl-button:hover, .gl-label-text-light .gl-label-close.gl-button:focus-visible, .gl-label-text-light .gl-label-close.gl-button.is-hover {
+    background-color: var(--color-label-dark-button-background-color-hover); color: var(--label-background-color);
+  }
+  .gl-label-scoped .gl-label-close.gl-button { color: var(--color-label-scoped-button-icon-color-default); margin-left: calc(var(--space-2-5) * -1); }
+  .gl-label-scoped .gl-label-close.gl-button:hover, .gl-label-scoped .gl-label-close.gl-button:focus-visible, .gl-label-scoped .gl-label-close.gl-button.is-hover {
+    background-color: var(--color-label-scoped-button-background-color-hover); color: var(--color-label-scoped-button-icon-color-hover);
+  }
+
+  /* Context: issue list */
+  .issue-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-5); padding: var(--space-4) 0; border-bottom: var(--border-width) solid var(--color-border-color-default); max-width: 880px; }
+  .issue-row:first-child { border-top: var(--border-width) solid var(--color-border-color-default); }
+  .issue-title { color: var(--color-text-color-heading); font-weight: var(--font-weight-bold); }
+  .issue-meta { margin-top: var(--space-2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); }
+  .issue-meta .sep { margin: 0 var(--space-1); }
+  .sidebar-block { max-width: 320px; padding: var(--space-4) 0; border-bottom: var(--border-width) solid var(--color-border-color-default); }
+  .sidebar-block .head { display: flex; justify-content: space-between; margin-bottom: var(--space-3); color: var(--color-text-color-heading); font-weight: var(--font-weight-bold); }
+  .sidebar-block .head a { color: var(--color-text-color-link); font-weight: var(--font-weight-normal); text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-label > .gl-label-close.gl-button { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Standard labels</h2>
+  <div class="row">
+    <span class="caption">Dark background</span>
+    <span class="gl-label gl-label-text-light" style="--label-background-color:#009966;--label-inset-border:inset 0 0 0 1px #009966"><a class="gl-label-link" href="#"><span class="gl-label-text">backend</span></a></span>
+    <span class="gl-label gl-label-text-light" style="--label-background-color:#6699cc;--label-inset-border:inset 0 0 0 1px #6699cc"><a class="gl-label-link" href="#"><span class="gl-label-text">documentation</span></a></span>
+    <span class="gl-label gl-label-text-light" style="--label-background-color:#dc143c;--label-inset-border:inset 0 0 0 1px #dc143c"><a class="gl-label-link" href="#"><span class="gl-label-text">bug</span></a></span>
+    <span class="gl-label gl-label-text-light" style="--label-background-color:#330066;--label-inset-border:inset 0 0 0 1px #330066"><a class="gl-label-link" href="#"><span class="gl-label-text">security</span></a></span>
+    <span class="gl-label gl-label-text-light" style="--label-background-color:#36454f;--label-inset-border:inset 0 0 0 1px #36454f"><a class="gl-label-link" href="#"><span class="gl-label-text">infrastructure</span></a></span>
+  </div>
+  <div class="row">
+    <span class="caption">Light background</span>
+    <span class="gl-label gl-label-text-dark" style="--label-background-color:#f7e7ce;--label-inset-border:inset 0 0 0 1px #f7e7ce"><a class="gl-label-link" href="#"><span class="gl-label-text">needs design</span></a></span>
+    <span class="gl-label gl-label-text-dark" style="--label-background-color:#e6e6fa;--label-inset-border:inset 0 0 0 1px #e6e6fa"><a class="gl-label-link" href="#"><span class="gl-label-text">frontend</span></a></span>
+    <span class="gl-label gl-label-text-dark" style="--label-background-color:#eee600;--label-inset-border:inset 0 0 0 1px #eee600"><a class="gl-label-link" href="#"><span class="gl-label-text">good first issue</span></a></span>
+    <span class="gl-label gl-label-text-dark" style="--label-background-color:#8fbc8f;--label-inset-border:inset 0 0 0 1px #8fbc8f"><a class="gl-label-link" href="#"><span class="gl-label-text">ci/cd</span></a></span>
+  </div>
+
+  <h2>Scoped labels</h2>
+  <div class="row">
+    <span class="gl-label gl-label-scoped gl-label-text-light" style="--label-background-color:#6699cc;--label-inset-border:inset 0 0 0 2px #6699cc"><a class="gl-label-link" href="#"><span class="gl-label-text">priority</span><span class="gl-label-text-scoped">high</span></a></span>
+    <span class="gl-label gl-label-scoped gl-label-text-light" style="--label-background-color:#009966;--label-inset-border:inset 0 0 0 2px #009966"><a class="gl-label-link" href="#"><span class="gl-label-text">workflow</span><span class="gl-label-text-scoped">in review</span></a></span>
+    <span class="gl-label gl-label-scoped gl-label-text-light" style="--label-background-color:#cd5b45;--label-inset-border:inset 0 0 0 2px #cd5b45"><a class="gl-label-link" href="#"><span class="gl-label-text">severity</span><span class="gl-label-text-scoped">2</span></a></span>
+    <span class="gl-label gl-label-scoped gl-label-text-dark" style="--label-background-color:#eee600;--label-inset-border:inset 0 0 0 2px #eee600"><a class="gl-label-link" href="#"><span class="gl-label-text">type</span><span class="gl-label-text-scoped">maintenance</span></a></span>
+    <span class="gl-label gl-label-scoped gl-label-text-dark" style="--label-background-color:#e6e6fa;--label-inset-border:inset 0 0 0 2px #e6e6fa"><a class="gl-label-link" href="#"><span class="gl-label-text">group</span><span class="gl-label-text-scoped">pipeline execution</span></a></span>
+  </div>
+
+  <h2>Removable</h2>
+  <div class="row" id="removable">
+    <span class="gl-label gl-label-text-light" style="--label-background-color:#009966;--label-inset-border:inset 0 0 0 1px #009966"><a class="gl-label-link" href="#"><span class="gl-label-text">backend</span></a><button class="gl-label-close gl-button" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+    <span class="gl-label gl-label-text-dark" style="--label-background-color:#f7e7ce;--label-inset-border:inset 0 0 0 1px #f7e7ce"><a class="gl-label-link" href="#"><span class="gl-label-text">needs design</span></a><button class="gl-label-close gl-button" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+    <span class="gl-label gl-label-scoped gl-label-text-light" style="--label-background-color:#6699cc;--label-inset-border:inset 0 0 0 2px #6699cc"><a class="gl-label-link" href="#"><span class="gl-label-text">priority</span><span class="gl-label-text-scoped">high</span></a><button class="gl-label-close gl-button" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+    <span class="gl-label gl-label-scoped gl-label-text-dark" style="--label-background-color:#ed9121;--label-inset-border:inset 0 0 0 2px #ed9121"><a class="gl-label-link" href="#"><span class="gl-label-text">workflow</span><span class="gl-label-text-scoped">blocked</span></a><button class="gl-label-close gl-button" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+  </div>
+
+  <h2>States</h2>
+  <div class="row">
+    <span class="caption">Link hover</span>
+    <span class="gl-label gl-label-text-light is-hover" style="--label-background-color:#009966;--label-inset-border:inset 0 0 0 1px #009966"><a class="gl-label-link" href="#"><span class="gl-label-text">backend</span></a></span>
+    <span class="gl-label gl-label-scoped gl-label-text-light is-hover" style="--label-background-color:#6699cc;--label-inset-border:inset 0 0 0 2px #6699cc"><a class="gl-label-link" href="#"><span class="gl-label-text">priority</span><span class="gl-label-text-scoped">high</span></a></span>
+    <span class="caption" style="margin-left: var(--space-5)">Focus</span>
+    <span class="gl-label gl-label-text-light is-focus" style="--label-background-color:#009966;--label-inset-border:inset 0 0 0 1px #009966"><a class="gl-label-link" href="#"><span class="gl-label-text">backend</span></a></span>
+    <span class="caption" style="margin-left: var(--space-5)">Close hover</span>
+    <span class="gl-label gl-label-text-light" style="--label-background-color:#009966;--label-inset-border:inset 0 0 0 1px #009966"><a class="gl-label-link" href="#"><span class="gl-label-text">backend</span></a><button class="gl-label-close gl-button is-hover" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+    <span class="gl-label gl-label-text-dark" style="--label-background-color:#f7e7ce;--label-inset-border:inset 0 0 0 1px #f7e7ce"><a class="gl-label-link" href="#"><span class="gl-label-text">needs design</span></a><button class="gl-label-close gl-button is-hover" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+    <span class="gl-label gl-label-scoped gl-label-text-light" style="--label-background-color:#6699cc;--label-inset-border:inset 0 0 0 2px #6699cc"><a class="gl-label-link" href="#"><span class="gl-label-text">priority</span><span class="gl-label-text-scoped">high</span></a><button class="gl-label-close gl-button is-hover" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+  </div>
+
+  <h2>In context</h2>
+  <div style="display: flex; gap: var(--space-8); align-items: flex-start;">
+    <div style="flex: 1;">
+      <div class="issue-row">
+        <div>
+          <div class="issue-title">Pipeline cache is invalidated on every runner restart</div>
+          <div class="issue-meta"><span>#1284 · created 3 days ago by Lena Kowalski</span><span class="sep">·</span>
+            <span class="gl-label gl-label-text-light" style="--label-background-color:#dc143c;--label-inset-border:inset 0 0 0 1px #dc143c"><a class="gl-label-link" href="#"><span class="gl-label-text">bug</span></a></span>
+            <span class="gl-label gl-label-scoped gl-label-text-light" style="--label-background-color:#6699cc;--label-inset-border:inset 0 0 0 2px #6699cc"><a class="gl-label-link" href="#"><span class="gl-label-text">priority</span><span class="gl-label-text-scoped">high</span></a></span>
+            <span class="gl-label gl-label-text-dark" style="--label-background-color:#8fbc8f;--label-inset-border:inset 0 0 0 1px #8fbc8f"><a class="gl-label-link" href="#"><span class="gl-label-text">ci/cd</span></a></span>
+          </div>
+        </div>
+      </div>
+      <div class="issue-row">
+        <div>
+          <div class="issue-title">Add dark mode support to orbit-web settings page</div>
+          <div class="issue-meta"><span>#1279 · created 1 week ago by Priya Raman</span><span class="sep">·</span>
+            <span class="gl-label gl-label-text-dark" style="--label-background-color:#e6e6fa;--label-inset-border:inset 0 0 0 1px #e6e6fa"><a class="gl-label-link" href="#"><span class="gl-label-text">frontend</span></a></span>
+            <span class="gl-label gl-label-scoped gl-label-text-light" style="--label-background-color:#009966;--label-inset-border:inset 0 0 0 2px #009966"><a class="gl-label-link" href="#"><span class="gl-label-text">workflow</span><span class="gl-label-text-scoped">in review</span></a></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-block">
+      <div class="head"><span>Labels</span><a href="#">Edit</a></div>
+      <div class="row" style="gap: var(--space-2)">
+        <span class="gl-label gl-label-text-light" style="--label-background-color:#dc143c;--label-inset-border:inset 0 0 0 1px #dc143c"><a class="gl-label-link" href="#"><span class="gl-label-text">bug</span></a><button class="gl-label-close gl-button" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+        <span class="gl-label gl-label-scoped gl-label-text-light" style="--label-background-color:#6699cc;--label-inset-border:inset 0 0 0 2px #6699cc"><a class="gl-label-link" href="#"><span class="gl-label-text">priority</span><span class="gl-label-text-scoped">high</span></a><button class="gl-label-close gl-button" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+        <span class="gl-label gl-label-text-dark" style="--label-background-color:#8fbc8f;--label-inset-border:inset 0 0 0 1px #8fbc8f"><a class="gl-label-link" href="#"><span class="gl-label-text">ci/cd</span></a><button class="gl-label-close gl-button" type="button" aria-label="Remove label"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Demo only: remove a label when its close button is clicked.
+    document.querySelectorAll('.gl-label-close').forEach((btn) => {
+      if (btn.classList.contains('is-hover')) return;
+      btn.addEventListener('click', () => btn.closest('.gl-label').remove());
+    });
+    document.querySelectorAll('.gl-label-link').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  </script>
+</body>
+</html>

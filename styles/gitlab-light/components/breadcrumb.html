@@ -1,0 +1,193 @@
+<!doctype html>
+<!--
+component: breadcrumb
+purpose: GitLab Pajamas breadcrumbs (GlBreadcrumb) for group, project and page paths, with avatar tiles on group and project items and a collapsed overflow dropdown.
+variants: small (default), medium, with avatars, current page, hover, focus, collapsed overflow dropdown, with copy-path button
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-breadcrumb-list, .gl-breadcrumb-item*, .gl-breadcrumb-clipboard-button). Items have 16px line-height. Small is 12px text in a 24px-tall item; medium is 14px in 32px. Links are #646163 (--color-text-color-subtle), get a 4px radius, and are underlined on hover with a 2px underline offset. The last item (or the item before the copy button) is #3a383d weight 600. The "/" separator is #8a8888 with 8px padding on each side. --gl-breadcrumb-separator-color is missing from tokens.css, so --color-text-color-disabled (same value #8a8888) is used. Group and project items carry a 16px square avatar tile (4px radius, 1px ring) with a 4px right margin. Here they are identicon fallbacks, and the link is made inline-flex to centre the tile (derived; GitLab aligns it with utility classes). Collapsed items sit in a disclosure dropdown behind a small tertiary icon-only button (ellipsis_h, min-height auto). Its panel is white, min-width 248px (15.5rem, from .gl-new-dropdown-panel-fluid-width), placed 4px below the toggle (approximation of the floating-ui offset), z-index 10 (literal), 8px radius, layered drop-shadow filter (--shadow-tooltip-drop), 4px vertical list padding, and items in 4px gutters with 2px margins, 0 8px padding, 4px radius and 8px text padding. Focus ring: 0 0 0 1px #fff, 0 0 0 3px #1f73ca. Motion: the dropdown panel shows and hides instantly (display toggle), as in GitLab. Dropdown item background-color is 100ms cubic-bezier(.22,.61,.36,1) and box-shadow 200ms; button color/background 200ms cubic-bezier(.22,.61,.36,1). Click the ellipsis button to open the overflow menu (demo JS). Transitions are disabled under prefers-reduced-motion. Icons are @gitlab/svgs (MIT). The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadcrumb</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .stack > * + * { margin-top: var(--space-4); }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  .caption { display: block; margin-bottom: var(--space-2); font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); }
+
+  /* GlAvatar (16px tile) */
+  .gl-avatar { display: inline-flex; flex-shrink: 0; overflow: hidden; line-height: 1; outline: var(--border-width) solid var(--color-avatar-border-color-default); outline-offset: -1px; }
+  .gl-avatar-s16 { width: var(--space-5); height: var(--space-5); font-size: var(--font-size-100); border-radius: var(--radius-avatar-square); }
+  .gl-avatar-identicon { align-items: center; justify-content: center; text-align: center; font-weight: var(--font-weight-normal); }
+  .gl-avatar-identicon-bg2 { background-color: var(--color-avatar-fallback-background-color-purple); color: var(--color-avatar-fallback-text-color-purple); }
+  .gl-avatar-identicon-bg4 { background-color: var(--color-avatar-fallback-background-color-blue); color: var(--color-avatar-fallback-text-color-blue); }
+  .gl-avatar-identicon-bg6 { background-color: var(--color-avatar-fallback-background-color-orange); color: var(--color-avatar-fallback-text-color-orange); }
+  .gl-breadcrumb-avatar-tile { margin-right: var(--space-2); }
+
+  /* GlBreadcrumb */
+  .gl-breadcrumbs { display: flex; }
+  .gl-breadcrumb-list { display: flex; flex-wrap: nowrap; align-items: flex-start; max-width: 100%; margin: var(--space-0); padding: var(--space-0); list-style-type: none; background-color: initial; line-height: var(--font-line-height-16); }
+  .gl-breadcrumb-item { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; line-height: var(--font-line-height-16); }
+  .gl-breadcrumb-item-sm { font-size: var(--font-size-sm); height: var(--space-6); }
+  .gl-breadcrumb-item-md { font-size: var(--font-size-base); height: var(--space-7); }
+  .gl-breadcrumb-item:not(:last-child, :has(+ .gl-breadcrumb-clipboard-button))::after {
+    content: "/"; color: var(--color-text-color-disabled); padding-left: var(--space-3); padding-right: var(--space-3);
+  }
+  .gl-breadcrumb-item > a { display: inline-block; border-radius: var(--radius-default); color: var(--color-text-color-subtle); text-decoration: none; text-underline-offset: var(--space-1); outline: none; }
+  .gl-breadcrumb-item > a:has(.gl-avatar) { display: inline-flex; align-items: center; }
+  .gl-breadcrumb-item > a:hover, .gl-breadcrumb-item > a.is-hover { text-decoration-line: underline; }
+  .gl-breadcrumb-item > a:focus-visible, .gl-breadcrumb-item > a:active, .gl-breadcrumb-item > a.is-focus { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-breadcrumb-item:last-child > a, .gl-breadcrumb-item:has(+ .gl-breadcrumb-clipboard-button) > a { color: var(--color-text-color-default); font-weight: var(--font-weight-bold); }
+  .gl-breadcrumb-clipboard-button { flex-shrink: 0; line-height: var(--font-line-height-16); display: inline-flex; align-items: center; margin-left: var(--space-2); }
+
+  /* GlButton: tertiary, small, icon-only */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-6); min-width: var(--space-6); padding: 0; margin: 0; cursor: pointer; outline: none;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16);
+    border: var(--border-width) solid var(--color-button-default-tertiary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-tertiary-background-color-default); color: var(--color-button-default-tertiary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:hover, .gl-button.is-hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .gl-button:active, .gl-button[aria-expanded="true"] { background-color: var(--color-button-default-tertiary-background-color-active); }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); }
+  .gl-breadcrumb-item .gl-new-dropdown-icon-only.gl-button.btn-icon { min-height: auto; }
+
+  /* GlDisclosureDropdown panel */
+  .gl-new-dropdown { position: relative; display: inline-flex; }
+  .gl-new-dropdown-panel {
+    display: none; position: absolute; top: calc(100% + var(--space-2)); left: 0; z-index: 10; min-width: 248px;
+    background-color: var(--color-dropdown-background-color); border-radius: var(--radius-dropdown); filter: var(--shadow-tooltip-drop);
+  }
+  .gl-new-dropdown-panel.show { display: block; }
+  .gl-new-dropdown-contents { margin: 0; padding: var(--space-2) 0; list-style-type: none; }
+  .gl-new-dropdown-item { margin: var(--space-1) 0; padding: 0 var(--space-2); cursor: pointer; }
+  .gl-new-dropdown-item-content {
+    position: relative; display: flex; align-items: center; width: 100%; padding: var(--space-0) var(--space-3); border-radius: var(--radius-default);
+    background-color: var(--color-dropdown-option-background-color-unselected-default); color: var(--color-dropdown-option-text-color-default);
+    font-size: var(--font-size-base); line-height: var(--font-line-height-16); text-decoration: none; outline: none;
+    transition: background-color var(--motion-duration-dropdown-item) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-new-dropdown-item:hover .gl-new-dropdown-item-content { background-color: var(--color-dropdown-option-background-color-unselected-hover); color: var(--color-dropdown-option-text-color-hover); }
+  .gl-new-dropdown-item:active .gl-new-dropdown-item-content { background-color: var(--color-dropdown-option-background-color-unselected-active); }
+  .gl-new-dropdown-item-content:focus-visible { box-shadow: inset 0 0 0 2px var(--color-focus-ring-outer-color), inset 0 0 0 3px var(--color-focus-ring-inner-color), inset 0 0 0 1px var(--color-focus-ring-inner-color); }
+  .gl-new-dropdown-item-text-wrapper { display: flex; align-items: center; flex-grow: 1; min-width: var(--space-0); padding: var(--space-3) 0; }
+
+  /* page header context */
+  .page-top { max-width: 960px; padding-bottom: var(--space-4); border-bottom: var(--border-width) solid var(--color-border-color-default); }
+  .page-top h1 { margin: var(--space-4) 0 0; font-size: var(--font-size-700-fluid); line-height: var(--font-line-height-heading); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  .page-top .sub { margin-top: var(--space-2); color: var(--color-text-color-subtle); }
+  .mono { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button, .gl-new-dropdown-item-content { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Paths</h2>
+  <div class="stack">
+    <div>
+      <span class="caption">Small (default) with avatars</span>
+      <nav class="gl-breadcrumbs" aria-label="Breadcrumb">
+        <ol class="gl-breadcrumb-list">
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg2 gl-breadcrumb-avatar-tile">P</span>platform</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg6 gl-breadcrumb-avatar-tile">A</span>atlas-api</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#">Merge requests</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#" aria-current="page">!482</a></li>
+        </ol>
+      </nav>
+    </div>
+    <div>
+      <span class="caption">Medium</span>
+      <nav class="gl-breadcrumbs" aria-label="Breadcrumb">
+        <ol class="gl-breadcrumb-list">
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-md"><a href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg4 gl-breadcrumb-avatar-tile">I</span>infra</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-md"><a href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg2 gl-breadcrumb-avatar-tile">T</span>terraform-modules</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-md"><a href="#">Build</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-md"><a href="#">Pipelines</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-md"><a href="#" aria-current="page">#20481</a></li>
+        </ol>
+      </nav>
+    </div>
+    <div>
+      <span class="caption">Without avatars, with copy path button</span>
+      <nav class="gl-breadcrumbs" aria-label="Breadcrumb">
+        <ol class="gl-breadcrumb-list">
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#">orbit-web</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#">Repository</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#">src</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#">components</a></li>
+          <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#" aria-current="page">PipelineGraph.vue</a></li>
+          <li class="gl-breadcrumb-clipboard-button"><button class="gl-button btn-icon" type="button" aria-label="Copy file path"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 9.5H2.5v-7h7V4H11V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2V9.5zm9.5 4h-7v-7h7v7zM5 6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6z"/></svg></span></button></li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <h2>Collapsed overflow (click the ellipsis)</h2>
+  <nav class="gl-breadcrumbs" aria-label="Breadcrumb">
+    <ol class="gl-breadcrumb-list">
+      <li class="gl-breadcrumb-item gl-breadcrumb-item-sm">
+        <div class="gl-new-dropdown">
+          <button class="gl-button btn-icon gl-new-dropdown-icon-only" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Show all breadcrumbs" id="overflow-toggle"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M4 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm6 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span></button>
+          <div class="gl-new-dropdown-panel" id="overflow-panel">
+            <ul class="gl-new-dropdown-contents" role="menu">
+              <li class="gl-new-dropdown-item" role="none"><a class="gl-new-dropdown-item-content" role="menuitem" href="#"><span class="gl-new-dropdown-item-text-wrapper"><span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg2 gl-breadcrumb-avatar-tile">P</span>platform</span></a></li>
+              <li class="gl-new-dropdown-item" role="none"><a class="gl-new-dropdown-item-content" role="menuitem" href="#"><span class="gl-new-dropdown-item-text-wrapper"><span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg4 gl-breadcrumb-avatar-tile">S</span>services</span></a></li>
+              <li class="gl-new-dropdown-item" role="none"><a class="gl-new-dropdown-item-content" role="menuitem" href="#"><span class="gl-new-dropdown-item-text-wrapper"><span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg6 gl-breadcrumb-avatar-tile">A</span>atlas-api</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+      <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#">Issues</a></li>
+      <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#" aria-current="page">#1284</a></li>
+    </ol>
+  </nav>
+
+  <h2>States and in context</h2>
+  <div class="page-top">
+    <nav class="gl-breadcrumbs" aria-label="Breadcrumb">
+      <ol class="gl-breadcrumb-list">
+        <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg2 gl-breadcrumb-avatar-tile">P</span>platform</a></li>
+        <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#" class="is-hover"><span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg6 gl-breadcrumb-avatar-tile">A</span>atlas-api (hover)</a></li>
+        <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#" class="is-focus">Milestones (focus)</a></li>
+        <li class="gl-breadcrumb-item gl-breadcrumb-item-sm"><a href="#" aria-current="page">17.8</a></li>
+      </ol>
+    </nav>
+    <h1>Milestone 17.8</h1>
+    <div class="sub">Due Jan 17, 2027 · 24 issues · 9 merge requests on <span class="mono">release/17-8</span></div>
+  </div>
+
+  <script>
+    // Demo only: GitLab toggles the dropdown panel instantly (no animation).
+    const toggle = document.getElementById('overflow-toggle');
+    const panel = document.getElementById('overflow-panel');
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = panel.classList.toggle('show');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', (e) => {
+      if (!panel.contains(e.target)) { panel.classList.remove('show'); toggle.setAttribute('aria-expanded', 'false'); }
+    });
+    document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  </script>
+</body>
+</html>

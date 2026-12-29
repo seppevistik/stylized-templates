@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+component: checkbox
+purpose: GitLab Pajamas checkboxes (GlFormCheckbox, Bootstrap custom-control) with checked, indeterminate, disabled and help-text variants, plus a select-all group.
+variants: unchecked, checked, indeterminate, hover, focus, disabled, disabled checked, disabled indeterminate, with help text, group with select all, inline
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-form-checkbox.custom-control, .custom-control-label, .custom-checkbox). The control has padding-left 16px; the hidden native input sits under a 16x16 label::before box at left -16px, top 0, with a 1px solid #8a8888 border, white fill and 4px radius (hover border #646163). Checked and indeterminate fill and border are #3a383d (hover and focus #18171d; GitLab's --gl-control-*-selected-focus resolves to #18171d, so the selected-hover tokens are used). The glyph is label::after, a 16x16 box filled #fff and masked (mask-image, centered, no-repeat) with GitLab's inline SVGs: a 10x8 check stroke and a 10x2 dash, both 1.5px round-capped. Disabled: label text #8a8888, box border #dcdbd9; disabled checked fill #8a8888 with a #fff glyph. Focus: border #28272d (--color-neutral-900; GitLab's --gl-control-border-color-focus has no direct token) plus 0 0 0 1px #fff, 0 0 0 3px #1f73ca. Label 14px/16px, padding-left 8px, margin-bottom 8px; help text #646163 14px/16px, margin-top 4px. Inline checkboxes are inline-flex with a 16px right margin. The hidden input is 16x20px (Bootstrap 1.25rem height, literal 20px: no spacing token). Motion: background-color, border-color, box-shadow 150ms ease-in-out on the box, disabled under prefers-reduced-motion. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkbox</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+  .col { flex: 1 1 0; min-width: 0; }
+  code { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+
+  /* GlFormGroup legend */
+  .gl-form-group { margin: 0 0 var(--space-5); border: 0; padding: 0; min-width: 0; }
+  .gl-form-group legend { display: block; margin: 0; padding: 0 0 var(--space-3); border-bottom: 0; color: var(--color-text-color-strong); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-bold); }
+
+  /* GlFormCheckbox */
+  .gl-form-checkbox { color: var(--color-text-color-default); font-size: var(--font-size-300); line-height: var(--font-line-height-16); }
+  .custom-control { position: relative; z-index: 1; display: block; min-height: var(--space-6); padding-left: var(--space-5); print-color-adjust: exact; }
+  .custom-control-inline { display: inline-flex; margin-right: var(--space-5); }
+  .custom-control-input { position: absolute; left: 0; z-index: -1; width: var(--space-5); height: 20px; opacity: 0; margin: 0; }
+  .custom-control-label { position: relative; display: inline-block; vertical-align: top; margin: 0 0 var(--space-3); padding-left: var(--space-3); cursor: pointer; color: var(--color-text-color-default); }
+  .custom-control-label::before, .custom-control-label::after { content: ""; position: absolute; display: block; left: calc(var(--space-5) * -1); top: 0; width: var(--space-5); height: var(--space-5); }
+  .custom-control-label::before {
+    pointer-events: none; background-color: var(--color-control-background-color-default);
+    border: var(--border-width) solid var(--color-control-border-color-default); border-radius: var(--radius-md);
+    transition: background-color var(--motion-duration-control) var(--motion-ease-in-out), border-color var(--motion-duration-control) var(--motion-ease-in-out), box-shadow var(--motion-duration-control) var(--motion-ease-in-out);
+  }
+  .custom-control-input:not(:disabled):hover ~ .custom-control-label::before,
+  .custom-control-input.is-hover ~ .custom-control-label::before { border-color: var(--color-control-border-color-hover); }
+  .custom-control-input:not(:disabled):focus-visible ~ .custom-control-label::before,
+  .custom-control-input.is-focus ~ .custom-control-label::before { border-color: var(--color-neutral-900); box-shadow: var(--shadow-focus); outline: none; }
+
+  .custom-control-input:checked ~ .custom-control-label::before,
+  .custom-control-input:indeterminate ~ .custom-control-label::before { background-color: var(--color-control-background-color-selected-default); border-color: var(--color-control-border-color-selected-default); }
+  .custom-control-input:not(:disabled):checked:hover ~ .custom-control-label::before,
+  .custom-control-input:not(:disabled):checked ~ .custom-control-label:hover::before,
+  .custom-control-input:not(:disabled):indeterminate ~ .custom-control-label:hover::before,
+  .custom-control-input:not(:disabled):checked.is-hover ~ .custom-control-label::before,
+  .custom-control-input:not(:disabled):focus-visible:checked ~ .custom-control-label::before,
+  .custom-control-input:not(:disabled):focus-visible:indeterminate ~ .custom-control-label::before,
+  .custom-control-input:not(:disabled).is-focus:checked ~ .custom-control-label::before { background-color: var(--color-control-background-color-selected-hover); border-color: var(--color-control-border-color-selected-hover); }
+
+  .custom-control-input:checked ~ .custom-control-label::after,
+  .custom-control-input:indeterminate ~ .custom-control-label::after {
+    background-color: var(--color-control-indicator-color-selected);
+    -webkit-mask-position: center center; mask-position: center center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
+  .custom-control-input:checked ~ .custom-control-label::after {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='10' height='8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m.75 4.763 2.403 2.484L9.25 1.15' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='10' height='8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m.75 4.763 2.403 2.484L9.25 1.15' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .custom-control-input:indeterminate ~ .custom-control-label::after {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='10' height='2' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1.75 1h6.5' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='10' height='2' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1.75 1h6.5' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  .custom-control-input:disabled ~ .custom-control-label,
+  .custom-control-input:disabled ~ .custom-control-label > .help-text { color: var(--color-text-color-disabled); cursor: not-allowed; }
+  .custom-control-input:disabled ~ .custom-control-label::before { background-color: var(--color-control-background-color-default); border-color: var(--color-control-border-color-disabled); }
+  .custom-control-input:checked:disabled ~ .custom-control-label::before,
+  .custom-control-input:indeterminate:disabled ~ .custom-control-label::before { background-color: var(--color-control-background-color-selected-disabled); border-color: var(--color-control-border-color-selected-disabled); }
+  .custom-control-input:checked:disabled ~ .custom-control-label::after,
+  .custom-control-input:indeterminate:disabled ~ .custom-control-label::after { background-color: var(--color-control-indicator-color-disabled); }
+
+  .gl-form-checkbox .help-text { display: block; margin: var(--space-2) 0 0; color: var(--color-text-color-subtle); font-size: var(--font-size-300); line-height: var(--font-line-height-16); }
+  .nested { padding-left: var(--space-6); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .custom-control-label::before { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>States</h2>
+  <div class="row">
+    <div class="col">
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="c1"><label class="custom-control-label" for="c1">Unchecked</label></div>
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="c2" checked><label class="custom-control-label" for="c2">Checked</label></div>
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="c3" data-indeterminate><label class="custom-control-label" for="c3">Indeterminate</label></div>
+    </div>
+    <div class="col">
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input is-hover" type="checkbox" id="c4"><label class="custom-control-label" for="c4">Hover</label></div>
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input is-focus" type="checkbox" id="c5"><label class="custom-control-label" for="c5">Focus</label></div>
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input is-focus" type="checkbox" id="c6" checked><label class="custom-control-label" for="c6">Focus checked</label></div>
+    </div>
+    <div class="col">
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="c7" disabled><label class="custom-control-label" for="c7">Disabled</label></div>
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="c8" disabled checked><label class="custom-control-label" for="c8">Disabled checked</label></div>
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="c9" disabled data-indeterminate><label class="custom-control-label" for="c9">Disabled indeterminate</label></div>
+    </div>
+  </div>
+
+  <h2>With help text</h2>
+  <div class="row">
+    <div class="col">
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="h1" checked><label class="custom-control-label" for="h1">Delete source branch when merge request is accepted<p class="help-text">Applies to new merge requests in atlas-api.</p></label></div>
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="h2"><label class="custom-control-label" for="h2">Squash commits when merge request is accepted<p class="help-text">Combines all commits into one using the merge request title.</p></label></div>
+    </div>
+    <div class="col">
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="h3" disabled checked><label class="custom-control-label" for="h3">Pipelines must succeed<p class="help-text">Enforced by the infra group settings.</p></label></div>
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="h4"><label class="custom-control-label" for="h4">Mark as confidential<p class="help-text">Only project members with at least the Planner role can view it.</p></label></div>
+    </div>
+  </div>
+
+  <h2>Group with select all</h2>
+  <div class="row">
+    <fieldset class="gl-form-group col">
+      <legend>Notify on pipeline events</legend>
+      <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="all"><label class="custom-control-label" for="all">All events</label></div>
+      <div class="nested" id="events">
+        <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="e1" checked><label class="custom-control-label" for="e1">Failed pipeline</label></div>
+        <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="e2" checked><label class="custom-control-label" for="e2">Fixed pipeline</label></div>
+        <div class="custom-control custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="e3"><label class="custom-control-label" for="e3">Successful pipeline</label></div>
+      </div>
+    </fieldset>
+    <fieldset class="gl-form-group col">
+      <legend>Runner tags</legend>
+      <div class="custom-control custom-control-inline custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="t1" checked><label class="custom-control-label" for="t1"><code>docker</code></label></div>
+      <div class="custom-control custom-control-inline custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="t2" checked><label class="custom-control-label" for="t2"><code>linux</code></label></div>
+      <div class="custom-control custom-control-inline custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="t3"><label class="custom-control-label" for="t3"><code>gpu</code></label></div>
+      <div class="custom-control custom-control-inline custom-checkbox gl-form-checkbox"><input class="custom-control-input" type="checkbox" id="t4"><label class="custom-control-label" for="t4"><code>arm64</code></label></div>
+    </fieldset>
+  </div>
+
+  <script>
+    // Demo only: indeterminate can only be set from script.
+    document.querySelectorAll('[data-indeterminate]').forEach((el) => { el.indeterminate = true; });
+    // Select-all parent reflects its children (checked, indeterminate or unchecked).
+    const all = document.getElementById('all');
+    const kids = [...document.querySelectorAll('#events input')];
+    const sync = () => {
+      const n = kids.filter((k) => k.checked).length;
+      all.checked = n === kids.length; all.indeterminate = n > 0 && n < kids.length;
+    };
+    all.addEventListener('change', () => { kids.forEach((k) => { k.checked = all.checked; }); sync(); });
+    kids.forEach((k) => k.addEventListener('change', sync));
+    sync();
+  </script>
+</body>
+</html>

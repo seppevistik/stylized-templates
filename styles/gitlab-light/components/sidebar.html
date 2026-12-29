@@ -1,0 +1,225 @@
+<!doctype html>
+<!--
+component: sidebar
+purpose: GitLab "super sidebar" left navigation built from GlNavItem (.gl-nav-item) and the nav-item tokens: context switcher, pinned items, collapsible sections with chevrons, count badges and a selected item.
+variants: context switcher, pinned section, collapsible section (expanded, collapsed), section item, sub-item, selected with left indicator, hover, count badge, collapse animation
+notes: The super sidebar is not in @gitlab/ui; items use @gitlab/ui 147.1.1 .gl-nav-item. Item: flex, gap 8px, padding 2px 8px (4px on a side with a start/end slot), min-height 28px (1.75rem; there is no 28px space token, so calc(--space-6 + --space-2)), radius 8px (--radius-nav-item), 14px text at weight 425 (--font-weight-nav-item), color #646163. Slots are 24x24. Hover bg #dcdbd9 / text #18171d; active bg #c1bfbe; focus-visible uses an inset 2px #1f73ca / 3px #fff ring. Selected: bg #dcdbd9, text #18171d, weight 600, plus .gl-nav-item-indicator-left::before: a 2px-wide (--space-1) #c74816 bar, inset 4px top and bottom, 4px right-side radius, at left -8px (it sits in the 8px sidebar gutter). Chevrons use --color-text-color-subtle. Sidebar bg #ecebea (--color-application-chrome-background-color). UNVERIFIED (no token or CSS source, best-known values): sidebar width 256px (literal), 8px side gutters, 2px gap between items, 1px #dcdbd9 divider below the pinned section, sub-items indented by an empty 24px slot, the context-switcher layout, and the white main-area stub (1000px demo frame). GlNavItem has no hover transition (instant). Collapse motion is Bootstrap .collapsing: height 350ms ease (--motion-duration-collapse) with overflow hidden; the chevron swaps instantly (no rotation in GitLab). Count badges are GlBadge neutral pills (12px/16px, padding 2px 6px, color transition 200ms cubic-bezier(.22,.61,.36,1)). Transitions are disabled under prefers-reduced-motion. The .is-hover class forces the hover state. No GitLab logo. Icons are @gitlab/svgs (MIT).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sidebar</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* frame: sidebar + main stub */
+  .frame { display: flex; border: var(--border-width) solid var(--color-border-color-default); border-radius: var(--radius-lg); overflow: hidden; max-width: 1000px; }
+  .main { flex: 1; padding: var(--space-5) var(--space-6); background: var(--color-background-color-default); }
+  .main .crumbs { color: var(--color-text-color-subtle); font-size: var(--font-size-300); }
+  .main .crumbs .mono { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+  .main h1 { margin: var(--space-4) 0 var(--space-3); font-size: var(--font-size-700); line-height: var(--font-line-height-heading); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  .main p { margin: 0; color: var(--color-text-color-subtle); }
+
+  /* super sidebar */
+  .super-sidebar { width: 256px; flex: none; background-color: var(--color-application-chrome-background-color); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+  .nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+  .nav-divider { height: 0; border: 0; border-top: var(--border-width) solid var(--color-border-color-default); margin: 0; }
+
+  /* GlNavItem */
+  .gl-nav-item {
+    position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%;
+    min-height: calc(var(--space-6) + var(--space-2)); min-width: calc(var(--space-6) + var(--space-2));
+    padding: var(--space-1) var(--space-3); margin: 0; appearance: none; border: 0; cursor: pointer; text-align: left; text-decoration: none;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); font-weight: var(--font-weight-nav-item);
+    background-color: var(--color-nav-item-background-color-default); color: var(--color-nav-item-foreground-color-default); border-radius: var(--radius-nav-item);
+  }
+  .gl-nav-item.gl-nav-item-has-start-slot { padding-left: var(--space-2); }
+  .gl-nav-item.gl-nav-item-has-end-slot { padding-right: var(--space-2); }
+  .gl-nav-item:hover, .gl-nav-item.is-hover { background-color: var(--color-nav-item-background-color-hover); color: var(--color-nav-item-foreground-color-hover); text-decoration: none; }
+  .gl-nav-item:focus-visible { outline: none; background-color: var(--color-nav-item-background-color-hover); color: var(--color-nav-item-foreground-color-hover);
+    box-shadow: inset 0 0 0 2px var(--color-focus-ring-outer-color), inset 0 0 0 3px var(--color-focus-ring-inner-color), inset 0 0 0 1px var(--color-focus-ring-inner-color); }
+  .gl-nav-item:active { background-color: var(--color-nav-item-background-color-active); color: var(--color-nav-item-foreground-color-active); }
+  .gl-nav-item.selected { background-color: var(--color-nav-item-selected-background-color-default); color: var(--color-nav-item-selected-foreground-color-default); font-weight: var(--font-weight-nav-item-selected); }
+  .gl-nav-item.selected:hover { background-color: var(--color-nav-item-selected-background-color-hover); color: var(--color-nav-item-selected-foreground-color-hover); }
+  .gl-nav-item.selected:active { background-color: var(--color-nav-item-selected-background-color-active); color: var(--color-nav-item-selected-foreground-color-active); }
+  .gl-nav-item-indicator-left.selected::before { content: ""; position: absolute; left: calc(var(--space-3) * -1); top: var(--space-2); bottom: var(--space-2); width: var(--space-1);
+    background-color: var(--color-nav-item-selected-indicator-color); border-top-right-radius: var(--radius-default); border-bottom-right-radius: var(--radius-default); }
+  .gl-nav-item-slot { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--space-6); height: var(--space-6); }
+  .gl-nav-item-label { flex-grow: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gl-nav-item-chevron { color: var(--color-text-color-subtle); margin: auto; }
+  .gl-nav-item .chev-open { display: none; }
+  .gl-nav-item[aria-expanded="true"] .chev-open { display: inline-flex; }
+  .gl-nav-item[aria-expanded="true"] .chev-closed { display: none; }
+
+  /* context switcher */
+  .context .gl-nav-item-label { color: var(--color-text-color-heading); font-weight: var(--font-weight-bold); }
+  .context .sub { display: block; color: var(--color-text-color-subtle); font-weight: var(--font-weight-normal); font-size: var(--font-size-100); line-height: var(--font-line-height-16); }
+
+  /* GlAvatar s24 square identicon */
+  .gl-avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; line-height: 1;
+    outline: var(--border-width) solid var(--color-avatar-border-color-default); outline-offset: -1px; }
+  .gl-avatar-s24 { width: var(--space-6); height: var(--space-6); font-size: var(--font-size-400); border-radius: var(--radius-avatar-square); }
+  .bg4 { background-color: var(--color-avatar-fallback-background-color-blue); color: var(--color-avatar-fallback-text-color-blue); }
+
+  /* GlBadge neutral */
+  .gl-badge { display: inline-flex; align-items: center; justify-content: center; padding: var(--space-1) var(--space-2-5); border-radius: var(--radius-full);
+    font-size: var(--font-size-sm); font-weight: var(--font-weight-normal); line-height: var(--font-line-height-16);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl); }
+  .badge-neutral { background-color: var(--color-badge-neutral-background-color-default); color: var(--color-badge-neutral-text-color-default); }
+
+  /* Bootstrap collapse */
+  .collapse:not(.show) { display: none; }
+  .collapsing { height: 0; overflow: hidden; position: relative; transition: height var(--motion-duration-collapse) ease; }
+  .sub-list { list-style: none; margin: var(--space-1) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .collapsing, .gl-badge { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Super sidebar</h2>
+  <div class="frame">
+    <nav class="super-sidebar" aria-label="Project navigation">
+      <ul class="nav-list context">
+        <li><button class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" type="button">
+          <span class="gl-nav-item-slot"><span class="gl-avatar gl-avatar-s24 bg4">A</span></span>
+          <span class="gl-nav-item-label">atlas-api<span class="sub">Project</span></span>
+          <span class="gl-nav-item-slot gl-nav-item-chevron"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span></span>
+        </button></li>
+      </ul>
+
+      <ul class="nav-list">
+        <li><button class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" type="button" aria-expanded="true" data-toggle="pinned">
+          <span class="gl-nav-item-slot"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.28 1.22a.75.75 0 0 0-1.26.7L6.69 5.25H4.206c-1.114 0-1.671 1.346-.884 2.134l1.911 1.911-3.72 4.135A2 2 0 0 0 1 14.768V15h.233a2 2 0 0 0 1.337-.513l4.135-3.721 1.911 1.91c.788.788 2.134.23 2.134-.883V9.31l3.33-3.33a.75.75 0 0 0 .7-1.261l-.603-.604-2.293-2.293-.604-.603zM12.94 5L11 3.06 8.06 6 10 7.94 12.94 5zM6.69 6.75l2.56 2.56v1.88L4.81 6.75h1.88z"/></svg></span></span>
+          <span class="gl-nav-item-label">Pinned</span>
+          <span class="gl-nav-item-slot gl-nav-item-chevron"><span class="gl-icon chev-open"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span><span class="gl-icon chev-closed"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></span>
+        </button>
+          <div class="collapse show" id="pinned"><ul class="sub-list">
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Issues</span><span class="gl-badge badge-neutral">12</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot is-hover" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Merge requests</span><span class="gl-badge badge-neutral">4</span></a></li>
+          </ul></div>
+        </li>
+      </ul>
+
+      <hr class="nav-divider">
+
+      <ul class="nav-list">
+        <li><button class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" type="button" aria-expanded="false" data-toggle="plan">
+          <span class="gl-nav-item-slot"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.25 1a.75.75 0 0 1 .75.75V3h2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h2V1.75a.75.75 0 0 1 1.5 0V3h5V1.75a.75.75 0 0 1 .75-.75zM2.5 7.5v6h11v-6h-11zm0-1.5h11V4.5h-11V6zm7.78 2.97a.75.75 0 0 1 0 1.06l-2.25 2.25a.75.75 0 0 1-1.06 0l-1.25-1.25a.75.75 0 1 1 1.06-1.06l.72.72 1.72-1.72a.75.75 0 0 1 1.06 0z"/></svg></span></span><span class="gl-nav-item-label">Plan</span>
+          <span class="gl-nav-item-slot gl-nav-item-chevron"><span class="gl-icon chev-open"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span><span class="gl-icon chev-closed"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></span>
+        </button>
+          <div class="collapse" id="plan"><ul class="sub-list">
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Issues</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Issue boards</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Milestones</span></a></li>
+          </ul></div>
+        </li>
+        <li><button class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" type="button" aria-expanded="false" data-toggle="code">
+          <span class="gl-nav-item-slot"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.424 2.023a.75.75 0 0 1 .556.904L7.48 13.42a.75.75 0 0 1-1.46-.348L8.52 2.58a.75.75 0 0 1 .904-.556zM11.16 4.22a.75.75 0 0 1 1.06 0l3.25 3.25L16 8l-.53.53-3.25 3.25a.75.75 0 1 1-1.06-1.06L13.88 8l-2.72-2.72a.75.75 0 0 1 0-1.06zM4.84 5.28a.75.75 0 1 0-1.06-1.06L.53 7.47 0 8l.53.53 3.25 3.25a.75.75 0 0 0 1.06-1.06L2.12 8l2.72-2.72z"/></svg></span></span><span class="gl-nav-item-label">Code</span>
+          <span class="gl-nav-item-slot gl-nav-item-chevron"><span class="gl-icon chev-open"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span><span class="gl-icon chev-closed"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></span>
+        </button>
+          <div class="collapse" id="code"><ul class="sub-list">
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Merge requests</span><span class="gl-badge badge-neutral">4</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Repository</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Branches</span></a></li>
+          </ul></div>
+        </li>
+        <li><button class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" type="button" aria-expanded="true" data-toggle="build">
+          <span class="gl-nav-item-slot"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M16 .776l.027-.803-.803.027-1.309.046A10.75 10.75 0 0 0 5.753 4.25H3.667A2.75 2.75 0 0 0 .962 6.504l-.8 4.36L0 11.75h2.69l1.56 1.56V16l.885-.162 4.36-.8a2.75 2.75 0 0 0 2.255-2.705v-2.086a10.75 10.75 0 0 0 4.204-8.162L16 .775zM9.348 9.988l-4.2 2.1-1.235-1.236 2.1-4.2a9.25 9.25 0 0 1 7.954-5.107l.506-.018-.018.506a9.25 9.25 0 0 1-5.107 7.955zM5.75 14.2v-.736l4.268-2.135.232-.116v1.12a1.25 1.25 0 0 1-1.025 1.23L5.75 14.2zm-3.214-3.95l2.135-4.268.115-.232h-1.12a1.25 1.25 0 0 0-1.229 1.025L1.8 10.25h.736zM10.5 6a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zM12 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg></span></span><span class="gl-nav-item-label">Build</span>
+          <span class="gl-nav-item-slot gl-nav-item-chevron"><span class="gl-icon chev-open"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span><span class="gl-icon chev-closed"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></span>
+        </button>
+          <div class="collapse show" id="build"><ul class="sub-list">
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-indicator-left selected" href="#" aria-current="page"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Pipelines</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Jobs</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Pipeline editor</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Pipeline schedules</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Artifacts</span></a></li>
+          </ul></div>
+        </li>
+        <li><button class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" type="button" aria-expanded="false" data-toggle="deploy">
+          <span class="gl-nav-item-slot"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M3.75 1a.75.75 0 0 0 0 1.5h6.5a3.25 3.25 0 0 1 3.25 3.25V9.5h-.75a.75.75 0 0 0 0 1.5H15V5.75A4.75 4.75 0 0 0 10.25 1h-6.5zM13 14.25a.75.75 0 0 1-.75.75h-6.5A4.75 4.75 0 0 1 1 10.25V5h2.25a.75.75 0 0 1 0 1.5H2.5v3.75a3.25 3.25 0 0 0 3.25 3.25h6.5a.75.75 0 0 1 .75.75zM6.22 5.22a.75.75 0 0 1 1.06 0l2.25 2.25.53.53-.53.53-2.25 2.25a.75.75 0 1 1-1.06-1.06L7.94 8 6.22 6.28a.75.75 0 0 1 0-1.06z"/></svg></span></span><span class="gl-nav-item-label">Deploy</span>
+          <span class="gl-nav-item-slot gl-nav-item-chevron"><span class="gl-icon chev-open"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span><span class="gl-icon chev-closed"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></span>
+        </button>
+          <div class="collapse" id="deploy"><ul class="sub-list">
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Releases</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Package registry</span></a></li>
+          </ul></div>
+        </li>
+        <li><button class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" type="button" aria-expanded="false" data-toggle="operate">
+          <span class="gl-nav-item-slot"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 2.5a3.75 3.75 0 0 0-3.745 3.552l-.04.787-.785-.08a1.75 1.75 0 0 0-1.055 3.257.75.75 0 0 1-.75 1.299 3.249 3.249 0 0 1 1.215-6.04 5.251 5.251 0 0 1 10.037-.973 3.75 3.75 0 0 1 1.561 6.744.75.75 0 0 1-.876-1.218 2.25 2.25 0 0 0-1.256-4.077l-.55-.014-.152-.528A3.752 3.752 0 0 0 8 2.5zm-.803 3.924c-.05.405-.355.724-.731.88-.323.135-.624.31-.898.52-.324.248-.752.352-1.129.193a.485.485 0 0 0-.608.204l-.322.558a.485.485 0 0 0 .127.629c.325.246.45.668.397 1.073a4.04 4.04 0 0 0 0 1.038c.053.405-.072.827-.397 1.073a.485.485 0 0 0-.127.629l.322.558c.122.212.383.3.608.204.377-.159.805-.055 1.129.193.274.21.575.385.898.52.376.156.68.475.731.88.03.242.236.424.48.424h.645c.245 0 .45-.182.481-.424.05-.405.355-.724.731-.88.323-.135.624-.31.898-.52.324-.248.752-.352 1.128-.193a.485.485 0 0 0 .61-.204l.321-.558a.485.485 0 0 0-.127-.629c-.325-.246-.45-.668-.397-1.073a4.046 4.046 0 0 0 0-1.038c-.053-.405.072-.827.397-1.073a.485.485 0 0 0 .127-.629l-.322-.558a.485.485 0 0 0-.609-.204c-.376.159-.804.055-1.128-.193a3.994 3.994 0 0 0-.898-.52c-.376-.156-.68-.475-.731-.88A.484.484 0 0 0 8.323 6h-.645a.484.484 0 0 0-.481.424zM10.5 11a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg></span></span><span class="gl-nav-item-label">Operate</span>
+          <span class="gl-nav-item-slot gl-nav-item-chevron"><span class="gl-icon chev-open"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span><span class="gl-icon chev-closed"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></span>
+        </button>
+          <div class="collapse" id="operate"><ul class="sub-list">
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Environments</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Terraform states</span></a></li>
+          </ul></div>
+        </li>
+        <li><button class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" type="button" aria-expanded="false" data-toggle="monitor">
+          <span class="gl-nav-item-slot"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.5 2.5v8h13v-8h-13zM1 12h4v1.5H3.75a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5H11V12h4a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H1a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1zm5.5 1.5V12h3v1.5h-3zm5-7.75a.75.75 0 0 0-1.5 0v2.5a.75.75 0 0 0 1.5 0v-2.5zM7.75 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 7.75 4zM5.5 6.75a.75.75 0 0 0-1.5 0v1.5a.75.75 0 0 0 1.5 0v-1.5z"/></svg></span></span><span class="gl-nav-item-label">Monitor</span>
+          <span class="gl-nav-item-slot gl-nav-item-chevron"><span class="gl-icon chev-open"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span><span class="gl-icon chev-closed"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></span>
+        </button>
+          <div class="collapse" id="monitor"><ul class="sub-list">
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Error tracking</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">Incidents</span><span class="gl-badge badge-neutral">2</span></a></li>
+          </ul></div>
+        </li>
+        <li><button class="gl-nav-item gl-nav-item-has-start-slot gl-nav-item-has-end-slot" type="button" aria-expanded="false" data-toggle="settings">
+          <span class="gl-nav-item-slot"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6.43 1.168l-.74-.123.74.123zm-.156.939l.74.123-.74-.123zm-.173.2l.237.711-.237-.711zM4.02 3.509l-.498-.56.498.56zm-.26.05l.263-.702-.263.702zm-.893-.334l.263-.703-.263.703zm-.608.218l-.65-.375.65.375zM1.183 5.307l-.65-.375.65.375zm.115.636l.477-.579-.477.58zm.736.606l-.477.579.477-.58zm.086.25l.735.149-.735-.15zm0 2.403l.735-.15-.735.15zm-.086.25l.476.578-.476-.579zm-.736.605l-.476-.58.476.58zm-.115.636l-.65.375.65-.375zm1.077 1.864l.65-.375-.65.375zm.608.218l.263.703-.263-.703zm.893-.334l-.263-.703.263.703zm.26.05l-.498.56.498-.56zm2.08 1.202l.237-.711-.237.711zm.173.2l.74-.123-.74.123zm.156.94l.74-.124-.74.123zm3.14 0l-.74-.124.74.123zm.156-.94l.74.123-.74-.123zm.173-.2l.238.712-.238-.712zm2.08-1.202l-.497-.561.497.56zm.26-.05l.263-.703-.263.703zm.893.334l-.263.703.263-.703zm.609-.218l-.65-.375.65.375zm1.076-1.864l.65.375-.65-.375zm-.115-.636l-.477.579.477-.58zm-.736-.606l-.476.58.476-.58zm-.086-.25l.735.15-.735-.15zm0-2.403l.735-.15-.735.15zm.086-.25l-.476-.578.476.579zm.736-.605l-.477-.579.477.58zm.115-.636l.65-.375-.65.375zM13.74 3.443l-.65.375.65-.375zm-.609-.218l-.263-.703.263.703zm-.893.334l-.263-.702.263.702zm-.26-.05l-.497.561.497-.56zM9.9 2.307l-.237.711.237-.711zm-.173-.2l.74-.123-.74.123zm-.156-.94l-.74.124.74-.123zM6.924 1.5h2.152V0H6.924v1.5zm.246-.209a.25.25 0 0 1-.246.209V0A1.25 1.25 0 0 0 5.69 1.044l1.48.247zm-.156.94l.156-.94-1.48-.246-.156.939 1.48.246zm-.676.787c.343-.114.613-.41.676-.788l-1.48-.246a.494.494 0 0 1 .33-.389l.474 1.423zM4.518 4.07a5.244 5.244 0 0 1 1.82-1.052l-.474-1.423a6.744 6.744 0 0 0-2.34 1.353l.994 1.122zm-1.02.192c.36.134.75.048 1.02-.192l-.995-1.122a.494.494 0 0 1 .501-.091l-.526 1.405zm-.893-.335l.893.335.526-1.405-.893-.335-.526 1.405zm.304-.11a.25.25 0 0 1-.304.11l.526-1.405a1.25 1.25 0 0 0-1.521.546l1.3.75zM1.833 5.683l1.076-1.864-1.299-.75L.534 4.932l1.299.75zm-.058-.318a.25.25 0 0 1 .058.318l-1.3-.75a1.25 1.25 0 0 0 .289 1.59l.953-1.158zm.735.606l-.735-.606-.953 1.158.735.606.953-1.158zm.345.978a1.006 1.006 0 0 0-.345-.978l-.953 1.158a.494.494 0 0 1-.172-.48l1.47.3zM2.75 8c0-.361.036-.713.105-1.052l-1.47-.3c-.088.438-.135.89-.135 1.352h1.5zm.105 1.052A5.277 5.277 0 0 1 2.75 8h-1.5c0 .462.047.914.135 1.351l1.47-.299zm-.345.978c.296-.243.417-.624.345-.978l-1.47.3a.494.494 0 0 1 .172-.48l.953 1.158zm-.735.606l.735-.606-.953-1.158-.735.606.953 1.158zm.058-.318a.25.25 0 0 1-.058.318L.822 9.478a1.25 1.25 0 0 0-.288 1.59l1.299-.75zm1.076 1.864l-1.076-1.864-1.3.75 1.077 1.864 1.3-.75zm-.304-.109a.25.25 0 0 1 .304.11l-1.299.75c.306.528.949.76 1.521.545l-.526-1.405zm.893-.335l-.893.335.526 1.405.893-.335-.526-1.405zm1.02.192a1.006 1.006 0 0 0-1.02-.191l.526 1.404a.494.494 0 0 1-.5-.091l.994-1.122zm1.82 1.052a5.243 5.243 0 0 1-1.82-1.052l-.995 1.122a6.745 6.745 0 0 0 2.34 1.353l.475-1.423zm.676.788a1.006 1.006 0 0 0-.676-.788l-.474 1.423a.494.494 0 0 1-.33-.388l1.48-.247zm.156.939l-.156-.94-1.48.248.157.939 1.48-.247zm-.246-.209a.25.25 0 0 1 .246.209l-1.48.247A1.25 1.25 0 0 0 6.925 16v-1.5zm2.152 0H6.924V16h2.152v-1.5zm-.246.209a.25.25 0 0 1 .246-.209V16a1.25 1.25 0 0 0 1.233-1.044l-1.48-.247zm.156-.94l-.156.94 1.48.247.156-.94-1.48-.246zm.676-.787c-.343.114-.613.41-.676.788l1.48.246a.494.494 0 0 1-.33.389l-.474-1.423zm1.82-1.052a5.244 5.244 0 0 1-1.82 1.052l.474 1.423a6.745 6.745 0 0 0 2.34-1.353l-.994-1.122zm1.02-.191a1.006 1.006 0 0 0-1.02.19l.995 1.123a.494.494 0 0 1-.501.091l.526-1.405zm.893.334l-.893-.335-.526 1.405.893.335.526-1.405zm-.304.11a.25.25 0 0 1 .304-.11l-.526 1.405a1.25 1.25 0 0 0 1.521-.546l-1.299-.75zm1.076-1.865l-1.076 1.864 1.299.75 1.076-1.864-1.299-.75zm.058.318a.25.25 0 0 1-.058-.318l1.3.75a1.25 1.25 0 0 0-.289-1.59l-.953 1.158zm-.735-.606l.735.606.953-1.158-.735-.606-.953 1.158zm-.345-.978c-.072.354.049.735.345.978l.953-1.158c.15.123.206.311.172.48l-1.47-.3zM13.25 8c0 .361-.036.713-.105 1.052l1.47.3c.088-.438.135-.89.135-1.352h-1.5zm-.105-1.052c.069.339.105.69.105 1.052h1.5c0-.462-.046-.914-.135-1.351l-1.47.299zm.345-.978a1.007 1.007 0 0 0-.345.978l1.47-.3a.494.494 0 0 1-.172.48L13.49 5.97zm.735-.606l-.735.606.953 1.158.735-.606-.953-1.158zm-.058.318a.25.25 0 0 1 .058-.318l.953 1.158a1.25 1.25 0 0 0 .288-1.59l-1.299.75zm-1.076-1.864l1.076 1.864 1.3-.75-1.077-1.864-1.299.75zm.304.109a.25.25 0 0 1-.304-.11l1.299-.75a1.25 1.25 0 0 0-1.521-.545l.526 1.405zm-.893.334l.893-.334-.526-1.405-.893.335.526 1.404zm-1.02-.19c.27.24.66.325 1.02.19l-.526-1.404a.494.494 0 0 1 .5.091l-.994 1.122zm-1.82-1.053a5.244 5.244 0 0 1 1.82 1.052l.995-1.122a6.744 6.744 0 0 0-2.34-1.353l-.475 1.423zm-.676-.788c.063.379.333.674.676.788l.474-1.423a.494.494 0 0 1 .33.389l-1.48.246zm-.156-.939l.156.94 1.48-.247-.157-.94-1.48.247zm.246.209a.25.25 0 0 1-.246-.209l1.48-.246A1.25 1.25 0 0 0 9.075 0v1.5zM10.25 8A2.25 2.25 0 0 1 8 10.25v1.5A3.75 3.75 0 0 0 11.75 8h-1.5zM8 5.75A2.25 2.25 0 0 1 10.25 8h1.5A3.75 3.75 0 0 0 8 4.25v1.5zM5.75 8A2.25 2.25 0 0 1 8 5.75v-1.5A3.75 3.75 0 0 0 4.25 8h1.5zM8 10.25A2.25 2.25 0 0 1 5.75 8h-1.5A3.75 3.75 0 0 0 8 11.75v-1.5z"/></svg></span></span><span class="gl-nav-item-label">Settings</span>
+          <span class="gl-nav-item-slot gl-nav-item-chevron"><span class="gl-icon chev-open"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span><span class="gl-icon chev-closed"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 4.22a.75.75 0 0 0 0 1.06L8.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06l3.25-3.25a.75.75 0 0 0 0-1.06L7.28 4.22a.75.75 0 0 0-1.06 0z"/></svg></span></span>
+        </button>
+          <div class="collapse" id="settings"><ul class="sub-list">
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">General</span></a></li>
+            <li><a class="gl-nav-item gl-nav-item-has-start-slot" href="#"><span class="gl-nav-item-slot"></span><span class="gl-nav-item-label">CI/CD</span></a></li>
+          </ul></div>
+        </li>
+      </ul>
+    </nav>
+    <main class="main">
+      <div class="crumbs">Platform / <span class="mono">atlas-api</span> / Pipelines</div>
+      <h1>Pipelines</h1>
+      <p>Click a section header in the sidebar to expand or collapse it (height 350ms ease).</p>
+    </main>
+  </div>
+
+  <script>
+    // Demo only: Bootstrap-style collapse (show/hide via .collapsing height transition).
+    const DURATION = 350;
+    document.querySelectorAll('[data-toggle]').forEach((btn) => {
+      const panel = document.getElementById(btn.dataset.toggle);
+      btn.addEventListener('click', () => {
+        if (panel.classList.contains('collapsing')) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const opening = !panel.classList.contains('show');
+        btn.setAttribute('aria-expanded', String(opening));
+        if (reduce) { panel.classList.toggle('show', opening); return; }
+        if (opening) {
+          panel.classList.remove('collapse'); panel.classList.add('collapsing'); panel.style.height = '0px';
+          requestAnimationFrame(() => { panel.style.height = panel.scrollHeight + 'px'; });
+          setTimeout(() => { panel.classList.remove('collapsing'); panel.classList.add('collapse', 'show'); panel.style.height = ''; }, DURATION);
+        } else {
+          panel.style.height = panel.scrollHeight + 'px'; panel.offsetHeight;
+          panel.classList.remove('collapse', 'show'); panel.classList.add('collapsing');
+          requestAnimationFrame(() => { panel.style.height = '0px'; });
+          setTimeout(() => { panel.classList.remove('collapsing'); panel.classList.add('collapse'); panel.style.height = ''; }, DURATION);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<!--
+component: loading
+purpose: GitLab Pajamas loading indicators: GlLoadingIcon spinner (sm, md, lg, xl; dark and light), the dots loader (sm, md, lg, xl), and GlSkeletonLoader with its animated SVG shimmer.
+variants: spinner sm, spinner md, spinner lg, spinner xl, spinner dark, spinner light (on dark), dots loader sm, dots md, dots lg, dots xl, skeleton default lines, skeleton equal-width lines, custom skeleton shape, in context
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-spinner*, .gl-dots-loader*, .gl-skeleton-loader*) and the GlSkeletonLoader component. Spinner: a circle with a solid border whose top segment is coloured, sm 16px / 2px border, md 24px / 3px, lg 32px / 3px, xl 64px / 4px, transform-origin 50% 50% calc(radius + border). Dark = track #dcdbd9 (--color-spinner-track-color-default) with segment #4d4b4e; light = track #3a383d with segment #c1bfbe, for dark surfaces. Border widths 2px, 3px and 4px are literals (no token). Animation: `@keyframes gl-spin { to { transform: rotate(1turn) } }` 600ms linear infinite. Dots loader: three dots (::before, span, ::after), sm 6px with a 3px gap, md 8px / 4px, lg 12px / 6px, xl 16px / 8px (3px literal), colour --color-icon-color-subtle, `@keyframes gl-dots-loader-animation { 0%, 80%, to { transform: scale(0) } 40% { transform: scale(1) } }` 1.4s ease-in-out infinite, fill-mode both, delays -0.3s / -0.15s / 0s. Skeleton: the CSS has no keyframes; the shimmer is SVG SMIL inside the component. A rect clipped to the line shapes is filled with a linearGradient whose three stops (background #dcdbd9, shimmer #ecebea, background) animate `offset` from -2 to 1, -1.5 to 1.5 and -1 to 2 over 1s, repeating indefinitely. Default skeleton: 235px wide, 3 lines 10px tall with rx 4 and 4px spacing, widths 65% / 100% / 85% (SVG user units, as shipped). Under prefers-reduced-motion GitLab renders no gradient and fills the rect with the flat background colour (.gl-skeleton-loader-fill-background-color); this file does the same, adding the animated gradient with inline JS only when motion is allowed. CSS animations are disabled under prefers-reduced-motion, which leaves spinners still and dots at full size.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>loading</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-7); }
+  .item { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); min-width: var(--space-11); }
+  .item .cap { color: var(--color-text-color-subtle); font-size: var(--font-size-100); line-height: var(--font-line-height-16); }
+  .dark-surface { display: flex; align-items: center; gap: var(--space-7); padding: var(--space-5) var(--space-6); border-radius: var(--radius-card); background: var(--color-neutral-950); }
+  .dark-surface .cap { color: var(--color-feedback-strong-text-color); }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); align-items: start; }
+  .label { margin-bottom: var(--space-3); color: var(--color-text-color-subtle); font-size: var(--font-size-100); line-height: var(--font-line-height-16); }
+
+  /* GlLoadingIcon: spinner */
+  .gl-spinner-container { line-height: 0; text-align: center; }
+  .gl-spinner {
+    position: relative; display: inline-flex; margin: 0 auto; border-radius: var(--radius-full); border-style: solid; font-size: var(--font-size-300);
+    width: var(--space-5); height: var(--space-5); border-width: 2px; transform-origin: 50% 50% calc(var(--space-3) + 2px);
+    animation: gl-spin var(--motion-duration-spinner) linear infinite;
+  }
+  .gl-spinner.gl-spinner-md { width: var(--space-6); height: var(--space-6); border-width: 3px; transform-origin: 50% 50% calc(var(--space-4) + 3px); }
+  .gl-spinner.gl-spinner-lg { width: var(--space-7); height: var(--space-7); border-width: 3px; transform-origin: 50% 50% calc(var(--space-5) + 3px); }
+  .gl-spinner.gl-spinner-xl { width: var(--space-11); height: var(--space-11); border-width: 4px; transform-origin: 50% 50% calc(var(--space-7) + 4px); }
+  .gl-spinner.gl-spinner-dark { border-color: var(--color-spinner-track-color-default); border-top-color: var(--color-spinner-segment-color-default); }
+  .gl-spinner.gl-spinner-light { border-color: var(--color-spinner-track-color-light); border-top-color: var(--color-spinner-segment-color-light); }
+  @keyframes gl-spin { to { transform: rotate(1turn); } }
+
+  /* dots loader */
+  .gl-dots-loader { display: inline-block; line-height: 0; text-align: center; }
+  .gl-dots-loader::before, .gl-dots-loader::after, .gl-dots-loader > span {
+    content: ""; display: inline-block; border-radius: 100%;
+    width: var(--space-2-5); height: var(--space-2-5); margin-right: 3px; background-color: var(--color-icon-color-subtle);
+    animation: gl-dots-loader-animation var(--motion-duration-dots) var(--motion-ease-in-out) infinite; animation-fill-mode: both;
+  }
+  .gl-dots-loader::before { animation-delay: -.3s; }
+  .gl-dots-loader > span { animation-delay: -.15s; }
+  .gl-dots-loader::after { margin-right: 0 !important; }
+  .gl-dots-loader.gl-dots-loader-md::before, .gl-dots-loader.gl-dots-loader-md::after, .gl-dots-loader.gl-dots-loader-md > span { width: var(--space-3); height: var(--space-3); margin-right: var(--space-2); }
+  .gl-dots-loader.gl-dots-loader-lg::before, .gl-dots-loader.gl-dots-loader-lg::after, .gl-dots-loader.gl-dots-loader-lg > span { width: var(--space-4); height: var(--space-4); margin-right: var(--space-2-5); }
+  .gl-dots-loader.gl-dots-loader-xl::before, .gl-dots-loader.gl-dots-loader-xl::after, .gl-dots-loader.gl-dots-loader-xl > span { width: var(--space-5); height: var(--space-5); margin-right: var(--space-3); }
+  @keyframes gl-dots-loader-animation { 0%, 80%, to { transform: scale(0); } 40% { transform: scale(1); } }
+
+  /* GlSkeletonLoader */
+  .gl-skeleton-loader-default-container { width: 235px; max-width: 100%; }
+  .gl-skeleton-loader-default-container .gl-skeleton-loader { display: block; width: 100%; height: 100%; }
+  .gl-skeleton-loader-fill-background-color { fill: var(--color-skeleton-loader-background-color); }
+  .gl-skeleton-loader stop { opacity: 1; }
+  .gl-skeleton-loader .background-stop { stop-color: var(--color-skeleton-loader-background-color); }
+  .gl-skeleton-loader .shimmer-stop { stop-color: var(--color-skeleton-loader-shimmer-color); }
+  .custom-skeleton { display: block; width: 400px; max-width: 100%; }
+
+  /* in context */
+  .panel { border: var(--border-width) solid var(--color-border-color-default); border-radius: var(--radius-card); }
+  .panel-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--color-border-color-default); color: var(--color-text-color-heading); font-weight: var(--font-weight-bold); }
+  .panel-body { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5); }
+  .inline { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-color-subtle); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-spinner, .gl-dots-loader::before, .gl-dots-loader::after, .gl-dots-loader > span { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Spinner (GlLoadingIcon)</h2>
+  <div class="row">
+    <div class="item"><span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-dark gl-spinner-sm" aria-label="Loading"></span></span><span class="cap">sm 16px</span></div>
+    <div class="item"><span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-dark gl-spinner-md" aria-label="Loading"></span></span><span class="cap">md 24px</span></div>
+    <div class="item"><span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-dark gl-spinner-lg" aria-label="Loading"></span></span><span class="cap">lg 32px</span></div>
+    <div class="item"><span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-dark gl-spinner-xl" aria-label="Loading"></span></span><span class="cap">xl 64px</span></div>
+    <div class="dark-surface">
+      <div class="item"><span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-light gl-spinner-sm" aria-label="Loading"></span></span><span class="cap">light sm</span></div>
+      <div class="item"><span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-light gl-spinner-md" aria-label="Loading"></span></span><span class="cap">light md</span></div>
+      <div class="item"><span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-light gl-spinner-lg" aria-label="Loading"></span></span><span class="cap">light lg</span></div>
+      <div class="item"><span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-light gl-spinner-xl" aria-label="Loading"></span></span><span class="cap">light xl</span></div>
+    </div>
+  </div>
+
+  <h2>Dots loader</h2>
+  <div class="row">
+    <div class="item"><span class="gl-dots-loader" role="status" aria-label="Loading"><span></span></span><span class="cap">sm 6px</span></div>
+    <div class="item"><span class="gl-dots-loader gl-dots-loader-md" role="status" aria-label="Loading"><span></span></span><span class="cap">md 8px</span></div>
+    <div class="item"><span class="gl-dots-loader gl-dots-loader-lg" role="status" aria-label="Loading"><span></span></span><span class="cap">lg 12px</span></div>
+    <div class="item"><span class="gl-dots-loader gl-dots-loader-xl" role="status" aria-label="Loading"><span></span></span><span class="cap">xl 16px</span></div>
+  </div>
+
+  <h2>Skeleton loader (GlSkeletonLoader)</h2>
+  <div class="cols">
+    <div>
+      <div class="label">Default (3 lines, 65 / 100 / 85%)</div>
+      <div class="gl-skeleton-loader-default-container">
+        <svg class="gl-skeleton-loader" viewBox="0 0 235 38" version="1.1" preserveAspectRatio="xMidYMid meet" data-key="sk1">
+          <title>Loading</title>
+          <rect clip-path="url(#sk1-idClip)" x="0" y="0" width="235" height="38" class="gl-skeleton-loader-fill-background-color"></rect>
+          <defs><clipPath id="sk1-idClip">
+            <rect y="0" width="65%" height="10" rx="4"></rect><rect y="14" width="100%" height="10" rx="4"></rect><rect y="28" width="85%" height="10" rx="4"></rect>
+          </clipPath></defs>
+        </svg>
+      </div>
+    </div>
+    <div>
+      <div class="label">Equal-width lines (lines: 4)</div>
+      <div class="gl-skeleton-loader-default-container">
+        <svg class="gl-skeleton-loader" viewBox="0 0 235 52" version="1.1" preserveAspectRatio="xMidYMid meet" data-key="sk2">
+          <title>Loading</title>
+          <rect clip-path="url(#sk2-idClip)" x="0" y="0" width="235" height="52" class="gl-skeleton-loader-fill-background-color"></rect>
+          <defs><clipPath id="sk2-idClip">
+            <rect y="0" width="100%" height="10" rx="4"></rect><rect y="14" width="100%" height="10" rx="4"></rect><rect y="28" width="100%" height="10" rx="4"></rect><rect y="42" width="100%" height="10" rx="4"></rect>
+          </clipPath></defs>
+        </svg>
+      </div>
+    </div>
+    <div>
+      <div class="label">Custom shape (merge request row, slot)</div>
+      <svg class="gl-skeleton-loader custom-skeleton" viewBox="0 0 400 60" version="1.1" preserveAspectRatio="xMidYMid meet" data-key="sk3">
+        <title>Loading</title>
+        <rect clip-path="url(#sk3-idClip)" x="0" y="0" width="400" height="60" class="gl-skeleton-loader-fill-background-color"></rect>
+        <defs><clipPath id="sk3-idClip">
+          <circle cx="16" cy="16" r="16"></circle>
+          <rect x="44" y="2" width="220" height="10" rx="4"></rect><rect x="44" y="20" width="140" height="10" rx="4"></rect>
+          <rect x="340" y="2" width="60" height="20" rx="10"></rect>
+          <rect x="44" y="44" width="356" height="10" rx="4"></rect>
+        </clipPath></defs>
+      </svg>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div class="cols">
+    <div class="panel">
+      <div class="panel-head">Pipelines <span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-dark gl-spinner-sm" aria-label="Loading"></span></span></div>
+      <div class="panel-body">
+        <div class="gl-skeleton-loader-default-container">
+          <svg class="gl-skeleton-loader" viewBox="0 0 235 38" version="1.1" preserveAspectRatio="xMidYMid meet" data-key="sk4">
+            <title>Loading</title>
+            <rect clip-path="url(#sk4-idClip)" x="0" y="0" width="235" height="38" class="gl-skeleton-loader-fill-background-color"></rect>
+            <defs><clipPath id="sk4-idClip">
+              <rect y="0" width="65%" height="10" rx="4"></rect><rect y="14" width="100%" height="10" rx="4"></rect><rect y="28" width="85%" height="10" rx="4"></rect>
+            </clipPath></defs>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">Activity</div>
+      <div class="panel-body">
+        <div class="inline"><span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-dark gl-spinner-sm" aria-label="Loading"></span></span>Loading merge requests for orbit-web</div>
+        <div class="inline"><span class="gl-dots-loader" role="status" aria-label="Loading"><span></span></span>Nadia Torres is typing</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">Job log</div>
+      <div class="panel-body" style="align-items: center; padding: var(--space-6)">
+        <span class="gl-spinner-container" role="status"><span class="gl-spinner gl-spinner-dark gl-spinner-lg" aria-label="Loading"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // GlSkeletonLoader: only when motion is allowed, fill the rect with the animated shimmer gradient
+    // (the same SMIL stops and offsets the component renders). Reduced motion keeps the flat fill.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const stops = [['background-stop', '0%', '-2; 1'], ['shimmer-stop', '50%', '-1.5; 1.5'], ['background-stop', '100%', '-1; 2']];
+      document.querySelectorAll('svg.gl-skeleton-loader').forEach(svg => {
+        const key = svg.dataset.key;
+        const grad = document.createElementNS(NS, 'linearGradient'); grad.setAttribute('id', key + '-idGradient');
+        stops.forEach(([cls, offset, values]) => {
+          const stop = document.createElementNS(NS, 'stop'); stop.setAttribute('class', cls); stop.setAttribute('offset', offset);
+          const anim = document.createElementNS(NS, 'animate');
+          anim.setAttribute('attributeName', 'offset'); anim.setAttribute('values', values); anim.setAttribute('dur', '1s'); anim.setAttribute('repeatCount', 'indefinite');
+          stop.appendChild(anim); grad.appendChild(stop);
+        });
+        svg.querySelector('defs').appendChild(grad);
+        const rect = svg.querySelector(':scope > rect');
+        rect.removeAttribute('class'); rect.setAttribute('fill', 'url(#' + key + '-idGradient)');
+      });
+    }
+  </script>
+</body>
+</html>

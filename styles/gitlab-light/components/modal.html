@@ -1,0 +1,221 @@
+<!doctype html>
+<!--
+component: modal
+purpose: GitLab Pajamas modal (GlModal on BootstrapVue b-modal) with header, close button, body and footer actions over the overlay backdrop, plus a live trigger that plays the real fade and slide.
+variants: confirm modal, danger modal, header with close, body, footer actions, backdrop, static open, live open/close with fade and slide
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-modal, .modal-dialog, .modal-content, .modal-header, .modal-body, .modal-footer, .modal-backdrop, .fade). Content is white, radius 16px (--radius-modal), no border, --shadow-lg. Header padding 16px 16px 8px with an 18-20px fluid title (heading-scale-500, weight 600, line-height 1.25) and a small tertiary close button (CloseButton = GlButton tertiary/small/icon close). Body is 14px/20px, padding 8px 16px, min-height 80px. Footer padding 8px 16px 16px, buttons right-aligned with an 8px gap; GlModal renders cancel, secondary, primary in that order. modal-md max-width is 48rem (768px literal; no token). Dialog is centred with margin 0 auto and min-height calc(100% - 1rem). Motion: the .modal wrapper has .fade (opacity 150ms linear) and .modal.fade .modal-dialog goes from translateY(-50px) to none over 300ms ease-out (.modal.show .modal-dialog). The backdrop is --color-background-color-overlay (rgba(5,5,6,.24)); GitLab's `.gl-modal~.modal-backdrop{opacity:1}` overrides Bootstrap's `.modal-backdrop.fade{opacity:0}` at equal specificity, so in shipped GitLab the backdrop appears and disappears instantly while the dialog fades and slides; this file reproduces that. Literal values (no token exists): z-index 1050 (modal) / 1040 (backdrop), translateY(-50px), max-width 768px. Transitions are disabled under prefers-reduced-motion (Bootstrap ships the same rule for .modal.fade .modal-dialog). The static demo is contained in a frame for the screenshot; the live trigger opens a real fixed modal that closes via its buttons, the backdrop or Escape. Icons are @gitlab/svgs (MIT).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modal</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  body.modal-open { overflow: hidden; }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  code { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+
+  /* GlButton (subset, from button.html) */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; text-decoration: none; outline: none;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible, .gl-button.is-focus { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-button .gl-button-icon { margin-right: var(--space-2); }
+  .gl-button.btn-sm { min-height: var(--space-6); min-width: var(--space-6); padding: 0 var(--space-3); }
+  .btn-default:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-default:active { background-color: var(--color-button-default-primary-background-color-active); border-color: var(--color-button-default-primary-border-color-active); }
+  .btn-confirm { background-color: var(--color-button-confirm-primary-background-color-default); border-color: var(--color-button-confirm-primary-border-color-default); color: var(--color-button-confirm-primary-foreground-color-default); }
+  .btn-confirm:hover { background-color: var(--color-button-confirm-primary-background-color-hover); border-color: var(--color-button-confirm-primary-border-color-hover); }
+  .btn-confirm:active { background-color: var(--color-button-confirm-primary-background-color-active); border-color: var(--color-button-confirm-primary-border-color-active); }
+  .btn-danger { background-color: var(--color-button-danger-primary-background-color-default); border-color: var(--color-button-danger-primary-border-color-default); color: var(--color-button-danger-primary-foreground-color-default); }
+  .btn-danger:hover { background-color: var(--color-button-danger-primary-background-color-hover); border-color: var(--color-button-danger-primary-border-color-hover); }
+  .btn-danger:active { background-color: var(--color-button-danger-primary-background-color-active); border-color: var(--color-button-danger-primary-border-color-active); }
+  .btn-default-tertiary { background-color: var(--color-button-default-tertiary-background-color-default); border-color: var(--color-button-default-tertiary-border-color-default); color: var(--color-button-default-tertiary-foreground-color-default); }
+  .btn-default-tertiary:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .btn-default-tertiary:active { background-color: var(--color-button-default-tertiary-background-color-active); }
+  .btn-icon { padding-left: 0; padding-right: 0; }
+  .btn-icon .gl-button-icon { margin-right: 0; }
+
+  /* Bootstrap .fade */
+  .fade { transition: opacity var(--motion-duration-fade) var(--motion-linear); }
+  .fade:not(.show) { opacity: 0; }
+
+  /* b-modal + GlModal */
+  .modal { display: none; position: fixed; top: 0; left: 0; z-index: 1050; width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto; outline: 0; }
+  .modal-dialog { position: relative; width: auto; margin: 0 auto; pointer-events: none; display: flex; align-items: center; min-height: calc(100% - var(--space-5)); }
+  .modal.fade .modal-dialog { transform: translateY(-50px); transition: transform var(--motion-duration-modal-dialog) var(--motion-ease-out); }
+  .modal.show .modal-dialog { transform: none; }
+  .gl-modal { container-name: gl-modal; container-type: inline-size; }
+  .gl-modal .modal-md { max-width: 768px; }
+  .gl-modal .modal-content {
+    position: relative; display: flex; flex-direction: column; width: 100%; pointer-events: auto; outline: 0; background-clip: padding-box;
+    background-color: var(--color-background-color-overlap); color: var(--color-text-color-default);
+    border: 0; border-radius: var(--radius-modal); box-shadow: var(--shadow-lg);
+  }
+  .gl-modal .modal-content > :first-child { border-top-left-radius: var(--radius-modal); border-top-right-radius: var(--radius-modal); }
+  .gl-modal .modal-content > :last-child { border-bottom-left-radius: var(--radius-modal); border-bottom-right-radius: var(--radius-modal); }
+  .gl-modal .modal-header { display: flex; align-items: flex-start; justify-content: space-between; padding: var(--space-5) var(--space-5) var(--space-3); border: 0; }
+  .gl-modal .modal-title {
+    margin: 0; color: var(--color-text-color-heading); font-size: var(--font-size-500-fluid); font-weight: var(--font-weight-heading); line-height: var(--font-line-height-heading);
+  }
+  .gl-modal .modal-body { position: relative; flex: 1 1 auto; min-height: var(--space-12); padding: var(--space-3) var(--space-5); font-size: var(--font-size-300); line-height: var(--font-line-height-20); text-align: left; white-space: normal; }
+  .gl-modal .modal-body p { margin: 0 0 var(--space-4); }
+  .gl-modal .modal-body p:last-child { margin-bottom: 0; }
+  .gl-modal .modal-footer { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; padding: var(--space-3) var(--space-5) var(--space-5); border: 0; }
+  .gl-modal .modal-footer .gl-button { margin: 0; }
+  .gl-modal .modal-footer .gl-button + .gl-button { margin-left: var(--space-3); }
+  .modal-backdrop { position: fixed; top: 0; left: 0; z-index: 1040; width: 100vw; height: 100vh; background-color: var(--color-background-color-overlay); opacity: 1; }
+
+  /* form field inside the second modal */
+  .field { display: flex; flex-direction: column; gap: var(--space-3); }
+  .field label { font-weight: var(--font-weight-bold); color: var(--color-text-color-heading); }
+  .gl-form-input { height: var(--space-7); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-control); background: var(--color-control-background-color-default);
+    box-shadow: var(--shadow-control-inset); font: inherit; font-family: var(--font-family-monospace); font-size: var(--font-size-200); color: var(--color-text-color-default); outline: none;
+    transition: box-shadow var(--motion-duration-control) var(--motion-ease-in-out); }
+  .gl-form-input:hover { box-shadow: var(--shadow-control-inset-hover); }
+  .gl-form-input:focus-visible { box-shadow: var(--shadow-control-inset-focus), var(--shadow-focus); }
+  .help { color: var(--color-text-color-subtle); }
+
+  /* demo stage: a contained copy of the open modal for the screenshot */
+  .stage { position: relative; height: 340px; overflow: hidden; border: var(--border-width) solid var(--color-border-color-default); border-radius: var(--radius-card); background: var(--color-background-color-default); }
+  .stage .page { padding: var(--space-5) var(--space-6); color: var(--color-text-color-subtle); }
+  .stage .page h3 { margin: 0 0 var(--space-3); font-size: var(--font-size-500); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  .stage .page .line { height: var(--space-4); margin-top: var(--space-4); border-radius: var(--radius-md); background: var(--color-background-color-strong); }
+  .stage .modal, .stage .modal-backdrop { position: absolute; width: 100%; height: 100%; }
+  .stage .modal { display: block; }
+  .stage .modal-dialog { min-height: 100%; }
+  .stage .gl-modal .modal-md { max-width: 560px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button, .gl-form-input, .fade, .modal.fade .modal-dialog { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Open modal (header, body, footer, backdrop)</h2>
+  <div class="stage">
+    <div class="page" aria-hidden="true">
+      <h3>Branches</h3>
+      <div>infra/terraform-modules has 14 active branches.</div>
+      <div class="line" style="width: 70%"></div><div class="line" style="width: 90%"></div><div class="line" style="width: 60%"></div><div class="line" style="width: 80%"></div>
+    </div>
+    <div class="modal gl-modal fade show" role="dialog" aria-modal="true" aria-labelledby="static-title">
+      <div class="modal-dialog modal-md">
+        <div class="modal-content">
+          <header class="modal-header">
+            <h2 class="modal-title" id="static-title">Delete branch?</h2>
+            <button class="gl-button btn-default-tertiary btn-sm btn-icon" type="button" aria-label="Close"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+          </header>
+          <div class="modal-body">
+            <p>You're about to permanently delete the branch <code>feature/runner-cache-keys</code> from <strong>infra/terraform-modules</strong>.</p>
+            <p>It has 3 commits that are not merged into <code>main</code>. Once deleted, it can't be undone or recovered.</p>
+          </div>
+          <footer class="modal-footer">
+            <button class="gl-button btn-default" type="button">Cancel</button>
+            <button class="gl-button btn-danger" type="button">Yes, delete branch</button>
+          </footer>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop"></div>
+  </div>
+
+  <h2>Live: fade and slide</h2>
+  <div class="row">
+    <button class="gl-button btn-danger" type="button" data-open="modal-delete">Delete branch</button>
+    <button class="gl-button btn-confirm" type="button" data-open="modal-milestone">New milestone</button>
+    <span class="help">Wrapper opacity 150ms linear; dialog translateY(-50px) to none over 300ms ease-out. Close with the buttons, the backdrop or Escape.</span>
+  </div>
+
+  <div class="modal gl-modal fade" id="modal-delete" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title" tabindex="-1">
+    <div class="modal-dialog modal-md">
+      <div class="modal-content">
+        <header class="modal-header">
+          <h2 class="modal-title" id="modal-delete-title">Delete branch?</h2>
+          <button class="gl-button btn-default-tertiary btn-sm btn-icon" type="button" aria-label="Close" data-close><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+        </header>
+        <div class="modal-body">
+          <p>You're about to permanently delete the branch <code>feature/runner-cache-keys</code> from <strong>infra/terraform-modules</strong>.</p>
+          <p>It has 3 commits that are not merged into <code>main</code>. Once deleted, it can't be undone or recovered.</p>
+        </div>
+        <footer class="modal-footer">
+          <button class="gl-button btn-default" type="button" data-close>Cancel</button>
+          <button class="gl-button btn-danger" type="button" data-close>Yes, delete branch</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal gl-modal fade" id="modal-milestone" role="dialog" aria-modal="true" aria-labelledby="modal-milestone-title" tabindex="-1">
+    <div class="modal-dialog modal-md">
+      <div class="modal-content">
+        <header class="modal-header">
+          <h2 class="modal-title" id="modal-milestone-title">New milestone</h2>
+          <button class="gl-button btn-default-tertiary btn-sm btn-icon" type="button" aria-label="Close" data-close><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+        </header>
+        <div class="modal-body">
+          <div class="field">
+            <label for="ms-title">Title</label>
+            <input class="gl-form-input" id="ms-title" type="text" value="atlas-api 4.2">
+            <span class="help">Milestones group issues and merge requests in orbit-web and atlas-api.</span>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="gl-button btn-default" type="button" data-close>Cancel</button>
+          <button class="gl-button btn-confirm" type="button" data-close>Create milestone</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Demo only: BootstrapVue b-modal show/hide sequence.
+    // Show: display block, reflow, add .show. Hide: remove .show, wait for the 300ms dialog transition, display none.
+    // The backdrop has opacity 1 in GitLab, so it is added and removed instantly.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let backdrop = null, current = null, opener = null;
+    function open(id, trigger) {
+      const m = document.getElementById(id); if (!m || current) return;
+      current = m; opener = trigger;
+      backdrop = document.createElement('div'); backdrop.className = 'modal-backdrop';
+      document.body.appendChild(backdrop); document.body.classList.add('modal-open');
+      m.style.display = 'block'; void m.offsetWidth; m.classList.add('show'); m.focus();
+    }
+    function close() {
+      const m = current; if (!m) return; current = null;
+      m.classList.remove('show');
+      setTimeout(() => {
+        m.style.display = ''; backdrop && backdrop.remove(); backdrop = null;
+        document.body.classList.remove('modal-open'); opener && opener.focus();
+      }, reduced ? 0 : 300);
+    }
+    document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open, b)));
+    document.querySelectorAll('body > .modal').forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m || e.target.classList.contains('modal-dialog') || e.target.closest('[data-close]')) close(); });
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  </script>
+</body>
+</html>

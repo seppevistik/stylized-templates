@@ -1,0 +1,196 @@
+<!doctype html>
+<!--
+component: button
+purpose: GitLab Pajamas buttons (GlButton) for confirm, default, danger and tertiary actions, plus selected, link, icon, count and loading buttons.
+variants: confirm, default, danger, confirm-secondary, danger-secondary, default-tertiary, confirm-tertiary, danger-tertiary, selected, link, icon-only, with icon, with count, small, medium, loading, disabled, hover, active, focus, button group
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-button.gl-button). Medium is min-height 32px with padding 0 12px; small is min-height 24px with padding 0 8px. Both have a real 1px solid border, 8px radius, and 14px/16px text at weight 400. Icons are 16px with a 4px gap; the count is 12px weight 500 with an 8px left margin. Confirm is #3a383d (hover #18171d, active #050408); default is white with a #c1bfbe border (hover bg #ecebea / border #8a8888, active bg #dcdbd9 / border #646163); danger is #c52042 (hover #ac203a, active #641925). Tertiary is transparent (hover rgba(5,5,6,.06), active rgba(5,5,6,.16)). Selected is #ecebea with a #a5a3a3 border plus a 1px inset ring. Link buttons are #27599f with no padding and are underlined on hover. Disabled is #f7f7f5 with a #dcdbd9 border and #747273 text; disabled tertiary stays transparent. Focus ring: 0 0 0 1px #fff, 0 0 0 3px #1f73ca. Motion: color, background-color, border-color, box-shadow and text-decoration-color 200ms cubic-bezier(.22,.61,.36,1) (--motion-ease-gl). The loading spinner is a 16px gl-spinner (2px border, track #dcdbd9, segment #4d4b4e) using `gl-spin` 600ms linear infinite. Transitions and the spin are disabled under prefers-reduced-motion. Icons are @gitlab/svgs (MIT). The .is-hover / .is-active / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>button</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .row + .row { margin-top: var(--space-4); }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+
+  /* GlButton */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; text-decoration: none; outline: none;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    fill: currentColor;
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl),
+      text-decoration-color var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible, .gl-button.is-focus { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-button .gl-button-icon { margin-right: var(--space-2); }
+  .gl-button .gl-button-count { display: inline-flex; align-items: center; justify-content: center; margin-left: var(--space-3); min-width: var(--space-3); font-size: var(--font-size-100); line-height: var(--font-line-height-16); font-weight: var(--font-weight-semibold); }
+  .gl-button.btn-sm { min-height: var(--space-6); min-width: var(--space-6); padding: 0 var(--space-3); }
+
+  /* default */
+  .btn-default:hover, .btn-default.is-hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-default:active, .btn-default.is-active { background-color: var(--color-button-default-primary-background-color-active); border-color: var(--color-button-default-primary-border-color-active); }
+  /* confirm */
+  .btn-confirm { background-color: var(--color-button-confirm-primary-background-color-default); border-color: var(--color-button-confirm-primary-border-color-default); color: var(--color-button-confirm-primary-foreground-color-default); }
+  .btn-confirm:hover, .btn-confirm.is-hover { background-color: var(--color-button-confirm-primary-background-color-hover); border-color: var(--color-button-confirm-primary-border-color-hover); color: var(--color-button-confirm-primary-foreground-color-hover); }
+  .btn-confirm:active, .btn-confirm.is-active { background-color: var(--color-button-confirm-primary-background-color-active); border-color: var(--color-button-confirm-primary-border-color-active); color: var(--color-button-confirm-primary-foreground-color-active); }
+  .btn-confirm-secondary { background-color: var(--color-button-confirm-secondary-background-color-default); border-color: var(--color-button-confirm-secondary-border-color-default); color: var(--color-button-confirm-secondary-foreground-color-default); }
+  .btn-confirm-secondary:hover, .btn-confirm-secondary.is-hover { background-color: var(--color-button-confirm-secondary-background-color-hover); border-color: var(--color-button-confirm-secondary-border-color-hover); color: var(--color-button-confirm-secondary-foreground-color-hover); }
+  .btn-confirm-secondary:active, .btn-confirm-secondary.is-active { background-color: var(--color-button-confirm-secondary-background-color-active); border-color: var(--color-button-confirm-secondary-border-color-active); color: var(--color-button-confirm-secondary-foreground-color-active); }
+  /* danger */
+  .btn-danger { background-color: var(--color-button-danger-primary-background-color-default); border-color: var(--color-button-danger-primary-border-color-default); color: var(--color-button-danger-primary-foreground-color-default); }
+  .btn-danger:hover, .btn-danger.is-hover { background-color: var(--color-button-danger-primary-background-color-hover); border-color: var(--color-button-danger-primary-border-color-hover); }
+  .btn-danger:active, .btn-danger.is-active { background-color: var(--color-button-danger-primary-background-color-active); border-color: var(--color-button-danger-primary-border-color-active); }
+  .btn-danger-secondary { background-color: var(--color-button-danger-secondary-background-color-default); border-color: var(--color-button-danger-secondary-border-color-default); color: var(--color-button-danger-secondary-foreground-color-default); }
+  .btn-danger-secondary:hover, .btn-danger-secondary.is-hover { background-color: var(--color-button-danger-secondary-background-color-hover); border-color: var(--color-button-danger-secondary-border-color-hover); color: var(--color-button-danger-secondary-foreground-color-hover); }
+  .btn-danger-secondary:active, .btn-danger-secondary.is-active { background-color: var(--color-button-danger-secondary-background-color-active); border-color: var(--color-button-danger-secondary-border-color-active); color: var(--color-button-danger-secondary-foreground-color-active); }
+  /* tertiary */
+  .btn-default-tertiary { background-color: var(--color-button-default-tertiary-background-color-default); border-color: var(--color-button-default-tertiary-border-color-default); color: var(--color-button-default-tertiary-foreground-color-default); }
+  .btn-default-tertiary:hover, .btn-default-tertiary.is-hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .btn-default-tertiary:active, .btn-default-tertiary.is-active { background-color: var(--color-button-default-tertiary-background-color-active); }
+  .btn-confirm-tertiary { background-color: var(--color-button-confirm-tertiary-background-color-default); border-color: var(--color-button-confirm-tertiary-border-color-default); color: var(--color-button-confirm-tertiary-foreground-color-default); }
+  .btn-confirm-tertiary:hover, .btn-confirm-tertiary.is-hover { background-color: var(--color-button-confirm-tertiary-background-color-hover); color: var(--color-button-confirm-tertiary-foreground-color-hover); }
+  .btn-confirm-tertiary:active, .btn-confirm-tertiary.is-active { background-color: var(--color-button-confirm-tertiary-background-color-active); color: var(--color-button-confirm-tertiary-foreground-color-active); }
+  .btn-danger-tertiary { background-color: var(--color-button-danger-tertiary-background-color-default); border-color: transparent; color: var(--color-text-color-danger); }
+  .btn-danger-tertiary:hover, .btn-danger-tertiary.is-hover { background-color: var(--color-button-danger-tertiary-background-color-hover); }
+  .btn-danger-tertiary:active, .btn-danger-tertiary.is-active { background-color: var(--color-button-danger-tertiary-background-color-active); }
+  /* selected */
+  .btn-default.selected { background-color: var(--color-button-selected-background-color-default); border-color: var(--color-button-selected-border-color-default); box-shadow: inset 0 0 0 1px var(--color-button-selected-border-color-default); color: var(--color-button-selected-foreground-color-default); }
+  .btn-default.selected:hover, .btn-default.selected.is-hover { border-color: var(--color-button-selected-border-color-hover); box-shadow: inset 0 0 0 1px var(--color-button-selected-border-color-hover); }
+  .btn-default.selected:focus-visible, .btn-default.selected.is-focus { box-shadow: var(--shadow-focus); }
+  /* link */
+  .btn-link { background-color: transparent; border-width: 0; border-radius: var(--radius-button-link); min-height: auto; min-width: auto; padding: 0;
+    color: var(--color-button-link-text-color-default); text-decoration-line: underline; text-decoration-color: transparent; text-decoration-style: solid; }
+  .btn-link:hover, .btn-link.is-hover { color: var(--color-button-link-text-color-hover); text-decoration-color: var(--color-button-link-text-color-hover); }
+  /* icon only */
+  .btn-icon { padding-left: 0; padding-right: 0; }
+  .btn-icon .gl-button-icon { margin-right: 0; }
+  /* disabled */
+  .gl-button[disabled], .gl-button.disabled { background-color: var(--color-button-disabled-background-color); border-color: var(--color-button-disabled-border-color); color: var(--color-button-disabled-foreground-color); cursor: not-allowed; box-shadow: none; }
+  .gl-button[disabled][class*="-tertiary"] { background-color: transparent; border-color: transparent; }
+
+  /* loading: gl-spinner sm, dark */
+  .gl-spinner { display: inline-flex; flex: none; width: 16px; height: 16px; border-radius: var(--radius-full); border: 2px solid var(--color-spinner-track-color-default); border-top-color: var(--color-spinner-segment-color-default);
+    transform-origin: 50% 50% calc(var(--space-3) + 2px); animation: gl-spin var(--motion-duration-spinner) linear infinite; margin-right: var(--space-2); }
+  @keyframes gl-spin { to { transform: rotate(1turn); } }
+
+  /* button group: shared borders, outer corners rounded */
+  .btn-group { display: inline-flex; }
+  .btn-group > .gl-button + .gl-button { margin-left: -1px; }
+  .btn-group > .gl-button:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .btn-group > .gl-button:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .btn-group > .gl-button.selected { z-index: 1; }
+
+  .bar { margin-top: var(--space-5); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) 0; border-bottom: var(--border-width) solid var(--color-border-color-default); }
+  .bar h3 { margin: 0; font-size: var(--font-size-500); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button { transition: none; }
+    .gl-spinner { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Variants</h2>
+  <div class="row">
+    <button class="gl-button btn-confirm" type="button">New merge request</button>
+    <button class="gl-button btn-default" type="button">Edit</button>
+    <button class="gl-button btn-danger" type="button">Delete branch</button>
+    <button class="gl-button btn-confirm-secondary" type="button">Mark as ready</button>
+    <button class="gl-button btn-danger-secondary" type="button">Close issue</button>
+  </div>
+  <div class="row">
+    <button class="gl-button btn-default-tertiary" type="button">Cancel</button>
+    <button class="gl-button btn-confirm-tertiary" type="button">View details</button>
+    <button class="gl-button btn-danger-tertiary" type="button">Remove</button>
+    <button class="gl-button btn-default selected" type="button">Selected</button>
+    <button class="gl-button btn-link" type="button">Show all activity</button>
+  </div>
+
+  <h2>Icons, counts and sizes</h2>
+  <div class="row">
+    <button class="gl-button btn-confirm" type="button"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.75 2.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5z"/></svg></span>New issue</button>
+    <button class="gl-button btn-default" type="button"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.78 7.159a.75.75 0 0 0-1.06 0l-1.97 1.97V1.75a.75.75 0 0 0-1.5 0v7.379l-1.97-1.97a.75.75 0 0 0-1.06 1.06l3.25 3.25L8 12l.53-.53 3.25-3.25a.75.75 0 0 0 0-1.061zM2.5 9.75a.75.75 0 0 0-1.5 0V13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.75a.75.75 0 0 0-1.5 0V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V9.75z"/></svg></span>Download</button>
+    <button class="gl-button btn-default" type="button"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.189 2.332l-.001.003-1.319 3.17a.25.25 0 0 1-.21.153l-3.423.274h-.003l-.095.008-.593.048a.591.591 0 0 0-.338 1.038l.452.387.073.062.002.002 2.608 2.234a.25.25 0 0 1 .08.247l-.796 3.34-.001.003-.022.093-.138.579a.591.591 0 0 0 .883.641l.507-.31.082-.05.003-.001 2.93-1.79a.25.25 0 0 1 .26 0l2.93 1.79.003.002.082.05.507.31a.591.591 0 0 0 .883-.642l-.138-.579-.022-.093v-.003l-.797-3.34a.25.25 0 0 1 .08-.247l2.608-2.234.002-.002.073-.062.452-.387a.591.591 0 0 0-.338-1.038l-.593-.048-.095-.008h-.003l-3.422-.274a.25.25 0 0 1-.211-.153l-1.319-3.17-.001-.003-.037-.089-.228-.549a.591.591 0 0 0-1.092 0l-.228.55-.037.088zM8 4.288L7.254 6.08a1.75 1.75 0 0 1-1.476 1.072l-1.935.155L5.317 8.57a1.75 1.75 0 0 1 .564 1.736l-.45 1.888 1.657-1.012a1.75 1.75 0 0 1 1.824 0l1.657 1.012-.45-1.889a1.75 1.75 0 0 1 .564-1.735l1.474-1.263-1.935-.155A1.75 1.75 0 0 1 8.746 6.08L8 4.288z"/></svg></span>Star<span class="gl-button-count">128</span></button>
+    <button class="gl-button btn-default" type="button"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.5 3.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-.25 2.386a2.501 2.501 0 1 0-1.5 0v.364a2.5 2.5 0 0 0 2.5 2.5 1 1 0 0 1 1 1v.364a2.501 2.501 0 1 0 1.5 0V9.75a1 1 0 0 1 1-1 2.5 2.5 0 0 0 2.5-2.5v-.364a2.501 2.501 0 1 0-1.5 0v.364a1 1 0 0 1-1 1c-.681 0-1.3.273-1.75.715a2.492 2.492 0 0 0-1.75-.715 1 1 0 0 1-1-1v-.364zM11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3.5 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg></span>Fork<span class="gl-button-count">24</span></button>
+    <button class="gl-button btn-default btn-icon" type="button" aria-label="Edit"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M2.5 13.5v-1.879l7.28-7.28 1.88 1.879-7.28 7.28H2.5zm10.22-8.341l.805-.805a.5.5 0 0 0 0-.708l-1.171-1.171a.5.5 0 0 0-.708 0l-.805.805 1.879 1.88zM1 13.5V11l9.586-9.586a2 2 0 0 1 2.828 0l1.172 1.172a2 2 0 0 1 0 2.828L5 15H1v-1.5z"/></svg></span></button>
+    <button class="gl-button btn-default-tertiary btn-icon" type="button" aria-label="More actions"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M8 12a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm2-4a2 2 0 1 0-4 0 2 2 0 0 0 4 0z"/></svg></span></button>
+  </div>
+  <div class="row">
+    <button class="gl-button btn-confirm btn-sm" type="button">Run pipeline</button>
+    <button class="gl-button btn-default btn-sm" type="button"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.32.029a8 8 0 0 1 7.18 3.307V1.75a.75.75 0 0 1 1.5 0V6h-4.25a.75.75 0 0 1 0-1.5h1.727A6.5 6.5 0 0 0 1.694 6.424.75.75 0 1 1 .239 6.06 8 8 0 0 1 7.319.03zm-3.4 14.852A8 8 0 0 0 15.76 9.94a.75.75 0 0 0-1.455-.364A6.5 6.5 0 0 1 2.523 11.5H4.25a.75.75 0 0 0 0-1.5H0v4.25a.75.75 0 0 0 1.5 0v-1.586a8 8 0 0 0 2.42 2.217z"/></svg></span>Retry</button>
+    <button class="gl-button btn-danger btn-sm" type="button">Cancel job</button>
+    <button class="gl-button btn-default-tertiary btn-sm btn-icon" type="button" aria-label="Copy SHA"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 9.5H2.5v-7h7V4H11V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2V9.5zm9.5 4h-7v-7h7v7zM5 6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6z"/></svg></span></button>
+    <button class="gl-button btn-default btn-sm btn-icon" type="button" aria-label="Close"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+  </div>
+
+  <h2>States</h2>
+  <div class="row">
+    <button class="gl-button btn-confirm is-hover" type="button">Hover</button>
+    <button class="gl-button btn-confirm is-active" type="button">Active</button>
+    <button class="gl-button btn-confirm is-focus" type="button">Focus</button>
+    <button class="gl-button btn-default is-hover" type="button">Hover</button>
+    <button class="gl-button btn-default is-active" type="button">Active</button>
+    <button class="gl-button btn-default is-focus" type="button">Focus</button>
+    <button class="gl-button btn-default-tertiary is-hover" type="button">Hover</button>
+  </div>
+  <div class="row">
+    <button class="gl-button btn-confirm" type="button" disabled>Disabled</button>
+    <button class="gl-button btn-default" type="button" disabled>Disabled</button>
+    <button class="gl-button btn-default-tertiary" type="button" disabled>Disabled</button>
+    <button class="gl-button btn-default" type="button" disabled><span class="gl-spinner" aria-hidden="true"></span>Saving changes</button>
+    <button class="gl-button btn-confirm" type="button" id="load-demo">Click to load</button>
+  </div>
+
+  <h2>Button group and in context</h2>
+  <div class="row">
+    <div class="btn-group" role="group" aria-label="View">
+      <button class="gl-button btn-default selected" type="button">List</button>
+      <button class="gl-button btn-default" type="button">Board</button>
+      <button class="gl-button btn-default" type="button">Timeline</button>
+    </div>
+    <div class="btn-group" role="group" aria-label="Merge">
+      <button class="gl-button btn-confirm" type="button">Merge</button>
+      <button class="gl-button btn-confirm btn-icon" type="button" aria-label="Merge options"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span></button>
+    </div>
+  </div>
+  <div class="bar">
+    <h3>Update pipeline cache keys</h3>
+    <div class="row">
+      <button class="gl-button btn-default-tertiary btn-icon" type="button" aria-label="Notifications"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 1a1 1 0 0 0-1 1v.1A5.002 5.002 0 0 0 3 7v4l-1.205 1.328c-.583.643-.127 1.672.74 1.672h3.733a2 2 0 0 0 3.464 0h3.733c.867 0 1.323-1.03.74-1.672L13 11V7a5.002 5.002 0 0 0-4-4.9V2a1 1 0 0 0-1-1zM4.5 11.58l-.39.428-.446.492h8.672l-.447-.492-.389-.429V7a3.5 3.5 0 1 0-7 0v4.58z"/></svg></span></button>
+      <button class="gl-button btn-default" type="button">Code<span class="gl-icon" style="margin-left: var(--space-2)"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z"/></svg></span></button>
+      <button class="gl-button btn-confirm" type="button">Merge when checks pass</button>
+    </div>
+  </div>
+
+  <script>
+    // Demo only: show the loading spinner for 2s.
+    const btn = document.getElementById('load-demo');
+    btn.addEventListener('click', () => {
+      btn.disabled = true; btn.className = 'gl-button btn-default';
+      btn.innerHTML = '<span class="gl-spinner" aria-hidden="true"></span>Loading';
+      setTimeout(() => { btn.disabled = false; btn.className = 'gl-button btn-confirm'; btn.textContent = 'Click to load'; }, 2000);
+    });
+  </script>
+</body>
+</html>

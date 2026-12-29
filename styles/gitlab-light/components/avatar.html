@@ -1,0 +1,175 @@
+<!doctype html>
+<!--
+component: avatar
+purpose: GitLab Pajamas avatars (GlAvatar) for users (circle) and projects or groups (square), with identicon fallbacks, labeled avatars and an overlapping avatar stack.
+variants: identicon fallback (6 colors, bg1-bg7), image, circle (user), square (project/group), sizes 16/24/32/48/64/96, labeled, labeled inline, link hover, focus, avatars inline stack md and lg with overflow badge
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-avatar*, .gl-avatars-inline*). Every avatar has a 1px inside outline in --color-avatar-border-color-default (rgba(5,5,6,.08)); on link hover it becomes --color-avatar-border-color-hover (rgba(5,5,6,.24)). Sizes are 16/24/32/48/64/96px. Fallback text is 12px, 16px, then the fluid 500/600/700/800 sizes. Users are circles (radius 9999px). Projects and groups are squares: 4px radius up to 32px, 8px from 48px. Identicon classes bg1-bg7 map to red, purple, purple, blue, green, orange and neutral translucent fills with dark text in the matching color (GitLab picks the class from entity id mod 7). Labeled avatar: 8px gap, label 14px/16px weight 600 in #18171d with 2px padding, sublabel #646163. Avatar stack: each child overlaps by a quarter of the avatar size and is cut out with a radial-gradient mask. The shipped rule uses component-local custom properties (--avatar-size, --mask-offset, --mask-cutout), which are not tokens, so their computed values are written as literals here: md 24px (margin -6px, mask circle at 30px, cutout 13.5px) and lg 32px (margin -8px, mask circle at 40px, cutout 17.5px). The overflow count badge uses the status-neutral colors, radius 12px (24px for lg), 12px text (14px for lg). The image avatar is an abstract SVG data URI (literal colors #c8e0f9 / #1f73ca / #64a7e9 from the blue palette), not a photo. Motion: .gl-avatar-link .gl-avatar ships transition-property border-color, 400ms ease (literal; no 400ms token). Because the ring is an outline, the hover change is effectively instant, as in GitLab. Hovering a stacked avatar lifts it (z-index 1) and removes its mask. Focus ring: 0 0 0 1px #fff, 0 0 0 3px #1f73ca on the avatar. Transitions are disabled under prefers-reduced-motion. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avatar</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .row + .row { margin-top: var(--space-4); }
+  .caption { font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); min-width: 88px; }
+  .swatch { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+  .swatch .caption { min-width: 0; }
+
+  /* GlAvatar */
+  .gl-avatar {
+    display: inline-flex; flex-shrink: 0; overflow: hidden; line-height: 1; object-fit: contain;
+    outline: var(--border-width) solid var(--color-avatar-border-color-default); outline-offset: -1px;
+  }
+  .gl-avatar-s16 { width: var(--space-5); height: var(--space-5); font-size: var(--font-size-100); border-radius: var(--radius-avatar-square); }
+  .gl-avatar-s24 { width: var(--space-6); height: var(--space-6); font-size: var(--font-size-400); border-radius: var(--radius-avatar-square); }
+  .gl-avatar-s32 { width: var(--space-7); height: var(--space-7); font-size: var(--font-size-500-fluid); border-radius: var(--radius-avatar-square); }
+  .gl-avatar-s48 { width: var(--space-9); height: var(--space-9); font-size: var(--font-size-600-fluid); border-radius: var(--radius-avatar-square-lg); }
+  .gl-avatar-s64 { width: var(--space-11); height: var(--space-11); font-size: var(--font-size-700-fluid); border-radius: var(--radius-avatar-square-lg); }
+  .gl-avatar-s96 { width: var(--space-13); height: var(--space-13); font-size: var(--font-size-800-fluid); border-radius: var(--radius-avatar-square-lg); }
+  .gl-avatar-circle { border-radius: var(--radius-full); }
+  .gl-avatar-identicon { align-items: center; justify-content: center; text-align: center; vertical-align: top; color: var(--color-text-color-strong); }
+  .gl-avatar-identicon-bg1 { background-color: var(--color-avatar-fallback-background-color-red); color: var(--color-avatar-fallback-text-color-red); }
+  .gl-avatar-identicon-bg2, .gl-avatar-identicon-bg3 { background-color: var(--color-avatar-fallback-background-color-purple); color: var(--color-avatar-fallback-text-color-purple); }
+  .gl-avatar-identicon-bg4 { background-color: var(--color-avatar-fallback-background-color-blue); color: var(--color-avatar-fallback-text-color-blue); }
+  .gl-avatar-identicon-bg5 { background-color: var(--color-avatar-fallback-background-color-green); color: var(--color-avatar-fallback-text-color-green); }
+  .gl-avatar-identicon-bg6 { background-color: var(--color-avatar-fallback-background-color-orange); color: var(--color-avatar-fallback-text-color-orange); }
+  .gl-avatar-identicon-bg7 { background-color: var(--color-avatar-fallback-background-color-neutral); color: var(--color-avatar-fallback-text-color-neutral); }
+
+  /* link + labeled */
+  .gl-avatar-link { display: inline-flex; color: inherit; text-decoration: none; outline: none; }
+  .gl-avatar-link .gl-avatar { transition-property: border-color; transition-duration: 400ms; transition-timing-function: ease; }
+  .gl-avatar-link:hover .gl-avatar, .gl-avatar-link.is-hover .gl-avatar { outline: var(--border-width) solid var(--color-avatar-border-color-hover); }
+  .gl-avatar-link:hover .gl-avatar-labeled-label, .gl-avatar-link:hover .gl-avatar-labeled-sublabel,
+  .gl-avatar-link.is-hover .gl-avatar-labeled-label, .gl-avatar-link.is-hover .gl-avatar-labeled-sublabel { text-decoration-line: underline; }
+  .gl-avatar-link:focus-visible .gl-avatar, .gl-avatar-link:active .gl-avatar, .gl-avatar-link.is-focus .gl-avatar { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-avatar-labeled { display: inline-flex; }
+  .gl-avatar-labeled-labels { display: flex; flex-direction: column; justify-content: center; margin-left: var(--space-3); color: var(--color-text-color-strong); font-size: var(--font-size-base); line-height: var(--font-line-height-16); }
+  .gl-avatar-labeled-labels.inline-labels { flex-direction: row; align-items: center; gap: var(--space-2); }
+  .gl-avatar-labeled-label { padding: var(--space-1); color: var(--color-text-color-strong); font-weight: var(--font-weight-bold); }
+  .gl-avatar-labeled-sublabel { color: var(--color-text-color-subtle); overflow-wrap: anywhere; }
+
+  /* GlAvatarsInline */
+  .gl-avatars-inline { display: inline-flex; }
+  .gl-avatars-inline-child { display: inline-flex; }
+  .gl-avatars-inline-md .gl-avatars-inline-child:not(:last-child) { margin-right: -6px; mask: radial-gradient(circle at 30px center, #0000 13.5px, #fff 0); }
+  .gl-avatars-inline-md .gl-avatars-inline-child:not(:last-child):hover + .gl-avatars-inline-child > .gl-avatar-link,
+  .gl-avatars-inline-md .gl-avatars-inline-child:not(:last-child):hover + .gl-avatars-inline-child > .gl-avatars-inline-badge { mask: radial-gradient(circle at -6px center, #0000 13.5px, #fff 0); }
+  .gl-avatars-inline-lg .gl-avatars-inline-child:not(:last-child) { margin-right: calc(var(--space-3) * -1); mask: radial-gradient(circle at 40px center, #0000 17.5px, #fff 0); }
+  .gl-avatars-inline-lg .gl-avatars-inline-child:not(:last-child):hover + .gl-avatars-inline-child > .gl-avatar-link,
+  .gl-avatars-inline-lg .gl-avatars-inline-child:not(:last-child):hover + .gl-avatars-inline-child > .gl-avatars-inline-badge { mask: radial-gradient(circle at -8px center, #0000 17.5px, #fff 0); }
+  .gl-avatars-inline-child:not(:last-child):hover, .gl-avatars-inline-child:not(:last-child):focus-within { mask: none; z-index: 1; position: relative; }
+  .gl-avatars-inline-badge {
+    display: inline-flex; align-items: center; justify-content: center; height: var(--space-6); min-width: var(--space-6); padding: 0 var(--space-2);
+    border-radius: var(--radius-xl); background-color: var(--color-status-neutral-background-color); color: var(--color-status-neutral-text-color);
+    font-size: var(--font-size-sm); line-height: var(--font-line-height-16);
+  }
+  .gl-avatars-inline-badge.lg { height: var(--space-7); min-width: var(--space-7); border-radius: var(--radius-3xl); font-size: var(--font-size-base); }
+
+  /* Context: project list */
+  .project-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); padding: var(--space-4) 0; border-bottom: var(--border-width) solid var(--color-border-color-default); max-width: 880px; }
+  .project-row:first-child { border-top: var(--border-width) solid var(--color-border-color-default); }
+  .mono { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-avatar-link .gl-avatar { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Identicon fallbacks</h2>
+  <div class="row">
+    <span class="swatch"><span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-circle gl-avatar-identicon-bg1" aria-label="Nadia Torres">N</span><span class="caption">bg1 red</span></span>
+    <span class="swatch"><span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-circle gl-avatar-identicon-bg2" aria-label="Omar Haddad">O</span><span class="caption">bg2 purple</span></span>
+    <span class="swatch"><span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-circle gl-avatar-identicon-bg3" aria-label="Lena Kowalski">L</span><span class="caption">bg3 purple</span></span>
+    <span class="swatch"><span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-circle gl-avatar-identicon-bg4" aria-label="Priya Raman">P</span><span class="caption">bg4 blue</span></span>
+    <span class="swatch"><span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-circle gl-avatar-identicon-bg5" aria-label="Tomás Ibarra">T</span><span class="caption">bg5 green</span></span>
+    <span class="swatch"><span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-circle gl-avatar-identicon-bg6" aria-label="Ines Moreau">I</span><span class="caption">bg6 orange</span></span>
+    <span class="swatch"><span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-circle gl-avatar-identicon-bg7" aria-label="Kai Lindqvist">K</span><span class="caption">bg7 neutral</span></span>
+    <span class="swatch" style="margin-left: var(--space-6)"><img class="gl-avatar gl-avatar-s48 gl-avatar-circle" alt="Image avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23c8e0f9'/%3E%3Ccircle cx='16' cy='18' r='10' fill='%2364a7e9'/%3E%3Cpath d='M0 48 L24 22 L48 48Z' fill='%231f73ca'/%3E%3C/svg%3E"><span class="caption">image</span></span>
+  </div>
+
+  <h2>Sizes: users (circle) and projects (square)</h2>
+  <div class="row">
+    <span class="caption">Circle</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-circle gl-avatar-identicon-bg4">P</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg4">P</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-circle gl-avatar-identicon-bg4">P</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-circle gl-avatar-identicon-bg4">P</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s64 gl-avatar-circle gl-avatar-identicon-bg4">P</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s96 gl-avatar-circle gl-avatar-identicon-bg4">P</span>
+  </div>
+  <div class="row">
+    <span class="caption">Square</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s16 gl-avatar-identicon-bg5">A</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-identicon-bg5">A</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-identicon-bg5">A</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-identicon-bg5">A</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s64 gl-avatar-identicon-bg5">A</span>
+    <span class="gl-avatar gl-avatar-identicon gl-avatar-s96 gl-avatar-identicon-bg5">A</span>
+  </div>
+
+  <h2>Labeled and stacked</h2>
+  <div class="row" style="gap: var(--space-7)">
+    <a class="gl-avatar-link gl-avatar-labeled" href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-circle gl-avatar-identicon-bg1">N</span><span class="gl-avatar-labeled-labels"><span class="gl-avatar-labeled-label">Nadia Torres</span><span class="gl-avatar-labeled-sublabel">@ntorres</span></span></a>
+    <a class="gl-avatar-link gl-avatar-labeled is-hover" href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-circle gl-avatar-identicon-bg4">P</span><span class="gl-avatar-labeled-labels"><span class="gl-avatar-labeled-label">Priya Raman</span><span class="gl-avatar-labeled-sublabel">Hover</span></span></a>
+    <a class="gl-avatar-link gl-avatar-labeled" href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s48 gl-avatar-identicon-bg6">A</span><span class="gl-avatar-labeled-labels"><span class="gl-avatar-labeled-label">atlas-api</span><span class="gl-avatar-labeled-sublabel">platform / atlas-api</span></span></a>
+    <a class="gl-avatar-link gl-avatar-labeled" href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg5">T</span><span class="gl-avatar-labeled-labels inline-labels"><span class="gl-avatar-labeled-label">Tomás Ibarra</span><span class="gl-avatar-labeled-sublabel">@tibarra</span></span></a>
+    <a class="gl-avatar-link is-focus" href="#" aria-label="Omar Haddad (focus)"><span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-circle gl-avatar-identicon-bg2">O</span></a>
+  </div>
+  <div class="row" style="margin-top: var(--space-6); gap: var(--space-7)">
+    <span class="caption">Stack md</span>
+    <div class="gl-avatars-inline gl-avatars-inline-md">
+      <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Nadia Torres"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg1">N</span></a></div>
+      <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Omar Haddad"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg2">O</span></a></div>
+      <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Priya Raman"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg4">P</span></a></div>
+      <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Tomás Ibarra"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg5">T</span></a></div>
+      <div class="gl-avatars-inline-child"><span class="gl-avatars-inline-badge">+3</span></div>
+    </div>
+    <span class="caption">Stack lg</span>
+    <div class="gl-avatars-inline gl-avatars-inline-lg">
+      <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Lena Kowalski"><span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-circle gl-avatar-identicon-bg3">L</span></a></div>
+      <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Ines Moreau"><span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-circle gl-avatar-identicon-bg6">I</span></a></div>
+      <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Kai Lindqvist"><span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-circle gl-avatar-identicon-bg7">K</span></a></div>
+      <div class="gl-avatars-inline-child"><span class="gl-avatars-inline-badge lg">+12</span></div>
+    </div>
+  </div>
+
+  <h2>In context</h2>
+  <div>
+    <div class="project-row">
+      <a class="gl-avatar-link gl-avatar-labeled" href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-identicon-bg6">A</span><span class="gl-avatar-labeled-labels"><span class="gl-avatar-labeled-label">platform / atlas-api</span><span class="gl-avatar-labeled-sublabel">Core REST API for billing and accounts</span></span></a>
+      <div class="gl-avatars-inline gl-avatars-inline-md">
+        <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Nadia Torres"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg1">N</span></a></div>
+        <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Omar Haddad"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg2">O</span></a></div>
+        <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Priya Raman"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg4">P</span></a></div>
+      </div>
+    </div>
+    <div class="project-row">
+      <a class="gl-avatar-link gl-avatar-labeled" href="#"><span class="gl-avatar gl-avatar-identicon gl-avatar-s32 gl-avatar-identicon-bg4">I</span><span class="gl-avatar-labeled-labels"><span class="gl-avatar-labeled-label">infra / terraform-modules</span><span class="gl-avatar-labeled-sublabel"><span class="mono">main</span> · updated 3 hours ago</span></span></a>
+      <div class="gl-avatars-inline gl-avatars-inline-md">
+        <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Tomás Ibarra"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg5">T</span></a></div>
+        <div class="gl-avatars-inline-child"><a class="gl-avatar-link" href="#" title="Lena Kowalski"><span class="gl-avatar gl-avatar-identicon gl-avatar-s24 gl-avatar-circle gl-avatar-identicon-bg3">L</span></a></div>
+        <div class="gl-avatars-inline-child"><span class="gl-avatars-inline-badge">+5</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  </script>
+</body>
+</html>

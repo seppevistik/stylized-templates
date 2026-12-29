@@ -1,0 +1,194 @@
+<!doctype html>
+<!--
+component: card
+purpose: GitLab Pajamas card (GlCard: .gl-card shell with .gl-card-header, an inset white .gl-card-body panel and .gl-card-footer).
+variants: basic (body only), with header, header with actions, with footer, with list, high-contrast borders
+notes: Final effective values from @gitlab/ui 147.1.1 after the overlapping .gl-card rules: shell bg #ecebea (--color-background-color-strong), 1px solid transparent border (--color-border-color-transparent; #c1bfbe only under prefers-contrast: more), radius 12px (--radius-card), padding 4px, font-size 14px, flex column. Header: padding 4px 8px 8px, margin 2px 0, top radius 11px (card radius - 1px), text #3a383d; h2-h6 inside are 14px, #18171d, margin 0 (weight 600 from the heading token). Body: white (--color-background-color-default), padding 8px, radius 8px (card radius - 4px), flex-grow 1, no border by default (1px #dcdbd9 only under prefers-contrast: more or forced-colors). Footer: padding 8px 8px 4px, bottom radius 11px, text #646163. GitLab UI has no subtle/white card variant, no card shadow and no card hover state. GlCard has no motion of its own; the header/footer buttons reuse button.html (200ms cubic-bezier(.22,.61,.36,1)) and badges transition color 200ms with the same easing, disabled under prefers-reduced-motion. The list rows (8px vertical padding, 1px #dcdbd9 separators) are demo content, not a GlCard rule. The high-contrast demo applies the prefers-contrast: more borders via a class. Icons are @gitlab/svgs (MIT).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  a { color: var(--color-text-color-link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  p { margin: 0; }
+  p + p { margin-top: var(--space-3); }
+  strong { font-weight: var(--font-weight-bold); }
+
+  /* GlCard */
+  .gl-card { position: relative; display: flex; flex-direction: column; overflow-wrap: break-word; padding: var(--space-2); font-size: var(--font-size-base);
+    background-color: var(--color-background-color-strong); border: var(--border-width) solid var(--color-border-color-transparent); border-radius: var(--radius-card); }
+  .gl-card-header, .gl-card-body { color: var(--color-text-color-default); }
+  .gl-card-header { margin: var(--space-1) 0; padding: var(--space-2) var(--space-3) var(--space-3);
+    border-top-left-radius: calc(var(--radius-card) - 1px); border-top-right-radius: calc(var(--radius-card) - 1px); }
+  .gl-card-header h2, .gl-card-header h3, .gl-card-header h4, .gl-card-header h5, .gl-card-header h6 { margin: var(--space-0); color: var(--color-text-color-heading);
+    font-size: var(--font-size-base); line-height: var(--font-line-height-20); font-weight: var(--font-weight-heading); }
+  .gl-card-body { flex-grow: 1; padding: var(--space-3); background-color: var(--color-background-color-default); border-radius: calc(var(--radius-card) - var(--space-2)); }
+  .gl-card-footer { padding: var(--space-3) var(--space-3) var(--space-2); color: var(--color-text-color-subtle);
+    border-bottom-left-radius: calc(var(--radius-card) - 1px); border-bottom-right-radius: calc(var(--radius-card) - 1px); }
+  .gl-card.is-high-contrast { border-color: var(--color-border-color-strong); }
+  .gl-card.is-high-contrast .gl-card-body { border: var(--border-width) solid var(--color-border-color-default); }
+  @media (prefers-contrast: more) {
+    .gl-card { border-color: var(--color-border-color-strong); }
+    .gl-card-body { border: var(--border-width) solid var(--color-border-color-default); }
+  }
+  @media (forced-colors: active) {
+    .gl-card-body { border: var(--border-width) solid var(--color-border-color-default); }
+  }
+
+  /* demo layout and content */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-5); align-items: start; }
+  .header-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .header-title { display: inline-flex; align-items: center; gap: var(--space-3); }
+  .header-actions { display: inline-flex; gap: var(--space-2); }
+  .subtle { color: var(--color-text-color-subtle); }
+  .mono { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+  .stat { display: flex; gap: var(--space-6); }
+  .stat strong { display: block; font-size: var(--font-size-700); line-height: var(--font-line-height-32); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  .footer-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--color-border-color-default); }
+  .list li:first-child { padding-top: 0; }
+  .list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .list .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+  .list .meta { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text-color-subtle); font-size: var(--font-size-200); line-height: var(--font-line-height-16); }
+  .ic-success { color: var(--color-status-success-icon-color); }
+  .ic-danger { color: var(--color-status-danger-icon-color); }
+  .ic-info { color: var(--color-status-info-icon-color); }
+
+  /* GlBadge */
+  .gl-badge { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-1) var(--space-2-5); border-radius: var(--radius-full);
+    font-size: var(--font-size-sm); font-weight: var(--font-weight-normal); line-height: var(--font-line-height-16); white-space: nowrap;
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl); }
+  .badge-neutral { background-color: var(--color-badge-neutral-background-color-default); color: var(--color-badge-neutral-text-color-default); }
+  .badge-success { background-color: var(--color-badge-success-background-color-default); color: var(--color-badge-success-text-color-default); }
+
+  /* GlButton (subset of button.html) */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; text-decoration: none; outline: none;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); }
+  .gl-button .gl-button-icon { margin-right: var(--space-2); }
+  .gl-button.btn-sm { min-height: var(--space-6); min-width: var(--space-6); padding: 0 var(--space-3); }
+  .btn-default:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-default:active { background-color: var(--color-button-default-primary-background-color-active); border-color: var(--color-button-default-primary-border-color-active); }
+  .btn-confirm { background-color: var(--color-button-confirm-primary-background-color-default); border-color: var(--color-button-confirm-primary-border-color-default); color: var(--color-button-confirm-primary-foreground-color-default); }
+  .btn-confirm:hover { background-color: var(--color-button-confirm-primary-background-color-hover); }
+  .btn-confirm:active { background-color: var(--color-button-confirm-primary-background-color-active); }
+  .btn-default-tertiary { background-color: var(--color-button-default-tertiary-background-color-default); border-color: var(--color-button-default-tertiary-border-color-default); color: var(--color-button-default-tertiary-foreground-color-default); }
+  .btn-default-tertiary:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .btn-default-tertiary:active { background-color: var(--color-button-default-tertiary-background-color-active); }
+  .btn-link { background-color: transparent; border-width: 0; border-radius: var(--radius-button-link); min-height: auto; min-width: auto; padding: 0;
+    color: var(--color-button-link-text-color-default); text-decoration-line: underline; text-decoration-color: transparent; }
+  .btn-link:hover { color: var(--color-button-link-text-color-hover); text-decoration-color: var(--color-button-link-text-color-hover); }
+  .btn-icon { padding-left: 0; padding-right: 0; }
+  .btn-icon .gl-button-icon { margin-right: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button, .gl-badge { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Basic and with header</h2>
+  <div class="grid">
+    <div class="gl-card">
+      <div class="gl-card-body">
+        <p>Runners pick up jobs from projects in <span class="mono">infra/terraform-modules</span> when their tags match.</p>
+        <p class="subtle">3 instance runners are online.</p>
+      </div>
+    </div>
+    <div class="gl-card">
+      <div class="gl-card-header"><h3>Pipeline summary</h3></div>
+      <div class="gl-card-body">
+        <div class="stat">
+          <div><strong>94%</strong><span class="subtle">Success rate</span></div>
+          <div><strong>6m 12s</strong><span class="subtle">Median duration</span></div>
+          <div><strong>1,482</strong><span class="subtle">Pipelines this week</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Header actions and footer</h2>
+  <div class="grid">
+    <div class="gl-card">
+      <div class="gl-card-header header-bar">
+        <span class="header-title"><h3>Linked issues</h3><span class="gl-badge badge-neutral">3</span></span>
+        <span class="header-actions">
+          <button class="gl-button btn-default btn-sm" type="button">Add</button>
+          <button class="gl-button btn-default-tertiary btn-sm btn-icon" type="button" aria-label="More actions"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M8 12a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm2-4a2 2 0 1 0-4 0 2 2 0 0 0 4 0z"/></svg></span></button>
+        </span>
+      </div>
+      <div class="gl-card-body">
+        <p>Blocks <a href="#">#2041 Rotate deploy tokens for orbit-web</a> and relates to two issues in the <strong>17.4</strong> milestone.</p>
+      </div>
+    </div>
+    <div class="gl-card">
+      <div class="gl-card-header header-bar">
+        <h3>Deploy to production</h3>
+        <span class="gl-badge badge-success">Ready</span>
+      </div>
+      <div class="gl-card-body">
+        <p>Merge request <a href="#">!873</a> by Priya Raman passed all checks on <span class="mono">release/17.4</span>.</p>
+      </div>
+      <div class="gl-card-footer footer-bar">
+        <span>Updated 4 minutes ago</span>
+        <span class="header-actions">
+          <button class="gl-button btn-default btn-sm" type="button">View pipeline</button>
+          <button class="gl-button btn-confirm btn-sm" type="button">Deploy</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <h2>Card with a list, and high-contrast borders</h2>
+  <div class="grid">
+    <div class="gl-card">
+      <div class="gl-card-header header-bar">
+        <span class="header-title"><h3>Merge requests</h3><span class="gl-badge badge-neutral">3</span></span>
+        <button class="gl-button btn-link" type="button">View all</button>
+      </div>
+      <div class="gl-card-body">
+        <ul class="list">
+          <li><span class="gl-icon ic-success"><svg aria-hidden="true" focusable="false" viewBox="0 0 14 14"><path d="M7 0a7 7 0 1 1 0 14A7 7 0 0 1 7 0zm0 1a6 6 0 1 0 0 12A6 6 0 0 0 7 1z"/><path d="M6.278 7.697L5.045 6.464a.296.296 0 0 0-.42-.002l-.613.614a.298.298 0 0 0 .002.42l1.91 1.909a.5.5 0 0 0 .703.005l.265-.265L9.997 6.04a.291.291 0 0 0-.009-.408l-.614-.614a.29.29 0 0 0-.408-.009L6.278 7.697z"/></svg></span><span class="text"><a href="#">Cache Go modules between pipeline stages</a><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="mono">perf/go-mod-cache</span> · Nadia Torres</span></span></li>
+          <li><span class="gl-icon ic-danger"><svg aria-hidden="true" focusable="false" viewBox="0 0 14 14"><path d="M7 0a7 7 0 1 1 0 14A7 7 0 0 1 7 0zm0 1a6 6 0 1 0 0 12A6 6 0 0 0 7 1z"/><path d="M7 5.969L5.599 4.568a.29.29 0 0 0-.413.004l-.614.614a.294.294 0 0 0-.004.413L5.968 7l-1.4 1.401a.29.29 0 0 0 .004.413l.614.614c.113.114.3.117.413.004L7 8.032l1.401 1.4a.29.29 0 0 0 .413-.004l.614-.614a.294.294 0 0 0 .004-.413L8.032 7l1.4-1.401a.29.29 0 0 0-.004-.413l-.614-.614a.294.294 0 0 0-.413-.004L7 5.968z"/></svg></span><span class="text"><a href="#">Fix flaky e2e login spec</a><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="mono">fix/e2e-login</span> · Omar Haddad</span></span></li>
+          <li><span class="gl-icon ic-info"><svg aria-hidden="true" focusable="false" viewBox="0 0 14 14"><path d="M7 0a7 7 0 1 1 0 14A7 7 0 0 1 7 0zm0 1a6 6 0 1 0 0 12A6 6 0 0 0 7 1z"/><path d="M7 3c2.2 0 4 1.8 4 4s-1.8 4-4 4c-1.3 0-2.5-.7-3.3-1.7L7 7V3"/></svg></span><span class="text"><a href="#">Add arm64 runner pool</a><span class="meta"><span class="gl-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.5 4.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2.5-1a2.501 2.501 0 0 1-1.872 2.42A3.502 3.502 0 0 1 8.75 8.5h-1.5a2 2 0 0 0-1.965 1.626 2.501 2.501 0 1 1-1.535-.011v-4.23a2.501 2.501 0 1 1 1.5 0v1.742a3.484 3.484 0 0 1 2-.627h1.5a2 2 0 0 0 1.823-1.177A2.5 2.5 0 1 1 14 3.5zm-8.5 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm0-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></span><span class="mono">infra/arm64-pool</span> · Tomás Ibarra</span></span></li>
+        </ul>
+      </div>
+      <div class="gl-card-footer">2 more merge requests are waiting for review.</div>
+    </div>
+    <div class="gl-card is-high-contrast">
+      <div class="gl-card-header"><h3>prefers-contrast: more</h3></div>
+      <div class="gl-card-body">
+        <p>With increased contrast, the shell border becomes #c1bfbe and the body panel gets a 1px #dcdbd9 border.</p>
+      </div>
+      <div class="gl-card-footer">Footer text is subtle.</div>
+    </div>
+  </div>
+</body>
+</html>

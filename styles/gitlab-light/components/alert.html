@@ -1,0 +1,194 @@
+<!doctype html>
+<!--
+component: alert
+purpose: GitLab Pajamas alerts (GlAlert) for info, success, warning, danger and neutral (tip) messages, with titles, action buttons, dismiss and sticky positioning.
+variants: info, success, warning, danger, neutral (tip), with title, with actions, dismissible, not dismissible, sticky
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-alert*, .gl-dismiss-btn). 1px solid border, radius 8px (--radius-alert), 14px text, padding 8px top/bottom and 32px inline; not-dismissible alerts use 12px right padding; alerts with actions use 12px bottom padding. The 16px status icon sits in a 20px-tall container absolutely placed at left 8px, top 8px. Fill and border come from --color-alert-<variant>-background-color / -border-color; the icon from --color-feedback-<variant>-icon-color. Title is heading-scale-300 (14px/20px, weight 600, #18171d) with a 4px bottom margin; body is --color-text-color-default, 20px line-height; links inside are underlined. Actions are small GlButtons (primary = confirm, secondary = default) with an 8px gap; they stack full-width in a column and switch to a row in containers at least 576px wide (`@container (width >= 576px)`; the demo column sets container-type so the query resolves). Dismiss is GitLab's CloseButton (tertiary small icon button) at right 4px, top 6px (6px literal; no token). GlAlert's variant names are info/success/warning/danger/tip; "tip" is the neutral one. Icons: information-o, check-circle, warning, error, bulb. Sticky (`.gl-alert-sticky`) is position sticky, top 0. GitLab UI 147 ships no borderless or "no-border" alert variant. Motion: alerts have no transition of their own; the buttons use the 200ms --motion-ease-gl button transition, disabled under prefers-reduced-motion. Icons are @gitlab/svgs (MIT).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alert</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-6) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .gl-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+  .gl-icon svg { width: 100%; height: 100%; fill: currentColor; }
+  code { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; }
+  .stack { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-4); }
+
+  /* GlButton (subset, from button.html) */
+  .gl-button {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--space-7); min-width: var(--space-7); padding: 0 var(--space-4); margin: 0;
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    white-space: nowrap; cursor: pointer; text-decoration: none; outline: none;
+    border: var(--border-width) solid var(--color-button-default-primary-border-color-default); border-radius: var(--radius-button);
+    background-color: var(--color-button-default-primary-background-color-default); color: var(--color-button-default-primary-foreground-color-default);
+    transition: color var(--motion-duration-button) var(--motion-ease-gl), background-color var(--motion-duration-button) var(--motion-ease-gl),
+      border-color var(--motion-duration-button) var(--motion-ease-gl), box-shadow var(--motion-duration-button) var(--motion-ease-gl);
+  }
+  .gl-button:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
+  .gl-button .gl-button-icon { margin-right: var(--space-2); }
+  .gl-button.btn-sm { min-height: var(--space-6); min-width: var(--space-6); padding: 0 var(--space-3); }
+  .btn-default:hover { background-color: var(--color-button-default-primary-background-color-hover); border-color: var(--color-button-default-primary-border-color-hover); }
+  .btn-default:active { background-color: var(--color-button-default-primary-background-color-active); border-color: var(--color-button-default-primary-border-color-active); }
+  .btn-confirm { background-color: var(--color-button-confirm-primary-background-color-default); border-color: var(--color-button-confirm-primary-border-color-default); color: var(--color-button-confirm-primary-foreground-color-default); }
+  .btn-confirm:hover { background-color: var(--color-button-confirm-primary-background-color-hover); border-color: var(--color-button-confirm-primary-border-color-hover); }
+  .btn-confirm:active { background-color: var(--color-button-confirm-primary-background-color-active); border-color: var(--color-button-confirm-primary-border-color-active); }
+  .btn-default-tertiary { background-color: var(--color-button-default-tertiary-background-color-default); border-color: var(--color-button-default-tertiary-border-color-default); color: var(--color-button-default-tertiary-foreground-color-default); }
+  .btn-default-tertiary:hover { background-color: var(--color-button-default-tertiary-background-color-hover); }
+  .btn-default-tertiary:active { background-color: var(--color-button-default-tertiary-background-color-active); }
+  .btn-icon { padding-left: 0; padding-right: 0; }
+  .btn-icon .gl-button-icon { margin-right: 0; }
+
+  /* GlAlert */
+  .gl-alert {
+    position: relative; border: var(--border-width) solid; border-radius: var(--radius-alert); font-size: var(--font-size-300);
+    padding-top: var(--space-3); padding-bottom: var(--space-3); padding-inline: var(--space-7);
+  }
+  .gl-alert-not-dismissible { padding-right: var(--space-4); }
+  .gl-alert a { color: var(--color-text-color-link); text-decoration-line: underline; }
+  .gl-alert.gl-alert-has-actions { padding-bottom: var(--space-4); }
+  .gl-alert-sticky { position: sticky; top: 0; }
+  .gl-alert-title { margin: 0 0 var(--space-2); color: var(--color-text-color-heading); font-size: var(--font-size-300); font-weight: var(--font-weight-heading); line-height: var(--font-line-height-20); }
+  .gl-alert-icon-container { position: absolute; left: var(--space-3); top: var(--space-3); display: flex; align-items: center; height: var(--font-line-height-20); }
+  .gl-alert-body { color: var(--color-text-color-default); line-height: var(--font-line-height-20); }
+  .gl-alert-actions { display: flex; flex-direction: column; flex-wrap: wrap; row-gap: var(--space-3); margin-top: var(--space-3); }
+  .gl-alert-action { width: 100%; margin-right: 0; font-size: var(--font-size-300); line-height: var(--font-line-height-16); }
+  @container (width >= 576px) {
+    .gl-alert-actions { flex-direction: row; }
+    .gl-alert-action { width: auto; margin-right: var(--space-3); }
+  }
+  .gl-dismiss-btn { position: absolute; right: var(--space-2); top: 6px; }
+
+  .gl-alert-info { background-color: var(--color-alert-info-background-color); border-color: var(--color-alert-info-border-color); }
+  .gl-alert-info .gl-alert-title { color: var(--color-alert-info-title-color); }
+  .gl-alert-info .gl-alert-icon { color: var(--color-feedback-info-icon-color); }
+  .gl-alert-success { background-color: var(--color-alert-success-background-color); border-color: var(--color-alert-success-border-color); }
+  .gl-alert-success .gl-alert-title { color: var(--color-alert-success-title-color); }
+  .gl-alert-success .gl-alert-icon { color: var(--color-feedback-success-icon-color); }
+  .gl-alert-warning { background-color: var(--color-alert-warning-background-color); border-color: var(--color-alert-warning-border-color); }
+  .gl-alert-warning .gl-alert-title { color: var(--color-alert-warning-title-color); }
+  .gl-alert-warning .gl-alert-icon { color: var(--color-feedback-warning-icon-color); }
+  .gl-alert-danger { background-color: var(--color-alert-danger-background-color); border-color: var(--color-alert-danger-border-color); }
+  .gl-alert-danger .gl-alert-title { color: var(--color-alert-danger-title-color); }
+  .gl-alert-danger .gl-alert-icon { color: var(--color-feedback-danger-icon-color); }
+  .gl-alert-tip { background-color: var(--color-alert-neutral-background-color); border-color: var(--color-alert-neutral-border-color); }
+  .gl-alert-tip .gl-alert-title { color: var(--color-alert-neutral-title-color); }
+  .gl-alert-tip .gl-alert-icon { color: var(--color-feedback-neutral-icon-color); }
+
+  /* sticky demo: a small scroll region */
+  .scroller { height: 176px; overflow-y: auto; border: var(--border-width) solid var(--color-border-color-default); border-radius: var(--radius-card); }
+  .scroller .gl-alert { border-radius: 0; border-width: 0 0 var(--border-width); }
+  .scroller .log { padding: var(--space-3) var(--space-5); font-family: var(--font-family-monospace); font-size: var(--font-size-200); line-height: var(--font-line-height-20); color: var(--color-text-color-subtle); }
+  .note { color: var(--color-text-color-subtle); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-button { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="stack">
+      <h2>Variants (dismissible)</h2>
+      <div class="gl-alert gl-alert-info" role="alert">
+        <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-9.75 2.5a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5h-1V7H7a.75.75 0 0 0 0 1.5h.25v2h-1zM8 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg></span></div>
+        <div class="gl-alert-content"><div class="gl-alert-body">A new runner version is available. <a href="#">Upgrade runner #31</a> to get the cache fixes.</div></div>
+        <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-dismiss-btn" type="button" aria-label="Dismiss"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+      </div>
+      <div class="gl-alert gl-alert-success" role="alert">
+        <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-4.22-1.72a.75.75 0 0 0-1.06-1.06L6.75 9.19 5.53 7.97a.75.75 0 0 0-1.06 1.06l1.75 1.75a.75.75 0 0 0 1.06 0l4.5-4.5z"/></svg></span></div>
+        <div class="gl-alert-content"><div class="gl-alert-body">Merge request !482 was merged into <code>main</code>.</div></div>
+        <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-dismiss-btn" type="button" aria-label="Dismiss"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+      </div>
+      <div class="gl-alert gl-alert-warning" role="alert">
+        <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.429 2.746a.5.5 0 0 0-.858 0L1.58 12.743a.5.5 0 0 0 .429.757h11.984a.5.5 0 0 0 .43-.757L8.428 2.746zm-2.144-.77C7.06.68 8.939.68 9.715 1.975l5.993 9.996c.799 1.333-.161 3.028-1.716 3.028H2.008C.453 15-.507 13.305.292 11.972l5.993-9.997zM9 11.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-.25-5.75a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 1.5 0v-3z"/></svg></span></div>
+        <div class="gl-alert-content"><div class="gl-alert-body">This branch is 12 commits behind <code>main</code>. Rebase before merging.</div></div>
+        <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-dismiss-btn" type="button" aria-label="Dismiss"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+      </div>
+      <div class="gl-alert gl-alert-danger" role="alert">
+        <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm1-5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-.25-6.25a.75.75 0 0 0-1.5 0v3.5a.75.75 0 0 0 1.5 0v-3.5z"/></svg></span></div>
+        <div class="gl-alert-content"><div class="gl-alert-body">Pipeline #18342 failed: job <code>test:unit</code> exited with code 1.</div></div>
+        <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-dismiss-btn" type="button" aria-label="Dismiss"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+      </div>
+      <div class="gl-alert gl-alert-tip" role="alert">
+        <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.17 8.533C2.21 5.5 4.388 1.5 8 1.5s5.79 4 3.83 7.033L9.592 12H6.408L4.17 8.533zM5 12.584L2.91 9.347C.305 5.315 3.2 0 8 0s7.694 5.315 5.09 9.347L11 12.584V14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-1.416zm1.5.916v.5a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-.5h-3z"/></svg></span></div>
+        <div class="gl-alert-content"><div class="gl-alert-body">Tip: type <code>/assign @nadia.torres</code> in a comment to assign an issue.</div></div>
+        <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-dismiss-btn" type="button" aria-label="Dismiss"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+      </div>
+
+      <h2>Not dismissible</h2>
+      <div class="gl-alert gl-alert-info gl-alert-not-dismissible" role="alert">
+        <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-9.75 2.5a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5h-1V7H7a.75.75 0 0 0 0 1.5h.25v2h-1zM8 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg></span></div>
+        <div class="gl-alert-content"><div class="gl-alert-body">This project is archived and is read-only.</div></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <h2>With title and actions</h2>
+      <div class="gl-alert gl-alert-warning gl-alert-has-title gl-alert-has-actions" role="alert">
+        <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.429 2.746a.5.5 0 0 0-.858 0L1.58 12.743a.5.5 0 0 0 .429.757h11.984a.5.5 0 0 0 .43-.757L8.428 2.746zm-2.144-.77C7.06.68 8.939.68 9.715 1.975l5.993 9.996c.799 1.333-.161 3.028-1.716 3.028H2.008C.453 15-.507 13.305.292 11.972l5.993-9.997zM9 11.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-.25-5.75a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 1.5 0v-3z"/></svg></span></div>
+        <div class="gl-alert-content">
+          <h2 class="gl-alert-title">Storage usage is at 92%</h2>
+          <div class="gl-alert-body">infra/terraform-modules is close to its 10 GiB limit. Pushes will be blocked once the limit is reached.</div>
+          <div class="gl-alert-actions">
+            <button class="gl-button btn-confirm btn-sm gl-alert-action" type="button">Purchase storage</button>
+            <button class="gl-button btn-default btn-sm gl-alert-action" type="button">View usage</button>
+          </div>
+        </div>
+        <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-dismiss-btn" type="button" aria-label="Dismiss"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+      </div>
+      <div class="gl-alert gl-alert-danger gl-alert-has-title gl-alert-has-actions" role="alert">
+        <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm1-5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-.25-6.25a.75.75 0 0 0-1.5 0v3.5a.75.75 0 0 0 1.5 0v-3.5z"/></svg></span></div>
+        <div class="gl-alert-content">
+          <h2 class="gl-alert-title">Merge blocked</h2>
+          <div class="gl-alert-body">2 of 3 required approvals are missing. Lena Kowalski and Omar Haddad were requested.</div>
+          <div class="gl-alert-actions">
+            <button class="gl-button btn-confirm btn-sm gl-alert-action" type="button">Request review</button>
+          </div>
+        </div>
+        <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-dismiss-btn" type="button" aria-label="Dismiss"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+      </div>
+      <div class="gl-alert gl-alert-success gl-alert-has-title" role="alert">
+        <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-4.22-1.72a.75.75 0 0 0-1.06-1.06L6.75 9.19 5.53 7.97a.75.75 0 0 0-1.06 1.06l1.75 1.75a.75.75 0 0 0 1.06 0l4.5-4.5z"/></svg></span></div>
+        <div class="gl-alert-content">
+          <h2 class="gl-alert-title">Deployment succeeded</h2>
+          <div class="gl-alert-body">orbit-web was deployed to <strong>production</strong> by Tomás Ibarra. <a href="#">View environment</a></div>
+        </div>
+        <button class="gl-button btn-default-tertiary btn-sm btn-icon gl-dismiss-btn" type="button" aria-label="Dismiss"><span class="gl-icon gl-button-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L6.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06L8 9.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L9.06 8l3.72-3.72a.75.75 0 0 0-1.06-1.06L8 6.94 4.28 3.22z"/></svg></span></button>
+      </div>
+
+      <h2>Sticky</h2>
+      <div class="scroller">
+        <div class="gl-alert gl-alert-danger gl-alert-sticky gl-alert-not-dismissible" role="alert">
+          <div class="gl-alert-icon-container"><span class="gl-icon gl-alert-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm1-5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-.25-6.25a.75.75 0 0 0-1.5 0v3.5a.75.75 0 0 0 1.5 0v-3.5z"/></svg></span></div>
+          <div class="gl-alert-content"><div class="gl-alert-body">Job <code>build:docker</code> failed. Scroll the log; this alert stays pinned.</div></div>
+        </div>
+        <div class="log">
+          $ docker build -t atlas-api:4f2c1a9 .<br>Step 1/9 : FROM ruby:3.3-alpine<br>Step 2/9 : WORKDIR /app<br>Step 3/9 : COPY Gemfile Gemfile.lock ./<br>Step 4/9 : RUN bundle install<br>ERROR: failed to solve: process "/bin/sh -c bundle install" did not complete successfully: exit code 1<br>Cleaning up project directory and file based variables<br>ERROR: Job failed: exit code 1
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Demo only: dismiss removes the alert, as GlAlert emits `dismiss`.
+    document.querySelectorAll('.gl-dismiss-btn').forEach(b => b.addEventListener('click', () => b.closest('.gl-alert').remove()));
+  </script>
+</body>
+</html>

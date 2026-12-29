@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+component: select
+purpose: GitLab Pajamas native select (GlFormSelect) with its masked chevron, inside GlFormGroup with label, help text and invalid feedback.
+variants: default, hover, focus, error, disabled, with label and help text, sizes sm/md/lg
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-form-select, .gl-form-select-wrapper, .custom-select). The select has appearance none, background-image none and no CSS border; the ring is box-shadow inset 0 0 0 1px #8a8888 (hover #646163, error #de1d4b, disabled #dcdbd9 on #f7f7f5 with #8a8888 text). Padding 8px 1.75rem 8px 12px (28px right padding is literal: no token), 14px/16px text, radius 8px, text truncates with ellipsis. Focus is inset 0 0 0 1px #28272d plus 0 0 0 1px #fff, 0 0 0 3px #1f73ca. The chevron is not a background image: GitLab draws it as .gl-form-select-wrapper::after, an 8x5px box filled with --color-icon-color-default (#3a383d; #8a8888 when the select is disabled) and masked by the inline chevron SVG, at right 12px, vertically centered. Width classes are max-widths 10rem/15rem/20rem (160px, 240px, 320px literal: no tokens). Motion: background-color, border-color, box-shadow 150ms ease-in-out (Bootstrap .custom-select), disabled under prefers-reduced-motion. The .is-hover / .is-focus classes force states for the demo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5); }
+  .row > * { flex: 1 1 0; min-width: 0; }
+  .caption { margin: 0 0 var(--space-3); font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); }
+
+  /* GlFormGroup */
+  .gl-form-group { margin: 0 0 var(--space-5); }
+  .gl-form-group .col-form-label { display: block; margin: 0; padding: 0 0 var(--space-3); color: var(--color-text-color-strong); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-bold); }
+  .gl-form-group .form-text, .gl-form-group .invalid-feedback { display: block; margin-top: var(--space-3); font-size: var(--font-size-300); line-height: var(--font-line-height-16); }
+  .gl-form-group .text-muted { color: var(--color-text-color-subtle); }
+  .gl-form-group .invalid-feedback { color: var(--color-control-text-color-error); }
+
+  /* GlFormSelect */
+  .gl-form-select-wrapper { position: relative; display: inline-block; width: 100%; }
+  .gl-form-select-wrapper::after {
+    content: ""; position: absolute; right: var(--space-4); top: 50%; transform: translateY(-50%); width: 8px; height: 5px; pointer-events: none;
+    background-color: var(--color-icon-color-default);
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='8' height='5' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M.22.22a.75.75 0 0 1 1.06 0L4 2.94 6.72.22a.75.75 0 0 1 1.06 1.06L4.53 4.53a.75.75 0 0 1-1.06 0L.22 1.28a.75.75 0 0 1 0-1.06Z' fill='%23666'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='8' height='5' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M.22.22a.75.75 0 0 1 1.06 0L4 2.94 6.72.22a.75.75 0 0 1 1.06 1.06L4.53 4.53a.75.75 0 0 1-1.06 0L.22 1.28a.75.75 0 0 1 0-1.06Z' fill='%23666'/%3E%3C/svg%3E");
+    -webkit-mask-position: center center; mask-position: center center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
+  .gl-form-select-wrapper:has(> .gl-form-select:disabled)::after { background-color: var(--color-icon-color-disabled); }
+  .gl-form-select {
+    position: relative; display: inline-block; width: 100%; min-width: 0; height: auto; margin: 0; vertical-align: middle; appearance: none;
+    padding: var(--space-3) 1.75rem var(--space-3) var(--space-4);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-normal);
+    color: var(--color-text-color-default); background-color: var(--color-control-background-color-default); background-image: none;
+    border: 0; border-radius: var(--radius-control);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-default);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+    transition: background-color var(--motion-duration-control) var(--motion-ease-in-out), border-color var(--motion-duration-control) var(--motion-ease-in-out), box-shadow var(--motion-duration-control) var(--motion-ease-in-out);
+  }
+  .gl-form-select:hover, .gl-form-select.is-hover { box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-hover); }
+  .gl-form-select:focus-visible, .gl-form-select.is-focus { outline: none; box-shadow: var(--shadow-control-inset-focus), var(--shadow-focus); }
+  .gl-form-select:disabled { background-color: var(--color-control-background-color-disabled); box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-disabled); color: var(--color-text-color-disabled); cursor: not-allowed; }
+  .gl-form-select.is-invalid:not(:disabled), .gl-form-select.is-invalid:not(:disabled):hover { box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-error); }
+  .gl-form-select.is-invalid:not(:disabled):focus-visible { box-shadow: inset 0 0 0 var(--border-width) var(--color-control-border-color-error), var(--shadow-focus); }
+
+  .gl-form-select-sm { max-width: 160px; }
+  .gl-form-select-md { max-width: 240px; }
+  .gl-form-select-lg { max-width: 320px; }
+  .sizes { display: flex; flex-direction: column; gap: var(--space-3); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-form-select { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>Form group</h2>
+  <div class="row">
+    <div class="gl-form-group">
+      <label class="col-form-label" for="visibility">Project visibility</label>
+      <div class="gl-form-select-wrapper">
+        <select class="gl-form-select" id="visibility">
+          <option>Private</option>
+          <option selected>Internal</option>
+          <option>Public</option>
+        </select>
+      </div>
+      <small class="form-text text-muted">The project can be accessed by any signed-in user except external users.</small>
+    </div>
+    <div class="gl-form-group">
+      <label class="col-form-label" for="target">Target branch</label>
+      <div class="gl-form-select-wrapper">
+        <select class="gl-form-select is-invalid" id="target" aria-invalid="true">
+          <option>Select a branch</option>
+          <option>main</option>
+          <option>release/17-8-stable</option>
+        </select>
+      </div>
+      <div class="invalid-feedback">Select a target branch to create the merge request.</div>
+    </div>
+    <div class="gl-form-group">
+      <label class="col-form-label" for="interval">Pipeline schedule</label>
+      <div class="gl-form-select-wrapper">
+        <select class="gl-form-select" id="interval">
+          <option>Every day (at 4:00am)</option>
+          <option>Every week (Monday at 4:00am)</option>
+          <option>Every month (Day 1 at 4:00am)</option>
+          <option>Custom (cron syntax)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <h2>States</h2>
+  <div class="row">
+    <div><p class="caption">Default</p><div class="gl-form-select-wrapper"><select class="gl-form-select" aria-label="Milestone"><option>%17.8</option><option>%17.9</option></select></div></div>
+    <div><p class="caption">Hover</p><div class="gl-form-select-wrapper"><select class="gl-form-select is-hover" aria-label="Runner"><option>Shared runners</option></select></div></div>
+    <div><p class="caption">Focus</p><div class="gl-form-select-wrapper"><select class="gl-form-select is-focus" aria-label="Assignee"><option>Omar Haddad</option></select></div></div>
+    <div><p class="caption">Error</p><div class="gl-form-select-wrapper"><select class="gl-form-select is-invalid" aria-label="Environment"><option>Select an environment</option></select></div></div>
+    <div><p class="caption">Disabled</p><div class="gl-form-select-wrapper"><select class="gl-form-select" aria-label="Merge method" disabled><option>Merge commit</option></select></div></div>
+  </div>
+
+  <h2>Sizes and truncation</h2>
+  <div class="sizes">
+    <div class="gl-form-select-wrapper gl-form-select-sm"><select class="gl-form-select" aria-label="Sort"><option>Created date</option></select></div>
+    <div class="gl-form-select-wrapper gl-form-select-md"><select class="gl-form-select" aria-label="Group"><option>infra/terraform-modules</option></select></div>
+    <div class="gl-form-select-wrapper gl-form-select-lg"><select class="gl-form-select" aria-label="Template"><option>Merge request template: Bug fix with regression test checklist</option></select></div>
+  </div>
+</body>
+</html>

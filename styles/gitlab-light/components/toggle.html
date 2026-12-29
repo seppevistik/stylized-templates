@@ -1,0 +1,186 @@
+<!doctype html>
+<!--
+component: toggle
+purpose: GitLab Pajamas toggle switch (GlToggle) with label positions, help text, loading and disabled states, and a live click-to-toggle knob animation.
+variants: off, on, hover, focus, loading, disabled off, disabled on, label top, label left, label hidden, with description, with help text
+notes: Values from @gitlab/ui 147.1.1 shipped CSS (.gl-toggle, .toggle-icon, .toggle-loading, .gl-toggle-wrapper, .gl-toggle-label, .gl-help-label). The track is a button 2.25rem x 1.25rem (36px x 20px, literal: no tokens) with radius .75rem (--radius-xl, 12px), no border and an inset 1px ring. Off: track #fff, ring #8a8888 (hover #646163, active bg rgba(5,5,6,.16)). On: track and ring #3a383d (hover #18171d, active #050408). The knob .toggle-icon is 16px at top/left 2px; its ::before dot is #3a383d at scale(.75) when off, scale(.875) on hover/focus, and #fff at scale(1) when on, while the knob slides translateX(1rem). The check-xs / close-xs glyph inside the knob is display:none except in forced-colors mode. Loading replaces the knob with a 16px dark gl-spinner on a #ecebea track and ring. Disabled off: ring #dcdbd9, dot #8a8888; disabled on: track #8a8888 with a #fff dot. GitLab's toggle -focus colors are not in tokens.css but resolve to the same values as the -hover tokens, which are used instead. Focus and active add 0 0 0 1px #fff, 0 0 0 3px #1f73ca. Label 14px/16px weight 600 #18171d; help and description #646163 weight 400, help margin-top 8px; label left uses an 8px gap. The settings demo is max-width 640px (literal, demo scaffolding). The 8px label-to-switch gap in the top layout comes from GitLab's gl-mb-3 utility. Motion: track color, background-color and box-shadow 200ms cubic-bezier(.22,.61,.36,1); knob transform 200ms cubic-bezier(.22,.61,.36,1); dot transform and background-color 200ms cubic-bezier(.22,.61,.36,1); spinner gl-spin 600ms linear infinite. All disabled under prefers-reduced-motion. Icons are @gitlab/svgs (MIT). The .is-hover / .is-focus classes force states for the demo; the demo JS flips is-checked on click and fakes a 1.5s save for the loading toggle.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toggle</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  @font-face { font-family: "GitLab Sans"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2"); }
+  @font-face { font-family: "GitLab Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-mono/GitLabMono.woff2") format("woff2"); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: var(--space-6); background: var(--color-background-color-default); color: var(--color-text-color-default);
+    font-family: var(--font-family-regular); font-size: var(--font-size-300); line-height: var(--font-line-height-20); -webkit-font-smoothing: antialiased;
+  }
+  h2 { margin: var(--space-7) 0 var(--space-4); font-size: var(--font-size-400); line-height: var(--font-line-height-24); font-weight: var(--font-weight-heading); color: var(--color-text-color-heading); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-7); }
+  .stack { display: flex; flex-direction: column; gap: var(--space-5); }
+  .caption { margin: 0 0 var(--space-3); font-size: var(--font-size-100); line-height: var(--font-line-height-16); color: var(--color-text-color-subtle); }
+
+  /* GlToggle wrapper and labels */
+  .gl-toggle-wrapper { display: inline-flex; flex-direction: column; align-items: flex-start; margin: 0; font-weight: var(--font-weight-normal); line-height: var(--font-line-height-16); }
+  .gl-toggle-label { color: var(--color-text-color-strong); font-weight: var(--font-weight-bold); margin-bottom: var(--space-3); }
+  .gl-description-label, .gl-help-label { color: var(--color-text-color-subtle); }
+  .gl-description-label { margin-bottom: var(--space-3); }
+  .gl-help-label { font-weight: var(--font-weight-normal); margin-top: var(--space-3); }
+  .gl-toggle-label-inline { flex-direction: row; align-items: center; }
+  .gl-toggle-label-inline .gl-toggle-label { margin-bottom: 0; margin-right: var(--space-3); white-space: nowrap; }
+  .gl-toggle-label-inline .gl-help-label { margin-left: var(--space-3); margin-top: 0; }
+  .gl-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  /* GlToggle switch */
+  .gl-toggle {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 36px; height: 20px; padding: 0; margin: 0; border: 0; border-radius: var(--radius-xl); line-height: var(--font-line-height-16);
+    background-color: var(--color-toggle-switch-track-color-unchecked-default);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-unchecked-default);
+    color: var(--color-toggle-switch-icon-color-unchecked-default);
+    cursor: pointer; user-select: none;
+    transition: color var(--motion-duration-toggle) var(--motion-ease-gl), background-color var(--motion-duration-toggle) var(--motion-ease-gl), box-shadow var(--motion-duration-toggle) var(--motion-ease-gl);
+  }
+  .gl-toggle:hover, .gl-toggle.is-hover { background-color: var(--color-toggle-switch-track-color-unchecked-hover); box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-unchecked-hover); color: var(--color-toggle-switch-icon-color-unchecked-hover); }
+  .gl-toggle:focus-visible, .gl-toggle.is-focus { outline: none; box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-unchecked-hover), var(--shadow-focus); }
+  .gl-toggle:active { background-color: var(--color-toggle-switch-track-color-unchecked-active); box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-unchecked-active), var(--shadow-focus); outline: none; }
+
+  .gl-toggle .toggle-icon, .gl-toggle .toggle-loading { height: var(--space-5); }
+  .gl-toggle .toggle-icon { position: absolute; left: var(--space-1); top: var(--space-1); width: var(--space-5);
+    transition: transform var(--motion-duration-toggle) var(--motion-ease-gl); }
+  .gl-toggle .toggle-icon::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-full);
+    background-color: var(--color-toggle-switch-background-color-unchecked-default); transform: scale(.75);
+    transition: transform var(--motion-duration-toggle) var(--motion-ease-gl), background-color var(--motion-duration-toggle) var(--motion-ease-gl); }
+  .gl-toggle:hover .toggle-icon::before, .gl-toggle:focus-visible .toggle-icon::before,
+  .gl-toggle.is-hover .toggle-icon::before, .gl-toggle.is-focus .toggle-icon::before { transform: scale(.875); }
+  .gl-toggle .toggle-icon > svg { display: none; position: absolute; left: 50%; top: 50%; width: var(--space-4); height: var(--space-4); transform: translate(-50%, -50%); fill: currentColor; }
+
+  .gl-toggle.is-checked { background-color: var(--color-toggle-switch-track-color-checked-default); box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-checked-default); color: var(--color-toggle-switch-icon-color-checked-default); }
+  .gl-toggle.is-checked:hover, .gl-toggle.is-checked.is-hover { background-color: var(--color-toggle-switch-track-color-checked-hover); box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-checked-hover); color: var(--color-toggle-switch-icon-color-checked-hover); }
+  .gl-toggle.is-checked:focus-visible, .gl-toggle.is-checked.is-focus { background-color: var(--color-toggle-switch-track-color-checked-hover); box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-checked-hover), var(--shadow-focus); }
+  .gl-toggle.is-checked:active { background-color: var(--color-toggle-switch-track-color-checked-active); box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-checked-active), var(--shadow-focus); color: var(--color-toggle-switch-icon-color-checked-active); }
+  .gl-toggle.is-checked .toggle-icon { transform: translateX(var(--space-5)); }
+  .gl-toggle.is-checked .toggle-icon::before { background-color: var(--color-toggle-switch-background-color-checked-default); transform: scale(1); }
+
+  .gl-toggle.is-disabled { cursor: not-allowed; background-color: var(--color-toggle-switch-track-color-unchecked-disabled); box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-unchecked-disabled); }
+  .gl-toggle.is-disabled .toggle-icon { color: var(--color-toggle-switch-icon-color-disabled); }
+  .gl-toggle.is-disabled .toggle-icon::before { background-color: var(--color-toggle-switch-background-color-unchecked-disabled); }
+  .gl-toggle.is-disabled:hover .toggle-icon::before { transform: scale(.75); }
+  .gl-toggle.is-checked.is-disabled { background-color: var(--color-toggle-switch-track-color-checked-disabled); box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-checked-disabled); }
+  .gl-toggle.is-checked.is-disabled .toggle-icon::before, .gl-toggle.is-checked.is-disabled:hover .toggle-icon::before { background-color: var(--color-toggle-switch-background-color-checked-disabled); transform: scale(1); }
+
+  .gl-toggle.is-loading, .gl-toggle.is-checked.is-loading { cursor: default; background-color: var(--color-toggle-switch-track-color-loading); box-shadow: inset 0 0 0 var(--border-width) var(--color-toggle-switch-track-border-color-loading); }
+
+  /* GlLoadingIcon (sm, dark) */
+  .gl-spinner-container { display: inline-flex; line-height: 0; text-align: center; }
+  .gl-spinner { display: inline-flex; flex: none; width: 16px; height: 16px; border-radius: var(--radius-full); border: 2px solid var(--color-spinner-track-color-default); border-top-color: var(--color-spinner-segment-color-default);
+    transform-origin: 50% 50% calc(var(--space-3) + 2px); animation: gl-spin var(--motion-duration-spinner) linear infinite; }
+  @keyframes gl-spin { to { transform: rotate(1turn); } }
+
+  code { font-family: var(--font-family-monospace); font-size: var(--font-size-200); }
+  .settings { max-width: 640px; }
+  .setting { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-5); padding: var(--space-5) 0; border-bottom: var(--border-width) solid var(--color-border-color-default); }
+  .setting:first-child { padding-top: 0; }
+  .setting h3 { margin: 0 0 var(--space-2); font-size: var(--font-size-300); line-height: var(--font-line-height-16); font-weight: var(--font-weight-bold); color: var(--color-text-color-strong); }
+  .setting p { margin: 0; color: var(--color-text-color-subtle); line-height: var(--font-line-height-16); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-toggle, .gl-toggle .toggle-icon, .gl-toggle .toggle-icon::before { transition: none; }
+    .gl-spinner { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <h2>States</h2>
+  <div class="row">
+    <div><p class="caption">Off</p><button class="gl-toggle js-toggle" type="button" role="switch" aria-checked="false" aria-label="Off"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></div>
+    <div><p class="caption">On</p><button class="gl-toggle is-checked js-toggle" type="button" role="switch" aria-checked="true" aria-label="On"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.53 3.22a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.75.75 0 0 1 1.06-1.06l.97.97 3.97-3.97a.75.75 0 0 1 1.06 0z"/></svg></span></button></div>
+    <div><p class="caption">Hover</p><button class="gl-toggle is-hover" type="button" role="switch" aria-checked="false" aria-label="Hover"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></div>
+    <div><p class="caption">Hover on</p><button class="gl-toggle is-checked is-hover" type="button" role="switch" aria-checked="true" aria-label="Hover on"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.53 3.22a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.75.75 0 0 1 1.06-1.06l.97.97 3.97-3.97a.75.75 0 0 1 1.06 0z"/></svg></span></button></div>
+    <div><p class="caption">Focus</p><button class="gl-toggle is-focus" type="button" role="switch" aria-checked="false" aria-label="Focus"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></div>
+    <div><p class="caption">Focus on</p><button class="gl-toggle is-checked is-focus" type="button" role="switch" aria-checked="true" aria-label="Focus on"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.53 3.22a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.75.75 0 0 1 1.06-1.06l.97.97 3.97-3.97a.75.75 0 0 1 1.06 0z"/></svg></span></button></div>
+    <div><p class="caption">Loading</p><button class="gl-toggle is-loading" type="button" role="switch" aria-checked="false" aria-busy="true" aria-label="Loading"><span class="gl-spinner-container toggle-loading"><span class="gl-spinner"></span></span></button></div>
+    <div><p class="caption">Disabled off</p><button class="gl-toggle is-disabled" type="button" role="switch" aria-checked="false" aria-disabled="true" aria-label="Disabled off"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button></div>
+    <div><p class="caption">Disabled on</p><button class="gl-toggle is-checked is-disabled" type="button" role="switch" aria-checked="true" aria-disabled="true" aria-label="Disabled on"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.53 3.22a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.75.75 0 0 1 1.06-1.06l.97.97 3.97-3.97a.75.75 0 0 1 1.06 0z"/></svg></span></button></div>
+  </div>
+
+  <h2>Label positions</h2>
+  <div class="row">
+    <div class="gl-toggle-wrapper">
+      <span class="gl-toggle-label" id="l1">Auto-cancel redundant pipelines</span>
+      <button class="gl-toggle is-checked js-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="l1"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.53 3.22a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.75.75 0 0 1 1.06-1.06l.97.97 3.97-3.97a.75.75 0 0 1 1.06 0z"/></svg></span></button>
+      <span class="gl-help-label">Cancels older pending pipelines on the same branch.</span>
+    </div>
+    <div class="gl-toggle-wrapper">
+      <span class="gl-toggle-label" id="l2">Protected branch</span>
+      <span class="gl-description-label">Only Maintainers can push to <code>main</code>.</span>
+      <button class="gl-toggle js-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="l2"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button>
+    </div>
+    <div class="stack">
+      <div class="gl-toggle-wrapper gl-toggle-label-inline">
+        <span class="gl-toggle-label" id="l3">Show labels</span>
+        <button class="gl-toggle is-checked js-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="l3"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.53 3.22a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.75.75 0 0 1 1.06-1.06l.97.97 3.97-3.97a.75.75 0 0 1 1.06 0z"/></svg></span></button>
+      </div>
+      <div class="gl-toggle-wrapper gl-toggle-label-inline">
+        <span class="gl-toggle-label" id="l4">Hide archived</span>
+        <button class="gl-toggle js-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="l4"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button>
+        <span class="gl-help-label">12 projects</span>
+      </div>
+      <div class="gl-toggle-wrapper gl-toggle-label-inline">
+        <span class="gl-toggle-label gl-sr-only" id="l5">Dark code theme</span>
+        <button class="gl-toggle js-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="l5"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button>
+        <span class="gl-help-label">Label hidden (screen-reader only)</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>In settings</h2>
+  <div class="settings">
+    <div class="setting">
+      <div><h3>Shared runners</h3><p>Enable instance runners for atlas-api.</p></div>
+      <button class="gl-toggle is-checked js-toggle js-save" type="button" role="switch" aria-checked="true" aria-label="Shared runners"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.53 3.22a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.75.75 0 0 1 1.06-1.06l.97.97 3.97-3.97a.75.75 0 0 1 1.06 0z"/></svg></span></button>
+    </div>
+    <div class="setting">
+      <div><h3>Merge trains</h3><p>Queue merge requests and verify each one against the latest target branch.</p></div>
+      <button class="gl-toggle js-toggle js-save" type="button" role="switch" aria-checked="false" aria-label="Merge trains"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button>
+    </div>
+    <div class="setting">
+      <div><h3>Container registry</h3><p>Disabled by the instance administrator.</p></div>
+      <button class="gl-toggle is-disabled" type="button" role="switch" aria-checked="false" aria-disabled="true" aria-label="Container registry"><span class="toggle-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.28 3.22a.75.75 0 0 0-1.06 1.06L4.94 6 3.22 7.72a.75.75 0 0 0 1.06 1.06L6 7.06l1.72 1.72a.75.75 0 0 0 1.06-1.06L7.06 6l1.72-1.72a.75.75 0 0 0-1.06-1.06L6 4.94 4.28 3.22z"/></svg></span></button>
+    </div>
+  </div>
+
+  <script>
+    // Demo only: click flips is-checked so the knob slides and the dot scales.
+    // .js-save toggles show GitLab's loading state for 1.5s first, as when a setting is saved.
+    const checkSvg = document.querySelector('.gl-toggle.is-checked .toggle-icon').innerHTML;
+    const closeSvg = document.querySelector('.gl-toggle:not(.is-checked) .toggle-icon').innerHTML;
+    const knob = (on) => '<span class="toggle-icon">' + (on ? checkSvg : closeSvg) + '</span>';
+    const flip = (t) => {
+      const on = !t.classList.contains('is-checked');
+      t.classList.toggle('is-checked', on); t.setAttribute('aria-checked', String(on));
+      t.querySelector('.toggle-icon').innerHTML = on ? checkSvg : closeSvg;
+    };
+    document.querySelectorAll('.js-toggle').forEach((t) => t.addEventListener('click', () => {
+      if (t.classList.contains('is-loading')) return;
+      if (!t.classList.contains('js-save')) { flip(t); return; }
+      const on = t.classList.contains('is-checked');
+      t.classList.add('is-loading'); t.setAttribute('aria-busy', 'true');
+      t.innerHTML = '<span class="gl-spinner-container toggle-loading"><span class="gl-spinner"></span></span>';
+      setTimeout(() => {
+        t.classList.remove('is-loading'); t.removeAttribute('aria-busy');
+        t.innerHTML = knob(on);
+        requestAnimationFrame(() => requestAnimationFrame(() => flip(t)));
+      }, 1500);
+    }));
+  </script>
+</body>
+</html>
